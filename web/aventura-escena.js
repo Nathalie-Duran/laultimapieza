@@ -311,6 +311,7 @@
     function marker(text,name,info,slot){
       const control=button('',()=>actions(name,info),'ae-marker');
       control.dataset.action=name;
+      if(name==='material')control.dataset.material=info;
       control.style.setProperty('--x',points[slot][0]+'%');control.style.setProperty('--y',points[slot][1]+'%');
       const icon=el('span','ae-glyph',slot===0?style.symbol:['','⌕','◈','↗'][slot]);icon.setAttribute('aria-hidden','true');
       control.append(icon,el('span','ae-marker-label',text));return control;
@@ -531,9 +532,10 @@
         const label=marker.querySelector('.ae-marker-label')?.textContent||marker.textContent;
         const item=button('',()=>marker.click(),'mansion-marker mansion-find');
         const thumbnail=el('img','mansion-find-photo');
-        thumbnail.src=photo.querySelector('img').src;
+        const artwork=options.id===3 && window.TrenArte?.objeto(marker.dataset.action,marker.dataset.material,options.read().hour.current);
+        thumbnail.src=artwork || photo.querySelector('img').src;
         thumbnail.alt='';
-        thumbnail.style.objectPosition=marker.style.getPropertyValue('--x')+' '+marker.style.getPropertyValue('--y');
+        if(!artwork)thumbnail.style.objectPosition=marker.style.getPropertyValue('--x')+' '+marker.style.getPropertyValue('--y');
         item.append(thumbnail,el('span','mansion-find-label',label));
         objects.append(item);
       }
