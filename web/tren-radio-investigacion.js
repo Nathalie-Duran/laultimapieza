@@ -19,7 +19,7 @@
     ]
   };
   const prefix = id => Number(id) === 3 ? 'tren' : 'radio';
-  const foto = (id, index) => Number.isInteger(index) && mesas[id]?.[index] ? '/investigacion-' + prefix(id) + '-' + (index + 1) + '.webp' : null;
+  const foto = (id, index) => Number.isInteger(index) && mesas[id]?.[index] ? (Number(id)===3 && index===0 ? '/billetes-valdemar.jpg' : '/investigacion-' + prefix(id) + '-' + (index + 1) + '.webp') : null;
 
   function el(tag, className, text) {
     const n = document.createElement(tag);
@@ -77,7 +77,7 @@
       number.textContent = code;
       stamp.textContent = turned ? reverse : date;
       face.dataset.reverse = String(turned);
-      icon.textContent = !turned ? '⌁' : /V roja/i.test(reverse) ? 'V' : '☾';
+      icon.textContent = !turned ? 'IDA' : /V roja/i.test(reverse) ? 'V' : '☾';
       icon.dataset.ink = !turned ? '' : /V roja/i.test(reverse) ? 'roja' : /azul/i.test(reverse) ? 'azul' : 'verde';
       flip.textContent = turned ? 'Volver al anverso' : 'Desdoblar billete';
       flip.setAttribute('aria-pressed', String(turned));
@@ -242,6 +242,7 @@
 };
   const trainDecisions=['mansion-cuaderno-cajon','instrumento-panel','instrumento-luz','instrumento-cierre','mansion-cuaderno-nudo'];
   function trainObject(action, material, index) {
+    if(action==='material' && material==='billetes')return foto(3,0);
     const asset=action==='material'?trainMaterials[material]:action==='decision'?trainDecisions[index]:action==='inspect'?'mansion-pista-lupa':null;
     return asset?'/'+asset+'.webp':foto(3,index);
   }
