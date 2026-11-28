@@ -386,3 +386,28 @@
 #valdemar-player [data-vd-case="06"] #case-vista-inventario .instrument-lamp button[type=submit]{background:#efc88c;border:1px solid #edcf9f;color:#302419;padding:.4rem .9rem}
 #valdemar-player [data-vd-case="06"] #case-vista-inventario .instrument-lamp form>p{color:#422e23}
 @media(max-width:700px){#valdemar-player [data-vd-case="06"] #case-vista-inventario .rail-bag-desk{grid-template-columns:minmax(0,1fr)}#valdemar-player [data-vd-case="06"] #case-vista-inventario .instrument-head{grid-template-columns:minmax(0,1fr)}#valdemar-player [data-vd-case="06"] #case-vista-inventario .instrument-head>img{max-height:9rem;aspect-ratio:2.7}#valdemar-player [data-vd-case="06"] #case-vista-inventario .instrument-lamp fieldset{padding:.65rem}}
+
+/* Mesa de cotejo de la casa de subastas */
+#valdemar-player [data-vd-case="06"] #case-vista-evidencias .ve-desk {container-type:inline-size; background:#201d1b;color:#f7ecd9;border:1px solid #76634e;border-radius:.55rem;overflow:hidden;padding:0}
+#valdemar-player [data-vd-case="06"] #case-vista-evidencias .ve-cover {position:relative;margin:0;height:clamp(8rem,18vw,13rem);background:#302521;overflow:hidden}
+#valdemar-player [data-vd-case="06"] #case-vista-evidencias .ve-cover img {width:100%;height:100%;object-fit:cover;object-position:center 52%}
+#valdemar-player [data-vd-case="06"] #case-vista-evidencias .ve-cover h5 {position:absolute;inset:auto 0 0;margin:0;padding:1.6rem 1.15rem .75rem;background:linear-gradient(transparent,#171211ee);color:#fff4de;font-size:1.55rem;line-height:1.15}
+#valdemar-player [data-vd-case="06"] #case-vista-evidencias .ve-content {min-width:0;padding:1rem clamp(.85rem,2vw,1.5rem);display:grid;gap:.8rem;align-content:start}
+#valdemar-player [data-vd-case="06"] #case-vista-evidencias .ve-content p {font-size:1rem;line-height:1.5;max-width:72ch;margin:0;color:inherit}
+#valdemar-player [data-vd-case="06"] #case-vista-evidencias .ve-content p:empty {display:none}
+#valdemar-player [data-vd-case="06"] #case-vista-evidencias .ve-controls {display:flex;flex-wrap:wrap;gap:.45rem;margin:0}
+#valdemar-player [data-vd-case="06"] #case-vista-evidencias .ve-control {font:inherit;font-size:.95rem;line-height:1.3;min-height:2.65rem;padding:.52rem .8rem;color:#f6ebdb;background:#39312e;border:1px solid #8b7562;border-radius:.35rem;white-space:normal}
+#valdemar-player [data-vd-case="06"] #case-vista-evidencias .ve-control[aria-pressed=true], #valdemar-player [data-vd-case="06"] #case-vista-evidencias .ve-content>.ve-control {background:#f1d399;color:#291e12;border-color:#f2ce88}
+#valdemar-player [data-vd-case="06"] #case-vista-evidencias .ve-content>.ve-control {justify-self:start;font-weight:700}
+#valdemar-player [data-vd-case="06"] #case-vista-evidencias .ve-control:focus-visible {outline:3px solid #f6bd65;outline-offset:3px}
+#valdemar-player [data-vd-case="06"] #case-vista-evidencias [data-material=cajas] .ve-controls button::before {content:'✿' / '';font-size:1.35em;vertical-align:middle;margin-right:.4em}
+#valdemar-player [data-vd-case="06"] #case-vista-evidencias [data-material=cajas] .ve-controls button:nth-child(3)::before {content:'⚙' / ''}
+#valdemar-player [data-vd-case="06"] #case-vista-evidencias .ve-comparison {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.75rem;margin:0}
+#valdemar-player [data-vd-case="06"] #case-vista-evidencias .ve-slip {min-width:0;margin:0;padding:1rem;background:#f5ead5;color:#30251e;border:0;border-top:.25rem solid #ac8961;border-radius:.25rem}
+#valdemar-player [data-vd-case="06"] #case-vista-evidencias .ve-slip[data-pinned=true] {border-color:#45776d;background:#e4ece4}
+#valdemar-player [data-vd-case="06"] #case-vista-evidencias .ve-slip small {font-size:.88rem;font-weight:700;color:#255348}
+#valdemar-player [data-vd-case="06"] #case-vista-evidencias .ve-entries {display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:0;margin:0}
+#valdemar-player [data-vd-case="06"] #case-vista-evidencias .ve-entries :is(dt,dd) {margin:0;padding:.5rem .25rem;border-bottom:1px solid #65503940;overflow-wrap:anywhere;line-height:1.35;color:#30251e}
+#valdemar-player [data-vd-case="06"] #case-vista-evidencias .ve-entries dt {font-size:.93rem;font-weight:600} #valdemar-player [data-vd-case="06"] #case-vista-evidencias .ve-entries dd {font-size:1.07rem;font-family:Georgia,serif}
+#valdemar-player [data-vd-case="06"] #case-vista-evidencias .vhour-material-name strong {font-size:1.15rem} #valdemar-player [data-vd-case="06"] #case-vista-evidencias .vhour-role {font-size:.87rem}
+@container (min-width:46rem) { #valdemar-player [data-vd-case="06"] #case-vista-evidencias .ve-cover {float:left;width:30%;height:16rem;margin:1rem 0 1rem 1rem;border-radius:.35rem} #valdemar-player [data-vd-case="06"] #case-vista-evidencias .ve-content {margin-left:calc(30% + 1rem)} }
