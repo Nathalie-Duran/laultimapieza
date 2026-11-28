@@ -9,8 +9,8 @@ const revisions = {
       b:'Gris: Lucía, desde Hiedra, por reflejo del depósito.',
       c:'Ocre: Mara, desde Hiedra, mirando los tejados directamente.',
       d:'Ocre: Mara, desde Olmo, mirando los tejados directamente.',
-      e:'Gris: Mara, desde Hiedra, por reflejo del depósito.',
-      f:'Ocre: Lucía, desde Olmo, mirando los tejados directamente.'
+      e:'Ocre: Lucía, desde Hiedra, por reflejo del depósito.',
+      f:'Gris: Mara, desde Olmo, mirando los tejados directamente.'
     },
     retry:'Comprobad por separado a qué lado de la casa se ve cada paisaje y qué detalle del dibujo distingue un espejo de una ventana.'
   },
@@ -62,4 +62,21 @@ export function herenciasStages(stages) {
       options:options ? stage.options.map(option=>({...option,label:options[option.id]??option.label})) : stage.options
     };
   });
+}
+
+const documentBodies = new Map([
+  ['Plano de Lucía', '«Sobre papel de envolver dibujé la hilera de azulejos azules que había junto a la pila. Cuando el cristal se empañaba, seguía las juntas con un dedo. Sigo recordando el olor del jabón».'],
+  ['Plano de Mara', '«Me sentaba en el alféizar con una rodilla recogida. En mi cocina también había un azulejo azul. Cuando lo pinté de memoria, le dejé un pequeño desconchón en la esquina».'],
+  ['Factura del instalador', '1973. Instalación de avisos en los portales este y oeste. El instalador cobró por separado el material y la visita de comprobación. Los resultados quedaron en el parte de recepción.'],
+  ['Expediente de reforma', 'La propiedad pidió guardar las muestras retiradas al reformar el paso de servicio. Los partes se archivaron por oficio. Ninguno lleva fecha.']
+]);
+
+export function herenciasStory(story, stages) {
+  return {
+    ...story,
+    evidenceCards: story.evidenceCards?.map(card=>documentBodies.has(card.title)
+      ? {...card,body:documentBodies.get(card.title)} : card),
+    deduction: 'El depósito reflejado sitúa a Lucía en Hiedra y los tejados sitúan a Mara en Olmo. El recibo, las puertas y sus horarios explican cómo llegó el pan por el cuarto de servicio. En el parte de recepción de 1973, el tirador de servicio hizo responder a los dos circuitos en un mismo ensayo. Las hermanas podían oír la llamada desde lados distintos de la pared.',
+    hour: {...story.hour,stages:herenciasStages(stages)}
+  };
 }
