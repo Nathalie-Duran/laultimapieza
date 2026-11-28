@@ -321,3 +321,16 @@
 .subasta-bench[data-step="1"] .subasta-prop i{height:.65rem;border:solid currentColor;border-width:0 2px 2px;background:none}.subasta-bench[data-step="4"] .subasta-prop{display:grid;grid-template-columns:repeat(2,5px);gap:4px;padding:6px;border-radius:50%;background:#45667a;border:1px solid #d3b78a}.subasta-bench[data-step="4"] .subasta-prop i{border-radius:50%;width:5px;height:5px;background:#192328}.subasta-bench[data-step="4"] .subasta-prop i.active{background:#ffdfa4}
 
 #valdemar-player [data-vd-case="06"] .investigation-layout .ae-stage:has(img[src$="subasta-lotes-amalia.jpg"]){aspect-ratio:16/9;min-height:0;height:auto;align-self:center}
+
+/* Sala de subastas: mesa amplia y lectura fluida en pantallas grandes. */
+@media(min-width:1600px){html:has(#valdemar-player [data-vd-case="06"]){font-size:clamp(16px,1.03vw,40px)}}
+#main:has(#valdemar-player [data-vd-case="06"]){width:100%;max-width:100rem;box-sizing:border-box;margin-inline:auto;padding:clamp(.8rem,2.2vw,2rem) clamp(.6rem,3.4vw,3.4rem) 3rem}
+#valdemar-player [data-vd-case="06"] .investigation-desk{max-width:none;width:100%;box-sizing:border-box}
+#valdemar-player [data-vd-case="06"] #case-vista-escenario .investigation-layout{grid-template-columns:minmax(0,2.2fr) minmax(18rem,1fr);background:#291f20;border-color:#76614f;align-items:center}
+#valdemar-player [data-vd-case="06"] #case-vista-escenario .mansion-scene-tools{background:#291f20;padding:clamp(.8rem,1.5vw,1.5rem)}
+#valdemar-player [data-vd-case="06"] #case-vista-escenario .mansion-find{background:#392e2d;border-color:#756251;font-size:1rem;grid-template-columns:4.4rem minmax(0,1fr) auto}
+#valdemar-player [data-vd-case="06"] #case-vista-escenario .mansion-find:hover{background:#4b3836;border-color:#e8c58b}
+#valdemar-player [data-vd-case="06"] #case-vista-escenario .ae-instrument{background:#282223;border-color:#76614f}
+#valdemar-player [data-vd-case="06"] #case-vista-escenario .ae-route li{background:#392f2f;border-color:#675951}
+#valdemar-player [data-vd-case="06"] #case-vista-escenario .ae-route li:has(button){background:#523c35;border-color:#c49c68}
+@media(max-width:760px){#valdemar-player [data-vd-case="06"] #case-vista-escenario .investigation-layout{grid-template-columns:minmax(0,1fr)}}
