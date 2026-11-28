@@ -55,7 +55,7 @@
   window.ConsejoIsla={acciones,escena,objeto,montar};
   window.ArchivosDeCaso ||= {};window.ArchivosDeCaso[5]=({shelf,stage})=>{for(const c of shelf.querySelectorAll('.vhour-material')){const m=stage.materials.find(v=>String(v.id)===c.dataset.material),thumb=c.querySelector('.vhour-format-photo');if(m&&thumb){thumb.style.backgroundImage="url('"+material(m.id,m.label)+"')";thumb.classList.add('isla-thumb');}}};
 
-  const auctionPhotos=['valdemar-art-06.webp','inventario-ada-lentea.webp','c87-magnetofono.webp','c87-fichero.webp','mansion-pista-cuaderno.webp'];
+  const auctionPhotos=['subasta-lotes-amalia.jpg','inventario-ada-lentea.webp','c87-magnetofono.webp','c87-fichero.webp','mansion-pista-cuaderno.webp'];
   const auctionScene=i=>'/'+auctionPhotos[i];
   function auctionArt(id,label=''){
     const text=id+' '+label;
@@ -89,7 +89,7 @@
     form.insertBefore(box,field);relay(box,field,submit,stage,index,controller,true);
     return ()=>picked.map((v,j)=>'subasta/'+j+'/'+v);
   }
-  window.Subasta={montar:auctionBench,escena:auctionScene,acciones:['Reconstruir el talón','Ajustar la galga','Ensayar las señales','Preparar la caución','Enhebrar el botón'],objeto:(kind,id,i)=>kind==='inspect'?auctionScene(i):kind==='decision'?'/'+['mansion-cuaderno-carta.webp','inventario-ada-lentea.webp','c87-magnetofono.webp','c87-fichero.webp','valdemar-art-06.webp'][i]:auctionArt(id),art:auctionArt};
+  window.Subasta={montar:auctionBench,escena:auctionScene,acciones:['Reconstruir el talón','Ajustar la galga','Ensayar las señales','Preparar la caución','Enhebrar el botón'],objeto:(kind,id,i)=>kind==='inspect'?auctionScene(i):kind==='decision'?'/'+['mansion-cuaderno-carta.webp','inventario-ada-lentea.webp','c87-magnetofono.webp','c87-fichero.webp','subasta-lotes-amalia.jpg'][i]:auctionArt(id),art:auctionArt};
   window.EscenasDeCaso ||= {};window.EscenasDeCaso[6]=auctionScene;
   window.ArchivosDeCaso[6]=({shelf,stage})=>{for(const card of shelf.querySelectorAll('.vhour-material')){const m=stage.materials.find(item=>String(item.id)===card.dataset.material);const thumb=card.querySelector('.vhour-format-photo');if(m&&thumb)thumb.style.backgroundImage="url('"+auctionArt(m.id,m.label)+"')";}};
 })();
