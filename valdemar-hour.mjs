@@ -139,8 +139,144 @@ const islandDesks = [
     "hint": "Orienta las dos tiras igual y cuenta desde el margen que indica cada sello."
   }
 ];
-function islandDesk(index, role, handoff) {
-  const {title,a,b,fields} = islandDesks[index];
+const auctionDesks = [
+  {
+    "title": "Reconstruir el talón rasgado",
+    "a": "La mitad del talón del taller termina en picos de altura 2 · 4 · 1 · 3, de izquierda a derecha. Ambas mitades llevan la palabra ARRIBA en el mismo margen.",
+    "b": "El talón se cortó a cinco cuadros de ancho. En cada columna los picos de una mitad y las hendiduras de la otra completan cinco cuadros. Los tres recortes conservan el margen superior.",
+    "fields": [
+      [
+        "Recorte que encaja",
+        [
+          "A · 3 1 4 2",
+          "B · 2 4 1 3",
+          "C · 2 1 4 3"
+        ]
+      ]
+    ],
+    "answer": [
+      "A · 3 1 4 2"
+    ],
+    "hint": "Alinea los márgenes superiores. Comprueba las cuatro columnas, también la última."
+  },
+  {
+    "title": "Ajustar el calibre de costura",
+    "a": "El molde de comparación tiene cuatro orificios. La distancia diagonal entre centros es de seis divisiones del ocular. La lupa duplica las medidas lineales.",
+    "b": "Cada división del ocular equivale a un milímetro en la imagen ampliada. La galga del taller se ajusta a la distancia real. Sus posiciones son 2, 3, 6 y 12 mm.",
+    "fields": [
+      [
+        "Abertura real de la galga",
+        [
+          "2 mm",
+          "3 mm",
+          "6 mm",
+          "12 mm"
+        ]
+      ]
+    ],
+    "answer": [
+      "3 mm"
+    ],
+    "hint": "Primero mide la imagen ampliada. Divide su tamaño por el aumento de la lupa."
+  },
+  {
+    "title": "Descifrar las paletas del rematador",
+    "a": "Las paletas de cabina llevan una raya, un aro o una cruz. La raya abre el turno, el aro mantiene la reserva y la cruz retira la oferta. Dos paletas idénticas seguidas indican una única orden sostenida.",
+    "b": "En el ensayo previo, el aprendiz dibujó estas paletas de izquierda a derecha: aro, aro, raya, cruz, cruz. Reconstruye las tres órdenes efectivas para poder seguir la sesión.",
+    "fields": [
+      [
+        "Primera orden",
+        [
+          "Abrir",
+          "Reservar",
+          "Retirar"
+        ]
+      ],
+      [
+        "Segunda orden",
+        [
+          "Abrir",
+          "Reservar",
+          "Retirar"
+        ]
+      ],
+      [
+        "Tercera orden",
+        [
+          "Abrir",
+          "Reservar",
+          "Retirar"
+        ]
+      ]
+    ],
+    "answer": [
+      "Reservar",
+      "Abrir",
+      "Retirar"
+    ],
+    "hint": "Agrupa primero los signos repetidos que estén juntos. Después traduce cada grupo."
+  },
+  {
+    "title": "Preparar el sobre de caución",
+    "a": "Ensayo en la mesa auxiliar. Hay tres fichas de muestra. La casa retiene una para autenticar el resguardo al final. Solo se recuperan las fichas de los lotes descartados antes del cierre de la ronda.",
+    "b": "Una de tus tres fichas está depositada en otro lote y sigue abierto. El depósito del lote de ensayo cuesta dos. Decide qué hacer primero y cuántas fichas quedan libres después de constituir el depósito y apartar la reserva.",
+    "fields": [
+      [
+        "Primera operación",
+        [
+          "Cerrar la ronda",
+          "Retirar la ficha del otro lote",
+          "Depositar dos fichas"
+        ]
+      ],
+      [
+        "Saldo libre al terminar",
+        [
+          "0",
+          "1",
+          "2"
+        ]
+      ]
+    ],
+    "answer": [
+      "Retirar la ficha del otro lote",
+      "0"
+    ],
+    "hint": "Distingue las fichas libres, las depositadas y la ficha que exige la autenticación."
+  },
+  {
+    "title": "Enhebrar el botón de muestra",
+    "a": "En la cara interior del botón de práctica, los orificios están marcados A y B arriba, C y D abajo. La hebra clara parte de A y atraviesa la diagonal. La oscura parte de B y debe cruzar a la clara.",
+    "b": "El dibujo del aprendiz representa la cara exterior. La flecha superior queda arriba al volver el botón como la página de un libro: se intercambian izquierda y derecha. Anota en el dibujo exterior dónde sale primero la hebra clara y después la oscura.",
+    "fields": [
+      [
+        "Salida de la hebra clara",
+        [
+          "Superior izquierda",
+          "Superior derecha",
+          "Inferior izquierda",
+          "Inferior derecha"
+        ]
+      ],
+      [
+        "Salida de la hebra oscura",
+        [
+          "Superior izquierda",
+          "Superior derecha",
+          "Inferior izquierda",
+          "Inferior derecha"
+        ]
+      ]
+    ],
+    "answer": [
+      "Inferior izquierda",
+      "Inferior derecha"
+    ],
+    "hint": "Traza ambas diagonales en la cara interior y refleja sus extremos de izquierda a derecha."
+  }
+];
+function islandDesk(index, role, handoff, desks=islandDesks) {
+  const {title,a,b,fields} = desks[index];
   const reporter = index % 2 ? 'B' : 'A';
   return {title, fields, north: role !== 'B' || (handoff && reporter==='A') ? a : null, south: role !== 'A' || (handoff && reporter==='B') ? b : null};
 }
@@ -192,10 +328,11 @@ export function readHour(story,record,role=null) {
     };
   }
   const journal = stages.slice(0,count).map((value,index) => ({index,...reading(value,role),success:value.success}));
-  if(stage && [4,5].includes(story.id) && record?.radioHandoff?.step===current+1)stage.radioHandoff=record.radioHandoff;
+  if(stage && [4,5,6].includes(story.id) && record?.radioHandoff?.step===current+1)stage.radioHandoff=record.radioHandoff;
+  if(stage && story.id===6)stage.auctionDesk=islandDesk(current,role,stage.radioHandoff,auctionDesks);
   if(stage && story.id===5)stage.islandDesk=islandDesk(current,role,stage.radioHandoff);
   if(stage && story.id===3)stage.trainOpened=record?.trainMechanism===current+1;
-  return {...([4,5].includes(story.id)?{radioStep:record?.radioHandoff?.step||0}:{}),...(story.id===3?{trainMechanism:record?.trainMechanism||0}:{}),stages:stages.map(outline),current,stage,journal,inventory:inspectInventory(story,record,role),...(hotel ? {hotel} : {})};
+  return {...([4,5,6].includes(story.id)?{radioStep:record?.radioHandoff?.step||0}:{}),...(story.id===3?{trainMechanism:record?.trainMechanism||0}:{}),stages:stages.map(outline),current,stage,journal,inventory:inspectInventory(story,record,role),...(hotel ? {hotel} : {})};
 }
 
 export function requireHourComplete(story,record) {
@@ -223,10 +360,11 @@ export function evaluateHourStage(story,record,input) {
       input={...input,sources:stage.corroboration?.answer};
     }
   }
-  if (story.id===5) {
-    const task=islandDesks[index];
-    const readings=Array.isArray(choice)?choice.filter(id=>typeof id==='string' && id.startsWith('isla/')):[];
-    if (index===count && (!task.answer.every((value,i)=>readings[i]==='isla/'+i+'/'+value) || readings.length!==task.answer.length)) return {advanced:false, correct:false, feedback:readings.length?task.hint:'Completa el instrumento de la isla. Si no aparece, actualiza la página.'};
+  if ([5,6].includes(story.id)) {
+    const task=(story.id===6?auctionDesks:islandDesks)[index];
+    const prefix=story.id===6?'subasta/':'isla/';
+    const readings=Array.isArray(choice)?choice.filter(id=>typeof id==='string' && id.startsWith(prefix)):[];
+    if (index===count && (!task.answer.every((value,i)=>readings[i]===prefix+i+'/'+value) || readings.length!==task.answer.length)) return {advanced:false, correct:false, feedback:readings.length?task.hint:'Completa la prueba de la mesa. Si no aparece, actualiza la página.'};
     choice=choice.filter(id=>!readings.includes(id));
   }
   const allowed = new Set(stage.options.map(option => option.id));
