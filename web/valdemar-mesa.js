@@ -96,7 +96,8 @@
     if (!sample || !selection || selection.index!==index || Number(sample.id)!==Number(caseId)) return [];
     const result=[];
     for (const kind of selection.kinds) {
-      const item={id:'anexo-'+kind,role:'AB',kind};
+      const role = Number(caseId) === 7 ? (kind === 'audio' ? 'B' : 'A') : 'AB';
+      const item={id:'anexo-'+kind,role,kind};
       if (kind==='audio' && sample.sound?.length && sample.transcript) {
         Object.assign(item,{label:sample.soundTitle,body:sample.transcript,clip:recording(sample.sound)});
       } else if (kind==='visual' && sample.panels?.length) {
