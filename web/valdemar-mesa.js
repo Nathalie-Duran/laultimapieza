@@ -88,7 +88,8 @@
     5: { index: 2, kinds: ['audio', 'visual'] },
     6: { index: 0, kinds: ['audio', 'visual', 'web'] },
     7: { index: 0, kinds: ['audio', 'visual', 'web'] },
-    8: { index: 0, kinds: ['audio', 'visual', 'web'] }
+    8: { index: 0, kinds: ['audio', 'visual', 'web'] },
+    10: { index: 0, kinds: ['audio', 'visual'] }
   };
 
   function materials(caseId,index,sample) {
@@ -96,7 +97,9 @@
     if (!sample || !selection || selection.index!==index || Number(sample.id)!==Number(caseId)) return [];
     const result=[];
     for (const kind of selection.kinds) {
-      const role = [7, 8].includes(Number(caseId)) ? (kind === 'audio' ? 'B' : 'A') : 'AB';
+      let role = 'AB';
+      if ([7,8].includes(Number(caseId))) role = kind === 'audio' ? 'B' : 'A';
+      if (Number(caseId) === 10) role = 'B';
       const item={id:'anexo-'+kind,role,kind};
       if (kind==='audio' && sample.sound?.length && sample.transcript) {
         Object.assign(item,{label:sample.soundTitle,body:sample.transcript,clip:recording(sample.sound)});
