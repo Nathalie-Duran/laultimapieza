@@ -146,6 +146,14 @@
       original.append(node('summary','','Consultar la fuente íntegra'),...contents);
       card.append(reader,original);
     }
+    if(Number(caseId)===3){
+      for(const card of shelf.querySelectorAll('.vhour-material')){
+        const photo=card.querySelector(':scope > .tr-object-photo');
+        const reader=card.querySelector(':scope > .trf-instrument,:scope > .tr-inspector');
+        if(!photo||!reader)continue;
+        const spread=node('div','rail-evidence-spread');photo.before(spread);spread.append(photo,reader);
+      }
+    }
   }
   window.CompletarFuentesDeCaso ||= {};
   for(const id of [3,4])window.CompletarFuentesDeCaso[id]=addSources;
