@@ -30,11 +30,11 @@
   }
   function budget(box){const a=el('input');a.type='range';a.min=0;a.max=60;a.step=1;a.value=30;const result=out();function update(){result.textContent='Bruma · '+a.value+' créditos   /   Junco · '+(60-Number(a.value))+' créditos';}box.append(el('p','Ensaya un reparto de los sesenta créditos. Contrasta tu borrador con los costes, las mareas y los turnos del expediente.'),label('Créditos asignados a Bruma',a),result);a.oninput=update;update();}
   function comparison(box,stage,index){const docs=(stage.materials||[]).filter(m=>typeof m.body==='string');const wrap=el('div',null,'isla-compare');for(let i=0;i<Math.min(2,docs.length);i++){const s=select(docs.map((m,j)=>[j,m.label]));s.selectedIndex=i;const quote=el('blockquote');function show(){quote.textContent=docs[s.selectedIndex].body;}show();const side=el('section');side.append(label(index===2?(i?'Fuente de contraste':'Primera fuente'):(i?'Prueba de apoyo':'Documento para el acta'),s),quote);s.onchange=show;wrap.append(side);}box.append(wrap);}
-  function relay(box,field,submit,stage,index,controller){const role=controller.role;if(!['A','B'].includes(role))return;const writes=role===(index%2?'B':'A');const panel=el('section',null,'isla-relay');box.append(panel);const close=!!stage.radioHandoff&&!writes;field.hidden=submit.hidden=!close;
-    function received(note){panel.replaceChildren(el('h5','Anotación para el consejo · '+note.title),el('blockquote',note.line),el('p',writes?'Tu pareja contrasta esta fuente y firma el acta.':'Contrasta esta fuente con tu carpeta antes de firmar.'));}
-    if(stage.radioHandoff){received(stage.radioHandoff);return;}if(!writes){panel.append(el('p','Examina tu carpeta. La otra guardia te enviará un fragmento para que cierres la etapa.'));return;}
+  function relay(box,field,submit,stage,index,controller,auction=false){const role=controller.role;if(!['A','B'].includes(role))return;const writes=role===(index%2?'B':'A');const panel=el('section',null,'isla-relay');box.append(panel);const close=!!stage.radioHandoff&&!writes;field.hidden=submit.hidden=!close;
+    function received(note){panel.replaceChildren(el('h5',(auction?'Resguardo de subasta · ':'Anotación para el consejo · ')+note.title),el('blockquote',note.line),el('p',writes?'Tu pareja contrasta esta fuente con su carpeta.':'Contrasta esta fuente antes de entregar la respuesta.'));}
+    if(stage.radioHandoff){received(stage.radioHandoff);return;}if(!writes){panel.append(el('p','Examina tu carpeta. Tu pareja te enviará un fragmento para que cierres la etapa.'));return;}
     const options=[],pick=el('select');for(const m of stage.materials||[]){if(typeof m.body!=='string')continue;const group=el('optgroup');group.label=m.label;for(const part of m.body.split(/\r?\n|(?<=[.!?])\s+/)){const text=part.trim().slice(0,500);if(text.length<2)continue;const o=el('option',text);o.value=options.length;options.push([m.id,text]);group.append(o);}if(group.children.length)pick.append(group);}
-    const b=el('button','Entregar al consejo'),status=out();b.type='button';b.disabled=!options.length;b.onclick=async()=>{b.disabled=true;try{const [id,line]=options[Number(pick.value)];const res=await controller.shareRadio(index,id,line);received(res.handoff);}catch(e){status.textContent=e.message;b.disabled=false;}};panel.append(label('Fragmento para la otra guardia',pick),b,status);
+    const b=el('button',auction?'Entregar el resguardo':'Entregar al consejo'),status=out();b.type='button';b.disabled=!options.length;b.onclick=async()=>{b.disabled=true;try{const [id,line]=options[Number(pick.value)];const res=await controller.shareRadio(index,id,line);received(res.handoff);}catch(e){status.textContent=e.message;b.disabled=false;}};panel.append(label('Fragmento para tu pareja',pick),b,status);
   }
   function workbench(box,desk){
     const panel=el('section',null,'isla-ensayo');
@@ -54,4 +54,42 @@
   function montar({form,field,stage,index,controller,submit}){const box=el('section',null,'isla-bench');const head=el('header');head.style.setProperty('--isla-photo',"url('"+escena(index)+"')");head.append(el('h4',acciones[index]));box.append(head);const tools=el('div',null,'isla-tools');box.append(tools);form.insertBefore(box,field);if(index===0)clock(tools);else if(index===1)chart(tools);else if(index===3)budget(tools);else comparison(tools,stage,index);const readings=stage.islandDesk?workbench(tools,stage.islandDesk):()=>[];relay(box,field,submit,stage,index,controller);return readings;}
   window.ConsejoIsla={acciones,escena,objeto,montar};
   window.ArchivosDeCaso ||= {};window.ArchivosDeCaso[5]=({shelf,stage})=>{for(const c of shelf.querySelectorAll('.vhour-material')){const m=stage.materials.find(v=>String(v.id)===c.dataset.material),thumb=c.querySelector('.vhour-format-photo');if(m&&thumb){thumb.style.backgroundImage="url('"+material(m.id,m.label)+"')";thumb.classList.add('isla-thumb');}}};
+
+  const auctionPhotos=['valdemar-art-06.webp','inventario-ada-lentea.webp','c87-magnetofono.webp','c87-fichero.webp','mansion-pista-cuaderno.webp'];
+  const auctionScene=i=>'/'+auctionPhotos[i];
+  function auctionArt(id,label=''){
+    const text=id+' '+label;
+    if(/audio|tasadora|cerradura|canción|mensaje/i.test(text))return '/c87-magnetofono.webp';
+    if(/foto|lámina|marca|negativo/i.test(text))return '/hotel-medianoche-negativo.webp';
+    if(/reloj/i.test(text))return '/mansion-instrument-reloj.webp';
+    if(/depósito|historial|archivo|ficha|registro/i.test(text))return '/c87-fichero.webp';
+    if(/embal|envolt|talón/i.test(text))return '/mansion-cuaderno-carta.webp';
+    return '/mansion-pista-cuaderno.webp';
+  }
+  function paintObject(index,value){
+    const prop=el('span',null,'subasta-prop');prop.setAttribute('aria-hidden','true');
+    if(index===0){for(const step of value.slice(3).trim().split(/\s+/)){const tooth=el('i');tooth.style.height=(Number(step)*5+4)+'px';prop.append(tooth);}}
+    else if(index===1){const gauge=el('i');gauge.style.width=(parseInt(value)*3+10)+'px';prop.append(gauge);}
+    else if(index===2){prop.textContent=({Abrir:'━',Reservar:'◯',Retirar:'×'})[value];}
+    else if(index===3){prop.textContent=/^\d$/.test(value)?('●'.repeat(Number(value))||'∅'):'▰';}
+    else{for(const pos of ['Superior izquierda','Superior derecha','Inferior izquierda','Inferior derecha']){const hole=el('i');if(value===pos)hole.className='active';prop.append(hole);}}
+    return prop;
+  }
+  function auctionBench({form,field,stage,index,controller,submit}){
+    const desk=stage.auctionDesk;if(!desk)return ()=>[];
+    const box=el('section',null,'subasta-bench');box.dataset.step=index;
+    const head=el('header');head.append(el('h4',desk.title));box.append(head);
+    const papers=el('div',null,'subasta-papers');
+    for(const [title,note] of [['Mesa de examen',desk.north],['Mesa de consignación',desk.south]])if(note){const card=el('section');card.append(el('h5',title),el('p',note));papers.append(card);}box.append(papers);
+    const picked=desk.fields.map(()=>''),writes=controller.role===(index%2?'B':'A');
+    if(!writes){for(const [j,[name,options]] of desk.fields.entries()){
+      const group=el('fieldset',null,'subasta-pick');group.append(el('legend',name));
+      for(const option of options){const item=el('label'),input=el('input');input.type='radio';input.name='subasta-'+index+'-'+j;input.onchange=()=>{picked[j]=option;};item.append(input,paintObject(index,option),el('span',option));group.append(item);}box.append(group);
+    }}
+    form.insertBefore(box,field);relay(box,field,submit,stage,index,controller,true);
+    return ()=>picked.map((v,j)=>'subasta/'+j+'/'+v);
+  }
+  window.Subasta={montar:auctionBench,escena:auctionScene,acciones:['Reconstruir el talón','Ajustar la galga','Ensayar las señales','Preparar la caución','Enhebrar el botón'],objeto:(kind,id,i)=>kind==='inspect'?auctionScene(i):kind==='decision'?'/'+['mansion-cuaderno-carta.webp','inventario-ada-lentea.webp','c87-magnetofono.webp','c87-fichero.webp','valdemar-art-06.webp'][i]:auctionArt(id),art:auctionArt};
+  window.EscenasDeCaso ||= {};window.EscenasDeCaso[6]=auctionScene;
+  window.ArchivosDeCaso[6]=({shelf,stage})=>{for(const card of shelf.querySelectorAll('.vhour-material')){const m=stage.materials.find(item=>String(item.id)===card.dataset.material);const thumb=card.querySelector('.vhour-format-photo');if(m&&thumb)thumb.style.backgroundImage="url('"+auctionArt(m.id,m.label)+"')";}};
 })();
