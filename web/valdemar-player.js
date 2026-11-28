@@ -528,6 +528,7 @@
         }
         if(c.id>=4){
           doc.classList.add('case-file-card');
+          if(c.id===5){const art={'Diario del puente':'mansion-pista-cuaderno','Carta de navegación':'atlas-puerto','Entrega de material':'instrumento-luz','Propuesta de obras':'c87-registro'};if(art[m.title])doc.style.setProperty('--file-art',"url('/"+art[m.title]+".webp')");}
           if(c.id===4){const art={'Registro del carillón':'mansion-instrument-reloj','Cuaderno de cabina':'c87-registro','Anuncio de transporte':'hotel-medianoche-recorte','Escaleta recuperada':'c87-acetato'};if(art[m.title])doc.style.setProperty('--file-art',"url('/"+art[m.title]+".webp')");}
         }
         doc.append(element('summary',m.title),element('p',m.body));file.append(doc);
