@@ -60,8 +60,9 @@ export function readHour(story,record,role=null) {
     };
   }
   const journal = stages.slice(0,count).map((value,index) => ({index,...reading(value,role),success:value.success}));
+  if(stage && story.id===4 && record.radioHandoff?.step===current+1)stage.radioHandoff=record.radioHandoff;
   if(stage && story.id===3)stage.trainOpened=record.trainMechanism===current+1;
-  return {...(story.id===3?{trainMechanism:record.trainMechanism||0}:{}),stages:stages.map(outline),current,stage,journal,inventory:inspectInventory(story,record,role),...(hotel ? {hotel} : {})};
+  return {...(story.id===4?{radioStep:record.radioHandoff?.step||0}:{}),...(story.id===3?{trainMechanism:record.trainMechanism||0}:{}),stages:stages.map(outline),current,stage,journal,inventory:inspectInventory(story,record,role),...(hotel ? {hotel} : {})};
 }
 
 export function requireHourComplete(story,record) {
