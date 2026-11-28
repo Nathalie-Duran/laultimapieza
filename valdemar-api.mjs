@@ -1,3 +1,4 @@
+import {herenciasStages} from './herencias-etapas.mjs';
 import {jardinStages} from './jardin-etapas.mjs';
 import {fotoclubStages} from './fotoclub-etapas.mjs';
 import {secretArchive} from './secret-archive.mjs';
@@ -146,20 +147,19 @@ function releasedStory(release,id) {
     const revisedStages = id === 8 ? jardinStages(stages) : id === 7 ? fotoclubStages(stages) : stages;
     return {...story,hour:{...story.hour,stages:revisedStages}};
   }
-  if (id!==9 || !story?.hour?.stages[2]?.task?.includes('Pruebas compartidas')) return story;
-  const sample = release.samples?.find(item => item.id === id);
-  if (!sample?.transcript || !sample.panels?.length) return story;
-  const stages = story.hour.stages.slice();
-  const stage = stages[2];
-  // Keep saved step numbers, source IDs and validation. Each investigator receives
-  // the original observation for their own instrument through the normal dossier.
-  const materials = stage.materials.map(item => {
-    if (item.id==='impulsos') return {...item,body:item.body+'\nEnsayo registrado · '+sample.transcript};
-    if (item.id==='caja') return {...item,body:[item.body,...sample.panels.map(view=>view.label+' · '+view.detail)].join('\n')};
-    return item;
-  });
-  stages[2] = {...stage,materials,task:'Escucha el ensayo en «Cuaderno de continuidad» y gira el pulsador en «Placa de los bornes». Compara la cadencia y el grabado. ¿A qué borne corresponde ese ramal?'};
-  return {...story,hour:{...story.hour,stages}};
+  if (id!==9 || !story?.hour?.stages) return story;
+  const stages=story.hour.stages.slice();
+  const stage=stages[2];
+  const sample=release.samples?.find(item=>item.id===id);
+  if (stage?.task?.includes('Pruebas compartidas') && sample?.transcript && sample.panels?.length) {
+    const materials=stage.materials.map(item=>{
+      if (item.id==='impulsos') return {...item,body:item.body+'\nEnsayo registrado · '+sample.transcript};
+      if (item.id==='caja') return {...item,body:[item.body,...sample.panels.map(view=>view.label+' · '+view.detail)].join('\n')};
+      return item;
+    });
+    stages[2]={...stage,materials};
+  }
+  return {...story,hour:{...story.hour,stages:herenciasStages(stages)}};
 }
 
 function mansionRules(story){
