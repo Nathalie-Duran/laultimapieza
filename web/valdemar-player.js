@@ -517,9 +517,10 @@
     const papers=element('details',null,hotel?'hotel-registro':'case-registro');
     papers.append(element('summary',hotel?'Registro inicial y declaraciones de los huéspedes':'Documentos del caso'));
     const file=element('div',null,'vd-papers');papers.append(file);c.desk.append(papers);
-    function baseFiles(role){
+    function baseFiles(role,step=c.data.hour?.current||0){
       file.replaceChildren();
       for(const m of story.evidenceCards||[]){
+        if(c.id===6 && ({'Fotografía de la solapa':1,'Inventario del aprendiz':4}[m.title]||0)>step)continue;
         if(role&&m.role&&m.role!=='AB'&&m.role!==role&&Number(m.role)!==(role==='A'?1:2))continue;
         const doc=element('details',null,'vd-document');
         if(c.id===3){
@@ -528,6 +529,7 @@
         }
         if(c.id>=4){
           doc.classList.add('case-file-card');
+          if(c.id===6)doc.style.setProperty('--file-art',"url('"+window.Subasta.art('',m.title)+"')");
           if(c.id===5){const art={'Diario del puente':'mansion-pista-cuaderno','Carta de navegación':'atlas-puerto','Entrega de material':'instrumento-luz','Propuesta de obras':'c87-registro'};if(art[m.title])doc.style.setProperty('--file-art',"url('/"+art[m.title]+".webp')");}
           if(c.id===4){const art={'Registro del carillón':'mansion-instrument-reloj','Cuaderno de cabina':'c87-registro','Anuncio de transporte':'hotel-medianoche-recorte','Escaleta recuperada':'c87-acetato'};if(art[m.title])doc.style.setProperty('--file-art',"url('/"+art[m.title]+".webp')");}
         }
@@ -567,6 +569,7 @@
       reload:async()=>{const latest=await request(c);c.data.progress=latest.progress;c.data.hour=latest.hour;return latest.hour;},
       change:hour=>{c.data.hour=hour;renderEnding(c);},
       onScene:hour=>{
+        if(c.id===6 && hour.current!==lastIndex)baseFiles(role,hour.current);
         navigation.progress(hour);
         if(hour.current!==lastIndex){
           const wasInvestigating=['resolver','evidencias'].includes(navigation.active);
