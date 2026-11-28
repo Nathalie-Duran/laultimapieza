@@ -217,6 +217,32 @@
     function show(){total.textContent='Suma de las cantidades marcadas · '+[...sums.values()].reduce((a,b)=>a+b,0)+(caseId===5?' créditos':' fichas antes de devoluciones');}
     if(tray.childElementCount){budget.append(summary,tray,total);parent.append(budget);show();}
   }
+  const auctionArchive = {
+  "cajas": [
+    "muestrario",
+    "Comparar tapa y cierre"
+  ],
+  "pases": [
+    "depositos",
+    "Seguir los recibos de consigna"
+  ],
+  "pedido": [
+    "tasadora",
+    "Mensaje de la tasadora"
+  ],
+  "anexo-audio": [
+    "cerradura",
+    "Prueba de la cerradura"
+  ],
+  "anexo-visual": [
+    "marcas",
+    "Marcas de embalaje"
+  ],
+  "anexo-web": [
+    "recibos",
+    "Recibos del taller"
+  ]
+};
   function render({stage,index,caseId,shelf}){
     if(!stages[caseId]?.[index]||shelf.dataset.veExamined)return;
     shelf.dataset.veExamined='true';
@@ -224,11 +250,13 @@
     for(const card of shelf.querySelectorAll('.vhour-material')){
       const item=projected.get(card.dataset.material),summary=card.querySelector(':scope > summary');
       if(!item || !summary || !item.body?.trim())continue;
-      const thumb=summary.querySelector('.vhour-format-photo'),scene='/valdemar-lector-'+caseId+'-'+(index+1)+'.webp';
+      const thumb=summary.querySelector('.vhour-format-photo');
+      const lot = Number(caseId) === 6 && index === 0 && auctionArchive[item.id];
+      const scene = lot ? '/subasta-' + lot[0] + '.webp' : '/valdemar-lector-'+caseId+'-'+(index+1)+'.webp';
       if(thumb){thumb.classList.add('ve-thumb');thumb.style.backgroundImage='url("'+scene+'")';}
       const box=el('section','ve-desk'),header=el('header','ve-cover'),photo=el('img');
       box.dataset.case=String(caseId);box.dataset.form=item.kind;
-      photo.alt='';photo.src=scene;photo.loading='lazy';header.append(photo,el('h5','',sourceNames[caseId][item.id]||stages[caseId][index]));box.append(header);
+      photo.alt='';photo.src=scene;photo.loading='lazy';header.append(photo,el('h5','',lot ? lot[1] : sourceNames[caseId][item.id]||stages[caseId][index]));box.append(header);
       const body=el('div','ve-content'),original=[...card.children].filter(n=>n!==summary),lines=lineArray(item.body);
       if(item.kind==='audio'||item.kind==='testimony'||item.clip){body.append(...original);annotateRecording(body);}
       else {
