@@ -586,6 +586,7 @@
       form.append(sourceField);
     }
     form.append(submit,status);
+    if(controller.caseId===5)window.ConsejoIsla.montar({form,field,stage,index,controller,submit});
     form.addEventListener('submit',async event=>{
       event.preventDefault();if(sending||!ready())return;
       sending=true;submit.disabled=true;field.disabled=true;
