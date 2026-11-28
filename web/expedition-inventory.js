@@ -85,7 +85,7 @@
         summary.replaceChildren(element('strong','Maletín de viaje'),element('span',count+(count===1?' objeto guardado':' objetos guardados')));
         const desk=element('div','');desk.className='rail-bag-desk';
         const site=element('section','');site.className='rail-bag-stop';
-        const placePhoto=element('img','');placePhoto.alt='';placePhoto.src=room.index===0?'/billetes-valdemar.jpg':'/investigacion-tren-'+(room.index+1)+'.webp';
+        const placePhoto=element('img','');placePhoto.alt='';placePhoto.src=room.index===0?'/billetes-del-recetario.svg':'/investigacion-tren-'+(room.index+1)+'.webp';
         controls=element('div','');controls.className='rail-bag-controls';controls.append(element('h3',room.place));site.append(placePhoto,controls);
         const tray=element('section','');tray.className='rail-bag-tray';tray.append(element('h3','Objetos guardados'));
         const gathered=model.rooms.flatMap(r=>r.items.filter(i=>i.held && (!i.role||i.role==='AB'||!['A','B'].includes(model.role)||i.role===model.role)));
