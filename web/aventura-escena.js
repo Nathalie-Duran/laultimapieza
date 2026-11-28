@@ -375,6 +375,12 @@
       const opening=el('details','ae-instructions');
       opening.append(el('summary',null,'Leer la apertura del caso'));
       for(const text of [story.question,story.intro])if(text)opening.append(el('p',null,text));
+      if(options.id===3){
+        const spread=el('div','train-prologue');
+        const leads=[['22:10','La cita bajo el reloj','mansion-instrument-reloj.webp'],['El recetario','Un viajero trae la carta de su madre.','mansion-cuaderno-libro.webp'],['La invitación de 2001','El otro reconoce la letra de su padre.','mansion-pista-carta.webp']];
+        for(const [title,detail,file] of leads){const clue=el('figure'),pic=el('img'),caption=el('figcaption');pic.src='/'+file;pic.alt='';pic.loading='lazy';caption.append(el('strong',null,title),el('span',null,detail));clue.append(pic,caption);spread.append(clue);}
+        opening.append(spread);
+      }
       host.append(opening);
     }
     const explorer=mountExplorer(host,frame,options.id);
