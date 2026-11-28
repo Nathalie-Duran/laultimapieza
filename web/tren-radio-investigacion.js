@@ -19,7 +19,7 @@
     ]
   };
   const prefix = id => Number(id) === 3 ? 'tren' : 'radio';
-  const foto = (id, index) => Number.isInteger(index) && mesas[id]?.[index] ? (Number(id)===3 && index===0 ? '/billetes-valdemar.jpg' : '/investigacion-' + prefix(id) + '-' + (index + 1) + '.webp') : null;
+  const foto = (id, index) => Number.isInteger(index) && mesas[id]?.[index] ? (Number(id)===3 && index===0 ? '/billetes-del-recetario.svg' : '/investigacion-' + prefix(id) + '-' + (index + 1) + '.webp') : null;
 
   function el(tag, className, text) {
     const n = document.createElement(tag);
@@ -350,6 +350,9 @@
       if(pair&&paper!==assigned)continue;
       const file=el('details','rail-paper');file.append(el('summary','','Papel '+(paper==='A'?'1':'2')+' · '+name),el('p','',clue));folders.append(file);
     }
+    if(index===3 && stage.materials?.some(m=>m.id==='marcas')){
+      const strip=el('details','rail-paper');strip.append(el('summary','','Consultar los sellos originales'),el('p','',stage.materials.find(m=>m.id==='marcas').body));folders.append(strip);
+    }
     const invitation=el('p','rail-brief',pair?'Abre tu carpeta y describe sus marcas a tu pareja. Necesitáis los dos documentos para accionar el mecanismo.':'Llevas las dos carpetas. Abre cada una y cruza sus indicios en el mecanismo.');
     const board=el('div','rail-board');const progress=live('rail-feedback');
     const help=el('details','rail-hint');help.append(el('summary','','Una pista de observación'),el('p','',spec.hint));
@@ -386,8 +389,10 @@
         for(const [name,x,y] of stations){const key=action(name,()=>{const last=state.sequence.at(-1);const i=stations.findIndex(s=>s[0]===last),j=stations.findIndex(s=>s[0]===name);if(last&&!links.some(([a,b])=>(a===i&&b===j)||(a===j&&b===i))){progress.textContent='No hay vía directa entre esas dos estaciones.';return;}add(name);});key.style.left=x+'%';key.style.top=y+'%';key.setAttribute('aria-pressed',String(state.sequence.includes(name)));map.append(key);}board.append(map);
       }else if(index===2){
         const slide=el('div','rail-glass');slide.dataset.filter=String(state.dials[2]);
-        const print=el('img');print.src=foto(3,2);print.alt='Placa del archivo fotográfico';print.style.transform=state.dials[0]===1?'scaleX(-1)':'none';
-        const edge=el('span','rail-notch','▲');edge.style.transform='rotate('+state.dials[1]*90+'deg)';slide.append(print,edge,el('b','','N.º 08 · REGISTRO'));board.append(slide);
+        const border=el('span','rail-border-print','08 · SOL');
+        const reflection=el('div','rail-reflected-sign');reflection.style.transform=state.dials[0]===0?'scaleX(-1)':'none';reflection.append(el('b','','CENTRAL'));
+        const face=el('span','rail-clockface');face.setAttribute('aria-hidden','true');face.style.setProperty('--hour','305deg');face.style.setProperty('--minute','60deg');face.append(el('i','rail-hourhand'),el('i','rail-minutehand'));reflection.append(face);
+        const edge=el('span','rail-notch','▲');edge.style.transform='rotate('+state.dials[1]*90+'deg)';slide.append(border,reflection,edge);slide.setAttribute('aria-label',state.dials[0]===0?'Borde 08 y SOL legibles. Rótulo reflejado. La esfera parece marcar la 1:50.':'Borde 08 y SOL legibles. Rótulo CENTRAL. La esfera marca las 10:10.');board.append(slide);
         const choices=[['Cristal directo','Cristal invertido'],['Muesca norte','Muesca este','Muesca sur','Muesca oeste'],['Filtro azul','Filtro ámbar','Filtro rojo']];
         choices.forEach((opts,k)=>picks.append(action(opts[state.dials[k]],()=>{state.dials[k]=(state.dials[k]+1)%opts.length;paint();})));
       }else if(index===3){
