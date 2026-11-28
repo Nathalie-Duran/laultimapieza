@@ -248,6 +248,53 @@
   }
   window.TrenArte={objeto:trainObject};
 
+  const radioMaterials={
+  "tomas": "c87-magnetofono",
+  "manual": "instrumento-panel",
+  "ensayos": "c87-fichero",
+  "vivas": "mansion-cuaderno-radio-laton",
+  "partes": "c87-registro",
+  "boletin": "hotel-medianoche-recorte",
+  "guion": "mansion-pista-cuaderno",
+  "inventario": "c87-caja-bobina",
+  "capas": "c87-acetato",
+  "escaleta": "c87-registro",
+  "cortes": "inventario-ada-bobinaa",
+  "jefa": "mansion-cuaderno-libro",
+  "matriz": "instrumento-panel",
+  "final-a": "inventario-ada-bobinab",
+  "final-b": "mansion-cuaderno-tarjeta"
+};
+  function radioArt(action,id,index){
+    if(action==='material' && radioMaterials[id])return '/'+radioMaterials[id]+'.webp';
+    if(action==='inspect')return '/cinta87-mesa.webp';
+    if(action==='decision')return '/'+['mansion-instrument-radio','c87-acetato','inventario-ada-bobinab','c87-caja-bobina','investigacion-radio-5'][index]+'.webp';
+    return foto(4,index);
+  }
+  window.RadioArte={objeto:radioArt};
+  function airReport(panel,choices,draft,stage,index,role,controller){
+    if(!['A','B'].includes(role))return;
+    const reporter=index%2===0?'A':'B';
+    const report=el('section','air-log');report.append(el('h5','','Parte de cabina'));
+    panel.insertBefore(report,choices);
+    const closing=role!==reporter;
+    choices.hidden=draft.hidden=!closing || !stage.radioHandoff;
+    function receipt(note){report.replaceChildren(el('h5','','Parte de cabina · '+note.title),el('blockquote','',note.line),el('p','',closing?'Contrasta este fragmento con tus fuentes y cierra el parte.':'Tu pareja ha recibido el fragmento y puede cerrar el parte.'));}
+    if(stage.radioHandoff){receipt(stage.radioHandoff);return;}
+    if(closing){report.append(el('p','','Examina tu carpeta. Cuando tu pareja envíe su observación aparecerá aquí para que cierres el parte.'));return;}
+    report.append(el('p','','Escoge el fragmento que ayudará a tu pareja a resolver esta etapa. Explica qué has reconocido.'));
+    const select=el('select');select.setAttribute('aria-label','Fuente y fragmento para tu pareja');
+    const excerpts=[];
+    for(const source of stage.materials||[]){
+      if(typeof source.body!=='string')continue;
+      const group=el('optgroup');group.label=source.label;
+      for(const line of source.body.split(/\r?\n|(?<=[.!?])\s+/).map(s=>s.trim()).filter(s=>s.length>1)){
+        const excerpt=line.slice(0,500);const option=el('option','',excerpt);option.value=String(excerpts.length);excerpts.push([source.id,excerpt]);group.append(option);
+      }
+      if(group.children.length)select.append(group);
+    }
+    const status=live('tr-reading');const send=button('Pasar el fragmento a mi pareja',async()=>{send.disabled=true;try{const [id,line]=excerpts[Number(select.value)];const result=await controller.shareRadio(index,id,line);receipt(result.handoff);}catch(error){status.textContent=error.message;send.disabled=false;}},'tr-action');send.disabled=!excerpts.length;report.append(select,send,status);
+  }
   function mountArchive({stage,index,caseId,shelf}) {
     const src = foto(caseId,index);
     if (!src || shelf.dataset.trMounted) return;
@@ -257,7 +304,7 @@
     for (const card of shelf.querySelectorAll('.vhour-material')) {
       const item = materials.get(card.dataset.material);
       if (!item) continue;
-      const artwork=Number(caseId)===3 ? trainObject('material',item.id,index) : src;
+      const artwork=Number(caseId)===3 ? trainObject('material',item.id,index) : Number(caseId)===4 ? radioArt('material',item.id,index) : src;
       const summary = card.querySelector('summary');
       const thumb = summary?.querySelector('.vhour-format-photo');
       if (thumb) { thumb.classList.add('tr-photo'); thumb.style.backgroundImage = 'url("' + artwork + '")'; }
@@ -443,7 +490,8 @@
       if (ordering && max) line+=' · '+count+' de '+max;
       if (isRadio && index===3) {
         const seconds=selected.reduce((sum,id)=>sum+Number(byId.get(id).label.match(/(\d+)\s*segundo/)?.[1]||0),0);
-        line+=' · '+seconds+' s de montaje';
+        line+=' · '+seconds+' / 20 s de montaje';
+        const meter=draft.querySelector('meter');if(meter){meter.value=Math.min(20,seconds);meter.textContent=seconds+' s';}
       }
       receipt.textContent=line;
       change();
@@ -520,7 +568,14 @@
       stamp.disabled=true;choices.classList.add('tr-datebox');choices.append(slips,stamp,note);
       return true;
     }
-    const machine=isRadio && ((index===4 && patchPanel()) || (index===1 && dateRegister()));
+    function channelDesk(){
+      const banks=new Map();
+      for(const id of ['A','B','C']){const bank=el('section','air-channel');bank.append(el('h6','','Entrada '+id));banks.set(id,bank);choices.append(bank);}
+      for(const option of options){const channel=option.label.match(/(?:^|\b(?:de|del canal|canal) )([ABC])\b/)?.[1];if(!banks.has(channel)){choices.replaceChildren();return false;}
+        const pick=button('',()=>toggle(option),'tr-piece'),mark=el('span','tr-mark','+');mark.setAttribute('aria-hidden','true');pick.append(mark,el('span','',option.label));banks.get(channel).append(pick);marks.set(option.id,pick);}
+      choices.classList.add('air-channels');return true;
+    }
+    const machine=isRadio && ((index===0 && channelDesk()) || (index===4 && patchPanel()) || (index===1 && dateRegister()));
     if(!machine) for(const option of options) {
       const pick=button('',()=>toggle(option),'tr-piece');
       const mark=el('span','tr-mark','+');mark.setAttribute('aria-hidden','true');
@@ -528,7 +583,9 @@
       pick.setAttribute('aria-label',meta[2]+'. '+option.label);
       pick.append(mark,el('span','',option.label)); choices.append(pick);marks.set(option.id,pick);
     }
+    if(isRadio && index===3){const meter=el('meter','air-duration');meter.min=0;meter.max=20;meter.value=0;meter.setAttribute('aria-label','Duración del montaje, objetivo veinte segundos');draft.append(meter);}
     draft.append(receipt,list);panel.append(cover,choices,draft);
+    if(isRadio)airReport(panel,choices,draft,stage,index,role,controller);
     if(Number(caseId)===3){
       panel.hidden=true;
       field.append(trainCompartment(index,role,controller,maySign=>{
