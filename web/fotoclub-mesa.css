@@ -1,0 +1,47 @@
+.ve-desk[data-case="7"] .fc-bench {
+  color: #f6ebd8;
+  background: #182d2d;
+  border: 1px solid #59736d;
+  border-radius: .55rem;
+  padding: clamp(.8rem, 2vw, 1.45rem);
+  display: grid;
+  gap: .95rem;
+  min-width: 0;
+}
+.ve-desk[data-case="7"] .fc-bench h6 {margin: 0; font: 600 clamp(1.35rem, 3vw, 1.8rem)/1.14 Georgia, serif; color: #fff1d4}
+.ve-desk[data-case="7"] .fc-bench p {font-size: 1rem; line-height: 1.45; margin: 0; color: inherit}
+.ve-desk[data-case="7"] .fc-bench :is(small,.fc-field>span) {font-size: .84rem; line-height: 1.3; font-weight: 650; letter-spacing: .02em}
+.fc-fields,.fc-loans,.fc-clocks,.fc-attributions {display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .65rem}
+.fc-field,.fc-index-card,.fc-clock,.fc-person,.fc-frame-data {display: grid; align-content: start; gap: .45rem; min-width: 0}
+.fc-field select, .ve-desk[data-case="7"] .fc-action {font: inherit; font-size: 1rem; min-height: 2.7rem; white-space: normal; line-height: 1.3; border: 1px solid #8eab9f; border-radius: .3rem; padding: .52rem .72rem; margin: 0}
+.fc-field select {width: 100%; background: #faf0dd; color: #222e29}
+.ve-desk[data-case="7"] .fc-action {background: #304440; color: #fff0db; cursor: pointer; text-align: start}
+.ve-desk[data-case="7"] .fc-action[aria-pressed="true"] {background: #f6d098; border-color: #ffdfb7; color: #282216; box-shadow: inset 0 -.16rem #956121}
+.ve-desk[data-case="7"] .fc-action:disabled {opacity: .58; cursor: default}
+.fc-bench :is(select,button,summary):focus-visible {outline: 3px solid #f6bb65; outline-offset: 2px}
+.fc-index-card,.fc-person,.fc-frame-data {border: 1px solid #baa98e; border-radius: .25rem; background: #f4e9cf; color: #342c21; padding: .8rem}
+.fc-index-card>strong,.fc-frame-data>strong,.fc-person>strong {font: 650 1.32rem/1.2 Georgia,serif}
+.fc-index-card>span {border-block: 1px solid #cbbda5; padding-block: .35rem}
+.fc-film-strip {display: flex; flex-wrap: wrap; gap: .4rem; padding: .7rem .45rem; background: repeating-linear-gradient(90deg,#c5ac86 0 .25rem,transparent .25rem .85rem) left top / 100% .18rem no-repeat,repeating-linear-gradient(90deg,#c5ac86 0 .25rem,transparent .25rem .85rem) left bottom / 100% .18rem no-repeat,#2c2523}
+.fc-lightbox {display: grid; padding: .72rem; border: .25rem solid #424946; border-radius: .35rem; gap: .55rem; background: #c6d4c0}
+.fc-lightbox>.fc-action {justify-self: start}
+.fc-frame-data {border: 0; border-left: .3rem solid #89613a}
+.fc-sequence,.fc-extracts {margin: 0; padding-inline-start: 1.6rem}
+.fc-sequence li {padding: .35rem 0; border-bottom: 1px solid #56716a}
+.fc-sequence li>strong {display: inline-block; margin-inline-end: .6rem}
+.fc-sequence .fc-action {margin: .1rem .2rem}
+.fc-clock {background: #121e20; border: 1px solid #73847b; border-radius: .25rem; padding: .8rem}
+.fc-clock>strong {font: 650 1.85rem/1.2 ui-monospace,monospace; color: #ffc383; font-variant-numeric: tabular-nums}
+.fc-margin {border: 1px solid #c9b690; border-radius: .25rem; padding: .8rem; background: #ede4cc; color: #352e25}
+.fc-scale {display: flex; justify-content: space-between; border-bottom: 2px solid #5e5345; padding-bottom: .25rem; font: .85rem/1.35 ui-monospace,monospace}
+.fc-strip-label {display: block; margin: .65rem 0 .15rem; font-size: .95rem}
+.fc-rule {position: relative; height: 1.05rem; background: repeating-linear-gradient(90deg,#b7aa90 0 1px,transparent 1px 8.3333%),#d7ccb3}
+.fc-exposure {position: absolute; inset-block: 0; background: #386869}
+.fc-rule::before,.fc-rule::after {position: absolute; z-index: 1; content: ""; inset-block: 0; background: repeating-linear-gradient(135deg,#312a24bd 0 2px,#c6b5a9a8 2px 5px)}
+.fc-rule::before {left: 0; width: var(--cut-left)}
+.fc-rule::after {right: 0; width: var(--cut-right)}
+.fc-extracts li {margin-block: .25rem}
+.ve-desk[data-case="7"] .fc-source {border: 0; border-top: 1px solid #698279; padding: .6rem 0 0; background: transparent; color: #f6ebd8}
+.ve-desk[data-case="7"] .fc-source>summary {cursor: pointer; font-size: .94rem; color: #ffdaa3}
+.ve-desk[data-case="7"] .fc-source p {margin-top: .5rem}
+.fc-bench :is(.fc-status,.fc-sequence,.fc-extracts):empty {display: none}

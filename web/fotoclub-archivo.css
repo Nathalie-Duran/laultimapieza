@@ -1,0 +1,56 @@
+/* Las fichas adoptan el formato de copias montadas en una mesa de luz. */
+#valdemar-player [data-vd-case="07"] #case-vista-evidencias {
+  --archivo-papel: #f3eddf;
+  --archivo-tinta: #222622;
+  --archivo-azul: #233b39;
+  container-type: inline-size;
+  background: #1c2726;
+  color: #f8edda;
+}
+#case-vista-evidencias:has(.ve-desk[data-case="7"]) {
+  & .vhour-material {
+    background: var(--archivo-papel);
+    color: var(--archivo-tinta);
+    border: 1px solid #978a71;
+    overflow: hidden;
+    border-radius: .45rem;
+    min-width: 0;
+  }
+  & .vhour-material > summary {
+    display: grid;
+    grid-template-columns: clamp(5.5rem, 25%, 10rem) minmax(0,1fr) 1rem;
+    align-items: center;
+    gap: .85rem;
+    min-height: 6rem;
+    padding: 0 .8rem 0 0;
+    background: var(--archivo-papel);
+    color: var(--archivo-tinta);
+  }
+  & .vhour-material[open] > summary {
+    grid-template-columns: 5.6rem minmax(0,1fr) 1rem;
+    min-height: 4.4rem;
+    background: #2d4140;
+    color: #fff3da;
+  }
+  & .ve-thumb { align-self: stretch; width: 100%; height:auto; min-height:inherit; }
+  & .vhour-material-name { display:grid; gap:.18rem; padding:.4rem 0; min-width:0; color:inherit; }
+  & .vhour-material-name small {font-size:.75rem;letter-spacing:.09em;color:inherit}
+  & .vhour-material-name strong {font-size:1.18rem;line-height:1.2;color:inherit}
+  & .vhour-role {font-size:.88rem;color:inherit}
+  & .ve-desk {display:grid;grid-template-columns:minmax(0,1fr);margin:0;background:#1c2524;color:#fff1db;border:0;border-radius:0}
+  & .ve-cover {margin:.8rem;min-height:10rem;border:.28rem solid #e6dfce;box-shadow:0 .2rem .6rem #0005}
+  & .ve-content {min-width:0;padding:.85rem 1rem 1rem}
+  & .ve-content p, & .vhour-fold p, & .case-file-card p {font-size:1rem;line-height:1.55;max-width:72ch}
+  & .vhour-fold > summary, & .case-registro > summary {font-size:1.07rem;line-height:1.45}
+  & .ve-control, & .vhour-listen {font-size:1rem;min-height:2.7rem}
+  & .ve-paper, & .ve-slip {background:var(--archivo-papel);color:var(--archivo-tinta);border-top:3px solid #b58e53}
+  & .ve-slip[data-pinned="true"] {background:#d9e7df;border-top-color:#48847a}
+  & .ve-slip dd {font-size:1rem}
+  & .ve-slip dt {font-size:.9rem}
+  & audio {max-width:100%}
+  & summary:focus-visible {outline:3px solid #cc914d;outline-offset:-3px}
+}
+@container (min-width: 44rem) {
+  #case-vista-evidencias .ve-desk[data-case="7"] {grid-template-columns:minmax(10rem,29%) minmax(0,1fr);align-items:start}
+  #case-vista-evidencias .ve-desk[data-case="7"] .ve-cover {aspect-ratio:4/5;min-height:0}
+}

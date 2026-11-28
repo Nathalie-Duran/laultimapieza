@@ -1,0 +1,136 @@
+/* El negativo número 13 — sala del fotoclub */
+#valdemar-player [data-vd-case="07"] {
+  --fc-night: #152a2b;
+  --fc-pine: #203e3d;
+  --fc-paper: #f5eedc;
+  --fc-ink: #1e302f;
+  --fc-sea: #b7dfcf;
+  --fc-line: #54716a;
+  --fc-amber: #f0cd8f;
+
+  & :is([data-case-pane="escenario"],[data-case-pane="inventario"],[data-case-pane="pistas"],[data-case-pane="resolver"],[data-case-pane="desenlace"]) {
+    color: var(--fc-paper);
+    border-color: var(--fc-line);
+    background: #172a2b;
+    min-width: 0;
+  }
+  & :is([data-case-pane="escenario"],[data-case-pane="inventario"],[data-case-pane="pistas"],[data-case-pane="resolver"],[data-case-pane="desenlace"]) :is(p,summary,legend,label,select,button) {
+    font-size: 1rem;
+    line-height: 1.45;
+    overflow-wrap: break-word;
+  }
+  & :is(.case-nav,.mansion-header,.mansion-worlds) {border-color:var(--fc-line)}
+  & :is(.case-nav,.mansion-worlds) button:is([aria-pressed="true"],[aria-selected="true"]) {
+    color:var(--fc-ink);background:var(--fc-sea);border-color:var(--fc-sea)
+  }
+  & :is(button,summary,a,input,select):focus-visible {outline:3px solid #f5b95d;outline-offset:3px}
+  & .ae-stage {
+    isolation:isolate;min-width:0;overflow:hidden;border:1px solid var(--fc-line);
+    border-radius:.42rem;background:#101819
+  }
+  & .ae-stage .ae-image {display:block;width:100%;height:100%;object-fit:cover;object-position:50% 53%}
+  & .ae-stage .ae-caption {background:linear-gradient(transparent,#0b1617eb);color:#fff5de;padding:1.65rem 1rem .9rem}
+  & .ae-stage .ae-place {margin:0;color:#fff5de;font-size:clamp(1.5rem,3.3vw,2.75rem);line-height:1.1;text-wrap:balance}
+  & .ae-markers .ae-marker {background:#102a28ef;border-color:#e5c992;color:#fff5de;line-height:1.22}
+  & .mansion-scene-tools {border-color:var(--fc-line);color:var(--fc-paper)}
+  & .mansion-tools-heading {color:var(--fc-paper)}
+  & .mansion-scene-tools .mansion-find {
+    display:flex;align-items:center;gap:.75rem;padding:.28rem .6rem .28rem .28rem;
+    width:100%;text-align:start;background:#243f3e;color:#fff5df;border:1px solid var(--fc-line);
+    border-radius:.32rem;line-height:1.3
+  }
+  & .mansion-scene-tools .mansion-find-photo {
+    width:3.75rem;height:3rem;object-fit:cover;flex:none;border-radius:.2rem
+  }
+  & .mansion-find:hover {background:#315150}
+  & .ae-instrument, & .ae-instructions {
+    padding:.8rem clamp(.8rem,2vw,1.5rem);margin:1rem 0;
+    border:1px solid var(--fc-line);border-radius:.45rem;background:var(--fc-night)
+  }
+  & .ae-instrument>summary, & .ae-instructions>summary {
+    font:700 1.18rem/1.4 Georgia,serif;color:var(--fc-paper);cursor:pointer
+  }
+  & .ae-route {
+    counter-reset:fc-step;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));
+    margin:.85rem 0 0;padding:0;list-style:none;gap:.55rem
+  }
+  & .ae-route li {counter-increment:fc-step;display:flex;align-items:stretch;margin:0;min-width:0}
+  & .ae-route li::before {content:none}
+  & .ae-route li:nth-child(1) {--fc-photo:url('/fotoclub-taquilla.webp')}
+  & .ae-route li:nth-child(2) {--fc-photo:url('/fotoclub-contactos.webp')}
+  & .ae-route li:nth-child(3) {--fc-photo:url('/fotoclub-caseta.webp')}
+  & .ae-route li:nth-child(4) {--fc-photo:url('/fotoclub-marginador.webp')}
+  & .ae-route li:nth-child(5) {--fc-photo:url('/fotoclub-edicion.webp')}
+  & .ae-route .ae-stop {
+    display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;
+    min-height:6rem;width:100%;margin:0;padding:.5rem .65rem;text-align:start;
+    font-size:.93rem;line-height:1.25;font-weight:650;color:#fff8e9;
+    background:linear-gradient(0deg,#0c1718 0%,#0c1718b5 48%,#0c171821 100%),var(--fc-photo) center/cover;
+    border:1px solid #6b7970;border-radius:.3rem;text-decoration:none;opacity:1
+  }
+  & .ae-route .ae-stop[aria-current="step"] {
+    background-color:#173f3b;box-shadow:inset 0 -.21rem var(--fc-amber);border-color:var(--fc-amber)
+  }
+  & .ae-route .ae-stop::before {content:counter(fc-step,decimal-leading-zero);color:#f6d99e;font:.74rem/1.5 ui-monospace,monospace}
+  & .ae-instructions {
+    border-color:#a5987f;border-inline-start:.3rem solid #cba064;
+    background:linear-gradient(90deg,#f3ead5,#fcf6e7);color:var(--fc-ink)
+  }
+  & .ae-instructions>summary {color:var(--fc-ink)}
+  & .ae-instructions>p {max-width:72ch;color:var(--fc-ink);line-height:1.6}
+  & .ae-instructions>p:first-of-type {font-family:Georgia,serif;font-size:1.18rem}
+  & #case-vista-inventario .expedition-inventory {overflow:hidden;padding:0;border:1px solid var(--fc-line);border-radius:.45rem;background:#213838}
+  & .expedition-inventory>summary {
+    display:list-item;padding:1.5rem 1.25rem;min-height:4.5rem;
+    font:700 clamp(1.4rem,3vw,2.3rem)/1.2 Georgia,serif;color:#fff4dc;
+    background:linear-gradient(90deg,#112421 2%,#122a27eb 38%,#122a277d 72%,#122a2730),
+      var(--fc-place,url('/fotoclub-taquilla.webp')) 50% 48%/cover
+  }
+  & .expedition-inventory>div {padding:1rem clamp(.75rem,2vw,1.35rem);min-width:0}
+  & .expedition-inventory>div>label:has(select) {display:inline-grid;max-width:100%;gap:.4rem;vertical-align:bottom;font-weight:650;color:var(--fc-paper)}
+  & .expedition-inventory select {min-width:0;max-width:100%;min-height:2.7rem;padding:.4rem .65rem;color:var(--fc-ink);background:#fff8e6}
+  & .expedition-inventory button[data-visit-room] {margin:.5rem 0 0 .5rem;background:var(--fc-amber);border:1px solid var(--fc-amber);color:#231b15;min-height:2.7rem;padding:.5rem .9rem;font-weight:700}
+  & .expedition-inventory .inventory-folders {display:flex;flex-wrap:wrap;gap:.45rem}
+  & .expedition-inventory button[aria-pressed="true"] {background:var(--fc-sea);color:var(--fc-ink)}
+  & .expedition-inventory .inventario-objetos {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.65rem;margin:.8rem 0}
+  & .inventario-objetos>button, & .inventario-ficha {
+    min-width:0;border:1px solid #b6aa8c;border-radius:.4rem;background:var(--fc-paper);
+    color:var(--fc-ink);text-align:start
+  }
+  & .inventario-objetos>button, & .inventario-ficha>label {display:flex;align-items:center;gap:.65rem;padding:.45rem .7rem .45rem .45rem;line-height:1.35}
+  & .inventario-ficha :is(label,summary,p) {color:var(--fc-ink)}
+  & .inventario-objetos .archivo-objeto {width:3.4rem;height:3.4rem;flex:none;border-radius:.25rem}
+  & .expedition-inventory .vd-taller {overflow:hidden;margin:1rem 0;border:1px solid #9d8a6a;border-radius:.4rem;background:#f7f0dc;color:var(--fc-ink);padding:1rem}
+  & .expedition-inventory .vd-taller :is(h4,p,legend,label) {color:var(--fc-ink)}
+  & .expedition-inventory .vd-taller p {font-size:1rem;line-height:1.55}
+  & .expedition-inventory>p[role=status]:not(:empty) {padding:.7rem 1rem;color:#fff9dd}
+  & :is(#case-vista-resolver,#case-vista-pistas,#case-vista-desenlace) {padding:clamp(.8rem,2.5vw,1.6rem)}
+  & :is(#case-vista-resolver,#case-vista-pistas,#case-vista-desenlace)>h2 {color:var(--fc-paper);font:700 clamp(1.55rem,3.2vw,2.7rem)/1.15 Georgia,serif}
+  & .vhour-task {padding:clamp(.75rem,2vw,1.35rem);border:1px solid #a09379;border-radius:.45rem;background:var(--fc-paper);color:var(--fc-ink)}
+  & .vhour-task :is(h4,h5,legend,label,.vhour-muted) {color:var(--fc-ink)}
+  & .vhour-task fieldset {min-width:0;border-color:#aba997}
+  & .vhour-task .vhour-option {display:flex;align-items:center;gap:.65rem;padding:.6rem .75rem;background:#fffaf0;color:var(--fc-ink);border:1px solid #aaa895;border-radius:.3rem}
+  & .vhour-task .vhour-option:has(input:checked) {border-color:#286258;background:#dce9da}
+  & .vhour-task :is(input[type=checkbox],input[type=radio]) {accent-color:#286258}
+  & .vhour-task p[role=status]:not(:empty) {color:var(--fc-ink);background:#f8e9c3;border-left:.2rem solid #947340;padding:.65rem}
+  & #case-vista-pistas :is(button,summary) {min-height:2.6rem}
+  & #case-vista-pistas .vd-letter {margin:0;max-width:none;padding:0;background:#203735;color:var(--fc-paper);border:1px solid var(--fc-line);border-radius:.45rem;overflow:hidden}
+  & #case-vista-pistas .vd-letter>h2,
+  & #case-vista-desenlace>h2 {
+    margin:0;padding:1.45rem 1.1rem;color:#fff5de;
+    background:linear-gradient(90deg,#152a2afa 5%,#152a2ace 51%,#152a2a55),url('/fotoclub-edicion.webp') center 50%/cover;
+    font:700 clamp(1.45rem,3.2vw,2.45rem)/1.15 Georgia,serif
+  }
+  & #case-vista-pistas .vd-letter-body {padding:1rem;color:var(--fc-paper);background:#203735}
+  & #case-vista-pistas .archivo-pistas {display:grid;gap:.65rem}
+  & #case-vista-pistas .archivo-pista {min-width:0;padding:.8rem;border:1px solid var(--fc-line);background:var(--fc-night);color:var(--fc-paper);border-radius:.3rem}
+  & #case-vista-pistas .archivo-pista :is(p,h3,h4,strong) {color:var(--fc-paper)}
+  & #case-vista-desenlace .vd-clue {margin:.8rem 0;padding:1rem;border-left:.25rem solid var(--fc-amber);background:#243d38;color:var(--fc-paper)}
+  @media(max-width:45rem) {
+    & [data-case-pane="escenario"]:has(.mansion-scene-tools .mansion-find) .ae-stage .ae-markers {display:none}
+    & .ae-route {grid-template-columns:repeat(2,minmax(0,1fr))}
+    & .ae-route .ae-stop {min-height:4.7rem}
+    & .expedition-inventory button[data-visit-room] {display:block;margin:.6rem 0 0;max-width:100%}
+    & .ae-stage .ae-place {font-size:1.55rem}
+  }
+}
