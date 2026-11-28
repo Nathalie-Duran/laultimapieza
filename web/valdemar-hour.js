@@ -586,16 +586,17 @@
       form.append(sourceField);
     }
     form.append(submit,status);
-    if(controller.caseId===5)window.ConsejoIsla.montar({form,field,stage,index,controller,submit});
+    const islandReadings=controller.caseId===5?window.ConsejoIsla.montar({form,field,stage,index,controller,submit}):null;
     form.addEventListener('submit',async event=>{
       event.preventDefault();if(sending||!ready())return;
       sending=true;submit.disabled=true;field.disabled=true;
       if(sourceField)sourceField.disabled=true;
       status.textContent='Contrastando la respuesta…';
       try {
+        const choice=islandReadings?[...selected,...islandReadings()]:selected.slice();
         const reply=await (sourceField
-          ? controller.submit(index,selected.slice(),Array.from(sources))
-          : controller.submit(index,selected.slice()));
+          ? controller.submit(index,choice,Array.from(sources))
+          : controller.submit(index,choice));
         if(reply.correct)refresh(reply.hour,reply.feedback);
         else if(reply.hour?.current!==index && reply.hour)refresh(reply.hour,reply.feedback);
         else status.textContent=reply.feedback||'Revisa las pruebas e inténtalo de nuevo.';
