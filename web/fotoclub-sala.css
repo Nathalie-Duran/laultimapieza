@@ -43,6 +43,14 @@
     width:3.75rem;height:3rem;object-fit:cover;flex:none;border-radius:.2rem
   }
   & .mansion-find:hover {background:#315150}
+  & [data-case-pane="escenario"] .ae-explorer.hallazgo-campo {
+    display:block;box-sizing:border-box;width:auto;inline-size:auto;max-width:100%;
+    min-width:0;min-inline-size:0;margin-inline:0;justify-self:stretch
+  }
+  & .expedition-inventory .fc-first-visit {
+    margin:0 0 .85rem;padding:.65rem .85rem;border-inline-start:.2rem solid var(--fc-amber);
+    background:#192e2e;color:var(--fc-paper);font-size:1rem;line-height:1.45
+  }
   & .ae-instrument, & .ae-instructions {
     padding:.8rem clamp(.8rem,2vw,1.5rem);margin:1rem 0;
     border:1px solid var(--fc-line);border-radius:.45rem;background:var(--fc-night)

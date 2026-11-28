@@ -63,6 +63,14 @@
       const selected = place ? Number(place.value) : current;
       const chosen = rooms[selected] || rooms[0];
       inventory.style.setProperty('--fc-place', 'url("' + urlFor(chosen[0]) + '")');
+      const visit = inventory.querySelector('button[data-visit-room]');
+      const firstVisit = visit && /\b0\s+(?:pruebas?|objetos?)\b/i.test(inventory.querySelector('summary')?.textContent || '');
+      if (firstVisit && !visit.parentElement.querySelector('.fc-first-visit')) {
+        const guide = document.createElement('p');
+        guide.className = 'fc-first-visit';
+        guide.textContent = 'Explora el lugar y recoge una prueba para examinarla en tu carpeta.';
+        visit.parentElement.prepend(guide);
+      }
       for (const thumb of inventory.querySelectorAll('.inventario-objetos .archivo-objeto')) {
         const name = thumb.parentElement;
         const key = artFor(name.textContent);
