@@ -1,0 +1,180 @@
+/* Casa de las dos herencias — cuaderno de obra */
+#valdemar-player [data-vd-case="09"] {
+  --hc-night: #202d36;
+  --hc-pine: #314855;
+  --hc-paper: #f3ead8;
+  --hc-ink: #322b28;
+  --hc-sea: #e2c9ac;
+  --hc-line: #786d61;
+  --hc-amber: #e5b383;
+
+  & :is([data-case-pane="escenario"],[data-case-pane="inventario"],[data-case-pane="pistas"],[data-case-pane="resolver"],[data-case-pane="desenlace"]) {
+    box-sizing:border-box;
+    color: var(--hc-paper);
+    border-color: var(--hc-line);
+    background: #23282a;
+    min-width: 0;
+  }
+  & :is([data-case-pane="escenario"],[data-case-pane="inventario"],[data-case-pane="pistas"],[data-case-pane="resolver"],[data-case-pane="desenlace"]) :is(p,summary,legend,label,select,button) {
+    font-size: 1rem;
+    line-height: 1.45;
+    overflow-wrap: break-word;
+  }
+  & :is(.case-nav,.mansion-header,.mansion-worlds) {border-color:var(--hc-line)}
+  & :is(.case-nav,.mansion-worlds) button:is([aria-pressed="true"],[aria-selected="true"]) {
+    color:var(--hc-ink);background:var(--hc-sea);border-color:var(--hc-sea)
+  }
+  & :is(button,summary,a,input,select):focus-visible {outline:3px solid #f5b95d;outline-offset:3px}
+  & .ae-stage {
+    isolation:isolate;box-sizing:border-box;min-width:0;max-width:100%;overflow:hidden;border:1px solid var(--hc-line);
+    border-radius:.42rem;background:#101819
+  }
+  & .ae-stage .ae-image {display:block;width:100%;height:100%;object-fit:cover;object-position:50% 53%}
+  & .ae-stage {width:100%;aspect-ratio:2.1;min-height:10rem;max-height:25rem;margin:0}
+  & .ae-stage .ae-caption {background:linear-gradient(transparent,#0b1617eb);color:#fff5de;padding:1.65rem 1rem .9rem}
+  & .ae-stage .ae-place {margin:0;color:#fff5de;font-size:clamp(1.5rem,3.3vw,2.75rem);line-height:1.1;text-wrap:balance}
+  & .ae-markers .ae-marker {background:#102a28ef;border-color:#d7b4a0;color:#fff5de;line-height:1.22}
+  & .mansion-scene-tools {border-color:var(--hc-line);color:var(--hc-paper)}
+  & .mansion-tools-heading {color:var(--hc-paper)}
+  & .mansion-scene-tools .mansion-find {
+    display:flex;align-items:center;gap:.75rem;padding:.28rem .6rem .28rem .28rem;
+    width:100%;text-align:start;background:#303f47;color:#fff5df;border:1px solid var(--hc-line);
+    border-radius:.32rem;line-height:1.3
+  }
+  & .mansion-scene-tools .mansion-find-photo {
+    width:3.75rem;height:3rem;object-fit:cover;flex:none;border-radius:.2rem
+  }
+  & .mansion-find:hover {background:#40555e}
+  & .case-registro .vd-document.hc-document>summary {
+    box-sizing:border-box;min-width:0;min-height:3.1rem;margin:0;
+    padding:.85rem .8rem .85rem 4.2rem;color:#fff3dc;line-height:1.35;
+    font:700 1rem/1.35 Georgia,serif;border:1px solid #837464;border-radius:.2rem;
+    background:linear-gradient(90deg,transparent 0,transparent 2.7rem,#243038 4rem),
+      var(--file-art) left center/4.25rem 100% no-repeat,#243038
+  }
+  & [data-case-pane="escenario"] .ae-explorer.hallazgo-campo {
+    display:block;box-sizing:border-box;width:auto;inline-size:auto;max-width:100%;
+    min-width:0;min-inline-size:0;margin-inline:0;justify-self:stretch
+  }
+  & .expedition-inventory .hc-first-visit {
+    margin:0 0 .85rem;padding:.65rem .85rem;border-inline-start:.2rem solid var(--hc-amber);
+    background:#25343b;color:var(--hc-paper);font-size:1rem;line-height:1.45
+  }
+  & .ae-instrument, & .ae-instructions {
+    padding:.8rem clamp(.8rem,2vw,1.5rem);margin:1rem 0;
+    border:1px solid var(--hc-line);border-radius:.45rem;background:var(--hc-night)
+  }
+  & .ae-instrument>summary, & .ae-instructions>summary {
+    font:700 1.18rem/1.4 Georgia,serif;color:var(--hc-paper);cursor:pointer
+  }
+  & .ae-route {
+    counter-reset:hc-step;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));
+    margin:.85rem 0 0;padding:0;list-style:none;gap:.55rem
+  }
+  & .ae-route li {counter-increment:hc-step;display:flex;align-items:stretch;margin:0;min-width:0}
+  & .ae-route li::before {content:none}
+  & .ae-route li:nth-child(1) {--hc-photo:url('/herencias-cocinas.webp')}
+  & .ae-route li:nth-child(2) {--hc-photo:url('/herencias-reparto.webp')}
+  & .ae-route li:nth-child(3) {--hc-photo:url('/herencias-timbres.webp')}
+  & .ae-route li:nth-child(4) {--hc-photo:url('/herencias-pared.webp')}
+  & .ae-route li:nth-child(5) {--hc-photo:url('/herencias-archivo.webp')}
+  & .ae-route .ae-stop {
+    display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;
+    min-height:6rem;width:100%;margin:0;padding:.5rem .65rem;text-align:start;
+    font-size:.93rem;line-height:1.25;font-weight:650;color:#fff8e9;
+    background:linear-gradient(0deg,#0c1718 0%,#0c1718b5 48%,#0c171821 100%),var(--hc-photo) center/cover;
+    border:1px solid #6b7970;border-radius:.3rem;text-decoration:none;opacity:1
+  }
+  & .ae-route .ae-stop[aria-current="step"] {
+    background-color:#344a58;box-shadow:inset 0 -.21rem var(--hc-amber);border-color:var(--hc-amber)
+  }
+  & .ae-route .ae-stop {background-position:center 45%;border-radius:.65rem .65rem .2rem .2rem}
+  & .ae-route .ae-stop::before {content:counter(hc-step,decimal-leading-zero);color:#f6d99e;font:.74rem/1.5 ui-monospace,monospace}
+  & .ae-instructions {
+    border-color:#a5987f;border-inline-start:.3rem solid #cba064;
+    background:linear-gradient(90deg,#f3ead5,#fcf6e7);color:var(--hc-ink)
+  }
+  & .ae-instructions>summary {color:var(--hc-ink)}
+  & .ae-instructions>p {max-width:72ch;color:var(--hc-ink);line-height:1.6}
+  & .ae-instructions>p:first-of-type {font-family:Georgia,serif;font-size:1.18rem}
+  & .ae-instrument {
+    background-color:#263740;
+    background-image:linear-gradient(#c0cdd00a 1px,transparent 1px),linear-gradient(90deg,#c0cdd00a 1px,transparent 1px);
+    background-size:1rem 1rem;border-color:#78868a
+  }
+  & .ae-instrument .ae-stop {border-radius:.14rem;box-shadow:0 .14rem .35rem #0c13163b}
+  & .ae-route .ae-stop[aria-current="step"] {box-shadow:inset 0 -.24rem #e3ad83;border:1px solid #e3ad83}
+  & .ae-instructions {border-left:.35rem solid #ae7353;border-radius:.16rem;background:linear-gradient(115deg,#f3e9d4,#faf3e6)}
+  & .mansion-scene-tools .mansion-find-photo {border:1px solid #98836d;border-radius:.12rem;box-sizing:border-box}
+  & #case-vista-inventario .expedition-inventory {overflow:hidden;padding:0;border:1px solid var(--hc-line);border-radius:.45rem;background:#29343c}
+  & .expedition-inventory>summary {
+    display:list-item;padding:1.5rem 1.25rem;min-height:4.5rem;
+    font:700 clamp(1.4rem,3vw,2.3rem)/1.2 Georgia,serif;color:#fff4dc;
+    background:linear-gradient(90deg,#1b232a 2%,#28343be8 38%,#29353e88 72%,#29353e3a),
+      var(--hc-place,url('/herencias-cocinas.webp')) 50% 48%/cover
+  }
+  & .expedition-inventory>div {padding:1rem clamp(.75rem,2vw,1.35rem);min-width:0}
+  & .expedition-inventory>div>label:has(select) {display:inline-grid;max-width:100%;gap:.4rem;vertical-align:bottom;font-weight:650;color:var(--hc-paper)}
+  & .expedition-inventory select {min-width:0;max-width:100%;min-height:2.7rem;padding:.4rem .65rem;color:var(--hc-ink);background:#fff8e6}
+  & .expedition-inventory button[data-visit-room] {margin:.5rem 0 0 .5rem;background:var(--hc-amber);border:1px solid var(--hc-amber);color:#231b15;min-height:2.7rem;padding:.5rem .9rem;font-weight:700}
+  & .expedition-inventory .inventory-folders {display:flex;flex-wrap:wrap;gap:.45rem}
+  & .expedition-inventory button[aria-pressed="true"] {background:var(--hc-sea);color:var(--hc-ink)}
+  & .expedition-inventory .inventario-objetos {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.65rem;margin:.8rem 0}
+  & .inventario-objetos>button, & .inventario-ficha {
+    min-width:0;border:1px solid #b6aa8c;border-radius:.4rem;background:var(--hc-paper);
+    color:var(--hc-ink);text-align:start
+  }
+  & .inventario-objetos>button, & .inventario-ficha>label {display:flex;align-items:center;gap:.65rem;padding:.45rem .7rem .45rem .45rem;line-height:1.35}
+  & .inventario-ficha :is(label,summary,p) {color:var(--hc-ink)}
+  & .inventario-objetos .archivo-objeto {width:3.4rem;height:3.4rem;flex:none;border-radius:.25rem}
+  & .inventario-objetos .archivo-objeto.hc-object {background:var(--hc-object) center/cover no-repeat!important}
+  & .expedition-inventory .hc-combine-guide {font-size:1rem;line-height:1.5;color:var(--hc-paper);max-width:65ch}
+  & .expedition-inventory fieldset:has(.inventario-ficha) {margin:1rem 0;padding:.85rem;border:1px solid var(--hc-line);border-radius:.5rem}
+  & .expedition-inventory fieldset:has(.inventario-ficha)>legend {color:var(--hc-paper);font-weight:700;padding:0 .4rem}
+  & .expedition-inventory .inventario-ficha:has(input:checked) {background:#e4e7e8;box-shadow:inset 0 0 0 2px #577582}
+  & .inventario-ficha input[type=checkbox] {width:1.1rem;height:1.1rem;accent-color:#445f6b}
+  & .expedition-inventory .inventario-ficha details {padding:0 .65rem .4rem}
+  & .expedition-inventory .inventario-ficha details p {line-height:1.5}
+  & .expedition-inventory .vd-taller {overflow:hidden;margin:1rem 0;border:1px solid #9d8a6a;border-radius:.4rem;background:#f7f0dc;color:var(--hc-ink);padding:1rem}
+  & .expedition-inventory .vd-taller :is(h4,p,legend,label) {color:var(--hc-ink)}
+  & .expedition-inventory .vd-taller p {font-size:1rem;line-height:1.55}
+  & .expedition-inventory>p[role=status]:not(:empty) {padding:.7rem 1rem;color:#fff9dd}
+  & .expedition-inventory>summary {border-bottom:1px solid var(--hc-line)}
+  & .inventory-folders button {border-radius:.45rem .45rem .1rem .1rem}
+  & .inventario-ficha:has(input:checked)>label {font-weight:700}
+  & :is(#case-vista-resolver,#case-vista-pistas,#case-vista-desenlace) {padding:clamp(.8rem,2.5vw,1.6rem)}
+  & :is(#case-vista-resolver,#case-vista-pistas,#case-vista-desenlace)>h2 {color:var(--hc-paper);font:700 clamp(1.55rem,3.2vw,2.7rem)/1.15 Georgia,serif}
+  & .vhour-task {padding:clamp(.75rem,2vw,1.35rem);border:1px solid #a09379;border-radius:.45rem;background:var(--hc-paper);color:var(--hc-ink)}
+  & #case-vista-resolver .vhour-decision-title {
+    margin:0 0 .85rem;padding:.8rem 1rem;border-left:.26rem solid #d8a27b;border-radius:.12rem;
+    background:linear-gradient(90deg,#27353bf5 10%,#27353bd9 58%,#27353b6b),var(--hc-stage,url('/herencias-anexos.webp')) 50% 52%/cover;
+    color:#fff4dd;font:700 1.35rem/1.25 Georgia,serif
+  }
+  & .vhour-task :is(h4,h5,legend,label,.vhour-muted) {color:var(--hc-ink)}
+  & .vhour-task fieldset {min-width:0;border-color:#aba997}
+  & .vhour-task .vhour-option {display:flex;align-items:center;gap:.65rem;padding:.6rem .75rem;background:#fffaf0;color:var(--hc-ink);border:1px solid #aaa895;border-radius:.3rem}
+  & .vhour-task .vhour-option:has(input:checked) {border-color:#366277;background:#d8e5e9}
+  & .vhour-task :is(input[type=checkbox],input[type=radio]) {accent-color:#366277}
+  & .vhour-task p[role=status]:not(:empty) {color:var(--hc-ink);background:#f8e9c3;border-left:.2rem solid #947340;padding:.65rem}
+  & #case-vista-pistas :is(button,summary) {min-height:2.6rem}
+  & #case-vista-pistas .vd-letter {margin:0;max-width:none;padding:0;background:#2f3d45;color:var(--hc-paper);border:1px solid var(--hc-line);border-radius:.45rem;overflow:hidden}
+  & #case-vista-pistas .vd-letter>h2,
+  & #case-vista-desenlace>h2 {
+    margin:0;padding:1.45rem 1.1rem;color:#fff5de;
+    background:linear-gradient(90deg,#242c33fa 5%,#242c33d2 51%,#242c3355),url('/herencias-archivo.webp') center 50%/cover;
+    font:700 clamp(1.45rem,3.2vw,2.45rem)/1.15 Georgia,serif
+  }
+  & #case-vista-pistas .vd-letter-body {padding:1rem;color:var(--hc-paper);background:#2f3d45}
+  & #case-vista-pistas .archivo-pistas {display:grid;gap:.65rem}
+  & #case-vista-pistas .archivo-pista {min-width:0;padding:.8rem;border:1px solid var(--hc-line);background:var(--hc-night);color:var(--hc-paper);border-radius:.3rem}
+  & #case-vista-pistas .archivo-pista :is(p,h3,h4,strong) {color:var(--hc-paper)}
+  & #case-vista-desenlace .vd-clue {margin:.8rem 0;padding:1rem;border-left:.25rem solid var(--hc-amber);background:#34434c;color:var(--hc-paper)}
+  @media(max-width:45rem) {
+    & .ae-stage {aspect-ratio:1.65;min-height:9rem;max-height:17rem}
+    & [data-case-pane="escenario"]:has(.mansion-scene-tools .mansion-find) .ae-stage .ae-markers {display:none}
+    & .ae-route {grid-template-columns:repeat(2,minmax(0,1fr))}
+    & .ae-route .ae-stop {min-height:4.7rem}
+    & .expedition-inventory button[data-visit-room] {display:block;margin:.6rem 0 0;max-width:100%}
+    & .ae-stage .ae-place {font-size:1.55rem}
+  }
+}
