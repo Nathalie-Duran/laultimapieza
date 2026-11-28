@@ -79,6 +79,10 @@
       sheets.push('herencias-sala','herencias-archivo','herencias-mesa');
       scripts.push('herencias-sala','herencias-mesa');
     }
+    if(caseId===10){
+      sheets.push('banquete-sala','banquete-archivo','banquete-mesa');
+      scripts.push('banquete-sala','banquete-mesa');
+    }
     if(caseId>=25&&caseId<=36)scripts.push('tercer-jugador-evidencias');
     return Promise.all([...sheets.map(file=>load(file,true)),...scripts.map(file=>load(file,false))]);
   }
