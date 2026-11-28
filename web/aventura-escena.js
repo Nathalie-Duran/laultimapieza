@@ -299,14 +299,8 @@
         target?.focus({preventScroll:true});(entry||host).scrollIntoView({block:'start',behavior:'instant'});
       },destroy(){cancelEntryFocus();observer.disconnect();explorer.destroy();shared?.destroy();}};
   }
-  const trainActions=['Examinar el doble fondo','Accionar las agujas','Alinear la placa','Ajustar los relojes','Coser la carta'];
-  const trainScenes=[
-    'Una esquina del libro se levanta cuando el tren toma la curva. Bajo la tela asoman tres perforaciones y el canto de un sobre. Abre el doble fondo antes de comparar los billetes.',
-    'El coche postal debía cambiar de vía sin cruzarse con los viajeros. Una palanca aún está precintada. Reconstruye la maniobra para recuperar el plano de transbordos.',
-    'Al acercar la placa a la ventanilla, el reloj parece cambiar de hora. El borde conserva una muesca. Encaja la placa en el visor y examina después la fotografía.',
-    'Tres máquinas estamparon horas distintas en la misma tira. El parte de mantenimiento quedó en manos del otro viajero. Calibra las esferas antes de reconstruir el trayecto.',
-    'En el forro del asiento aparecen seis recortes. Uno es de otra persona. Reúne los que formaban la carta y decide qué parte de la historia puedes sostener con pruebas.'
-  ];
+  const trainActions=["Contrastar el billete","Trazar la maniobra","Restaurar el negativo","Montar la cronología","Reconstruir la cita"];
+  const trainScenes=["La tinta del doblez dejó una marca en el libro. Examina los cuatro reversos y busca en el semanario qué fecha recuerda la madre.","El coche postal y los pasajeros circulaban por zonas distintas. Compara la orden de marcha con el parte de vías.","En la fotografía el ramo se lee de frente y el reloj parece marcar la 1:50. Contrasta la copia con la ficha de registro.","El billete del padre conserva dos horas impresas. Sitúalas respecto al momento de la foto teniendo en cuenta qué reloj atrasaba.","Coloca a cada progenitor bajo su reloj a las 22:10. Vincula cada posición a una fuente antes de decidir qué hacer con la carta."];
   function drawScene({world,stage,markers,instrumentBody,actions,visible,state,phase,style,data,caseId}){
     function marker(text,name,info,slot){
       const control=button('',()=>actions(name,info),'ae-marker');
