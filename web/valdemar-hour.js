@@ -704,7 +704,7 @@
     let hour=initial;
     if(initial.inventory?.shift)controller.hotelShift=()=>hour.inventory;
     const main=el('div',null,'vhour-chapter');
-    const inventory=window.ExpeditionInventory?.create(controller.inventory, value=>{hour.inventory=value;});
+    const inventory=window.ExpeditionInventory?.create(controller.inventory, value=>{hour.inventory=value;},controller.caseId);
     let hotel,currentShelf,currentTask,showActivePane,tableTitle;
     const screens=controller.screens||controller.hotelScreens;
     function stageShelf(stage,index){
