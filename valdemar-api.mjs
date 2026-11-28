@@ -1,3 +1,4 @@
+import {jardinStages} from './jardin-etapas.mjs';
 import {fotoclubStages} from './fotoclub-etapas.mjs';
 import {secretArchive} from './secret-archive.mjs';
 import './web/motor-aventuras.js';
@@ -142,7 +143,8 @@ function releasedStory(release,id) {
       }
       return {...stage,brief};
     });
-    return {...story,hour:{...story.hour,stages:id===7 ? fotoclubStages(stages) : stages}};
+    const revisedStages = id === 8 ? jardinStages(stages) : id === 7 ? fotoclubStages(stages) : stages;
+    return {...story,hour:{...story.hour,stages:revisedStages}};
   }
   if (id!==9 || !story?.hour?.stages[2]?.task?.includes('Pruebas compartidas')) return story;
   const sample = release.samples?.find(item => item.id === id);
@@ -188,8 +190,8 @@ function visibleSample(sample, role) {
   if (!sample) return null;
   const {id,task,soundTitle,sound,transcript,pictureTitle,panels,pictureAlt,
     noteTitle,note,siteTitle,rows,answers} = sample;
-  if (Number(id) === 7 && role === 'A') return {id,task,pictureTitle,panels,pictureAlt,siteTitle,rows};
-  if (Number(id) === 7 && role === 'B') return {id,task,soundTitle,sound,transcript};
+  if ([7, 8].includes(Number(id)) && role === 'A') return {id,task,pictureTitle,panels,pictureAlt,siteTitle,rows};
+  if ([7, 8].includes(Number(id)) && role === 'B') return {id,task,soundTitle,sound,transcript};
   return {id,task,soundTitle,sound,transcript,pictureTitle,panels,pictureAlt,
     noteTitle,note,siteTitle,rows,answers};
 }
@@ -551,6 +553,6 @@ export async function valdemarRequest({path,method,input,uid,editorial,withStore
     if (newWorld) return {...dossier,side:visibleSide(story.side,role)};
     const gameScript = await asset('valdemar-challenges-'+Math.ceil(id/4)+'.js');
     // Case 9's two readings are delivered separately in its role-filtered evidence.
-    return {...dossier,sample:id===9 && story.hour ? null : visibleSample(sample,id===7 && story.hour ? role : null),gameScript,stationScript:id===1 ? release.stationScript : null};
+    return {...dossier,sample:id===9 && story.hour ? null : visibleSample(sample,[7,8].includes(id) && story.hour ? role : null),gameScript,stationScript:id===1 ? release.stationScript : null};
   });
 }
