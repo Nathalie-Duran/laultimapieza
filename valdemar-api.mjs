@@ -184,10 +184,12 @@ function availableKeyChallenge(access,wallet,id,release) {
   return {id:other,title:releasedStory(release,other).side?.title||'otro reto de aventura',href:'#'+route+'?id='+other+'&seccion=reto&desde='+id+'&volver=pistas'};
 }
 
-function visibleSample(sample) {
+function visibleSample(sample, role) {
   if (!sample) return null;
   const {id,task,soundTitle,sound,transcript,pictureTitle,panels,pictureAlt,
     noteTitle,note,siteTitle,rows,answers} = sample;
+  if (Number(id) === 7 && role === 'A') return {id,task,pictureTitle,panels,pictureAlt,siteTitle,rows};
+  if (Number(id) === 7 && role === 'B') return {id,task,soundTitle,sound,transcript};
   return {id,task,soundTitle,sound,transcript,pictureTitle,panels,pictureAlt,
     noteTitle,note,siteTitle,rows,answers};
 }
@@ -549,6 +551,6 @@ export async function valdemarRequest({path,method,input,uid,editorial,withStore
     if (newWorld) return {...dossier,side:visibleSide(story.side,role)};
     const gameScript = await asset('valdemar-challenges-'+Math.ceil(id/4)+'.js');
     // Case 9's two readings are delivered separately in its role-filtered evidence.
-    return {...dossier,sample:id===9 && story.hour ? null : visibleSample(sample),gameScript,stationScript:id===1 ? release.stationScript : null};
+    return {...dossier,sample:id===9 && story.hour ? null : visibleSample(sample,id===7 && story.hour ? role : null),gameScript,stationScript:id===1 ? release.stationScript : null};
   });
 }
