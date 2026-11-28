@@ -1,3 +1,4 @@
+import {fotoclubStages} from './fotoclub-etapas.mjs';
 import {secretArchive} from './secret-archive.mjs';
 import './web/motor-aventuras.js';
 import {trialEvent} from './aventuras-autor.mjs';
@@ -141,7 +142,7 @@ function releasedStory(release,id) {
       }
       return {...stage,brief};
     });
-    return {...story,hour:{...story.hour,stages}};
+    return {...story,hour:{...story.hour,stages:id===7 ? fotoclubStages(stages) : stages}};
   }
   if (id!==9 || !story?.hour?.stages[2]?.task?.includes('Pruebas compartidas')) return story;
   const sample = release.samples?.find(item => item.id === id);
