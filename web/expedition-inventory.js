@@ -81,11 +81,11 @@
       body.replaceChildren();
       if (!room) return;
       let controls=body;
-      if(caseId===3){
-        summary.replaceChildren(element('strong','Maletín de viaje'),element('span',count+(count===1?' objeto guardado':' objetos guardados')));
+      if(caseId===3 || caseId===4){
+        summary.replaceChildren(element('strong',caseId===4?'Archivo de cabina':'Maletín de viaje'),element('span',count+(count===1?' objeto guardado':' objetos guardados')));
         const desk=element('div','');desk.className='rail-bag-desk';
         const site=element('section','');site.className='rail-bag-stop';
-        const placePhoto=element('img','');placePhoto.alt='';placePhoto.src=room.index===0?'/billetes-del-recetario.svg':'/investigacion-tren-'+(room.index+1)+'.webp';
+        const placePhoto=element('img','');placePhoto.alt='';placePhoto.src=caseId===4?'/investigacion-radio-'+(room.index+1)+'.webp':room.index===0?'/billetes-del-recetario.svg':'/investigacion-tren-'+(room.index+1)+'.webp';
         controls=element('div','');controls.className='rail-bag-controls';controls.append(element('h3',room.place));site.append(placePhoto,controls);
         const tray=element('section','');tray.className='rail-bag-tray';tray.append(element('h3','Objetos guardados'));
         const gathered=model.rooms.flatMap(r=>r.items.filter(i=>i.held && (!i.role||i.role==='AB'||!['A','B'].includes(model.role)||i.role===model.role)));
@@ -105,11 +105,11 @@
       }
       places.addEventListener('change', () => selectRoom(Number(places.value)));
       label.append(places);
-      if(caseId!==3 || model.rooms.length>1)controls.append(label);
+      if(![3,4].includes(caseId) || model.rooms.length>1)controls.append(label);
       if (!room.visited) {
         const explore=button('Explorar ' + room.place, () => act({operation:'visit'}, 'Lugar explorado.'));
         explore.dataset.visitRoom='true';
-        if(caseId===3)explore.textContent='Explorar este lugar →';
+        if([3,4].includes(caseId))explore.textContent='Explorar este lugar →';
         controls.append(explore);
         return;
       }
