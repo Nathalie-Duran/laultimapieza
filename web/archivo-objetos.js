@@ -71,6 +71,10 @@
       sheets.push('fotoclub-sala','fotoclub-archivo','fotoclub-mesa');
       scripts.push('fotoclub-sala','fotoclub-mesa');
     }
+    if(caseId===8){
+      sheets.push('jardin-sala','jardin-archivo','jardin-mesa');
+      scripts.push('jardin-sala','jardin-mesa');
+    }
     if(caseId>=25&&caseId<=36)scripts.push('tercer-jugador-evidencias');
     return Promise.all([...sheets.map(file=>load(file,true)),...scripts.map(file=>load(file,false))]);
   }
