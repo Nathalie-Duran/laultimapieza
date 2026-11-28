@@ -10,7 +10,7 @@
 .ve-desk[data-case="8"] .jv-bench :is(button,input,select,summary):focus-visible {outline:3px solid #ffb95c;outline-offset:2px}
 .jv-fields,.jv-volumes,.jv-pair {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12.2rem),1fr));gap:.65rem}
 .jv-field,.jv-brochure,.jv-copy {display:grid;min-width:0;align-content:start;gap:.45rem}
-.jv-field input,.jv-field select {width:100%;background:#faf3e3;color:#253329}
+.jv-field input,.jv-field select {box-sizing:border-box;min-width:0;width:100%;background:#faf3e3;color:#253329}
 .jv-brochure,.jv-copy {padding:.9rem;border-radius:.3rem;background:#eee5ce;color:#312b21;border:1px solid #c5ba9b}
 .jv-brochure {border-inline-start:.42rem solid var(--jv-spine);grid-template-rows:auto 1fr auto}
 .jv-brochure[data-spine="0"] {--jv-spine:#916147}
