@@ -12,6 +12,138 @@ const presentation={
   37:{index:1,mode:'multi',cue:'improntas',kind:'improntas'}
 };
 
+const islandDesks = [
+  {
+    "title": "El rollo del mareógrafo",
+    "a": "La perforación redonda fija el encendido de Bruma. La siguiente marca vertical señala el paso por la boya exterior. El papel avanza dos milímetros por minuto.",
+    "b": "El rollo se montó con el origen recortado. La marca redonda está en 17 mm y la vertical en 37 mm. La cabina registró la boya a las 21:06 y adelantaba cuatro minutos.",
+    "fields": [
+      [
+        "Minutos transcurridos",
+        "number"
+      ],
+      [
+        "Encendido en hora del puerto",
+        "time"
+      ]
+    ],
+    "answer": [
+      "10",
+      "20:52"
+    ],
+    "hint": "Mide la distancia entre marcas. Convierte primero la hora de cabina y retrocede desde la boya."
+  },
+  {
+    "title": "La alidada del mirador",
+    "a": "El limbo de la alidada aumenta en sentido horario. Una visual al norte verdadero (000°) da una lectura de 012°. El farero ha anotado dos lecturas sin corregir.",
+    "b": "En este croquis, la torre fija está al 070° y la ventana baja al 145° desde los puestos de observación respectivos. El cuaderno anota 082° desde la boya exterior y 157° tras el giro.",
+    "fields": [
+      [
+        "Rumbo verdadero desde la boya exterior (0–359°)",
+        "number"
+      ],
+      [
+        "Rumbo verdadero después del giro (0–359°)",
+        "number"
+      ]
+    ],
+    "answer": [
+      "70",
+      "145"
+    ],
+    "hint": "Obtén el error de índice al apuntar al norte. Aplica la misma corrección a ambas lecturas."
+  },
+  {
+    "title": "El negativo gemelo",
+    "a": "Para identificar una toma utiliza los mellados del borde. Al girar el negativo media vuelta, el orden se invierte. Corta (C) y larga (L) conservan su longitud. El negativo de referencia lleva C–L–L–C–L.",
+    "b": "Las copias están giradas media vuelta respecto al original. Copia I: L–C–L–L–C. Copia II: C–L–C–L–L. Copia III: L–L–C–L–C. Dos impresiones del mismo negativo cuentan como una observación.",
+    "fields": [
+      [
+        "Copia que procede del negativo de referencia",
+        [
+          "I",
+          "II",
+          "III"
+        ]
+      ],
+      [
+        "Observaciones independientes entre la referencia y esa copia",
+        [
+          "Una",
+          "Dos"
+        ]
+      ]
+    ],
+    "answer": [
+      "I",
+      "Una"
+    ],
+    "hint": "Lee las cinco marcas desde el extremo opuesto y comprueba si la segunda impresión añade otro testigo."
+  },
+  {
+    "title": "El atraque de prueba",
+    "a": "Ensayo de los arreglos parciales. Bruma abre con marea alta de 06:40 a 07:10. Junco abre con marea baja de 12:20 a 12:55. El desembarque ocupa doce minutos completos en cada muelle.",
+    "b": "Partes de llegada propuestos. Mañana: 06:35, 06:55 o 07:04. Mediodía: 12:16, 12:37 o 12:49. Por la corriente, el ferry debe iniciar el desembarque al llegar. Elige una maniobra que quepa entera en cada ventana.",
+    "fields": [
+      [
+        "Llegada a Bruma",
+        [
+          "06:35",
+          "06:55",
+          "07:04"
+        ]
+      ],
+      [
+        "Llegada a Junco",
+        [
+          "12:16",
+          "12:37",
+          "12:49"
+        ]
+      ]
+    ],
+    "answer": [
+      "06:55",
+      "12:37"
+    ],
+    "hint": "Comprueba el inicio y el final de cada desembarque. Llegar antes de la apertura también invalida la maniobra."
+  },
+  {
+    "title": "Los sellos del acta",
+    "a": "Protocolo de archivo: en cada tira se recorta la casilla situada bajo el orificio del sello. El orificio de navegación está en la tercera posición desde la izquierda. El de obras, en la segunda desde la derecha.",
+    "b": "Las dos tiras se leen con la muesca arriba. Navegación: VELA · NIEBLA · RELEVO · REGRESO. Obras: CIERRE · TORRE · TURNOS · RESERVA. Los términos recuperados encabezan los dos apartados del acta.",
+    "fields": [
+      [
+        "Sello de navegación",
+        [
+          "VELA",
+          "NIEBLA",
+          "RELEVO",
+          "REGRESO"
+        ]
+      ],
+      [
+        "Sello de obras",
+        [
+          "CIERRE",
+          "TORRE",
+          "TURNOS",
+          "RESERVA"
+        ]
+      ]
+    ],
+    "answer": [
+      "RELEVO",
+      "TURNOS"
+    ],
+    "hint": "Orienta las dos tiras igual y cuenta desde el margen que indica cada sello."
+  }
+];
+function islandDesk(index, role, handoff) {
+  const {title,a,b,fields} = islandDesks[index];
+  const reporter = index % 2 ? 'B' : 'A';
+  return {title, fields, north: role !== 'B' || (handoff && reporter==='A') ? a : null, south: role !== 'A' || (handoff && reporter==='B') ? b : null};
+}
 function outline({title,place,minutes}) {
   return {title,place,minutes};
 }
@@ -61,6 +193,7 @@ export function readHour(story,record,role=null) {
   }
   const journal = stages.slice(0,count).map((value,index) => ({index,...reading(value,role),success:value.success}));
   if(stage && [4,5].includes(story.id) && record?.radioHandoff?.step===current+1)stage.radioHandoff=record.radioHandoff;
+  if(stage && story.id===5)stage.islandDesk=islandDesk(current,role,stage.radioHandoff);
   if(stage && story.id===3)stage.trainOpened=record?.trainMechanism===current+1;
   return {...([4,5].includes(story.id)?{radioStep:record?.radioHandoff?.step||0}:{}),...(story.id===3?{trainMechanism:record?.trainMechanism||0}:{}),stages:stages.map(outline),current,stage,journal,inventory:inspectInventory(story,record,role),...(hotel ? {hotel} : {})};
 }
@@ -89,6 +222,12 @@ export function evaluateHourStage(story,record,input) {
       choice=stage.answer;
       input={...input,sources:stage.corroboration?.answer};
     }
+  }
+  if (story.id===5 && index===count) {
+    const task=islandDesks[index];
+    const readings=Array.isArray(choice)?choice.filter(id=>typeof id==='string' && id.startsWith('isla/')):[];
+    if (!task.answer.every((value,i)=>readings[i]==='isla/'+i+'/'+value) || readings.length!==task.answer.length) return {advanced:false, correct:false, feedback:readings.length?task.hint:'Completa el instrumento de la isla. Si no aparece, actualiza la página.'};
+    choice=choice.filter(id=>!readings.includes(id));
   }
   const allowed = new Set(stage.options.map(option => option.id));
   if (!Array.isArray(choice) || !choice.length || choice.length > allowed.size ||
