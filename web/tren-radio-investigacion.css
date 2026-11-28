@@ -212,3 +212,21 @@
 #valdemar-player .rail-engraving {color:#704e36;font:2.1rem Georgia,serif;}
 #valdemar-player .rail-lock button:focus-visible {outline:3px solid #f5b95d;outline-offset:2px;}
 @media(max-width:760px){#valdemar-player .rail-lock{grid-template-columns:minmax(0,1fr);}#valdemar-player .rail-head{min-height:10rem;}#valdemar-player .rail-intro{max-width:86%;}#valdemar-player .rail-files{border-right:0;}#valdemar-player .rail-files .rail-folders{gap:.6rem;}#valdemar-player .rail-pieces:has(.rail-clock){grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));}}
+
+
+/* Train luggage and evidence reading desk */
+#valdemar-player [data-vd-case="03"] #case-vista-inventario{padding:clamp(.7rem,2vw,1.6rem);background:#211d19;color:#f7ebd6}
+#valdemar-player [data-vd-case="03"] .expedition-inventory{padding:0;overflow:hidden;background:#29231e;border:1px solid #746043;border-radius:.45rem}
+#valdemar-player [data-vd-case="03"] .expedition-inventory>summary{padding:clamp(2rem,5vw,4rem) 38% clamp(2rem,5vw,4rem) clamp(1rem,3vw,2.5rem);color:#fff1d8;font:600 clamp(1.35rem,2.4vw,2.35rem)/1.15 Georgia,serif;background:linear-gradient(90deg,#191815 8%,#211b15ef 40%,#231b1433 82%),url('/inventario-ada-maletin.webp') right 48%/cover;border-bottom:1px solid #87704b}
+#valdemar-player [data-vd-case="03"] .expedition-inventory>div{padding:clamp(1rem,2.3vw,2rem);background:linear-gradient(120deg,#322a22,#211d19);color:#fff1dc}
+#valdemar-player [data-vd-case="03"] .expedition-inventory label:has(select){display:inline-grid;gap:.45rem;margin:0 .7rem .65rem 0;color:#edc791;font-weight:600;max-width:100%}
+#valdemar-player [data-vd-case="03"] .expedition-inventory select{max-width:100%;background:#f1e4cc;color:#322820;border-color:#a0865e}
+#valdemar-player [data-vd-case="03"] .expedition-inventory [data-visit-room]{background:#e9c38c;color:#251c15;border-color:#d6ab70;max-width:100%;white-space:normal}
+#valdemar-player [data-vd-case="03"] .expedition-inventory>p:empty{margin:0}
+#valdemar-player [data-vd-case="03"] .inventory-field-note{padding:1rem;border-left:3px solid #aa7945;background:#ede1c9;color:#332b21}
+#valdemar-player [data-vd-case="03"] #case-vista-evidencias .vhour-material{overflow:hidden;border:1px solid #8a7557;border-radius:.35rem;background:#f4eddf;color:#34291f}
+#valdemar-player [data-vd-case="03"] #case-vista-evidencias .vhour-material>summary{background:#f4eddf;color:#32291f}
+#valdemar-player [data-vd-case="03"] #case-vista-evidencias .vhour-material[open]>.tr-object-photo{width:calc(100% - 2rem);height:clamp(8rem,15vw,13rem);margin:1rem;object-fit:cover;border:4px solid #fff8e9;box-shadow:0 2px 8px #34201e36}
+#valdemar-player [data-vd-case="03"] .trf-instrument{background:#292824;color:#f8ecd9;border-color:#695c46}
+#valdemar-player [data-vd-case="03"] .trf-instrument .trf-quote{padding:1rem 1.15rem;background:linear-gradient(100deg,#eadabe,#fff5e2);border-left:4px solid #a16a36;color:#2e251d;font:1.08rem/1.55 Georgia,serif}
+@media(min-width:850px){#valdemar-player [data-vd-case="03"] #case-vista-evidencias .vhour-material[open]:has(>.trf-instrument),#valdemar-player [data-vd-case="03"] #case-vista-evidencias .vhour-material[open]:has(>.tr-inspector){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.8fr);align-items:start}#valdemar-player [data-vd-case="03"] #case-vista-evidencias .vhour-material[open]>*{grid-column:1/-1}#valdemar-player [data-vd-case="03"] #case-vista-evidencias .vhour-material[open]>.tr-object-photo{grid-column:1;grid-row:2;height:clamp(14rem,23vw,23rem)}#valdemar-player [data-vd-case="03"] #case-vista-evidencias .vhour-material[open]>:is(.trf-instrument,.tr-inspector){grid-column:2;grid-row:2;margin:1rem 1rem 1rem 0;min-width:0}}
