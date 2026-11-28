@@ -542,6 +542,7 @@
     let lastIndex=c.data.hour.current,role=c.data.partner?.role||null;
     const controller={
       caseId:c.id,role,sample:c.data.sample,
+      shareMechanism:(index,mechanism)=>request(c,'stage',{index,mechanism}),
       ...(hotel?{hotelNode:c.hotel,hotelScreens:{reading,problem,bag},visitHotel:()=>select('escenario',true)}:{screens:{reading,problem,bag}}),
       finish:()=>selectView(c,'ending',true),
       inventory:async input=>{
