@@ -131,6 +131,29 @@
     bar.append(...buttons);wrap.append(bar,result);display(0);
     return wrap;
   }
+  function envelopeDesk(card,spread,photo,reader,item){
+    const pages=slots(item);
+    if(!pages.length)return;
+    spread.classList.add('letter-desk');
+    const exhibit=node('div','letter-exhibit');photo.before(exhibit);exhibit.append(photo);
+    photo.alt='Sobre de papel con cuerda y sello de lacre';
+    const readerTitle=node('h5','letter-title'),note=node('blockquote','letter-note');
+    const count=node('p','letter-count'),guide=node('p','letter-guide','Selecciona una marca del sobre para examinarla.');
+    const page=node('div','letter-page');page.append(readerTitle,note);
+    reader.replaceChildren(node('h4','letter-heading','El sobre del recetario'),guide,page,count);
+    page.setAttribute('aria-live','polite');page.setAttribute('aria-atomic','true');
+    const points=node('div','letter-points');points.setAttribute('role','group');points.setAttribute('aria-label','Detalles del sobre');exhibit.append(points);
+    const visited=new Set();const pins=pages.map(([label],index)=>{
+      const pin=pick(label,()=>reveal(index));pin.className='letter-pin';pin.dataset.detail=label;points.append(pin);return pin;
+    });
+    function reveal(index){
+      visited.add(index);pins.forEach((pin,i)=>pin.setAttribute('aria-pressed',String(i===index)));
+      readerTitle.textContent=pages[index][0];note.textContent=pages[index][1];
+      count.textContent=visited.size+' de '+pages.length+' detalles examinados';
+      page.dataset.detail=pages[index][0];
+    }
+    reveal(0);
+  }
   function addSources({caseId,shelf,stage}) {
     for(const card of shelf.querySelectorAll('[data-material]')){
       if(card.querySelector('.tr-inspector,.trf-instrument'))continue;
@@ -152,6 +175,7 @@
         const reader=card.querySelector(':scope > .trf-instrument,:scope > .tr-inspector');
         if(!photo||!reader)continue;
         const spread=node('div','rail-evidence-spread');photo.before(spread);spread.append(photo,reader);
+        if(card.dataset.material==='voz'){const item=stage.materials.find(m=>m.id==='voz');if(item)envelopeDesk(card,spread,photo,reader,item);}
       }
     }
   }
