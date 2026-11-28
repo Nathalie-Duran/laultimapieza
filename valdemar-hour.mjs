@@ -36,7 +36,7 @@ const islandDesks = [
   {
     "title": "La alidada del mirador",
     "a": "El limbo de la alidada aumenta en sentido horario. Una visual al norte verdadero (000°) da una lectura de 012°. El farero ha anotado dos lecturas sin corregir.",
-    "b": "En este croquis, la torre fija está al 070° y la ventana baja al 145° desde los puestos de observación respectivos. El cuaderno anota 082° desde la boya exterior y 157° tras el giro.",
+    "b": "El patrón centró el visor en la luz fija desde la boya exterior y anotó 082°. Tras el giro apuntó a los tres destellos y anotó 157°. Son lecturas directas del instrumento.",
     "fields": [
       [
         "Rumbo verdadero desde la boya exterior (0–359°)",
