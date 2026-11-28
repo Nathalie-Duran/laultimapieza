@@ -169,7 +169,7 @@
       original.append(node('summary','','Consultar la fuente íntegra'),...contents);
       card.append(reader,original);
     }
-    if(Number(caseId)===3){
+    if([3,4].includes(Number(caseId))){
       for(const card of shelf.querySelectorAll('.vhour-material')){
         const photo=card.querySelector(':scope > .tr-object-photo');
         const reader=card.querySelector(':scope > .trf-instrument,:scope > .tr-inspector');
