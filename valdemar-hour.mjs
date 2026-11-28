@@ -60,7 +60,8 @@ export function readHour(story,record,role=null) {
     };
   }
   const journal = stages.slice(0,count).map((value,index) => ({index,...reading(value,role),success:value.success}));
-  return {stages:stages.map(outline),current,stage,journal,inventory:inspectInventory(story,record,role),...(hotel ? {hotel} : {})};
+  if(stage && story.id===3)stage.trainOpened=record.trainMechanism===current+1;
+  return {...(story.id===3?{trainMechanism:record.trainMechanism||0}:{}),stages:stages.map(outline),current,stage,journal,inventory:inspectInventory(story,record,role),...(hotel ? {hotel} : {})};
 }
 
 export function requireHourComplete(story,record) {
