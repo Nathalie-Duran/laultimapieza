@@ -361,7 +361,7 @@ function updateSiteNavigation(route,personal,management){
   }
 }
 function updatePageTitle(route){
-  const fixed={aventura:'Aventura de autor',inicio:'Juegos de misterio online','como-se-juega':'Cómo se juega',casos:'Juegos',tableros:'Mapa de temporadas',perfil:'Mi cuenta',equipo:'Mi equipo',archivo:'Mis partidas',partida:'Mi partida',gestion:'Gestión'};
+  const fixed={aventura:'Aventura de autor',inicio:'Escape rooms online a solas o en pareja','como-se-juega':'Cómo se juega',casos:'Juegos',tableros:'Mapa de temporadas',perfil:'Mi cuenta',equipo:'Mi equipo',archivo:'Mis partidas',partida:'Mi partida',gestion:'Gestión'};
   let label=fixed[route];
   if(route==='perfil'&&online){
     const section=new URLSearchParams(location.hash.split('?')[1]).get('seccion');
