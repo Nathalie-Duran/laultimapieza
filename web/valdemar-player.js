@@ -521,7 +521,12 @@
       file.replaceChildren();
       for(const m of story.evidenceCards||[]){
         if(role&&m.role&&m.role!=='AB'&&m.role!==role&&Number(m.role)!==(role==='A'?1:2))continue;
-        const doc=element('details',null,'vd-document');doc.append(element('summary',m.title),element('p',m.body));file.append(doc);
+        const doc=element('details',null,'vd-document');
+        if(c.id===3){
+          const forms={'Papel entre las páginas':'invitation','Boletín del revisor':'bulletin','Fotografía de bolsillo':'photo','Resguardo doblado':'receipt'};
+          if(forms[m.title])doc.dataset.railPaper=forms[m.title];
+        }
+        doc.append(element('summary',m.title),element('p',m.body));file.append(doc);
       }
     }
     buildGame(c);navigation.bind('extra',c.gamePanel);
