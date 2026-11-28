@@ -223,6 +223,30 @@
     cortes:item=>archive(item,'Estuche de canutillos','Elige una pieza para consultar duración y función en el saludo.'),
     matriz:item=>signalMap(item,'Banco de conexiones','Escoge un origen y sigue la conexión física hasta el retorno o la antena.')
   };
+  const trainMaterials={
+    "voz": "mansion-pista-carta",
+    "kiosco": "hotel-medianoche-recorte",
+    "billetes": "investigacion-tren-1",
+    "carteles": "investigacion-tren-2",
+    "ediciones": "hotel-carpeta-reverso-recorte",
+    "voces": "c87-magnetofono",
+    "contacto": "hotel-medianoche-negativo",
+    "apuntes": "mansion-pista-cuaderno",
+    "escaparates": "investigacion-tren-3",
+    "marcas": "mansion-instrument-reloj",
+    "tiempos": "c87-registro",
+    "tiquet": "mansion-cuaderno-tarjeta",
+    "fuentes": "mansion-cuaderno-libro",
+    "limites": "investigacion-tren-5",
+    "dueto": "mansion-cuaderno-carta"
+};
+  const trainDecisions=['mansion-cuaderno-cajon','instrumento-panel','instrumento-luz','instrumento-cierre','mansion-cuaderno-nudo'];
+  function trainObject(action, material, index) {
+    const asset=action==='material'?trainMaterials[material]:action==='decision'?trainDecisions[index]:action==='inspect'?'mansion-pista-lupa':null;
+    return asset?'/'+asset+'.webp':foto(3,index);
+  }
+  window.TrenArte={objeto:trainObject};
+
   function mountArchive({stage,index,caseId,shelf}) {
     const src = foto(caseId,index);
     if (!src || shelf.dataset.trMounted) return;
@@ -232,13 +256,14 @@
     for (const card of shelf.querySelectorAll('.vhour-material')) {
       const item = materials.get(card.dataset.material);
       if (!item) continue;
+      const artwork=Number(caseId)===3 ? trainObject('material',item.id,index) : src;
       const summary = card.querySelector('summary');
       const thumb = summary?.querySelector('.vhour-format-photo');
-      if (thumb) { thumb.classList.add('tr-photo'); thumb.style.backgroundImage = 'url("' + src + '")'; }
+      if (thumb) { thumb.classList.add('tr-photo'); thumb.style.backgroundImage = 'url("' + artwork + '")'; }
       if (!summary) continue;
       const view=enhanced[item.id]?.(item);
       const originals=[...card.children].filter(n=>n!==summary);
-      const scene=el('img','tr-object-photo');scene.alt='';scene.loading='lazy';scene.src=src;
+      const scene=el('img','tr-object-photo');scene.alt='';scene.loading='lazy';scene.src=artwork;
       summary.after(scene);
       if(!view)continue;
       const pane=view.node||view;
