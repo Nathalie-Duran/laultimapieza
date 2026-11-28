@@ -166,3 +166,49 @@
 #valdemar-player .rail-scraps button{background:linear-gradient(110deg,#d4b888,#f3e3bb);border-left:3px dashed #8f7052;min-width:5.75rem;}
 #valdemar-player .rail-feedback:not(:empty){border-left:3px solid #d8b475;padding:.6rem .9rem;background:#342e23;}#valdemar-player .rail-lock[data-open=true] .rail-feedback{border-color:#9bb59d;}
 @media(max-width:650px){#valdemar-player .rail-head {grid-template-columns:1fr;}#valdemar-player .rail-still{max-height:10rem;}#valdemar-player .rail-map .rail-key{font-size:.75rem;padding:.25rem;}}
+
+/* Cita en otra vida: mesa de conservación ferroviaria. */
+#valdemar-player [data-vd-case="03"] #case-vista-resolver:has(.rail-lock) {background:#191816;color:#f4ebd6;padding:clamp(.6rem,2vw,1.7rem);}
+#valdemar-player [data-vd-case="03"] .vhour-task:has(.rail-lock),#valdemar-player [data-vd-case="03"] fieldset:has(>.rail-lock){background:transparent;color:inherit;border:0;padding:0;min-width:0;box-shadow:none;}
+#valdemar-player .vhour-task:has(.rail-lock:not([data-open])) > .vhour-decision-title,#valdemar-player fieldset:has(>.rail-lock:not([data-open])) > legend {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;}
+#valdemar-player .rail-lock {display:grid;grid-template-columns:minmax(15rem,.78fr) minmax(0,1.65fr);background:#163532;color:#faf1d9;border:1px solid #a0865c;border-radius:.35rem;isolation:isolate;box-shadow:0 .8rem 2rem #0005;}
+#valdemar-player .rail-head {grid-column:1/-1;position:relative;display:grid;grid-template-columns:minmax(0,1fr);background:#112321;min-height:12rem;overflow:hidden;border-bottom:2px solid #b49560;}
+#valdemar-player .rail-head .rail-still {position:absolute;right:0;inset-block:0;height:100%;width:62%;max-height:none;object-fit:cover;object-position:50% 52%;mask-image:linear-gradient(90deg,transparent,#000 40%);}
+#valdemar-player .rail-intro {position:relative;max-width:65%;padding:clamp(1.2rem,2.7vw,2.4rem);background:linear-gradient(90deg,#112321 15%,#112321e6 75%,transparent);}
+#valdemar-player .rail-intro h4 {font:normal clamp(1.9rem,3.6vw,3.6rem)/1 Georgia,serif;color:#fff3d5;letter-spacing:-.035em;margin:.5rem 0 .7rem;}
+#valdemar-player .rail-intro p {max-width:49ch;margin:0;color:#eee8d8;}
+#valdemar-player .rail-files {min-width:0;padding:clamp(1rem,2vw,1.65rem);background:#e6dcc6;color:#352e25;border-right:1px solid #9d8a66;}
+#valdemar-player .rail-files .rail-brief {color:#433d31;font:1.05rem/1.52 Georgia,serif;margin:0 0 1.3rem;}
+#valdemar-player .rail-files .rail-folders {display:grid;grid-template-columns:1fr;margin:0;gap:1rem;}
+#valdemar-player .rail-files .rail-paper {position:relative;background:linear-gradient(100deg,#faf3dc,#ecdfbd);border:1px solid #b6a480;border-left:4px solid #44615a;padding:1rem;box-shadow:2px 3px 0 #c4b596;}
+#valdemar-player .rail-files .rail-paper:nth-child(2){border-left-color:#965b4e;}
+#valdemar-player .rail-files .rail-hint {margin:1.5rem 0 .2rem;color:#423a2f;border-top:1px solid #afa184;padding-top:1rem;}
+#valdemar-player .rail-files .rail-hint :is(summary,p){color:#423a2f;}
+#valdemar-player .rail-workbench {min-width:0;padding:clamp(.7rem,2.3vw,2rem);background:radial-gradient(ellipse at 50% 10%,#35514a,#172f2b 72%);}
+#valdemar-player .rail-workbench .rail-board {margin:0;padding:clamp(.5rem,2vw,1.5rem);background:none;border:0;box-shadow:none;}
+#valdemar-player .rail-workbench .rail-actions {margin:.5rem 0;justify-content:flex-end;}
+#valdemar-player .rail-workbench .rail-strip {color:#f0d6a6;letter-spacing:.08em;text-align:center;border-color:#718378;margin-top:1.4rem;}
+#valdemar-player .rail-workbench .rail-punch {position:relative;max-width:29rem;gap:0;background:repeating-linear-gradient(92deg,#0000 0 2px,#a78a5112 3px 4px),linear-gradient(125deg,#f6e4bb,#e0c694);color:#3a3830;border:0;border-inline:5px dotted #234038;padding:.85rem 1.25rem 1.25rem;box-shadow:1px 7px 12px #09181399;transform:rotate(-1deg);}
+#valdemar-player .rail-resguardo,#valdemar-player .rail-ticket-name {grid-column:1/-1;text-align:center;}
+#valdemar-player .rail-resguardo {font:700 .78rem/1.5 monospace;letter-spacing:.12em;text-transform:uppercase;border-block:3px double #8c734b;padding:.3rem;}
+#valdemar-player .rail-ticket-name {font:italic clamp(1.4rem,2.3vw,2rem)/1.1 Georgia,serif;padding:.55rem;}
+#valdemar-player .rail-lock .rail-punch .rail-key {position:relative;border:1px dashed #a18a63;background:transparent;color:#383427;border-radius:0;min-height:46px;font:700 1.3rem/1 Georgia,serif;}
+#valdemar-player .rail-lock .rail-punch .rail-key[aria-pressed=true] {color:#712d20;background:#e2ae88;}
+#valdemar-player .rail-punch .rail-key[aria-pressed=true]::after {content:'';position:absolute;top:.25rem;right:.25rem;width:.52rem;height:.52rem;border-radius:50%;background:#253b32;box-shadow:inset 1px 2px 3px #0008;}
+#valdemar-player .rail-map {border:6px double #a58d66;background:repeating-linear-gradient(90deg,#b9a78522 0 1px,transparent 1px 18px),repeating-linear-gradient(0deg,#b9a78533 0 1px,transparent 1px 18px),#f1e4c7;box-shadow:0 .3rem 1rem #0004;}
+#valdemar-player .rail-map .rail-key {border-radius:1.5rem;background:#f7efdb;color:#292c25;border:2px solid #556153;box-shadow:0 2px 0 #938461;}
+#valdemar-player .rail-map .rail-key[aria-pressed=true] {background:#6e3927;color:white;}
+#valdemar-player .rail-glass {border:12px solid #292622;border-radius:.5rem;outline:2px solid #a18a66;box-shadow:0 0 0 5px #17201c,0 .5rem 1rem #0008;}
+#valdemar-player .rail-glass::after {content:'';position:absolute;inset:7%;border:1px solid #fff8;pointer-events:none;}
+#valdemar-player .rail-pieces:has(.rail-clock) {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));}
+#valdemar-player .rail-clock {min-width:0;padding:.6rem .25rem;background:linear-gradient(100deg,#252521,#413b2e,#242621);border:1px solid #9c8866;}
+#valdemar-player .rail-clockface {position:relative;display:block;width:min(86%,7.8rem);aspect-ratio:1;margin:.7rem auto;border:5px solid #ad9261;border-radius:50%;box-shadow:0 2px 7px #0009,inset 0 0 6px #716345;background:radial-gradient(circle,#eee2c4 57%,transparent 58%),repeating-conic-gradient(#564a33 0deg 1deg,#f1e5c8 1deg 30deg);}
+#valdemar-player .rail-clockface::after {content:'';position:absolute;inset:46%;background:#804733;border-radius:50%;}
+#valdemar-player .rail-clockface i {position:absolute;bottom:50%;left:49%;width:3%;height:38%;background:#34372b;transform-origin:50% 100%;transform:rotate(var(--minute));}
+#valdemar-player .rail-clockface .rail-hourhand {width:4%;height:25%;transform:rotate(var(--hour));}
+#valdemar-player .rail-scraps {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem;}
+#valdemar-player .rail-lock .rail-scraps .rail-key {display:grid;place-items:center;min-width:0;padding:.8rem .3rem;color:#3f332a;background:linear-gradient(125deg,#fff0ce,#dbc59e);border:0;border-radius:0;clip-path:polygon(1% 4%,28% 1%,44% 4%,73% 0,99% 2%,96% 32%,100% 49%,96% 73%,99% 98%,54% 96%,17% 100%,0 96%,3% 70%,0 35%);}
+#valdemar-player .rail-lock .rail-scraps .rail-key[aria-pressed=true]{background:#d5a46d;box-shadow:inset 0 0 0 4px #7c4a31;}
+#valdemar-player .rail-engraving {color:#704e36;font:2.1rem Georgia,serif;}
+#valdemar-player .rail-lock button:focus-visible {outline:3px solid #f5b95d;outline-offset:2px;}
+@media(max-width:760px){#valdemar-player .rail-lock{grid-template-columns:minmax(0,1fr);}#valdemar-player .rail-head{min-height:10rem;}#valdemar-player .rail-intro{max-width:86%;}#valdemar-player .rail-files{border-right:0;}#valdemar-player .rail-files .rail-folders{gap:.6rem;}#valdemar-player .rail-pieces:has(.rail-clock){grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));}}
