@@ -232,7 +232,7 @@ async function progressAction(store,uid,scope,story,action,input,pair) {
   }
   if (action === 'stage') {
     const index=record.hourStep||0;
-    if((story.id===4 || story.id===5) && pair && input.index===index && index<story.hour.stages.length){
+    if(([4,5,6].includes(story.id)) && pair && input.index===index && index<story.hour.stages.length){
       const reporter=index%2===0?'A':'B';
       const role=partnerInfo(pair,uid)?.role;
       if(input.radioSource){
@@ -473,7 +473,7 @@ export async function valdemarRequest({path,method,input,uid,editorial,withStore
     const record=pair?pair.progress:personal;
     const mode=pair?'duo':accepted || !editorial && personal?.mode==='duo'?'solo':playModes.has(personal?.mode)?personal.mode:null;
     if(poll)return pair
-      ? {partner,mode,waitingForPartner:false,...(id===1?{mansionRevision:record.mansion?.revision||0,edition:record.mansionEdition}:{}),sharedHintCount:record.sharedHints?.length||0,hour:{...([4,5].includes(id)?{radioStep:record.radioHandoff?.step||0}:{}),...(id===3?{trainMechanism:record.trainMechanism||0}:{}),current:record.choice?5:record.hourStep||0,inventory:{revision:record.inventoryRevision||0}},progress:{deduced:record.deduced===true,choice:record.choice||null}}
+      ? {partner,mode,waitingForPartner:false,...(id===1?{mansionRevision:record.mansion?.revision||0,edition:record.mansionEdition}:{}),sharedHintCount:record.sharedHints?.length||0,hour:{...([4,5,6].includes(id)?{radioStep:record.radioHandoff?.step||0}:{}),...(id===3?{trainMechanism:record.trainMechanism||0}:{}),current:record.choice?5:record.hourStep||0,inventory:{revision:record.inventoryRevision||0}},progress:{deduced:record.deduced===true,choice:record.choice||null}}
       : {partner:null,mode,waitingForPartner};
     if(explorer){
       const story=releasedStory(await loadRelease(store),id);
