@@ -3,7 +3,7 @@
   --archivo-papel: #f3eddf;
   --archivo-tinta: #222622;
   --archivo-azul: #233b39;
-  container-type: inline-size;
+  container: fotoclub / inline-size;
   background: #1c2726;
   color: #f8edda;
 }
@@ -50,7 +50,43 @@
   & audio {max-width:100%}
   & summary:focus-visible {outline:3px solid #cc914d;outline-offset:-3px}
 }
-@container (min-width: 44rem) {
-  #case-vista-evidencias .ve-desk[data-case="7"] {grid-template-columns:minmax(10rem,29%) minmax(0,1fr);align-items:start}
-  #case-vista-evidencias .ve-desk[data-case="7"] .ve-cover {aspect-ratio:4/5;min-height:0}
+#valdemar-player #case-vista-evidencias .ve-desk[data-case="7"] {
+  --cover-width: 180px;
+  --cover-height: 120px;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+  padding: 12px;
+}
+#valdemar-player #case-vista-evidencias .ve-desk[data-case="7"] > .ve-cover {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  width: min(100%, var(--cover-width));
+  max-width: var(--cover-width);
+  height: var(--cover-height);
+  min-height: 0;
+  max-height: var(--cover-height);
+  aspect-ratio: auto;
+  overflow: hidden;
+}
+#valdemar-player #case-vista-evidencias .ve-desk[data-case="7"] > .ve-cover img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#valdemar-player #case-vista-evidencias .ve-desk[data-case="7"] > .ve-cover h5 {
+  background: #13201fe6;
+  padding: 4px 6px;
+  color: #fff;
+  font-size: 15px;
+  line-height: 1.2;
+}
+@container fotoclub (min-width: 600px) {
+  #valdemar-player #case-vista-evidencias .ve-desk[data-case="7"] {
+    grid-template-columns: var(--cover-width) minmax(0, 1fr);
+  }
 }
