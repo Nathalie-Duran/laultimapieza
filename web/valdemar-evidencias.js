@@ -243,6 +243,26 @@
     "Recibos del taller"
   ]
 };
+  const photographicMaterials = {
+  "prestamos": "prestamos",
+  "vuelta": "grabadora",
+  "clave": "funda",
+  "deriva": "croquis",
+  "contacto": "contactos",
+  "ritmo": "empalme",
+  "puestos": "caseta",
+  "declaraciones": "turnos",
+  "perito": "sellos",
+  "franjas": "regla",
+  "plancha": "plancha",
+  "limites": "grabadora",
+  "manga": "uniforme",
+  "interes": "carta",
+  "regla": "cartela",
+  "anexo-audio": "obturador",
+  "anexo-visual": "borde",
+  "anexo-web": "taquilla"
+};
   function render({stage,index,caseId,shelf}){
     if(!stages[caseId]?.[index]||shelf.dataset.veExamined)return;
     shelf.dataset.veExamined='true';
@@ -252,14 +272,17 @@
       if(!item || !summary || !item.body?.trim())continue;
       const thumb=summary.querySelector('.vhour-format-photo');
       const lot = Number(caseId) === 6 && index === 0 && auctionArchive[item.id];
-      const scene = lot ? '/subasta-' + lot[0] + '.webp' : '/valdemar-lector-'+caseId+'-'+(index+1)+'.webp';
+      const photograph = Number(caseId) === 7 && photographicMaterials[item.id];
+      const scene = photograph ? '/fotoclub-' + photograph + '.webp' : lot ? '/subasta-' + lot[0] + '.webp' : '/valdemar-lector-'+caseId+'-'+(index+1)+'.webp';
       if(thumb){thumb.classList.add('ve-thumb');thumb.style.backgroundImage='url("'+scene+'")';}
       const box=el('section','ve-desk'),header=el('header','ve-cover'),photo=el('img');
       box.dataset.case=String(caseId);box.dataset.form=item.kind;
-      photo.alt='';photo.src=scene;photo.loading='lazy';header.append(photo,el('h5','',lot ? lot[1] : sourceNames[caseId][item.id]||stages[caseId][index]));box.append(header);
+      photo.alt='';photo.src=scene;photo.loading='lazy';header.append(photo,el('h5','',photograph ? (sourceNames[7][item.id] || item.label) : lot ? lot[1] : sourceNames[caseId][item.id]||stages[caseId][index]));box.append(header);
       const body=el('div','ve-content'),original=[...card.children].filter(n=>n!==summary),lines=lineArray(item.body);
       if(item.kind==='audio'||item.kind==='testimony'||item.clip){body.append(...original);annotateRecording(body);}
-      else {
+      else if (Number(caseId) === 7 && window.FotoclubValdemar?.material({body,lines,item,index,caseId})) {
+        original.forEach(n=>n.remove());
+      } else {
         if(caseId===9&&item.id==='impulsos')continuityBench(body,lines,item);
         else if(caseId===9&&item.id==='caja')inspectButton(body,lines);
         else if(caseId===8&&item.id==='cuadricula')orientation(body,item.body);
