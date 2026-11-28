@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  function create(send, remember) {
+  function create(send, remember, caseId) {
     if (typeof send !== 'function') return null;
     const node = document.createElement('details');
     node.className = 'vhour-fold expedition-inventory';
@@ -80,6 +80,19 @@
       summary.textContent = 'Explorar e inventario · ' + count + (count === 1 ? ' prueba guardada' : ' pruebas guardadas');
       body.replaceChildren();
       if (!room) return;
+      let controls=body;
+      if(caseId===3){
+        summary.replaceChildren(element('strong','Maletín de viaje'),element('span',count+(count===1?' objeto guardado':' objetos guardados')));
+        const desk=element('div','');desk.className='rail-bag-desk';
+        const site=element('section','');site.className='rail-bag-stop';
+        const placePhoto=element('img','');placePhoto.alt='';placePhoto.src=room.index===0?'/billetes-valdemar.jpg':'/investigacion-tren-'+(room.index+1)+'.webp';
+        controls=element('div','');controls.className='rail-bag-controls';controls.append(element('h3',room.place));site.append(placePhoto,controls);
+        const tray=element('section','');tray.className='rail-bag-tray';tray.append(element('h3','Objetos guardados'));
+        const gathered=model.rooms.flatMap(r=>r.items.filter(i=>i.held && (!i.role||i.role==='AB'||!['A','B'].includes(model.role)||i.role===model.role)));
+        if(!gathered.length){const empty=element('p','Explora el lugar y recoge tu primera prueba.');empty.className='rail-bag-empty';tray.append(empty);}
+        else {const list=element('ul','');for(const obj of gathered){const li=element('li','');const pic=window.ArchivoObjetos?.thumbnail(obj);if(pic)li.append(pic);li.append(element('span',obj.label));list.append(li);}tray.append(list);}
+        desk.append(site,tray);body.append(desk);
+      }
       const label = element('label', 'Lugar de investigación ');
       const places = document.createElement('select');
       places.disabled = busy;
@@ -92,11 +105,12 @@
       }
       places.addEventListener('change', () => selectRoom(Number(places.value)));
       label.append(places);
-      body.append(label);
+      if(caseId!==3 || model.rooms.length>1)controls.append(label);
       if (!room.visited) {
         const explore=button('Explorar ' + room.place, () => act({operation:'visit'}, 'Lugar explorado.'));
         explore.dataset.visitRoom='true';
-        body.append(explore);
+        if(caseId===3)explore.textContent='Explorar este lugar →';
+        controls.append(explore);
         return;
       }
       if (room.fieldNote) {
