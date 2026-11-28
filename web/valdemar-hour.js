@@ -586,7 +586,7 @@
       form.append(sourceField);
     }
     form.append(submit,status);
-    const islandReadings=controller.caseId===5?window.ConsejoIsla.montar({form,field,stage,index,controller,submit}):null;
+    const islandReadings=controller.caseId===6?window.Subasta.montar({form,field,stage,index,controller,submit}):controller.caseId===5?window.ConsejoIsla.montar({form,field,stage,index,controller,submit}):null;
     form.addEventListener('submit',async event=>{
       event.preventDefault();if(sending||!ready())return;
       sending=true;submit.disabled=true;field.disabled=true;
