@@ -2,7 +2,7 @@
 // empleados en el guardado, y los documentos generales mantienen título y papel.
 const documentos={
   'Recepción de los sobres':'La jefa de sala guarda los envoltorios retirados. «El adhesivo se ha vuelto quebradizo. Cuando llegaron a las mesas, cada carta llevaba una funda limpia. Guardé ambos juegos de sobres para que pudierais comparar el papel».',
-  'Álbum del aniversario':'Hay anotaciones de varias manos al dorso de las fotos del aniversario. El fotógrafo conserva además dos pruebas de impresión con unos segundos de diferencia. En el canto de ambas se lee el número del mismo negativo.',
+  'Álbum del aniversario':'Hay anotaciones de varias manos al dorso de las fotos del aniversario. El fotógrafo conserva además dos pruebas de impresión con unos segundos de diferencia. En el canto de las copias aparecen el código de un mismo carrete y dos números de fotograma consecutivos.',
   'Reverso de la receta':'El papel está doblado bajo la instrucción del merengue. En el margen asoman dos rúbricas y una vieja mancha de almíbar. La cocinera anota en la ficha de conservación que los dobleces deben abrirse sobre una superficie limpia.',
   'Fotograma del salón':'Una tira del álbum y una copia del sistema de recepción han acabado en la misma funda. La primera tiene perforaciones en el borde. En la segunda aparecen dígitos de un reloj de cámara. El fotógrafo pide que se fechen por separado.'
 };
@@ -77,7 +77,7 @@ export function banqueteStory(story){
   if(Number(story?.id)!==10 || !story.hour?.stages)return story;
   return {
     ...story,
-    intro:'Al ocupar sus sillas en la boda, dos abuelos que llevan treinta años sin hablarse encuentran sendos sobres nuevos. Las hojas de dentro conservan pliegues antiguos. Con permiso de ambos, el jefe de sala os lleva al mostrador para averiguar por qué han aparecido allí esta tarde.',
+    intro:'Al ocupar sus sillas en la boda, dos abuelos que llevan treinta años sin hablarse encuentran sendos sobres nuevos. Las hojas de dentro conservan pliegues antiguos. Con permiso de ambos, la jefa de sala os lleva al mostrador para averiguar por qué han aparecido allí esta tarde.',
     hints:['Ordena las horas de hoy con la señal de las 16:40. La hora del salón y la del vestíbulo tienen desfases distintos.','Para reconstruir el destino de una carta, separa la firma que lleva del lugar donde debía dejarse. Orienta el ventanal antes de leer los puestos.'],
     deduction:'La doble presión del punto y la o abierta de la avellana coinciden con la muestra de la abuela. La granate conserva la barra tardía y el punto sencillo del abuelo. La receta firmada encargó la entrega cruzada para la primera boda de sus nietos. Noa trasladó el paquete hasta el carro y la pastelera lo abrió en cocina para cumplir el encargo.',
     evidenceCards:story.evidenceCards?.map(card=>documentos[card.title] ? {...card,body:documentos[card.title]} : card),
