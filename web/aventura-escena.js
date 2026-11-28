@@ -340,7 +340,7 @@
     if(!phase){markers.append(marker(data.progress?.choice?'Tu desenlace':'Abrir la resolución','ending',null,0));return;}
     markers.append(marker(style.inspect,'inspect',null,0));
     for(const [i,item] of visible.slice(0,2).entries())markers.append(marker((formats[item.kind]||'Examinar')+' · '+item.label,'material',item.id,i+1));
-    markers.append(marker(caseId===3?trainActions[state.current]:caseId===4?radioActions[state.current]:caseId===5?window.ConsejoIsla.acciones[state.current]:'Resolver la etapa','decision',null,3));
+    markers.append(marker(caseId===3?trainActions[state.current]:caseId===4?radioActions[state.current]:caseId===6?window.Subasta.acciones[state.current]:caseId===5?window.ConsejoIsla.acciones[state.current]:'Resolver la etapa','decision',null,3));
   }
   function enableLamp(world,stage,markers){
     if(world==='umbravia'){
@@ -481,7 +481,7 @@
   }
   function hotelNavigation(frame,onSelect){return panelNavigation(frame,onSelect);}
   function configureInvestigationDesk(frame,navigation,options,onSelect){
-    const objectsTitle=({3:'Objetos del tren',4:'Objetos de la cabina',5:'Objetos de la isla'})[options.id]||'Objetos del escenario';
+    const objectsTitle=({3:'Objetos del tren',4:'Objetos de la cabina',5:'Objetos de la isla',6:'Objetos de la subasta'})[options.id]||'Objetos del escenario';
     const shell=navigation.shell, tabs=shell.querySelector('.case-nav');
     const status=shell.querySelector('.case-progress');
     const guide=shell.querySelector('.case-instrucciones');
@@ -533,7 +533,7 @@
         const label=marker.querySelector('.ae-marker-label')?.textContent||marker.textContent;
         const item=button('',()=>marker.click(),'mansion-marker mansion-find');
         const thumbnail=el('img','mansion-find-photo');
-        const objectArt=options.id===3?window.TrenArte:options.id===4?window.RadioArte:options.id===5?window.ConsejoIsla:null;
+        const objectArt=options.id===3?window.TrenArte:options.id===4?window.RadioArte:options.id===5?window.ConsejoIsla:options.id===6?window.Subasta:null;
         const artwork=objectArt?.objeto(marker.dataset.action,marker.dataset.material,options.read().hour.current);
         thumbnail.src=artwork || photo.querySelector('img').src;
         thumbnail.alt='';
@@ -550,6 +550,7 @@
       const stage=hour.stage;
       chapterTitle.textContent=stage?'Capítulo '+(['I','II','III','IV','V'][hour.current]||String(hour.current+1))+' · '+stage.title:'Investigación completada';
       shortcuts.lastElementChild.hidden=!stage;
+      if(options.id===6&&stage)shortcuts.lastElementChild.textContent=window.Subasta.acciones[hour.current];
       if(options.id===5&&stage)shortcuts.lastElementChild.textContent=window.ConsejoIsla.acciones[hour.current];
       if(options.id===4&&stage)shortcuts.lastElementChild.textContent=radioActions[hour.current];
       if(options.id===3&&stage){shortcuts.lastElementChild.textContent=trainActions[hour.current];task.textContent=trainScenes[hour.current];}
