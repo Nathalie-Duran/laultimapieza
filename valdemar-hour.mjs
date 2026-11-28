@@ -319,7 +319,8 @@ export function readHour(story,record,role=null) {
     stage.interaction=design.kind;
   }
   if (stage?.mode === 'order') stage.requiredCount = active.answer.length;
-  if (active?.instrument) stage.instrument = active.instrument;
+  const hasRouteMap = !(story.id === 8 && current === 2 && role === 'B');
+  if (active?.instrument && hasRouteMap) stage.instrument = active.instrument;
   if (active?.corroboration) {
     stage.corroboration = {
       prompt: active.corroboration.prompt,
