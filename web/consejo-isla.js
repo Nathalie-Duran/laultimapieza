@@ -36,7 +36,22 @@
     const options=[],pick=el('select');for(const m of stage.materials||[]){if(typeof m.body!=='string')continue;const group=el('optgroup');group.label=m.label;for(const part of m.body.split(/\r?\n|(?<=[.!?])\s+/)){const text=part.trim().slice(0,500);if(text.length<2)continue;const o=el('option',text);o.value=options.length;options.push([m.id,text]);group.append(o);}if(group.children.length)pick.append(group);}
     const b=el('button','Entregar al consejo'),status=out();b.type='button';b.disabled=!options.length;b.onclick=async()=>{b.disabled=true;try{const [id,line]=options[Number(pick.value)];const res=await controller.shareRadio(index,id,line);received(res.handoff);}catch(e){status.textContent=e.message;b.disabled=false;}};panel.append(label('Fragmento para la otra guardia',pick),b,status);
   }
-  function montar({form,field,stage,index,controller,submit}){const box=el('section',null,'isla-bench');const head=el('header');head.style.setProperty('--isla-photo',"url('"+escena(index)+"')");head.append(el('h4',acciones[index]));box.append(head);const tools=el('div',null,'isla-tools');box.append(tools);form.insertBefore(box,field);if(index===0)clock(tools);else if(index===1)chart(tools);else if(index===3)budget(tools);else comparison(tools,stage,index);relay(box,field,submit,stage,index,controller);}
+  function workbench(box,desk){
+    const panel=el('section',null,'isla-ensayo');
+    panel.append(el('h4',desk.title));
+    for(const [place,note] of [['Puerto Norte',desk.north],['Cala Sur',desk.south]]){
+      if(!note)continue;
+      const card=el('blockquote');card.append(el('strong',place),el('p',note));panel.append(card);
+    }
+    const controls=desk.fields.map(([name,type])=>{
+      const input=Array.isArray(type)?select([['','Elige una lectura'],...type.map(v=>[v,v])]):el('input');
+      if(!Array.isArray(type))input.type=type;
+      panel.append(label(name,input));return input;
+    });
+    box.append(panel);
+    return ()=>controls.map((input,i)=>'isla/'+i+'/'+input.value);
+  }
+  function montar({form,field,stage,index,controller,submit}){const box=el('section',null,'isla-bench');const head=el('header');head.style.setProperty('--isla-photo',"url('"+escena(index)+"')");head.append(el('h4',acciones[index]));box.append(head);const tools=el('div',null,'isla-tools');box.append(tools);form.insertBefore(box,field);if(index===0)clock(tools);else if(index===1)chart(tools);else if(index===3)budget(tools);else comparison(tools,stage,index);const readings=stage.islandDesk?workbench(tools,stage.islandDesk):()=>[];relay(box,field,submit,stage,index,controller);return readings;}
   window.ConsejoIsla={acciones,escena,objeto,montar};
   window.ArchivosDeCaso ||= {};window.ArchivosDeCaso[5]=({shelf,stage})=>{for(const c of shelf.querySelectorAll('.vhour-material')){const m=stage.materials.find(v=>String(v.id)===c.dataset.material),thumb=c.querySelector('.vhour-format-photo');if(m&&thumb){thumb.style.backgroundImage="url('"+material(m.id,m.label)+"')";thumb.classList.add('isla-thumb');}}};
 })();
