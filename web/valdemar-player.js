@@ -526,6 +526,10 @@
           const forms={'Papel entre las páginas':'invitation','Boletín del revisor':'bulletin','Fotografía de bolsillo':'photo','Resguardo doblado':'receipt'};
           if(forms[m.title])doc.dataset.railPaper=forms[m.title];
         }
+        if(c.id>=4){
+          doc.classList.add('case-file-card');
+          if(c.id===4){const art={'Registro del carillón':'mansion-instrument-reloj','Cuaderno de cabina':'c87-registro','Anuncio de transporte':'hotel-medianoche-recorte','Escaleta recuperada':'c87-acetato'};if(art[m.title])doc.style.setProperty('--file-art',"url('/"+art[m.title]+".webp')");}
+        }
         doc.append(element('summary',m.title),element('p',m.body));file.append(doc);
       }
     }
@@ -547,6 +551,7 @@
     let lastIndex=c.data.hour.current,role=c.data.partner?.role||null;
     const controller={
       caseId:c.id,role,sample:c.data.sample,
+      shareRadio:(index,radioSource,radioLine)=>request(c,'stage',{index,radioSource,radioLine}),
       shareMechanism:(index,mechanism)=>request(c,'stage',{index,mechanism}),
       ...(hotel?{hotelNode:c.hotel,hotelScreens:{reading,problem,bag},visitHotel:()=>select('escenario',true)}:{screens:{reading,problem,bag}}),
       finish:()=>selectView(c,'ending',true),
