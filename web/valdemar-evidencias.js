@@ -263,6 +263,24 @@
   "anexo-visual": "borde",
   "anexo-web": "taquilla"
 };
+  const banquetMaterials = {
+    "motivos": "motivos",
+    "camaras": "camaras",
+    "hora": "hora",
+    "espejo": "espejo",
+    "huellas": "huellas",
+    "bandeja": "bandeja",
+    "muestras": "muestras",
+    "lupa": "lupa",
+    "pulso": "pulso",
+    "puestos": "puestos",
+    "reservas": "reservas",
+    "tirita": "tirita",
+    "contacto": "contacto",
+    "orden": "orden",
+    "anexo-audio": "timbre",
+    "anexo-visual": "resguardo"
+};
   const houseMaterials = {
     "sol": "croquis",
     "muesca": "dibujos",
@@ -311,14 +329,16 @@
       const photograph = Number(caseId) === 7 && photographicMaterials[item.id];
       const gardenPhoto = Number(caseId) === 8 && gardenMaterials[item.id];
       const housePhoto = Number(caseId) === 9 && houseMaterials[item.id];
-      const scene = housePhoto ? '/herencias-' + housePhoto + '.webp' : gardenPhoto ? '/jardin-' + gardenPhoto + '.webp' : photograph ? '/fotoclub-' + photograph + '.webp' : lot ? '/subasta-' + lot[0] + '.webp' : '/valdemar-lector-'+caseId+'-'+(index+1)+'.webp';
+      const banquetPhoto = Number(caseId) === 10 && banquetMaterials[item.id];
+      const scene = banquetPhoto ? '/banquete-' + banquetPhoto + '.webp' : housePhoto ? '/herencias-' + housePhoto + '.webp' : gardenPhoto ? '/jardin-' + gardenPhoto + '.webp' : photograph ? '/fotoclub-' + photograph + '.webp' : lot ? '/subasta-' + lot[0] + '.webp' : '/valdemar-lector-'+caseId+'-'+(index+1)+'.webp';
       if(thumb){thumb.classList.add('ve-thumb');thumb.style.backgroundImage='url("'+scene+'")';}
       const box=el('section','ve-desk'),header=el('header','ve-cover'),photo=el('img');
       box.dataset.case=String(caseId);box.dataset.form=item.kind;
-      photo.alt='';photo.src=scene;photo.loading='lazy';header.append(photo,el('h5','',(housePhoto || gardenPhoto || photograph) ? (sourceNames[caseId][item.id] || item.label) : lot ? lot[1] : sourceNames[caseId][item.id]||stages[caseId][index]));box.append(header);
+      photo.alt='';photo.src=scene;photo.loading='lazy';header.append(photo,el('h5','',(banquetPhoto || housePhoto || gardenPhoto || photograph) ? (sourceNames[caseId][item.id] || item.label) : lot ? lot[1] : sourceNames[caseId][item.id]||stages[caseId][index]));box.append(header);
       const body=el('div','ve-content'),original=[...card.children].filter(n=>n!==summary),lines=lineArray(item.body);
       if(item.kind==='audio'||item.kind==='testimony'||item.clip){body.append(...original);annotateRecording(body);}
-      else if ((Number(caseId) === 9 && window.HerenciasValdemar?.material({body,lines,item,index,caseId})) ||
+      else if ((Number(caseId) === 10 && window.BanqueteValdemar?.material({body,lines,item,index,caseId})) ||
+               (Number(caseId) === 9 && window.HerenciasValdemar?.material({body,lines,item,index,caseId})) ||
                (Number(caseId) === 7 && window.FotoclubValdemar?.material({body,lines,item,index,caseId})) ||
                (Number(caseId) === 8 && window.JardinValdemar?.material({body,lines,item,index,caseId}))) {
         original.forEach(n=>n.remove());
