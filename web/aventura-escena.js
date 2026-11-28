@@ -299,6 +299,7 @@
         target?.focus({preventScroll:true});(entry||host).scrollIntoView({block:'start',behavior:'instant'});
       },destroy(){cancelEntryFocus();observer.disconnect();explorer.destroy();shared?.destroy();}};
   }
+  const radioActions=["Aislar las tres entradas","Fechar las llamadas","Reconstruir la bobina","Montar los veinte segundos","Conectar los retornos"];
   const trainActions=["Contrastar el billete","Trazar la maniobra","Restaurar el negativo","Montar la cronología","Reconstruir la cita"];
   const trainScenes=["La tinta del doblez dejó una marca en el libro. Examina los cuatro reversos y busca en el semanario qué fecha recuerda la madre.","El coche postal y los pasajeros circulaban por zonas distintas. Compara la orden de marcha con el parte de vías.","En la fotografía el ramo se lee de frente y el reloj parece marcar la 1:50. Contrasta la copia con la ficha de registro.","El billete del padre conserva dos horas impresas. Sitúalas respecto al momento de la foto teniendo en cuenta qué reloj atrasaba.","Coloca a cada progenitor bajo su reloj a las 22:10. Vincula cada posición a una fuente antes de decidir qué hacer con la carta."];
   function drawScene({world,stage,markers,instrumentBody,actions,visible,state,phase,style,data,caseId}){
@@ -339,7 +340,7 @@
     if(!phase){markers.append(marker(data.progress?.choice?'Tu desenlace':'Abrir la resolución','ending',null,0));return;}
     markers.append(marker(style.inspect,'inspect',null,0));
     for(const [i,item] of visible.slice(0,2).entries())markers.append(marker((formats[item.kind]||'Examinar')+' · '+item.label,'material',item.id,i+1));
-    markers.append(marker(caseId===3?trainActions[state.current]:'Resolver la etapa','decision',null,3));
+    markers.append(marker(caseId===3?trainActions[state.current]:caseId===4?radioActions[state.current]:'Resolver la etapa','decision',null,3));
   }
   function enableLamp(world,stage,markers){
     if(world==='umbravia'){
@@ -532,7 +533,8 @@
         const label=marker.querySelector('.ae-marker-label')?.textContent||marker.textContent;
         const item=button('',()=>marker.click(),'mansion-marker mansion-find');
         const thumbnail=el('img','mansion-find-photo');
-        const artwork=options.id===3 && window.TrenArte?.objeto(marker.dataset.action,marker.dataset.material,options.read().hour.current);
+        const objectArt=options.id===3?window.TrenArte:options.id===4?window.RadioArte:null;
+        const artwork=objectArt?.objeto(marker.dataset.action,marker.dataset.material,options.read().hour.current);
         thumbnail.src=artwork || photo.querySelector('img').src;
         thumbnail.alt='';
         if(!artwork)thumbnail.style.objectPosition=marker.style.getPropertyValue('--x')+' '+marker.style.getPropertyValue('--y');
@@ -548,6 +550,7 @@
       const stage=hour.stage;
       chapterTitle.textContent=stage?'Capítulo '+(['I','II','III','IV','V'][hour.current]||String(hour.current+1))+' · '+stage.title:'Investigación completada';
       shortcuts.lastElementChild.hidden=!stage;
+      if(options.id===4&&stage)shortcuts.lastElementChild.textContent=radioActions[hour.current];
       if(options.id===3&&stage){shortcuts.lastElementChild.textContent=trainActions[hour.current];task.textContent=trainScenes[hour.current];}
       mesa.update({progress:hour.current+'/'+hour.stages.length+' pruebas resueltas'+(stage?' · '+stage.title:''),
         objective:stage?(stage.task||stage.brief||options.story.question):'Abre el desenlace para cerrar el caso.',
