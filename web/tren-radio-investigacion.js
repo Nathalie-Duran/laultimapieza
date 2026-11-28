@@ -322,12 +322,16 @@
         const choices=[['Cristal directo','Cristal invertido'],['Muesca norte','Muesca este','Muesca sur','Muesca oeste'],['Filtro azul','Filtro ámbar','Filtro rojo']];
         choices.forEach((opts,k)=>picks.append(action(opts[state.dials[k]],()=>{state.dials[k]=(state.dials[k]+1)%opts.length;paint();})));
       }else if(index===3){
-        const names=['Taquilla','Andén','Furgón'];[1256,1263,1266].forEach((base,k)=>{const unit=el('div','rail-clock');const mins=base+state.dials[k];const value=String(Math.floor(mins/60)).padStart(2,'0')+':'+String(mins%60).padStart(2,'0');unit.append(el('b','',names[k]),el('output','',value));for(const delta of [-1,1]){const key=action(delta<0?'−1 min':'+1 min',()=>{state.dials[k]+=delta;paint();});key.setAttribute('aria-label',names[k]+(delta<0?' restar':' sumar')+' un minuto');key.disabled=Math.abs(state.dials[k]+delta)>9;unit.append(key);}picks.append(unit);});
+        const names=['Taquilla','Andén','Furgón'];[1256,1263,1266].forEach((base,k)=>{const unit=el('div','rail-clock');const mins=base+state.dials[k];const value=String(Math.floor(mins/60)).padStart(2,'0')+':'+String(mins%60).padStart(2,'0');const clock=el('span','rail-clockface');clock.setAttribute('aria-hidden','true');clock.style.setProperty('--hour',((mins%720)/2)+'deg');clock.style.setProperty('--minute',((mins%60)*6)+'deg');clock.append(el('i','rail-hourhand'),el('i','rail-minutehand'));unit.append(el('b','',names[k]),clock,el('output','',value));for(const delta of [-1,1]){const key=action(delta<0?'−1 min':'+1 min',()=>{state.dials[k]+=delta;paint();});key.setAttribute('aria-label',names[k]+(delta<0?' restar':' sumar')+' un minuto');key.disabled=Math.abs(state.dials[k]+delta)>9;unit.append(key);}picks.append(unit);});
       }else{picks.classList.add('rail-scraps');for(const name of ['Faro','Olivo','Puente','Puerta','Luna','Llave'])put(name,name);}
+      if(index===0)picks.prepend(el('div','rail-resguardo','Ferrocarriles de Valdemar'),el('span','rail-ticket-name','Resguardo de equipaje'));
+      if(index===4){const signs={Faro:'☼',Olivo:'❧',Puente:'⌒',Puerta:'⚿',Luna:'☾',Llave:'⚷'};for(const piece of picks.children){const symbol=el('i','rail-engraving',signs[piece.firstChild.textContent]);symbol.setAttribute('aria-hidden','true');piece.prepend(symbol);}}
       board.append(picks);if(!dial){board.append(el('output','rail-strip',state.sequence.length?state.sequence.join(' → '):'Sin piezas colocadas'));}
       check.disabled=!dial&&state.sequence.length!==target.length;
     }
-    box.append(heading,invitation,folders,board,controls,help,progress);paint();if(state.open)unseal();return box;
+    const files=el('aside','rail-files');files.append(invitation,folders,help);
+    const workbench=el('div','rail-workbench');workbench.append(board,controls,progress);
+    box.append(heading,files,workbench);paint();if(state.open)unseal();return box;
   }
 
   function mountDecision({field,stage,index,caseId,selected,change,role,controller}) {
