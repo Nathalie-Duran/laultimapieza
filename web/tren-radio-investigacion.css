@@ -411,3 +411,20 @@
 #valdemar-player [data-vd-case="06"] #case-vista-evidencias .ve-entries dt {font-size:.93rem;font-weight:600} #valdemar-player [data-vd-case="06"] #case-vista-evidencias .ve-entries dd {font-size:1.07rem;font-family:Georgia,serif}
 #valdemar-player [data-vd-case="06"] #case-vista-evidencias .vhour-material-name strong {font-size:1.15rem} #valdemar-player [data-vd-case="06"] #case-vista-evidencias .vhour-role {font-size:.87rem}
 @container (min-width:46rem) { #valdemar-player [data-vd-case="06"] #case-vista-evidencias .ve-cover {float:left;width:30%;height:16rem;margin:1rem 0 1rem 1rem;border-radius:.35rem} #valdemar-player [data-vd-case="06"] #case-vista-evidencias .ve-content {margin-left:calc(30% + 1rem)} }
+
+/* Catálogo fotográfico de la consignataria */
+#valdemar-player [data-vd-case="06"] #case-vista-evidencias .vhour-material {overflow:hidden;border:1px solid #8f7960;border-radius:.48rem;background:#f4eddc}
+#valdemar-player [data-vd-case="06"] #case-vista-evidencias .vhour-material > summary {grid-template-columns:clamp(6rem,24%,11rem) minmax(0,1fr) 1rem;gap:.9rem;padding:0 .9rem 0 0;min-height:6.1rem;background:#f3ecdc;color:#2d201c;align-items:center}
+#valdemar-player [data-vd-case="06"] #case-vista-evidencias .vhour-material[open] > summary {min-height:4.7rem;background:#352922;color:#fff2d6;grid-template-columns:5rem minmax(0,1fr) 1rem}
+#valdemar-player [data-vd-case="06"] #case-vista-evidencias .vhour-material > summary .ve-thumb {align-self:stretch;width:100%;height:100%;min-height:inherit;background-size:cover;background-position:center;border-right:1px solid #917758}
+#valdemar-player [data-vd-case="06"] #case-vista-evidencias .vhour-material-name {min-width:0;padding:.5rem 0;display:grid;gap:.18rem}
+#valdemar-player [data-vd-case="06"] #case-vista-evidencias .vhour-material-name small {font-size:.76rem;letter-spacing:.09em;color:#65432c;font-weight:750}
+#valdemar-player [data-vd-case="06"] #case-vista-evidencias .vhour-material-name strong {font-size:1.22rem;line-height:1.15;color:inherit}
+#valdemar-player [data-vd-case="06"] #case-vista-evidencias .vhour-role {color:#584735} #valdemar-player [data-vd-case="06"] #case-vista-evidencias .vhour-material[open] .vhour-material-name :is(small,.vhour-role) {color:#e9cda1}
+#valdemar-player [data-vd-case="06"] #case-vista-evidencias .vhour-material > summary:focus-visible {outline:3px solid #a95b21;outline-offset:-3px}
+#valdemar-player [data-vd-case="06"] #case-vista-evidencias .ve-entries:not(:has(dt)) {display:block}
+#valdemar-player [data-vd-case="06"] #case-vista-evidencias .ve-entries:not(:has(dt)) dd:first-child {font-weight:700;font-size:1.25rem}
+#valdemar-player [data-vd-case="06"] #case-vista-evidencias .vhour-fold, #valdemar-player [data-vd-case="06"] #case-vista-evidencias .case-registro {font-size:1rem}
+#valdemar-player [data-vd-case="06"] #case-vista-evidencias .vhour-fold>summary, #valdemar-player [data-vd-case="06"] #case-vista-evidencias .case-registro>summary {font-size:1.1rem;line-height:1.4;padding:.7rem 0}
+#valdemar-player [data-vd-case="06"] #case-vista-evidencias .vhour-fold p, #valdemar-player [data-vd-case="06"] #case-vista-evidencias .case-file-card p {font-size:1rem;line-height:1.55;max-width:75ch}
+@media(max-width:38rem){ #valdemar-player [data-vd-case="06"] #case-vista-evidencias .vhour-material>summary {grid-template-columns:4.7rem minmax(0,1fr) 1rem;gap:.55rem;min-height:5rem} }
