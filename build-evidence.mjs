@@ -2,6 +2,7 @@ import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import vm from 'node:vm';
 import {fileURLToPath} from 'node:url';
 import {postalArchive,documentSvg} from './postal-archive.mjs';
+import {homeDiscoveryLink,writeSearchPages} from './search-pages.mjs';
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function wrap(s,width=44){const lines=[];let line='';for(const word of s.split(/\s+/)){if((line+' '+word).trim().length>width&&line){lines.push(line);line='';}line+=(line?' ':'')+word;}if(line)lines.push(line);return lines;}
 const text=(s,x,y,size=23,color='#172b36')=>`<text x="${x}" y="${y}" font-size="${size}" fill="${color}">${escape(s)}</text>`;
@@ -64,6 +65,9 @@ for(const s of stories){if(!/^[a-z0-9-]+$/.test(s.id))throw Error('Identificador
  await writeFile(new URL('index.html',dir),html);
 }
 const main='<main id="main" tabindex="-1">';
+// The app hydrates #main. Keep the public guide in the shell footer so the
+// same ordinary link works before and after the first render.
+const publicShell=source.replace(/<nav\b[^>]*\bclass="pase-footer"[^>]*>/, tag=>tag+homeDiscoveryLink());
 const valdemarPaths = [];
 for (const item of ctx.ValdemarCatalog.items) {
   const path = ctx.ValdemarCatalog.path(item.id);
@@ -71,7 +75,7 @@ for (const item of ctx.ValdemarCatalog.items) {
   const title = item.title+(item.id<=4?' · Ficha':'')+' · Código Valdemar · La Última Pieza';
   const metadata = head(title, item.question, base+path, base+item.image)
     .replace(/<meta property="og:image:(?:width|height)"[^>]*>/g, '');
-  const html = source
+  const html = publicShell
     .replace(/<title>.*?<\/title>/, () => '<title>'+escape(title)+'</title>')
     .replace(/<meta name="description"[^>]*>/, () => '<meta name="description" content="'+escape(item.question)+'">')
     .replace('</head>', () => metadata+'</head>')
@@ -81,14 +85,17 @@ for (const item of ctx.ValdemarCatalog.items) {
   await writeFile(new URL('index.html',directory),html);
   valdemarPaths.push(path);
 }
-const landingTitle = source.match(/<title>([^<]+)<\/title>/)?.[1];
-const landingDescription = source.match(/<meta name="description" content="([^"]+)"/)?.[1];
-if (!landingTitle || !landingDescription) throw Error('Faltan el título o la descripción de la portada');
-const landing = source
-  .replace('</head>', () => head(landingTitle, landingDescription, base+'/', base+'/atlas-cuatro-mundos.webp').replace(/<meta property="og:image:(?:width|height)"[^>]*>/g,'')+'</head>')
+const landingTitle = 'Escape rooms online a solas o en pareja · La Última Pieza';
+const landingDescription = 'Explora escenarios, compara pistas y resuelve juegos de misterio en español, a solas o en pareja. Prueba La cinta 87 gratis y sin cuenta.';
+const website={'@context':'https://schema.org','@type':'WebSite',name:'La Última Pieza',url:base+'/',inLanguage:'es'};
+const landing = publicShell
+  .replace(/<title>.*?<\/title>/, () => '<title>'+escape(landingTitle)+'</title>')
+  .replace(/<meta name="description"[^>]*>/, () => '<meta name="description" content="'+escape(landingDescription)+'">')
+  .replace('</head>', () => head(landingTitle, landingDescription, base+'/', base+'/atlas-cuatro-mundos.webp').replace(/<meta property="og:image:(?:width|height)"[^>]*>/g,'')+'<script type="application/ld+json">'+JSON.stringify(website)+'</script></head>')
   .replace(main+'</main>', () => main+ctx.ExperienceUI.home({stories,canPlay:false,sessions:[]})+'</main>');
 await writeFile(new URL('index.html',publicDir),landing);
-const publicPaths = ['/', '/cinta-87.html', ...valdemarPaths];
+const searchPaths = await writeSearchPages(publicDir);
+const publicPaths = ['/', '/cinta-87.html', ...valdemarPaths, ...searchPaths];
 const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n'
   + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
   + publicPaths.map(path => '  <url><loc>'+escape(base+path)+'</loc></url>').join('\n')
