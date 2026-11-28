@@ -232,6 +232,19 @@ async function progressAction(store,uid,scope,story,action,input,pair) {
   }
   if (action === 'stage') {
     const index=record.hourStep||0;
+    if(story.id===4 && pair && input.index===index && index<story.hour.stages.length){
+      const reporter=index%2===0?'A':'B';
+      const role=partnerInfo(pair,uid)?.role;
+      if(input.radioSource){
+        if(role!==reporter)throw new ApiError(409,'Tu papel contrasta la conclusión de este parte.');
+        const source=roleMaterials(story.hour.stages[index].materials,role).find(m=>m.id===input.radioSource);
+        const line=input.radioLine;
+        if(!source || typeof line!=='string' || line.trim().length<2 || line.length>500 || !source.body.includes(line))throw new ApiError(400,'Elige un fragmento de una fuente de tu carpeta.');
+        if(record.radioHandoff?.step!==index+1){record.radioHandoff={step:index+1,title:source.label,line};await save('inventory');}
+        return {handoff:record.radioHandoff};
+      }
+      if(role===reporter || record.radioHandoff?.step!==index+1)return {correct:false,feedback:role===reporter?'Tu pareja cierra este parte.':'Espera la observación de tu pareja antes de cerrar el parte.'};
+    }
     if(story.id===3 && input.index===index && pair){
       const operator=index%2===0?'A':'B';
       const role=partnerInfo(pair,uid)?.role;
@@ -460,7 +473,7 @@ export async function valdemarRequest({path,method,input,uid,editorial,withStore
     const record=pair?pair.progress:personal;
     const mode=pair?'duo':accepted || !editorial && personal?.mode==='duo'?'solo':playModes.has(personal?.mode)?personal.mode:null;
     if(poll)return pair
-      ? {partner,mode,waitingForPartner:false,...(id===1?{mansionRevision:record.mansion?.revision||0,edition:record.mansionEdition}:{}),sharedHintCount:record.sharedHints?.length||0,hour:{...(id===3?{trainMechanism:record.trainMechanism||0}:{}),current:record.choice?5:record.hourStep||0,inventory:{revision:record.inventoryRevision||0}},progress:{deduced:record.deduced===true,choice:record.choice||null}}
+      ? {partner,mode,waitingForPartner:false,...(id===1?{mansionRevision:record.mansion?.revision||0,edition:record.mansionEdition}:{}),sharedHintCount:record.sharedHints?.length||0,hour:{...(id===4?{radioStep:record.radioHandoff?.step||0}:{}),...(id===3?{trainMechanism:record.trainMechanism||0}:{}),current:record.choice?5:record.hourStep||0,inventory:{revision:record.inventoryRevision||0}},progress:{deduced:record.deduced===true,choice:record.choice||null}}
       : {partner:null,mode,waitingForPartner};
     if(explorer){
       const story=releasedStory(await loadRelease(store),id);
