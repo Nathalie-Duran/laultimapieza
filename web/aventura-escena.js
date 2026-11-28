@@ -319,6 +319,7 @@
           item.append(button(text,()=>actions('journal',index),'ae-stop'));
         }else if(index===state.current&&phase){const active=button(text,()=>actions('inspect'),'ae-stop');active.setAttribute('aria-current','step');item.append(active);}
         else {const future=el('span','ae-stop',text);future.setAttribute('aria-label',text+' · etapa futura');item.append(future);}
+        if(caseId===6){const status=el('small','auction-stop-state',index===state.current&&phase?'En curso':index<state.current?'Investigada':'Por descubrir');item.append(status);}
         list.append(item);
       }
       instrumentBody.append(list);
@@ -369,7 +370,18 @@
     if(story.question||story.intro){
       const opening=el('details','ae-instructions');
       opening.append(el('summary',null,'Leer la apertura del caso'));
-      for(const text of [story.question,story.intro])if(text)opening.append(el('p',null,text));
+      if(options.id===6){
+        instrumentTitle.textContent='Recorrido de la subasta';
+        opening.querySelector('summary').textContent='El encargo de Amalia';
+        const spread=el('div','auction-letter');
+        const letter=el('div','auction-letter-copy');
+        if(story.question)letter.append(el('h3',null,story.question));
+        for(const part of (story.intro||'').split(/(«[^»]+»)/)){if(part.trim())letter.append(el(part.startsWith('«')?'blockquote':'p',null,part.trim()));}
+        const lot=el('figure','auction-letter-lots'),image=el('img');
+        image.src='/subasta-lotes-amalia.jpg';image.alt='Un reloj de bolsillo, un gemelo y un botón azul sobre el paño.';
+        lot.append(image,el('figcaption',null,'Los tres lotes de la subasta'));
+        spread.append(letter,lot);opening.append(spread);
+      }else for(const text of [story.question,story.intro])if(text)opening.append(el('p',null,text));
       if(options.id===3){
         const spread=el('div','train-prologue');
         const leads=[['22:10','La cita bajo el reloj','mansion-instrument-reloj.webp'],['El recetario','Un viajero trae la carta de su madre.','mansion-cuaderno-libro.webp'],['La invitación de 2001','El otro reconoce la letra de su padre.','mansion-pista-carta.webp']];
