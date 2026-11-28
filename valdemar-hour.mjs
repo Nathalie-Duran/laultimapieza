@@ -223,10 +223,10 @@ export function evaluateHourStage(story,record,input) {
       input={...input,sources:stage.corroboration?.answer};
     }
   }
-  if (story.id===5 && index===count) {
+  if (story.id===5) {
     const task=islandDesks[index];
     const readings=Array.isArray(choice)?choice.filter(id=>typeof id==='string' && id.startsWith('isla/')):[];
-    if (!task.answer.every((value,i)=>readings[i]==='isla/'+i+'/'+value) || readings.length!==task.answer.length) return {advanced:false, correct:false, feedback:readings.length?task.hint:'Completa el instrumento de la isla. Si no aparece, actualiza la página.'};
+    if (index===count && (!task.answer.every((value,i)=>readings[i]==='isla/'+i+'/'+value) || readings.length!==task.answer.length)) return {advanced:false, correct:false, feedback:readings.length?task.hint:'Completa el instrumento de la isla. Si no aparece, actualiza la página.'};
     choice=choice.filter(id=>!readings.includes(id));
   }
   const allowed = new Set(stage.options.map(option => option.id));
