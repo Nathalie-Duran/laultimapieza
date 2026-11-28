@@ -1,4 +1,4 @@
-import {herenciasStages} from './herencias-etapas.mjs';
+import {herenciasStory} from './herencias-etapas.mjs';
 import {jardinStages} from './jardin-etapas.mjs';
 import {fotoclubStages} from './fotoclub-etapas.mjs';
 import {secretArchive} from './secret-archive.mjs';
@@ -159,7 +159,7 @@ function releasedStory(release,id) {
     });
     stages[2]={...stage,materials};
   }
-  return {...story,hour:{...story.hour,stages:herenciasStages(stages)}};
+  return herenciasStory(story,stages);
 }
 
 function mansionRules(story){
