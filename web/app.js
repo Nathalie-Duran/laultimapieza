@@ -104,23 +104,22 @@ function avatar(p,large=false){
 function avatarPicker(p){const value=Object.hasOwn(portraits,p?.avatar)?p.avatar:'detective';return `<fieldset class="portrait-field"><legend>Tu avatar</legend><div class="portrait-choices">${Object.entries(portraits).map(([key,label])=>`<label><input type="radio" name="avatarChoice" value="${key}" ${value===key?'checked':''}><span class="portrait-tile">${key==='detective'?`<span class="portrait-initials">${esc(initials(p?.name||'Yo'))}</span>`:`<img src="/avatar-${key}.jpg" width="64" height="64" alt="">`}<span>${label}</span></span></label>`).join('')}</div></fieldset>`;}
 
 function notebookNav(section){
-  const shortcuts=[['progreso','Mi aventura','#perfil'],...(cloudMode?[['suscripcion','Mi suscripción','#suscripcion']]:[]),['cuenta','Configuración']];
-  const exploration=[['tableros','Los cuatro mundos','#tableros'],['desafios','Retos extra','#desafios'],['partidas','Mis partidas','#archivo']];
-  const character=cloudMode?[['trayectoria','Mi personaje'],['pareja','Mi compañero'],['llaves','Mis llaves'],['logros','Mis logros'],['archivo-secreto','Archivo secreto'],['coleccion','Mi colección']]:[];
-  if(!cloudMode||section==='estilo'||data.sessions.some(s=>s.members?.some(m=>m.userId===me()?.userId)))character.push(['estilo','Mi estilo de juego']);
+  const primary=[['partidas','Mis partidas','#archivo']];
+  if(cloudMode)primary.push(['coleccion','Mi colección'],['pareja','Jugar en pareja'],['suscripcion','Mi suscripción','#suscripcion']);
+  else primary.push(['estilo','Mi estilo de juego']);
+  const collection=[['llaves','Mis llaves'],['logros','Mis logros'],['archivo-secreto','Archivo secreto'],['trayectoria','Mi personaje']];
+  if(section==='estilo'||data.sessions.some(s=>s.members?.some(m=>m.userId===me()?.userId)))collection.push(['estilo','Mi estilo de juego']);
+  const inCollection=cloudMode&&(section==='coleccion'||collection.some(([id])=>id===section));
   function links(rows){
     return rows.map(([id,label,href='#perfil?seccion='+id])=>'<a href="'+href+'"'+(section===id?' aria-current="page"':'')+'>'+label+'</a>').join('');
   }
-  function group(title,rows){
-    const selected=rows.find(([id])=>id===section);
-    return '<details class="pn-menu-group"'+(selected?' open':'')+'><summary>'+title+'</summary><div>'+links(rows)+'</div></details>';
-  }
-  return '<nav class="notebook-nav" aria-label="Secciones de mi cuenta" data-personal-menu><div class="pn-menu-shortcuts">'+links(shortcuts)+
-    (window.ClubAccess.state?.canManage===true?'<a class="notebook-management" href="#gestion">Gestión de la web</a>':'')+'</div><div class="pn-menu-groups">'+
-    group('Juegos y partidas',exploration)+group('Personaje y recompensas',character)+'</div></nav>';
+  const back=section==='progreso'?'':'<a href="#perfil">Volver a Mi cuenta</a>';
+  return '<nav class="notebook-nav" aria-label="Secciones de mi cuenta" data-personal-menu><div class="pn-menu-shortcuts">'+back+links(primary)+'</div></nav>'+
+    (inCollection?'<nav class="notebook-nav" aria-label="Explorar mi colección"><div class="pn-menu-shortcuts">'+links(collection)+'</div></nav>':'');
 }
 function notebookHeader(p,section){
-  return `<header class="profile-heading notebook-heading">${avatar(p,true)}<div><span class="eyebrow sage">Cuaderno del aventurero</span><h1>${esc(p.name)}</h1></div>${button('Editar perfil y avatar','edit-profile')}</header>`+notebookNav(section);
+  const settings=section==='cuenta'?'':'<a class="button" href="#perfil?seccion=cuenta">Ajustes de cuenta</a>';
+  return `<header class="profile-heading notebook-heading">${avatar(p,true)}<div><span class="eyebrow sage">Mi cuenta</span><h1>${esc(p.name)}</h1></div>${settings}</header>`+notebookNav(section);
 }
 function notebookAccess(archive=false){
   if(window.AccountAccess?.user)return window.AccountUI.signInPanel();
@@ -265,7 +264,8 @@ function profile(initialSection){
   if(section==='archivo-secreto')return top+'<profile-collection data-archive></profile-collection></div>';
   if(section==='llaves')return top+'<profile-collection data-keys></profile-collection></div>';
   if(section==='pareja')return top+'<preferred-partner></preferred-partner><profile-partners></profile-partners></div>';
-  if(section==='cuenta')return top+'<section class="account-card"><h2>Configuración</h2><a class="button" href="#accesibilidad?volver=perfil">Pantalla, sonido y accesibilidad</a></section>'+
+  if(section==='cuenta')return top+'<section class="account-card"><h2>Ajustes de cuenta</h2><div class="account-actions">'+button('Editar perfil y avatar','edit-profile')+
+    (window.ClubAccess.state?.canManage===true?'<a class="button notebook-management" href="#gestion">Gestión de la web</a>':'')+'<a class="button" href="#accesibilidad?volver=perfil">Pantalla, sonido y accesibilidad</a></div></section>'+
     (cloudMode&&online?window.ClubAccess.account()+'<play-notice-preferences></play-notice-preferences>'+window.AccountUI.accountCard():'<p>Tu perfil se guarda en este dispositivo.</p>')+'</div>';
   const continuing=sessions.find(s=>s.status==='active');
   if(!model.hasDecisions)return top+'<section class="pn-career"><h2>Tu estilo de juego</h2><p>Tu primera decisión guardada mostrará cómo has abordado el caso y qué habilidades has usado.</p>'+
