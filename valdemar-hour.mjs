@@ -319,7 +319,7 @@ export function readHour(story,record,role=null) {
     stage.interaction=design.kind;
   }
   if (stage?.mode === 'order') stage.requiredCount = active.answer.length;
-  const privatePlan = (story.id === 8 && current === 2) || (story.id === 10 && current === 3);
+  const privatePlan = ([8,12].includes(story.id) && current === 2) || (story.id === 10 && current === 3);
   const hasRouteMap = !privatePlan || role !== 'B';
   if (active?.instrument && hasRouteMap) stage.instrument = active.instrument;
   if (active?.corroboration) {

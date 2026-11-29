@@ -6,8 +6,8 @@
     const node = document.createElement('details');
     node.className = 'vhour-fold expedition-inventory';
     const summary = document.createElement('summary');
-    const club = caseId === 11 ? window.ClubDeJuegos : null;
-    const thumbnail = item => club?.thumbnail(item) || window.ArchivoObjetos?.thumbnail(item);
+    const desk = window.ArchivoObjetos?.desk?.(caseId);
+    const thumbnail = item => desk?.thumbnail(item) || window.ArchivoObjetos?.thumbnail(item);
     const body = document.createElement('div');
     const status = document.createElement('p');
     status.setAttribute('role', 'status');
@@ -82,7 +82,7 @@
       summary.textContent = 'Explorar e inventario · ' + count + (count === 1 ? ' prueba guardada' : ' pruebas guardadas');
       body.replaceChildren();
       if (!room) return;
-      let controls=club ? club.openBag(summary,body,room,count,model.role) : body;
+      let controls=desk ? desk.openBag(summary,body,room,count,model.role) : body;
       if([3,4,5,6].includes(caseId)){
         summary.replaceChildren(element('strong',caseId===6?'Estuche de la consignataria':caseId===5?'Baúl de la cooperativa':caseId===4?'Archivo de cabina':'Maletín de viaje'),element('span',count+(count===1?' objeto guardado':' objetos guardados')));
         const desk=element('div','');desk.className='rail-bag-desk';

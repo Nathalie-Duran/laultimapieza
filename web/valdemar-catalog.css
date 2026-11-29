@@ -18,6 +18,27 @@
 .vd-club-sample[open] .vd-club-replace {display:inline}
 .vd-club-sample p {padding:.75rem 1rem; border-top:1px solid #c3af88}
 @media(max-width:46rem){.vd-club-prologue {grid-template-columns:minmax(0,1fr)}}
+
+.vd-office-prologue {
+  display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); align-items:center;
+  gap:clamp(1rem,4vw,3.5rem); padding:clamp(1rem,3vw,2.4rem); margin-block:1.3rem;
+  color:#f5eddb; background:#16333a; border:1px solid #487078; border-radius:.4rem;
+}
+.vd-office-prologue h2 {margin:0 0 .55rem; color:#fbf0d7; font:600 clamp(1.6rem,3vw,2.4rem)/1.1 Georgia,serif}
+.vd-office-prologue p {margin:0; max-width:48ch; line-height:1.55}
+.vd-office-slip {min-width:0; margin:0; color:#202f32; background:#f5efde; border:1px solid #aeaaa0; border-radius:.25rem; overflow:hidden}
+.vd-office-slip summary {display:flex; align-items:center; gap:1rem; margin:0; padding:.8rem; cursor:pointer; list-style:none}
+.vd-office-slip summary::-webkit-details-marker {display:none}
+.vd-office-slip summary:focus-visible {outline:3px solid #8a3e38; outline-offset:-4px}
+.vd-office-slip img {flex:none; width:clamp(3.25rem,8vw,5.5rem); height:auto; aspect-ratio:1; object-fit:cover; border-radius:.12rem}
+.vd-office-slip summary>span {display:grid; gap:.2rem; min-width:0; text-align:start}
+.vd-office-stamp {color:#833a34; font:700 .8rem/1.3 system-ui,sans-serif; letter-spacing:.035em; text-transform:uppercase}
+.vd-office-slip strong {color:#243a3c; font:600 1.65rem/1.1 Georgia,serif; font-variant-numeric:tabular-nums}
+.vd-office-lift,.vd-office-fold {font:600 .95rem/1.35 system-ui,sans-serif; text-decoration:underline; text-underline-offset:.2em}
+.vd-office-fold,.vd-office-slip[open] .vd-office-lift {display:none}
+.vd-office-slip[open] .vd-office-fold {display:inline}
+.vd-office-slip blockquote {margin:0; padding:1rem 1.1rem; color:#25383b; background:#e4e9df; border:0; border-top:1px dashed #81938c; font:1.08rem/1.5 Georgia,serif}
+@media(max-width:46rem){.vd-office-prologue {grid-template-columns:minmax(0,1fr)}}
 .vd-section,.vd-detail {
   --vd-ink:#f7f0e4; --vd-mist:#c4cdca; --vd-line:#43534e; --vd-gold:#f0ce94;
   --vd-dark:#101a19; --vd-paper:#ebe1c7; --vd-dim:#aebbb4;

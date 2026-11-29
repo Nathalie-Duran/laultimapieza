@@ -1,0 +1,31 @@
+#valdemar-player [data-vd-case="12"] {
+  --sala-panel:#25373b;
+  --sala-fondo:#18292d;
+  --sala-cabecera:#203136;
+  --sala-acento:#f3be79;
+  --sala-borde:#607578;
+  --sala-papel:#f4efdf;
+  --sala-tinta:#232c2c;
+  --sala-claro:#fcf5e6;
+
+  & .mansion-tabs { background:#15272a; }
+  & .mansion-tab[aria-pressed="true"] { background:#35494a; }
+  & .mansion-header { border-block-end:1px solid #657c7e; }
+  & .ae-stage .ae-caption { background:linear-gradient(transparent,#13262bea); }
+  & .ae-stage .ae-marker, & .ae-marker:is(:hover,:focus-visible) .ae-marker-label { background:#18383beb; }
+  & .mansion-scene-tools .mansion-paper-task { color:#eee7d7; }
+  & .investigation-layout .mansion-find, & .ae-route .ae-stop { background:#283b40;border-color:#607578; }
+  & .investigation-layout .mansion-find:hover { background:#354c50; }
+  & .mansion-find .sala-tool-sign { background:linear-gradient(140deg,#d2e0d7,#9bb6ae);color:#253b3b;border-color:#536d69; }
+  & .ae-route small { color:#e5d2af; }
+  & .ae-instructions { border-inline-start-color:#a75a37;display:flow-root; }
+  & .ae-instructions[open] { background:linear-gradient(110deg,#fff9e9,#e6e1d1); }
+  & .ae-instructions[open] summary { margin-bottom:.75rem; }
+  & .sala-opening-photo { float:inline-end;width:clamp(6rem,18%,11rem);height:6.5rem;object-fit:cover;margin:0 0 .65rem 1.15rem;border:.2rem solid #fffaed;box-shadow:0 .12rem .35rem #26373c40; }
+  & .ae-instructions p { max-width:78ch; }
+  & .expedition-inventory>summary { background:#25353a; }
+  & .sala-room-controls button { background:#2c4649;border-color:#2c4649; }
+  @media (max-width:34rem) {
+    & .sala-opening-photo { float:none;display:block;width:100%;height:6.5rem;margin:.45rem 0 .8rem; }
+  }
+}

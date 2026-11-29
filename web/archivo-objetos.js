@@ -32,6 +32,84 @@
     }
     return image;
   }
+  const desksByCase = new Map();
+  function registerDesk(caseId,config) {
+    const {prefix,phases} = config;
+    const items = new Set(config.objects);
+    const scene = index => phases[index] && '/' + prefix + '-escena-' + (index + 1) + '.webp';
+    const object = id => items.has(id) ? '/' + prefix + '-objeto-' + id + '.webp' : null;
+
+    function picture(src, className) {
+      const img = document.createElement('img');
+      img.src = src;
+      img.alt = '';
+      img.className = className;
+      img.decoding = 'async';
+      return img;
+    }
+    function toolThumbnail(action, id, index) {
+      if (action === 'decision') {
+        const sign = document.createElement('span');
+        sign.className = 'sala-tool-sign';
+        sign.setAttribute('aria-hidden', 'true');
+        sign.textContent = phases[index]?.sign || '✎';
+        return sign;
+      }
+      const image = action === 'material' ? object(id) : scene(index) || scene(4);
+      return image ? picture(image, 'mansion-find-photo') : null;
+    }
+    function routeStop(slot, index, current) {
+      const control = slot.firstElementChild;
+      const view = scene(index);
+      if (!control || !view) return;
+      const title = document.createElement('strong');
+      title.textContent = control.textContent;
+      const progress = document.createElement('small');
+      progress.textContent = index === current ? 'En curso' : index < current ? 'Investigada' : 'Por descubrir';
+      const text = document.createElement('span');
+      text.append(title, progress);
+      control.replaceChildren(picture(view, 'sala-route-photo'), text);
+    }
+    function openBag(summary, body, room, count, role) {
+      const name = document.createElement('strong');
+      name.textContent = config.bag;
+      const tally = document.createElement('span');
+      tally.textContent = count + (count === 1 ? ' prueba guardada' : ' pruebas guardadas');
+      summary.replaceChildren(name, tally);
+      const location = document.createElement('section');
+      location.className = 'sala-inventory-room';
+      const portrait = scene(room.index);
+      if (portrait) location.append(picture(portrait, 'sala-room-photo'));
+      const controls = document.createElement('div');
+      controls.className = 'sala-room-controls';
+      const title = document.createElement('h3');
+      title.textContent = room.place;
+      controls.append(title);
+      if (!room.visited) {
+        const hint = document.createElement('p');
+        hint.textContent = role === 'A' || role === 'B'
+          ? 'Explora esta sala para recoger las pruebas de tu carpeta.'
+          : 'Explora esta sala para recoger las pruebas de las dos carpetas.';
+        controls.append(hint);
+      }
+      location.append(controls);
+      body.append(location);
+      return controls;
+    }
+    function thumbnail(item) {
+      const image = item.canCollect === false ? null : object(item.id);
+      return image ? picture(image,'sala-item-photo') : null;
+    }
+    const theme = Object.freeze({
+      route:config.route, opening:config.opening, objectsTitle:config.objectsTitle, openingPhoto:config.openingPhoto,
+      action:index=>phases[index]?.action, toolThumbnail, routeStop, openBag, thumbnail
+    });
+    desksByCase.set(caseId,theme);
+    window.EscenasDeCaso ||= {};
+    window.EscenasDeCaso[caseId] = scene;
+    return theme;
+  }
+
   const desks=[
     [2,'hotel-investigacion'],[4,'tren-radio-investigacion'],[12,'valdemar-investigaciones'],
     [24,'ruta-expediciones'],[36,'tercer-jugador-investigaciones'],[48,'ra-excavaciones']
@@ -83,11 +161,14 @@
       sheets.push('banquete-sala','banquete-archivo','banquete-mesa');
       scripts.push('banquete-sala','banquete-mesa');
     }
-    if(caseId===11){
-      sheets.push('club-sala');scripts.push('club-sala');
+    if(caseId===11 || caseId===12){
+      const room=caseId===11?'club-sala':'oficina-sala';
+      sheets.push('sala-ilustrada',room);scripts.push(room);
     }
+    if(caseId===12)sheets.push('oficina-evidencias');
     if(caseId>=25&&caseId<=36)scripts.push('tercer-jugador-evidencias');
-    return Promise.all([...sheets.map(file=>load(file,true)),...scripts.map(file=>load(file,false))]);
+    const resources=Promise.all([...sheets.map(file=>load(file,true)),...scripts.map(file=>load(file,false))]);
+    return caseId===12 ? resources.then(()=>load('oficina-evidencias',false)) : resources;
   }
-  window.ArchivoObjetos=Object.freeze({thumbnail,open});
+  window.ArchivoObjetos=Object.freeze({thumbnail,open,registerDesk,desk:id=>desksByCase.get(id)});
 })();

@@ -14,6 +14,18 @@ async function publicSite(){
   return page;
 }
 
+test('la ficha 12 ofrece la copia al carbón al visitante y permite a un jugador retomar su expediente',async()=>{
+  const {ValdemarCatalog}=await publicSite();
+  const guest=ValdemarCatalog.detail(12);
+  const resumed=ValdemarCatalog.detail(12,{availableCases:[12],games:[{id:12,current:2,mode:'duo'}]});
+  for(const html of [guest,resumed]){
+    assert.match(html,/<details class="vd-office-slip"><summary>[\s\S]*?Levantar la copia al carbón[\s\S]*?<\/summary><blockquote>/);
+  }
+  assert.match(guest,/class="vd-cta" href="\/#planes"/);
+  assert.match(resumed,/href="\/#valdemar-jugar\?id=12&amp;retomar=1"[^>]*>Continuar<\/a>/);
+  assert.doesNotMatch(ValdemarCatalog.detail(11),/vd-office-slip/);
+});
+
 test('las 48 fichas llevan a su propia reliquia y solo anuncian el bloque cuya cuota está programada',async()=>{
   const page=await publicSite(),future=Date.now()+30*86400000;
   const access={availableCases:[],completed:[],seasons:[1,2,3,4].map(number=>({number,completed:2,previousReady:true,availableCases:[]}))};

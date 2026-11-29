@@ -303,7 +303,7 @@
   const trainActions=["Contrastar el billete","Trazar la maniobra","Restaurar el negativo","Montar la cronología","Reconstruir la cita"];
   const trainScenes=["La tinta del doblez dejó una marca en el libro. Examina los cuatro reversos y busca en el semanario qué fecha recuerda la madre.","El coche postal y los pasajeros circulaban por zonas distintas. Compara la orden de marcha con el parte de vías.","En la fotografía el ramo se lee de frente y el reloj parece marcar la 1:50. Contrasta la copia con la ficha de registro.","El billete del padre conserva dos horas impresas. Sitúalas respecto al momento de la foto teniendo en cuenta qué reloj atrasaba.","Coloca a cada progenitor bajo su reloj a las 22:10. Vincula cada posición a una fuente antes de decidir qué hacer con la carta."];
   function drawScene({world,stage,markers,instrumentBody,actions,visible,state,phase,style,data,caseId}){
-    const club=caseId===11 ? window.ClubDeJuegos : null;
+    const desk=window.ArchivoObjetos?.desk?.(caseId);
     function marker(text,name,info,slot){
       const control=button('',()=>actions(name,info),'ae-marker');
       control.dataset.action=name;
@@ -321,7 +321,7 @@
         }else if(index===state.current&&phase){const active=button(text,()=>actions('inspect'),'ae-stop');active.setAttribute('aria-current','step');item.append(active);}
         else {const future=el('span','ae-stop',text);future.setAttribute('aria-label',text+' · etapa futura');item.append(future);}
         if(caseId===6){const status=el('small','auction-stop-state',index===state.current&&phase?'En curso':index<state.current?'Investigada':'Por descubrir');item.append(status);}
-        club?.routeStop(item,index,state.current);
+        desk?.routeStop(item,index,state.current);
         list.append(item);
       }
       instrumentBody.append(list);
@@ -342,11 +342,11 @@
     }else instrumentBody.append(el('p',null,'Las pruebas ya resueltas están en el cuaderno de la investigación.'));
     if(!phase){markers.append(marker(data.progress?.choice?'Tu desenlace':'Abrir la resolución','ending',null,0));return;}
     markers.append(marker(style.inspect,'inspect',null,0));
-    const materialSlots=club?[1,2,4]:[1,2];
+    const materialSlots=desk?[1,2,4]:[1,2];
     for(const [i,item] of visible.slice(0,materialSlots.length).entries()){
       markers.append(marker((formats[item.kind]||'Examinar')+' · '+item.label,'material',item.id,materialSlots[i]));
     }
-    markers.append(marker(caseId===3?trainActions[state.current]:caseId===4?radioActions[state.current]:caseId===6?window.Subasta.acciones[state.current]:caseId===5?window.ConsejoIsla.acciones[state.current]:club?.action(state.current)||'Resolver la etapa','decision',null,3));
+    markers.append(marker(caseId===3?trainActions[state.current]:caseId===4?radioActions[state.current]:caseId===6?window.Subasta.acciones[state.current]:caseId===5?window.ConsejoIsla.acciones[state.current]:desk?.action(state.current)||'Resolver la etapa','decision',null,3));
   }
   function enableLamp(world,stage,markers){
     if(world==='umbravia'){
@@ -371,11 +371,12 @@
     }[world]||'Cuaderno de campo'),instrumentBody=el('div','ae-instrument-body');
     instrument.append(instrumentTitle,instrumentBody);
     const goal=el('p','case-consigna');
-    if(options.id===11)instrumentTitle.textContent='Recorrido por el club';
+    const desk=window.ArchivoObjetos?.desk?.(options.id);
+    if(desk)instrumentTitle.textContent=desk.route;
     host.append(stage,goal,instrument);
     if(story.question||story.intro){
       const opening=el('details','ae-instructions');
-      opening.append(el('summary',null,options.id===11?'La vitrina de la final':'Leer la apertura del caso'));
+      opening.append(el('summary',null,desk?.opening||'Leer la apertura del caso'));
       if(options.id===6){
         instrumentTitle.textContent='Recorrido de la subasta';
         opening.querySelector('summary').textContent='El encargo de Amalia';
@@ -393,6 +394,11 @@
         const leads=[['22:10','La cita bajo el reloj','mansion-instrument-reloj.webp'],['El recetario','Un viajero trae la carta de su madre.','mansion-cuaderno-libro.webp'],['La invitación de 2001','El otro reconoce la letra de su padre.','mansion-pista-carta.webp']];
         for(const [title,detail,file] of leads){const clue=el('figure'),pic=el('img'),caption=el('figcaption');pic.src='/'+file;pic.alt='';pic.loading='lazy';caption.append(el('strong',null,title),el('span',null,detail));clue.append(pic,caption);spread.append(clue);}
         opening.append(spread);
+      }
+      if(desk?.openingPhoto){
+        const illustration=el('img','sala-opening-photo');
+        illustration.src=desk.openingPhoto;illustration.alt='';illustration.loading='lazy';
+        opening.insertBefore(illustration,opening.querySelector('p'));
       }
       host.append(opening);
     }
@@ -499,8 +505,8 @@
   }
   function hotelNavigation(frame,onSelect){return panelNavigation(frame,onSelect);}
   function configureInvestigationDesk(frame,navigation,options,onSelect){
-    const objectsTitle=({3:'Objetos del tren',4:'Objetos de la cabina',5:'Objetos de la isla',6:'Objetos de la subasta',11:'Objetos del club'})[options.id]||'Objetos del escenario';
-    const club=options.id===11 ? window.ClubDeJuegos : null;
+    const desk=window.ArchivoObjetos?.desk?.(options.id);
+    const objectsTitle=desk?.objectsTitle||({3:'Objetos del tren',4:'Objetos de la cabina',5:'Objetos de la isla',6:'Objetos de la subasta'})[options.id]||'Objetos del escenario';
     const shell=navigation.shell, tabs=shell.querySelector('.case-nav');
     const status=shell.querySelector('.case-progress');
     const guide=shell.querySelector('.case-instrucciones');
@@ -551,7 +557,7 @@
       for(const marker of markers.querySelectorAll('button')){
         const label=marker.querySelector('.ae-marker-label')?.textContent||marker.textContent;
         const item=button('',()=>marker.click(),'mansion-marker mansion-find');
-        let thumbnail=club?.toolThumbnail(marker.dataset.action,marker.dataset.material,options.read().hour.current);
+        let thumbnail=desk?.toolThumbnail(marker.dataset.action,marker.dataset.material,options.read().hour.current);
         if(!thumbnail){
           thumbnail=el('img','mansion-find-photo');
           const objectArt=options.id===3?window.TrenArte:options.id===4?window.RadioArte:options.id===5?window.ConsejoIsla:options.id===6?window.Subasta:null;
@@ -572,7 +578,7 @@
       const stage=hour.stage;
       chapterTitle.textContent=stage?'Capítulo '+(['I','II','III','IV','V'][hour.current]||String(hour.current+1))+' · '+stage.title:'Investigación completada';
       shortcuts.lastElementChild.hidden=!stage;
-      if(club&&stage)shortcuts.lastElementChild.textContent=club.action(hour.current)||'Resolver la etapa';
+      if(desk&&stage)shortcuts.lastElementChild.textContent=desk.action(hour.current)||'Resolver la etapa';
       if(options.id===6&&stage)shortcuts.lastElementChild.textContent=window.Subasta.acciones[hour.current];
       if(options.id===5&&stage)shortcuts.lastElementChild.textContent=window.ConsejoIsla.acciones[hour.current];
       if(options.id===4&&stage)shortcuts.lastElementChild.textContent=radioActions[hour.current];

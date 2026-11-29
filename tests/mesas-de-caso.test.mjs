@@ -30,7 +30,7 @@ async function loader(failOnce){
 
 test('Jugar carga cada mesa de su temporada con su hoja de estilo y reutiliza los archivos',async()=>{
   const {game,requests}=await loader();
-  const themes={7:'fotoclub',8:'jardin',9:'herencias',10:'banquete',11:'club'};
+  const themes={7:'fotoclub',8:'jardin',9:'herencias',10:'banquete',11:'club',12:'oficina'};
   await game.ArchivoObjetos.open(1);
   assert.equal(requests.length,0);
   for(let id=2;id<=48;id++){
@@ -40,7 +40,7 @@ test('Jugar carga cada mesa de su temporada con su hoja de estilo y reutiliza lo
     assert.equal(typeof game.ArchivosDeCaso[id],'function','Falta el lector de evidencias del juego '+id);
     const themed=requests.slice(before).map(url=>url.pathname)
       .filter(path=>Object.values(themes).some(name=>path.startsWith('/'+name+'-')));
-    const files=id===11 ? ['sala.css','sala.js'] : ['sala.css','archivo.css','mesa.css','sala.js','mesa.js'];
+    const files=id===11 ? ['sala.css','sala.js'] : id===12 ? ['sala.css','evidencias.css','sala.js','evidencias.js'] : ['sala.css','archivo.css','mesa.css','sala.js','mesa.js'];
     const expected=themes[id] ? files.map(file=>'/'+themes[id]+'-'+file) : [];
     assert.deepEqual(themed.sort(),expected.sort(),'Recursos específicos del juego '+id);
     if(id===11){
@@ -62,6 +62,23 @@ test('Volver a abrir un juego después de un fallo recupera el módulo pendiente
   await game.ArchivoObjetos.open(2);
   assert.equal(typeof game.MesasDeCaso[2],'function');
   assert.deepEqual(requests.map(r=>r.pathname),['/hotel-investigacion.css','/hotel-cuaderno.css','/hotel-investigacion.js','/hotel-cuaderno.js','/hotel-investigacion.js']);
+});
+
+test('El club y la oficina comparten una hoja y conservan su lector al cambiar de juego',async()=>{
+  for(const order of [[11,12],[12,11]]){
+    const {requests,game}=await loader();
+    const [first,second]=order;
+    await game.ArchivoObjetos.open(first);
+    const firstReader=game.ArchivosDeCaso[first];
+    await game.ArchivoObjetos.open(second);
+    const secondReader=game.ArchivosDeCaso[second];
+    await game.ArchivoObjetos.open(first);
+    assert.equal(typeof secondReader,'function');
+    assert.notEqual(firstReader,secondReader);
+    assert.equal(game.ArchivosDeCaso[first],firstReader);
+    assert.equal(game.ArchivosDeCaso[second],secondReader);
+    assert.equal(requests.filter(url=>url.pathname==='/sala-ilustrada.css').length,1);
+  }
 });
 
 test('El cuaderno de recepción se carga únicamente al abrir Hotel Medianoche',async()=>{

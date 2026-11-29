@@ -13,7 +13,7 @@
     ['La casa de las dos herencias', 'La casa familiar', 'Dos hermanas dibujan de memoria la cocina de su infancia. ¿Por qué dan las ventanas a lugares distintos?', 'Reconstruye la casa a partir de los recuerdos de Lucía.', 'Sigue los recorridos de su hermana Mara y compáralos con el plano.', 'Dos planos sobre un caballete junto a una puerta tapiada.'],
     ['El banquete de las sillas vacías', 'El salón de bodas', 'Dos abuelos llevan treinta años sin hablarse. En la boda aparecen dos invitaciones en sobres nuevos, pero el papel lleva años doblado. ¿Quién las escribió?', 'Escucha lo que recuerda una de las familias.', 'Revisa la distribución de las mesas con la otra familia.', 'Dos sillas vacías en una mesa de boda con dos sobres entre las copas.'],
     ['La partida que nadie ganó', 'El club de juegos', 'Alba y León podían ganar la final. Los dos dejaron que les capturaran piezas. ¿Qué alcanzó a ver la grada cada vez que quedó libre una casilla?', 'Abre el cuaderno de Alba y sitúa las retiradas en el plano de la rifa. Describe a tu compañero qué dibujos quedan al descubierto.', 'Examina las copias de la tribuna y escucha el registro de la final. Contrasta el orden y el momento de cada retirada con las notas de tu compañero.', 'Dos manos levantan piezas sobre el tablero de ajedrez.'],
-    ['La oficina de los finales pendientes', 'El archivo municipal', 'En tres fotos del puente, el reloj de la torre siempre marca las seis. ¿Qué pasó en los once minutos que faltan?', 'Contrasta las horas en la sala del reloj.', 'Reconstruye el mismo intervalo con los testimonios del archivo.', 'Un reloj de pared sobre las estanterías del archivo, con una lámpara encendida.']
+    ['La oficina de los finales pendientes', 'El archivo municipal', 'Un autobús llega a la otra orilla con la barrera bajada. En la última foto, el reloj de la torre aún marca las seis. ¿Cómo reconstruyes los once minutos que faltan?', 'Examina la señal horaria, la cinta del técnico y las fotografías. Describe lo que se ve y se oye para que tu compañero pueda fecharlo.', 'Abre los billetes y el plano de la línea. Con los acuses de la central y la libreta de la fotógrafa, ayuda a situar lo que encuentra tu compañero.', 'Un reloj de pared sobre las estanterías del archivo, con una lámpara encendida.']
   ];
   const number = n => String(n).padStart(2,'0');
   const items = cases.map(([title,place,question,roleA,roleB,coverAlt,coverPath],i)=>Object.freeze({
@@ -206,6 +206,17 @@
       </summary><p>Una peonza. Durante la final, los espectadores veían aparecer un dibujo cada vez que alguien retiraba una pieza.</p></details>
     </section>`;
   }
+  function officePrologue() {
+    return `<section class="vd-office-prologue" aria-labelledby="vd-office-prologue-title">
+      <div class="vd-office-intro"><h2 id="vd-office-prologue-title">La copia al carbón</h2>
+        <p>En la ventanilla te dan una ficha de práctica. Hay dos horas en el papel. ¿Cuál anotarías como la hora en que se encendió la farola del muelle?</p></div>
+      <details class="vd-office-slip"><summary>
+        <img src="/oficina-objeto-pliego.webp" width="128" height="128" loading="lazy" alt="">
+        <span><span class="vd-office-stamp">Entrada en el registro</span><strong>07:15</strong>
+          <span class="vd-office-lift">Levantar la copia al carbón</span><span class="vd-office-fold">Volver a cubrir la declaración</span></span>
+      </summary><blockquote>«Vi encenderse la farola a las siete en punto. Desde el muelle tardé un cuarto de hora en llegar a esta ventanilla».</blockquote></details>
+    </section>`;
+  }
   function detail(id,opts={}) {
     const item=get(id);
     if(!item)return '<section class="vd-section"><h1>Historia no encontrada</h1><a class="vd-textlink" href="/#casos">Volver a los juegos</a></section>';
@@ -217,8 +228,8 @@
     return `<article class="vd-detail"><nav class="vd-route-links" aria-label="Explorar Código Valdemar"><a class="vd-back" href="/#casos?mes=${item.month}">Volver a los juegos del bloque ${item.month}</a><a class="vd-back" href="/#mapa?mes=${item.month}&amp;lugar=${item.id}">Situar en el plano</a></nav>
       <header class="vd-feature"><figure><img src="${item.image}" width="764" height="508" alt="${esc(item.coverAlt)}" fetchpriority="high"><figcaption>${esc(item.place)}</figcaption></figure>
       <div class="vd-description"><p class="vd-label">Código Valdemar · Historia ${number(item.id)}</p><h1>${esc(item.title)}</h1><p class="vd-hook">${esc(item.question)}</p><p class="vd-format">≈ 60 min <span aria-hidden="true">/</span> 1–2 personas</p><div class="vd-actions">${cta}</div>${window.RetosTemporada?.acceso(item.id,unlocked)||''}${unlocked?'':'<p class="vd-availability">'+esc(message)+'</p>'}</div></header>
-      ${item.id===11?clubPrologue():''}
-      <section class="vd-brief"><div><h2>Los dos papeles</h2><details class="vd-modes-help"><summary>Cómo repartirse las pistas</summary><p>A solas puedes abrir ambas carpetas. En pareja, elegíos en vuestros perfiles y pulsad «En pareja» en el caso. Cada uno recibe una carpeta.</p><a class="vd-textlink" href="/#perfil">Ver mi compañero de juego</a></details></div><ol><li><strong>Papel 1</strong>${esc(item.roleA)}</li><li><strong>Papel 2</strong>${esc(item.roleB)}</li></ol></section>
+      ${item.id===11?clubPrologue():item.id===12?officePrologue():''}
+      <section class="vd-brief"><div><h2>Los dos papeles</h2><details class="vd-modes-help"><summary>Cómo repartirse las pistas</summary><p>A solas puedes abrir ambas carpetas. En pareja, elegíos en vuestros perfiles y pulsad «En pareja» en el caso. Cada uno recibe una carpeta.</p><a class="vd-textlink" href="/#perfil">Ver mi compañero de juego</a></details></div><ol><li><strong>${item.id===12?'Papel 1 · Sala del reloj':'Papel 1'}</strong>${esc(item.roleA)}</li><li><strong>${item.id===12?'Papel 2 · Ventanilla del archivo':'Papel 2'}</strong>${esc(item.roleB)}</li></ol></section>
       ${unlocked?'':window.Colecciones?.proximoBloque?.(item.id)||''}
       ${window.Colecciones?.reliquiaDeJuego?.(item.id,opts.seasonAccess)||''}${nearbyFiles(item)}${demo}</article>`;
   }
