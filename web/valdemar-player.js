@@ -406,7 +406,7 @@
     const block=Math.ceil(c.id/4);
     const entry=element('header',null,'vd-block-entry'),nav=element('nav',null,'vd-block-links');
     nav.setAttribute('aria-label','Navegación del juego');
-    nav.append(link('Volver a la ficha','/valdemar/'+number+'/'),link('Ver en el plano','/#mapa?mes='+block+'&lugar='+c.id));
+    nav.append(link('Volver a la ficha','/valdemar/'+number+'/'),link('Mapa de temporada','/#mapa?mes='+block+'&lugar='+c.id));
     nav.append(window.AventuraEscena.roomEntry(c.id));
     if(c.balance)nav.append(c.balance);
     const content=element('div',null,'vd-block-cover'),copy=element('div',null,'vd-block-copy');
@@ -684,7 +684,7 @@
     still.append(cover);
     if(catalogItem?.place)still.append(element('figcaption',catalogItem.place));
     const headlinks=element('div',null,'vd-headlinks');
-    headlinks.append(link('Ver en el plano','#mapa?lugar='+c.id,'vd-link'),link('Todas las historias',c.catalog,'vd-link'),c.balance);
+    headlinks.append(link('Mapa de temporada','#mapa?lugar='+c.id,'vd-link'),link('Todas las historias',c.catalog,'vd-link'),c.balance);
     description.prepend(headlinks,element('p','Código Valdemar · Historia '+number,'vd-eyebrow'),element('h1',story.title));
     description.append(element('p',story.question,'vd-question'));
     if(story.intro)description.append(element('p',story.intro,'vd-narrative'));
@@ -779,7 +779,7 @@
         openRoom:()=>c.frame.querySelector('.ae-room-trigger')?.click(),
         playerName:c.bridge.playerName?.(),editorialRolePreview:Boolean(data.editorialPreview&&!data.partner&&data.mode==='duo'),
         resumed:c.resume||Boolean(data.mode&&!c.freshMode)||state.current>1||Boolean(state.ending),playerId:c.bridge.playerId?.(),
-        explore:roomId=>act({op:'inspect',roomId}),onSection:section=>saveSection(c,section)});
+        onSection:section=>saveSection(c,section)});
       c.routeSection=new URLSearchParams(location.hash.split('?')[1]).get('seccion');
       if(c.routeSection)queueMicrotask(()=>{if(valid(c))c.mansionView.openSection(c.routeSection,true);});
     }
@@ -812,7 +812,7 @@
     }
     const header=blockEntry(c,{
       title:'El secreto de los dos mundos',mode:c.modeControl,
-      modeHelp:'A solas, cambia de casa para comparar lo que encuentres. En pareja, cada persona explora su propia versión de la mansión desde su cuenta. Contad qué veis y usad las pistas del otro para mover vuestro mecanismo.'
+      modeHelp:'Empieza en el mapa y pulsa la estancia marcada. En pareja, cada persona entra en su casa asignada. A solas, investiga las dos casas. Al completar la prueba, el mapa te indica dónde continuar.'
     });
     c.frame.replaceChildren(header,game);
     let rewardRead=0;
