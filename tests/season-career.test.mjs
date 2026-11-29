@@ -114,6 +114,8 @@ test('Account navigation renders collectible progress and the key history for th
   collection.hasAttribute=name=>name==='data-collection';
   await collection.connectedCallback();
   assert.doesNotMatch(collection.innerHTML,/Mis logros/);
+  assert.match(collection.innerHTML,/Mis sellos de temporada/);
+  for(let n=0;n<4;n++)assert.ok(collection.innerHTML.includes('href="#board'+n+'?seccion=sello"'));
   assert.match(collection.innerHTML,/1 de 12 piezas/);
   assert.match(collection.innerHTML,/Inventario de las aventuras/);
   collection.hasAttribute=name=>name==='data-career';
@@ -196,3 +198,4 @@ test('la portada del cuaderno da prioridad a la partida pendiente más reciente 
   await node.connectedCallback();
   assert.match(node.innerHTML,/Siguiente aventura disponible/);
 });
+

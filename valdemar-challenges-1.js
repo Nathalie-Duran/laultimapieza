@@ -116,13 +116,19 @@
     const sheet = Array(6).fill('');
     let notice = 'El libro de huéspedes está abierto.', done = false;
     function draw() {
-      const rules = element('ul');
+      const rules = element('ul', undefined, 'hotel-notes');
       hotelRules.forEach(rule => rules.append(element('li', rule.text)));
-      const board = element('div', undefined, 'tablero');
+      const board = element('div', undefined, 'hotel-facade');
+      for(const view of ['Patio', 'Reloj', 'Calle']) board.append(element('strong', view, 'hotel-sign'));
       roomNames.forEach((room, index) => {
-        const label = element('label', 'Habitación ' + room + ' ');
+        const label = element('label', undefined, 'hotel-window');
+        label.style.gridColumn = String(index % 3 + 1);
+        label.style.gridRow = index < 3 ? '3' : '2';
+        label.append(element('strong', 'N.º ' + (index + 1)), element('small', index < 3 ? 'Planta baja' : 'Planta alta'));
+        label.setAttribute('title','Habitación '+room);
         const select = element('select');
         select.dataset.control = 'room' + index;
+        select.setAttribute('aria-label','Habitación ' + room);
         select.disabled = done;
         for (const guest of ['', ...guests]) {
           const option = element('option', guest || 'Sin asignar');
@@ -138,56 +144,92 @@
           draw();
         });
         label.append(select);
-        board.append(label, element('br'));
+        board.append(label);
       });
       const review = control('Revisar el reparto', () => {
         const rooms = Object.fromEntries(sheet.map((guest,i) => [guest,i+1]));
+        if(sheet.includes('')) { notice='Asigna los cinco nombres y marca la habitación vacía antes de entregar el parte.'; draw(); return; }
         const contradicted = hotelRules.filter(rule => rule.names.every(n => rooms[n]) && !rule.ok(...rule.names.map(n => rooms[n])));
         if (contradicted.length) notice = 'El reparto contradice esta nota de recepción: «' + contradicted[0].text + '»';
-        else if (sheet.includes('')) notice = 'Las asignaciones actuales son compatibles. Completa las seis habitaciones, incluida la vacía.';
         else {notice = 'Cinco huéspedes duermen donde pidieron. La sexta habitación queda lista para el turno de mañana.'; done = true;}
         draw();
         if (done) win();
       }, 'revisar', done);
-      paint(host, element('p', 'El relevo de recepción dejó seis notas y ninguna reserva asignada. Reparte a cinco huéspedes y marca una habitación como vacía. Si mueves a alguien a una habitación ocupada, intercambia su sitio con el ocupante anterior.'), rules, board, review, status(notice));
+      paint(host, element('p', 'El relevo de recepción dejó seis notas y ninguna reserva asignada. Reparte a cinco huéspedes y marca una habitación como vacía. Si mueves a alguien a una habitación ocupada, intercambia su sitio con el ocupante anterior.'), board, rules, review, status(notice));
     }
     draw();
   }
 
-  const memories = [
-    ['mapa', 'puente', 'El borde doblado', 'Doblas el mapa por la esquina que huele a río.'],
-    ['mercado', 'reloj', 'El puesto de membrillos', 'En el puesto regalan el último membrillo a quien sepa qué hora es.'],
-    ['lluvia', 'mapa', 'Una esquina seca', 'Bajo el toldo encuentras un callejero con dos calles inventadas.'],
-    ['puente', 'amanecer', 'La última farola', 'Al otro lado del puente se apaga la última farola.'],
-    ['cine', 'faro', 'La pantalla blanca', 'En la pantalla del cine, alguien confunde un faro con la luna.'],
-    ['mapa', 'cine', 'Sesión doble', 'Hay un cine minúsculo dibujado donde debería estar la plaza.'],
-    ['reloj', 'puente', 'Cinco minutos más', 'Atrasáis el reloj para que el puente os dure cinco minutos más.'],
-    ['faro', 'mapa', 'Una costa de bolsillo', 'Dibujas en la palma de una mano la costa que alumbra el faro.'],
-    ['puente', 'mercado', 'Los toldos naranjas', 'Desde la barandilla del puente se ven las luces del mercado.']
+  // Nine central intersections can hold a camera. Read the three landmarks
+  // one street ahead, from the photographer's left to right.
+  const town=['MPFRT','RCPTM','TFCRM','PMTRF','CRPFT'];
+  const landmarks={
+    M:['Mercado','M2 9l2-5h16l2 5v2H2z M4 12v8h16v-8 M8 20v-5h4v5 M7 5l-1 5 m5-5v5 m5-5 2 5'],
+    P:['Puente','M2 13h20 M3 20v-7 m18 7v-7 M4 13V7m16 6V7 M5 9q7 8 14 0 M8 12v2m8-2v2 M2 20q3-2 6 0t6 0t7 0'],
+    F:['Fuente','M3 13q9 9 18 0z M12 17v3m-5 1h10 M12 13V6m0 5q-6-11-8-3m8 3q5-12 8-4 M12 5v-2'],
+    R:['Reloj','M6 21h12l-1-13-5-5-5 5z M9 11a3 3 0 1 0 6 0a3 3 0 1 0-6 0 M12 9v2l2 1'],
+    T:['Teatro','M2 7l10-5 10 5z M4 9h16v11H4z M5 10q4 6 0 8m14-8q-4 6 0 8 M9 20v-5h6v5'],
+    C:['Cine','M3 9h18v11H3z M3 8l16-5 1 4 M7 5l3 2m3-4 3 2 M10 12l5 3-5 3z']
+  };
+  const compass=[['Norte',-1,0],['Este',0,1],['Sur',1,0],['Oeste',0,-1]];
+  const postcards=[
+    ['Bajo el toldo','MPF'],
+    ['A la salida del teatro','PTC'],
+    ['La mañana del mercado','PRC']
   ];
 
-  function conversation(host, win) {
-    let log = [], motif = 'lluvia', done = false;
-    const otherEnd = (card, current) => card[0] === current ? card[1] : card[0];
-    function draw() {
-      const used = log.map(turn => turn.index);
-      const open = memories.some((card,i) => !used.includes(i) && card.slice(0,2).includes(motif));
-      const cards = memories.map((card, i) => control(card[2] + ' · ' + card[0] + ' / ' + card[1] + (used.includes(i) ? ' · contada' : ''), () => {
-        log.push({index: i, from: motif});
-        motif = otherEnd(card, motif);
-        done = log.length === memories.length && motif === 'amanecer';
-        draw();
-        if (done) win();
-      }, 'carta'+i, done || used.includes(i) || !card.slice(0,2).includes(motif)));
-      const undo = control('Volver una anécdota atrás', () => {
-        motif = log.pop().from; draw();
-      }, 'volver', done || !log.length);
-      const diary = element('ol');
-      log.forEach(turn => diary.append(element('li',memories[turn.index][3])));
-      const message = done ? 'Amanece cuando termina vuestra última anécdota. El paseo queda escrito.' :
-        !open ? 'La conversación se ha quedado sin salida. Retrocede y reserva esta despedida para más tarde.' :
-        'Próxima palabra: '+motif+'. Anécdotas guardadas: '+log.length+' de '+memories.length+'.';
-      paint(host, element('p','Inventad un paseo con nueve tarjetas de recuerdos. Empezáis bajo la lluvia y os despedís al amanecer. Cada tarjeta tiene dos motivos: entra por el que coincide con la palabra actual y sal por el otro. Usadlas todas una vez. Si sois dos, alternad quién elige la siguiente.'), status(message), region('opciones', ...cards), undo, diary);
+  function landmark(code){
+    const [name,path]=landmarks[code];
+    const icon=element('span',undefined,'postal-landmark');
+    // Fixed line drawings shared by the postcard and its map legend.
+    icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="'+path+'"/></svg>';
+    icon.append(element('small',name));
+    return icon;
+  }
+
+  function cameraView(row,col,heading){
+    const [,dr,dc]=compass[heading];
+    return [-1,0,1].map(offset=>town[row+dr+offset*dc][col+dc-offset*dr]).join('');
+  }
+
+  function conversation(host,win){
+    let page=0, position=null, heading=null, notice='', finished=false;
+    const coordinate=(row,col)=>'ABCDE'[col]+(row+1);
+    function draw(){
+      const [name,frame]=postcards[page];
+      const print=element('div',undefined,'postal-print');
+      print.append(element('strong','Postal '+(page+1)+' de 3 · '+name));
+      const strip=region('postal-strip',...Array.from(frame,landmark));
+      print.append(strip,element('small','Margen izquierdo → centro → margen derecho'));
+      const board=element('div',undefined,'postal-map');
+      for(let row=0;row<5;row++)for(let col=0;col<5;col++){
+        const coord=coordinate(row,col);
+        const playable=row>0&&row<4&&col>0&&col<4;
+        const cell=playable?control('',()=>{
+          position=[row,col];notice='';draw();
+        },'puesto'+coord,finished):element('span');
+        cell.className=playable?'postal-stop':'postal-edge';
+        cell.append(element('small',coord),landmark(town[row][col]));
+        if(playable){
+          cell.setAttribute('aria-label','Parada '+coord+', '+landmarks[town[row][col]][0]);
+          cell.setAttribute('aria-pressed',String(position?.[0]===row&&position[1]===col));
+        }
+        board.append(cell);
+      }
+      const bearings=compass.map(([label],i)=>{
+        const b=control(label,()=>{heading=i;notice='';draw();},'giro'+i,finished);
+        b.setAttribute('aria-pressed',String(heading===i));
+        return b;
+      });
+      const check=control('Revelar mi encuadre',()=>{
+        if(cameraView(...position,heading)!==frame){
+          notice='La vista desde '+coordinate(...position)+' hacia el '+compass[heading][0].toLowerCase()+' muestra '+Array.from(cameraView(...position,heading),code=>landmarks[code][0]).join(', ')+'. Compara los dos márgenes de la postal.';
+        }else if(page<postcards.length-1){
+          page++;position=null;heading=null;notice='Encuadre confirmado. Ha aparecido la siguiente postal.';
+        }else {finished=true;notice='Las tres postales tienen su punto de vista. El paseo ya está documentado.';}
+        draw();if(finished)win();
+      },'revelar',finished||!position||heading===null);
+      paint(host,element('p','Tres postales han perdido su localización. Elige una de las nueve paradas del centro y decide hacia dónde miraba la cámara. En cada postal se ven los tres lugares de la calle inmediatamente de enfrente. El norte está arriba en el plano.'),print,board,region('opciones postal-compass',...bearings),check,status(notice||'Selecciona una parada y la orientación de la cámara.'));
     }
     draw();
   }
@@ -201,6 +243,19 @@
     tracks.forEach((track,i) => track.forEach(beat => {pulses[(beat + phases[i]) % 8] += 1;}));
     return pulses;
   }
+  function beatRow(label,levels,reference){
+    const row=element('div',undefined,'studio-grid');
+    row.append(element('strong',label));
+    levels.forEach((level,i)=>{
+      const tile=element('span',String(level),'studio-beat');
+      tile.dataset.level=String(level);
+      if(reference&&level!==reference[i])tile.dataset.diff='true';
+      tile.setAttribute('aria-label','Pulso '+(i+1)+': '+level+' golpes'+(reference&&level!==reference[i]?', distinto de la referencia':''));
+      row.append(tile);
+    });
+    return row;
+  }
+
   const trackNames = ['Péndulo', 'Marimba', 'Claqueta'];
   function mixer(host, win) {
     let page=0, phases=[0,0,0], notice='', finished=false, audio=null;
@@ -225,14 +280,14 @@
     };
     function draw() {
       const sequence=mixCases[page], current=mix(sequence.tracks,phases), target=mix(sequence.tracks,sequence.solution);
-      const detail=element('div',undefined,'tablero');
+      const detail=element('div',undefined,'studio-console');
       sequence.tracks.forEach((track,i) => {
         const hits=track.map(b=>(b+phases[i])%8+1).sort((a,b)=>a-b);
         const row=region('opciones',element('strong',trackNames[i]+' · pulsos '+hits.join(', ')));
         [-1,1].forEach(step=>row.append(control((step<0?'Adelantar ':'Retrasar ')+trackNames[i],()=>{
           phases[i]=(phases[i]+step+8)%8; notice=''; draw();
         },'dial'+i+(step<0?'a':'r'),finished)));
-        detail.append(row);
+        detail.append(beatRow(trackNames[i],Array.from({length:8},(_,n)=>Number(hits.includes(n+1)))),row);
       });
       const check=control(page===0?'Guardar primera mezcla':'Guardar segunda mezcla',()=>{
         if(current.some((n,i)=>n!==target[i])) {notice='La señal todavía difiere en '+current.filter((n,i)=>n!==target[i]).length+' pulsos.';draw();return;}
@@ -241,7 +296,7 @@
       },'guardar',finished);
       paint(host, element('p','Restaura dos sintonías de ocho pulsos. Cada canal repite un bucle: sus golpes se suman cuando coinciden. Desplaza los tres canales hasta que el número de golpes de cada pulso coincida con la grabación de referencia. Al pasar del 8, el bucle vuelve al 1.'),
         element('h4',sequence.name+' · '+(page+1)+' de 2'),
-        element('p','Referencia · '+target.join('  ·  ')),element('p','Tu mezcla · '+current.join('  ·  ')),
+        region('studio-console',beatRow('Referencia',target),beatRow('Tu mezcla',current,target)),
         region('opciones',control('Escuchar referencia',()=>listen(target),'ref'),control('Escuchar mi mezcla',()=>listen(current),'actual')),
         detail,check,status(notice || 'De izquierda a derecha: pulsos 1 a 8. Un cero representa silencio.'));
     }
@@ -251,7 +306,8 @@
   Object.assign(window.Retos, {
     1:{title:'Dos vagonetas, un mando',pitch:'En la maqueta del museo están las vías de 1996 junto a las de 2026. La antigua palanca mueve las dos vagonetas a la vez, aunque las obras dejaron caminos distintos. Lleva cada una hasta su muelle.',mount:railway},
     2:{title:'El turno del conserje',pitch:'En el libro del turno ordinario quedan seis habitaciones y cinco huéspedes por alojar. Lee sus peticiones, asigna las habitaciones y deja una libre para el turno de mañana.',mount:hotel},
-    3:{title:'Un paseo de nueve recuerdos',pitch:'Durante el trayecto, sobre la mesa del vagón aparecen nueve tarjetas para romper el hielo. Enlaza sus anécdotas e inventa un paseo que empiece bajo la lluvia y termine al amanecer.',mount:conversation},
+    3:{title:'Un paseo de nueve recuerdos',pitch:'Tres postales aparecen en el vagón sin dirección en el reverso. En el plano hay nueve paradas posibles. Reconstruye dónde estaba la cámara y hacia dónde miraba.',mount:conversation},
     4:{title:'La mesa de mezclas',pitch:'En el estante de continuidad quedan dos sintonías de la emisora desmontadas en bucles. Antes de devolverlas a antena, ajusta la percusión de tres canales hasta que cada pulso coincida con la referencia.',mount:mixer}
   });
 })();
+

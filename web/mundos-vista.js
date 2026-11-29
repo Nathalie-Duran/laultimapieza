@@ -126,7 +126,7 @@
         <nav class="md-catalog-links" aria-label="Volver al territorio"><a href="${catalogLink}">Volver al bloque ${level+1}</a><a data-md-map-return href="${route(world,item.id)}">Situar en el mapa de ${esc(edition.short)}</a></nav>${card}</section>`;
     }
     return `<section class="md-world" data-md-world="${world}" data-md-selected="${item.id}" data-md-editor="${editorial}" aria-labelledby="md-world-title">
-      <header class="md-mast"><div><p class="md-caption">Temporada ${number(edition.number)} · ${esc(edition.genre)}</p><h1 id="md-world-title">${esc(edition.title)}</h1></div><div class="md-mast-end"><p>${esc(edition.intro)}</p><a class="extra-mapa-link" href="/#desafios?mundo=${world}">Ver los retos de aventura</a>${window.RetosTemporada?.puertaSala(world)||''}${world==='umbravia'||egypt?sealLink(edition,world,local):''}</div></header>
+      <header class="md-mast"><div><p class="md-caption">Temporada ${number(edition.number)} · ${esc(edition.genre)}</p><h1 id="md-world-title">${esc(edition.title)}</h1></div><div class="md-mast-end"><p>${esc(edition.intro)}</p><a class="extra-mapa-link" href="/#desafios?mundo=${world}">Ver los retos de aventura</a>${window.RetosTemporada?.puertaSala(world)||''}${sealLink(edition,world,local)}</div></header>
       <div class="md-atlas"><div class="md-board">
         <div class="md-map-window" data-zoom="${!!enlarged}" role="region" tabindex="0" aria-label="${esc(edition.boardLabel)}"><div class="md-surface">
           <img class="md-map-art" src="${edition.image}" width="1536" height="1024" alt="${esc(edition.imageAlt)}" fetchpriority="high">
@@ -249,3 +249,4 @@
   }
   window.Mundos={view,mount,story,route,nameOf,edition:world=>editions[world]};
 })();
+

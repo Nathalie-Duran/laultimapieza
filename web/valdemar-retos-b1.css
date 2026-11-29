@@ -1,0 +1,30 @@
+/* Working surfaces for the hotel, postcards and radio desk. */
+.hotel-facade,.postal-map,.studio-console,.postal-print {box-sizing:border-box;max-width:100%;margin:1rem 0}
+.hotel-facade {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(.3rem,1.5vw,.8rem);background:#372e2b;border:1px solid #ae8f72;border-top:6px solid #985f48;padding:clamp(.4rem,2vw,1rem);border-radius:3px}
+.hotel-sign {text-align:center;color:#ffe0a3;font-size:.85rem}
+.hotel-window {display:grid;background:#17232c;border:2px solid #99866d;box-shadow:inset 0 4px #273e49;text-align:center;gap:.2rem;padding:.4rem .15rem .5rem;color:#f2eee7;min-width:0}
+.hotel-window small {color:#f0cf9d}
+.hotel-window select {width:95%;max-width:100%;min-height:2.6rem;justify-self:center;padding:.15rem;font:inherit}
+.hotel-notes {list-style-type:disc;columns:2;column-gap:2.3rem;padding-inline-start:1.4rem}
+.hotel-notes li {break-inside:avoid;margin-bottom:.65rem}
+.postal-print {background:#f2e6cc;color:#322d32;border:1px solid #bba27e;border-radius:2px;padding:.65rem .9rem;text-align:center;width:min(100%,27rem)}
+.postal-strip {display:grid;grid-template-columns:repeat(3,1fr);color:#43392e;margin:.5rem 0}
+.postal-landmark {display:grid;justify-items:center;line-height:1.05}
+.postal-landmark svg {width:1.6rem;height:1.6rem;display:block}
+.postal-strip .postal-landmark svg {width:3rem;height:3rem}
+.postal-map {width:min(100%,30rem);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;background:#806d54;padding:4px;border:1px solid #c1ae86}
+.postal-map .postal-stop,.postal-map .postal-edge {display:grid;align-content:center;justify-items:center;gap:.15rem;line-height:1.05;text-align:center;min-width:0;min-height:3.8rem;padding:.15rem;overflow-wrap:anywhere;font:inherit}
+.postal-map .postal-stop {cursor:pointer;color:#fbf4da;background:#263d42;border:1px solid #f0ca80;border-radius:4px}
+.postal-map .postal-edge {background:#e1d5ba;color:#433e38}
+.postal-map small {font-size:clamp(.63rem,2vw,.78rem)}
+.postal-map .postal-stop[aria-pressed=true],.postal-compass button[aria-pressed=true] {outline:2px solid #fff;outline-offset:-4px;color:#181b1e;background:#f2cc83}
+.postal-map .postal-stop:focus-visible,.postal-compass button:focus-visible {outline:3px solid #76eff6;outline-offset:0}
+.studio-console {width:min(100%,42rem);padding:.6rem;background:#15262c;border:1px solid #627b7e;border-radius:5px;color:#fbf4dd}
+.studio-grid {display:grid;align-items:stretch;grid-template-columns:minmax(4.3rem,1.8fr) repeat(8,minmax(0,1fr));gap:2px;margin:.35rem 0}
+.studio-grid strong {font-size:clamp(.7rem,2vw,.9rem);align-self:center}
+.studio-beat {display:grid;align-items:center;justify-content:center;min-height:1.7rem;border:1px solid #6c8381;background:#223033;color:#e6ecea;font-weight:700}
+.studio-beat[data-level="1"] {background:#7dc4af;color:#101e22}
+.studio-beat[data-level="2"] {background:#e4bb76;color:#25241d}
+.studio-beat[data-level="3"] {background:#d8907c;color:#201a19}
+.studio-beat[data-diff=true] {border-bottom:3px dashed #fff}
+@media(max-width:640px){.hotel-notes{columns:1}.studio-console{padding:.4rem}.hotel-window select{font-size:.85rem}.postal-print{padding:.5rem}}

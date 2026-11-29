@@ -1,5 +1,6 @@
 import {createHash} from 'node:crypto';
 import {normalizeChallengeSchedule} from './challenge-schedule.mjs';
+import {ApiError} from './auth-provider.mjs';
 
 const madridDate=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'});
 const dayMs=86_400_000;
@@ -141,23 +142,71 @@ function holiday(kind,draw){
   ]];
 }
 
-export function calendarEditions(now=Date.now()){
+export function madridCalendarDate(now){
   const parts=Object.fromEntries(madridDate.formatToParts(now).map(part=>[part.type,part.value]));
-  const today=parts.year+'-'+parts.month+'-'+parts.day, stamp=Date.parse(today+'T12:00:00Z');
+  return parts.year+'-'+parts.month+'-'+parts.day;
+}
+
+export function calendarEditions(now=Date.now(),uid,records={}){
+  const today=madridCalendarDate(now), year=today.slice(0,4), stamp=Date.parse(today+'T12:00:00Z');
   const weekday=(new Date(stamp).getUTCDay()+6)%7, monday=new Date(stamp-weekday*dayMs).toISOString().slice(0,10);
-  const dailySeed=seed(today),weeklySeed=seed(monday),[dailyTitle,one]=daily(Math.floor(stamp/dayMs),dailySeed);
   const holidayType=today.endsWith('-10-31')?'halloween':(today.endsWith('-12-24')||today.endsWith('-12-25'))?'navidad':null;
-  function row(key,title,stages,schedule,prize){
-    return {id:editionId(key),status:'published',caseId:1,revision:1,title,...stages[0],steps:stages.slice(1),schedule:normalizeChallengeSchedule(schedule),prize};
+  function edition(key,legacySeed,make,schedule,prize){
+    const id=editionId(key), record=records['calendar/'+id];
+    const personal=uid!=null && (!record || record.calendarVersion===2);
+    const draw=seed(personal?JSON.stringify(['personal/v2',uid,key]):legacySeed);
+    const [title,stages]=make(draw,personal);
+    return {id,status:'published',caseId:1,revision:personal?2:1,title,...stages[0],steps:stages.slice(1),schedule:normalizeChallengeSchedule(schedule),prize};
   }
   const rows=[
-    row('dia/'+today,dailyTitle,[one],{kind:'daily',startsOn:today},1),
-    row('semana/'+monday,'La valija de las cuatro salas',weekly(weeklySeed),{kind:'weekly',startsOn:monday},2)
+    edition('dia/'+today,today,(draw,personal)=>{
+      const rotation=personal ? seed(JSON.stringify(['rotation/v2',uid]))%4 : 0;
+      const [title,stage]=daily(Math.floor(stamp/dayMs)+rotation,draw);
+      return [title,[stage]];
+    },{kind:'daily',startsOn:today},1),
+    edition('semana/'+monday,monday,draw=>['La valija de las cuatro salas',weekly(draw)],{kind:'weekly',startsOn:monday},2)
   ];
   if(holidayType){
-    const key=holidayType+'/'+parts.year,[title,stages]=holiday(holidayType,seed(key));
-    const start=parts.year+(holidayType==='halloween'?'-10-31':'-12-24'),end=parts.year+(holidayType==='halloween'?'-10-31':'-12-25');
-    rows.push(row(key,title,stages,{kind:'event',startsOn:start,endsOn:end},2));
+    const key=holidayType+'/'+year;
+    const start=year+(holidayType==='halloween'?'-10-31':'-12-24'),end=year+(holidayType==='halloween'?'-10-31':'-12-25');
+    rows.push(edition(key,key,draw=>holiday(holidayType,draw),{kind:'event',startsOn:start,endsOn:end},2));
   }
   return rows;
 }
+
+export function monthCalendar({month,now,uid,records,receipts,eligible}){
+  const today=madridCalendarDate(now);
+  if(month==='current')month=today.slice(0,7);
+  if(!/^[1-9]\d{3}-(0[1-9]|1[0-2])$/.test(month) || month.startsWith('9999')){
+    throw new ApiError(400,'Elige un mes válido.');
+  }
+  const byId=new Map(receipts.filter(row=>row.kind==='calendarChallenge').map(row=>[row.id,row]));
+  const slots=new Map(), days=[];
+  function summary(row){
+    if(slots.has(row.id))return slots.get(row.id);
+    const {startsOn,endsOn}=row.schedule;
+    const record=records['calendar/'+row.id], receipt=byId.get(row.id);
+    const total=row.steps.length+1, solved=Boolean(record?.solved||receipt);
+    const active=startsOn<=today && endsOn>=today;
+    let state;
+    if(solved)state='completed';
+    else if(record)state='started';
+    else if(!eligible)state='locked';
+    else if(startsOn>today)state='upcoming';
+    else state=active?'available':'closed';
+    const result={id:row.id,title:receipt?.title||row.title,startsOn,endsOn,state,
+      completed:solved?total:Math.min(total,record?.completed?.length||0),total,prize:row.prize,
+      earned:receipt?.amount||record?.earned||0,completedOn:record?.completedOn||(Number.isFinite(receipt?.at)?madridCalendarDate(receipt.at):null),
+      startedOn:record?.startedOn||null,playable:eligible&&active};
+    slots.set(row.id,result);
+    return result;
+  }
+  for(let stamp=Date.parse(month+'-01T12:00:00Z');;stamp+=dayMs){
+    const date=new Date(stamp).toISOString().slice(0,10);
+    if(!date.startsWith(month+'-'))break;
+    const [daily,weekly,event]=calendarEditions(stamp,uid,records);
+    days.push({date,daily:summary(daily),weekly:summary(weekly),event:event?summary(event):null});
+  }
+  return {month,today,eligible,days};
+}
+

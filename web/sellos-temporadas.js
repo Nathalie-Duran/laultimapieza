@@ -50,7 +50,7 @@
   }
   function view(n){
     const s=seals[n-1];if(!s)return '';
-    return '<section class="ss-seal" data-seal="'+n+'" aria-labelledby="ss-heading"><figure class="ss-art">'+drawing(n)+'</figure><div class="ss-copy"><p class="ss-kicker">Sello de temporada · '+esc(s.season)+'</p><h2 tabindex="-1" id="ss-heading">'+esc(s.name)+'</h2><p>Guarda el desenlace de cada juego para recuperar su pieza. Cuando reúnas las doce, podrás leer el epílogo de la temporada.</p><div class="ss-progress" role="status"><strong data-ss-count>Doce piezas por descubrir</strong><progress value="0" max="12" aria-label="Piezas recuperadas"></progress></div><div class="ss-actions"></div><details class="ss-list"><summary>Ver las doce piezas</summary><ol></ol></details><div class="ss-outcome"></div></div></section>';
+    return '<section class="ss-seal" data-seal="'+n+'" aria-labelledby="ss-heading"><figure class="ss-art">'+drawing(n)+'</figure><div class="ss-copy"><p class="ss-kicker">Sello de temporada · '+esc(s.season)+'</p><h2 tabindex="-1" id="ss-heading">'+esc(s.name)+'</h2><p>Cada aventura tiene una pieza de este sello. Cuando guardas su desenlace por primera vez, la pieza se añade al sello. Con las doce puedes leer el epílogo.</p><div class="ss-progress" role="status"><strong data-ss-count>12 piezas en esta temporada</strong><progress hidden max="12" aria-label="Piezas recuperadas"></progress></div><div class="ss-actions"></div><details class="ss-list"><summary>Ver las doce piezas</summary><ol></ol></details><div class="ss-outcome"></div></div></section>';
   }
   function mount(n,bridge,access){
     const box=document.querySelector('.ss-seal[data-seal="'+n+'"]');
@@ -64,7 +64,10 @@
       for(let i=1;i<=12;i++){
         const li=document.createElement('li'),a=document.createElement('a'),tag=document.createElement('span');
         a.href='#'+s.world+'?lugar='+i;a.textContent=number(i)+' · '+(entries[i-1]?.title||'Juego '+i);
-        tag.textContent=done.has(i)?'Recuperada':'Pendiente';li.dataset.won=String(done.has(i));
+        if(done){
+          tag.textContent=done.has(i)?'Recuperada':'Pendiente';
+          li.dataset.won=String(done.has(i));
+        }
         li.append(a,tag);list.append(li);
       }
     }
@@ -72,16 +75,37 @@
       const b=document.createElement('button');b.type='button';b.textContent=label;
       if(fn)b.addEventListener('click',fn);return b;
     }
-    function draw(earned,complete){
+    function draw(pass,state){
+      const {earned,complete}=pass.seal;
       const done=new Set(earned.filter(x=>Number.isInteger(x)&&x>=1&&x<=12));
       for(const p of box.querySelectorAll('[data-piece]'))p.dataset.won=String(done.has(+p.dataset.piece));
-      const whole=complete && done.size===12;
+      const whole=complete===true && done.size===12;
       box.dataset.complete=String(whole);
       if(whole)box.querySelector('.ss-copy>p:not(.ss-kicker)').textContent='Has reunido las doce piezas. El sello está completo y ya puedes leer el epílogo de la temporada.';
-      box.querySelector('[data-ss-count]').textContent=done.size+' de 12 piezas recuperadas';
+      box.querySelector('[data-ss-count]').textContent=done.size+'/12 piezas recuperadas';
+      box.querySelector('progress').hidden=false;
       box.querySelector('progress').value=done.size;
       actions.replaceChildren();drawList(done);
-      if(!complete||done.size!==12)return;
+      if(!whole){
+        const offset=(n-1)*12;
+        const available=new Set(state.availableCases||pass.availableCases||[]);
+        const next=entries.find(entry=>available.has(entry.id)&&!done.has(entry.id-offset));
+        if(next){
+          const player=n===1?'valdemar-jugar':'mundos-jugar';
+          actions.append(link('Jugar a «'+next.title+'»','#'+player+'?id='+next.id,'ss-next-piece'));
+        }else{
+          const previous=state.seasons.find(item=>item.number<n && item.seal?.complete===false);
+          if(pass.previousReady===false && previous && seals[previous.number-1]){
+            const board=seals[previous.number-1];
+            actions.append(element('p','Para avanzar hasta esta temporada, completa primero '+board.season+'.'),
+              link('Ver el sello de '+board.season,'#'+board.world+'?seccion=sello','ss-next-piece'));
+          }else{
+            actions.append(element('p','Ahora mismo no tienes otra aventura disponible en esta temporada.'),
+              link('Consultar mi suscripción','#suscripcion','ss-next-piece'));
+          }
+        }
+        return;
+      }
       const read=btn('Leer el epílogo',async()=>{
         if(!signed()||read.disabled)return;
         if(outcome.firstChild && read.getAttribute('aria-expanded')==='true'){
@@ -102,7 +126,7 @@
       });read.className='ss-open';read.setAttribute('aria-expanded','false');read.setAttribute('aria-controls','ss-private');outcome.id='ss-private';
       actions.append(read);
     }
-    drawList(new Set());
+    drawList(null);
     if(!signed()){
       const enter=btn('Entrar para ver mis piezas');enter.dataset.action='auth-login';actions.append(enter);return;
     }
@@ -110,9 +134,9 @@
     async function load(first){
       try{
         const state=await (first||bridge.request('/api/valdemar/seasons'));if(!signed())return;
-        const seal=state.seasons?.find(item=>item.number===n)?.seal;
-        if(!seal || !Array.isArray(seal.earned))throw Error('No se ha podido consultar el sello.');
-        draw(seal.earned,seal.complete===true);
+        const pass=state.seasons?.find(item=>item.number===n);
+        if(!pass || !Array.isArray(pass.seal?.earned))throw Error('No se ha podido consultar el sello.');
+        draw(pass,state);
       }catch{
         if(!signed())return;
         box.querySelector('[data-ss-count]').textContent='No se ha podido consultar el sello.';
@@ -195,8 +219,8 @@
         if(Number(part.dataset.piece)===local)part.dataset.current='true';
       }
       const info=element('div',null,'ss-return-info'),actions=element('div',null,'ss-return-actions');
-      const piece=element('p','Pieza '+number(local)+' · '+season.name,'ss-return-piece');
-      const count=element('h3',complete?'Sello completo · 12 de 12':pieces.size+' de 12 piezas');
+      const piece=element('p','Pieza '+number(local)+' recuperada · '+season.name,'ss-return-piece');
+      const count=element('h3',complete?'Sello completo · 12/12':pieces.size+'/12 piezas del sello');
       info.append(piece,count);
       if(complete){
         actions.append(sealLink(true));

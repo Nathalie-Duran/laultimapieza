@@ -82,7 +82,7 @@
     if(!season)return '';
     const pass=access?.seasons?.find(entry=>entry.number===number);
     const count=Number.isInteger(pass?.completed)?' · '+pass.completed+'/12 piezas':'';
-    return '<a class="extra-mapa-link atlas-file-relic" href="/#'+season.board+'?seccion=sello">Reliquia · '+esc(season.seal)+count+'</a>';
+    return '<a class="extra-mapa-link atlas-file-relic" href="/#'+season.board+'?seccion=sello">Ver sello de temporada · '+esc(season.seal)+count+'</a>';
   }
   function territoryData(index,access) {
     const number=index+1,base=index*12,season=seasons[index];
@@ -140,7 +140,7 @@
     const relic=action.href===sealHref?'div':'a';
     return `<section class="atlas-panel" id="atlas-panel-${number}" role="tabpanel" aria-labelledby="atlas-territory-${number}"${selected?'':' hidden'}>
       <header class="atlas-panel-head"><div class="atlas-next" data-atlas-next="${number}">${nextMarkup(action)}</div><a class="atlas-open" href="/#${season.board}">${esc(season.action)}</a></header>
-      <div class="atlas-direction"><${relic} class="atlas-relic"${relic==='a'?' href="'+sealHref+'"':''}><span class="ss-art atlas-relic-image" aria-hidden="true">${sealImage}</span><span><small>${count}</small><strong>${esc(season.seal)}</strong></span></${relic}>${pass?'<p class="atlas-available">'+allowed.size+'/12 aventuras disponibles</p>':''}</div>
+      <div class="atlas-direction"><${relic} class="atlas-relic"${relic==='a'?' href="'+sealHref+'"':''}><span class="ss-art atlas-relic-image" aria-hidden="true">${sealImage}</span><span><small>Sello de temporada · ${count}</small><strong>${esc(season.seal)}</strong></span></${relic}>${pass?'<p class="atlas-available">'+allowed.size+'/12 aventuras disponibles</p>':''}</div>
       ${sideStop(data)}<div class="atlas-blocks">${itinerary(data)}</div></section>`;
   }
   function boards(access) {
@@ -258,7 +258,7 @@
   function calendarLink(season) {
     const origin=season?'&amp;mundo='+season.board:'';
     return '<a class="extras-calendar" href="/#desafios?seccion=calendario'+origin+'"><img src="/prueba-documento.webp" alt="" width="96" height="96">'+
-      '<span><strong>Abrir el calendario de retos <span aria-hidden="true">→</span></strong><small>Reto diario y misión semanal de las cuatro temporadas</small></span></a>';
+      '<span><strong>Abrir el calendario de retos <span aria-hidden="true">→</span></strong><small>Tus pruebas por fecha y el progreso que has guardado</small></span></a>';
   }
   function challenges(access) {
     const games=[...window.ValdemarCatalog.items,...window.MundosCatalogo];
@@ -275,7 +275,7 @@
       return '<section class="colecciones-atlas adventure-challenges reto-local reto-sala"><nav class="reto-migas" aria-label="Ruta de la sala">'+back+'<a href="/#desafios?mundo='+roomSeason.board+'">Retos de aventura de '+esc(roomSeason.name)+'</a></nav>'+component+balance+'</section>';
     }
     if(section==='calendario'){
-      const returnLink=territory?'<a class="reto-regreso" href="/#desafios?mundo='+territory.board+'">Volver a los retos de '+esc(territory.name)+'</a>':back;
+      const returnLink=params.get('origen')==='perfil'?'<a class="reto-regreso" href="/#perfil">Volver a Mi cuenta</a>':territory?'<a class="reto-regreso" href="/#desafios?mundo='+territory.board+'">Volver a los retos de '+esc(territory.name)+'</a>':back;
       return '<section class="colecciones-atlas adventure-challenges reto-local reto-agenda"><nav class="reto-migas" aria-label="Navegación del calendario">'+returnLink+'</nav>'+window.EditorialChallenges.view(true)+balance+'</section>';
     }
     if(territory){

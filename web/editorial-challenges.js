@@ -53,16 +53,177 @@
       }catch{if(status.isConnected)status.textContent='El saldo se mostrará cuando recuperes la conexión.';}
     }
   });
+  const monthPath='/api/calendar-challenges?month=';
+  const dateFormat=options=>new Intl.DateTimeFormat('es-ES',{timeZone:'UTC',...options});
+  const monthName=dateFormat({month:'long',year:'numeric'});
+  const fullDay=dateFormat({weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const shortDay=dateFormat({day:'numeric',month:'short'});
+  const weekDays=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+  const calendarStates={
+    upcoming:['○','Próximo'],available:['●','Disponible'],started:['◐','En curso'],
+    completed:['✓','Completado'],closed:['–','Cerrado'],locked:['⊘','Sin acceso']
+  };
+  const editionKinds=[['daily','Desafío diario'],['weekly','Misión semanal'],['event','Evento especial']];
+  const dateOf=iso=>new Date(iso+'T12:00:00Z');
+  const isoDay=date=>date.toISOString().slice(0,10);
+
+  function shiftMonth(month,direction){
+    const date=dateOf(month+'-01');
+    date.setUTCMonth(date.getUTCMonth()+direction);
+    return isoDay(date).slice(0,7);
+  }
+  function dayButtons(model,selected){
+    const blanks=(dateOf(model.month+'-01').getUTCDay()+6)%7;
+    let cells='<span aria-hidden="true"></span>'.repeat(blanks);
+    for(const day of model.days){
+      const state=calendarStates[day.daily?.state], monday=dateOf(day.date).getUTCDay()===1;
+      const description=editionKinds.filter(([key])=>day[key]).map(([key,label])=>label+', '+(calendarStates[day[key].state]?.[1]||'')).join('. ');
+      const awardDay=editionKinds.some(([key])=>day[key]?.completedOn===day.date);
+      const markers=(awardDay&&day.daily?.completedOn!==day.date?'<span class="cal-earned" title="Prueba completada ese día">✓</span>':'')+(day.weekly&&monday?'<span class="cal-weekmark" title="Misión semanal">◆</span>':'')+
+        (day.event?'<span class="cal-eventmark" title="Evento especial">★</span>':'');
+      cells+='<button type="button" class="cal-date" data-date="'+esc(day.date)+'" data-state="'+esc(day.daily?.state||'empty')+'" '+
+        'aria-label="'+esc(fullDay.format(dateOf(day.date))+'. '+description)+'" aria-pressed="'+(day.date===selected)+'" '+
+        (day.date===model.today?'aria-current="date" ':'')+'tabindex="'+(day.date===selected?'0':'-1')+'">'+
+        '<span class="cal-number">'+Number(day.date.slice(8))+'</span><span aria-hidden="true" class="cal-marks">'+markers+
+        (state?'<span class="cal-daily-mark">'+state[0]+'</span>':'')+'</span></button>';
+    }
+    return cells;
+  }
+  function dateEditions(day){
+    const heading='<h3>'+esc(fullDay.format(dateOf(day.date)))+'</h3>';
+    const entries=editionKinds.filter(([key])=>day[key]).map(([key,label])=>{
+      const item=day[key], state=calendarStates[item.state];
+      const windowCaption=key==='daily'?'':shortDay.format(dateOf(item.startsOn))+' – '+shortDay.format(dateOf(item.endsOn));
+      const progress=item.total>1?Number(item.completed)+' de '+Number(item.total)+' pruebas':'';
+      const meter=item.total>1?'<progress class="cal-steps" value="'+Number(item.completed)+'" max="'+Number(item.total)+'" aria-label="Pruebas resueltas"></progress>':'';
+      const open=item.playable&&item.state!=='locked'&&item.state!=='upcoming';
+      const verb=item.state==='completed'?'Repasar':item.state==='started'?'Continuar':'Jugar';
+      const finishedDate=item.completedOn?'Completado el '+shortDay.format(dateOf(item.completedOn)):'';
+      const facts=[windowCaption,progress,finishedDate,item.earned>0?item.earned+(item.earned===1?' llave ganada':' llaves ganadas'):item.prize+(item.prize===1?' llave':' llaves')].filter(Boolean);
+      return '<article class="cal-edition" data-kind="'+key+'"><div class="cal-edition-top"><strong>'+label+'</strong>'+
+        (state?'<span class="cal-state" data-state="'+esc(item.state)+'">'+state[0]+' '+state[1]+'</span>':'')+'</div>'+
+        '<h4>'+esc(item.title)+'</h4>'+meter+'<p>'+esc(facts.join(' · '))+'</p>'+
+        (open?'<button class="button" type="button" data-open-edition="'+esc(item.id)+'" aria-label="'+esc(verb+' · '+item.title)+'">'+verb+'</button>':'')+'</article>';
+    });
+    return heading+(entries.join('')||'<p>No hay pruebas programadas para esta fecha.</p>');
+  }
+  function monthShell(){
+    return '<section class="cal-personal" data-personal-calendar aria-label="Mi calendario mensual">'+
+      '<div class="cal-toolbar"><header><h3 data-month-title>Mi calendario</h3><p data-month-total></p></header><div aria-label="Cambiar de mes">'+
+      '<button type="button" data-month-nav="prev" aria-label="Mes anterior">‹</button><button type="button" data-month-nav="today">Hoy</button>'+
+      '<button type="button" data-month-nav="next" aria-label="Mes siguiente">›</button></div></div>'+
+      '<p class="cal-message" role="status" aria-live="polite" data-month-status></p>'+
+      '<button type="button" class="button" data-month-retry hidden>Volver a cargar el mes</button>'+
+      '<div class="cal-layout" data-month-layout hidden><div class="cal-planner">'+
+      '<div class="cal-weekdays" aria-hidden="true">'+weekDays.map(d=>'<span>'+d.slice(0,2)+'</span>').join('')+'</div>'+
+      '<div class="cal-days" role="group" aria-label="Elige una fecha" data-month-days></div>'+
+      '<ul class="cal-key" aria-label="Leyenda del calendario">'+Object.entries(calendarStates).map(([key,[glyph,label]])=>
+        '<li><i aria-hidden="true" data-state="'+key+'">'+glyph+'</i>'+label+'</li>').join('')+
+      '<li><i aria-hidden="true">◆</i>Inicio de misión semanal</li><li><i aria-hidden="true">★</i>Evento</li></ul></div>'+
+      '<section class="cal-day-info" aria-label="Pruebas del día" data-day-info></section></div></section>';
+  }
+
+  function personalCalendar(panel){
+    const root=panel.querySelector('[data-personal-calendar]');
+    if(!root)return null;
+    if(root.calendarController)return root.calendarController;
+    const status=root.querySelector('[data-month-status]'),layout=root.querySelector('[data-month-layout]');
+    const days=root.querySelector('[data-month-days]'),info=root.querySelector('[data-day-info]');
+    const retry=root.querySelector('[data-month-retry]'),title=root.querySelector('[data-month-title]');
+    let model=null,selected='',requested='current',serial=0;
+    function select(date,focus){
+      const day=model.days.find(entry=>entry.date===date);
+      if(!day)return;
+      selected=date;
+      days.innerHTML=dayButtons(model,selected);
+      info.innerHTML=dateEditions(day);
+      const visibleIds=new Set(editionKinds.filter(([k])=>day[k]?.playable).map(([k])=>day[k].id));
+      for(const form of panel.querySelectorAll('form[data-challenge]')){
+        const card=form.closest('details');
+        if(!visibleIds.has(form.dataset.challenge)){card.open=false;card.hidden=true;}
+      }
+      if(focus)days.querySelector('[aria-pressed="true"]').focus();
+    }
+    async function load(month,preferred,focusDay=false){
+      const turn=++serial;
+      requested=month;
+      retry.hidden=true;
+      root.setAttribute('aria-busy','true');
+      status.textContent='Cargando el mes…';
+      try{
+        const next=await request(monthPath+encodeURIComponent(month));
+        if(turn!==serial||!root.isConnected)return;
+        model=next;
+        title.textContent=monthName.format(dateOf(model.month+'-01'));
+        const earned=new Map();
+        for(const day of model.days)for(const [kind] of editionKinds){
+          const edition=day[kind];
+          if(edition?.completedOn?.startsWith(model.month))earned.set(edition.id,edition.earned||0);
+        }
+        const keys=[...earned.values()].reduce((sum,value)=>sum+value,0);
+        root.querySelector('[data-month-total]').textContent=earned.size?
+          earned.size+(earned.size===1?' reto completado':' retos completados')+' · '+keys+(keys===1?' llave ganada':' llaves ganadas'):'';
+        if(!model.eligible&&!model.days.some(d=>editionKinds.some(([k])=>d[k]?.completed||d[k]?.earned))){
+          status.textContent='Para jugar necesitas acceso a «El secreto de los dos mundos».';
+        }else status.textContent='';
+        const target=model.days.some(d=>d.date===preferred)?preferred:model.today.startsWith(model.month)?model.today:model.days[0].date;
+        select(target,focusDay||days.contains(document.activeElement));
+        layout.hidden=false;
+      }catch(error){
+        if(turn!==serial||!root.isConnected)return;
+        status.textContent='No se ha podido cargar tu calendario. Vuelve a intentarlo.';
+        retry.hidden=false;
+      }finally{if(turn===serial)root.setAttribute('aria-busy','false');}
+    }
+    root.addEventListener('click',event=>{
+      const control=event.target.closest('button');
+      if(!control)return;
+      if(control===retry){load(requested,selected);return;}
+      if(control.dataset.monthNav){
+        const step=control.dataset.monthNav;
+        if(step==='today')load('current');
+        else if(model)load(shiftMonth(requested==='current'?model.month:requested,step==='next'?1:-1));
+      }else if(control.dataset.date&&model)select(control.dataset.date,true);
+      else if(control.dataset.openEdition){
+        const list=panel.querySelector('[data-challenges]');
+        const form=[...list.querySelectorAll('form[data-challenge]')].find(f=>f.dataset.challenge===control.dataset.openEdition);
+        if(!form){
+          status.textContent='Actualizando las pruebas disponibles…';
+          delete panel.dataset.bound;
+          mountPanel('calendar-challenges','/api/calendar-challenges',true);
+          return;
+        }
+        for(const card of list.querySelectorAll('details.account-card'))card.hidden=card!==form.closest('details');
+        const card=form.closest('details');
+        card.hidden=false;card.open=true;card.querySelector('summary').focus();
+      }
+    });
+    root.addEventListener('keydown',event=>{
+      const cell=event.target.closest('[data-date]');
+      if(!cell||!model)return;
+      const date=dateOf(cell.dataset.date),weekday=(date.getUTCDay()+6)%7;
+      const step={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7,Home:-weekday,End:6-weekday}[event.key];
+      if(step===undefined)return;
+      event.preventDefault();
+      date.setUTCDate(date.getUTCDate()+step);
+      const target=isoDay(date);
+      if(target.slice(0,7)===model.month)select(target,true);
+      else load(target.slice(0,7),target,true);
+    });
+    root.calendarController={load,ready:()=>!!model,refresh:()=>load(requested,selected)};
+    return root.calendarController;
+  }
+
   function view(standalone=false) {
     const heading=standalone?'<h1>Calendario de retos</h1>':'<h2>Calendario de retos</h2>';
     const signed=window.GameAccountBridge?.isSignedIn?.()===true;
     const guestActions='<div class="calendar-access"><a class="button primary" href="/#planes">Ver la suscripción</a><button type="button" class="text-link" data-action="auth-login">Ya tengo acceso · Entrar</button></div>';
     const published='<section class="account-card" id="published-challenges"><h2>Retos de la edición</h2><p role="status" aria-live="polite"></p><div data-challenges></div></section>';
     return '<section class="account-card reto-calendario" id="calendar-challenges">'+heading+
-      '<p>Las cuatro temporadas comparten este calendario. Puedes empezar una prueba desde una temporada y continuarla desde otra. Para jugar necesitas acceso a «El secreto de los dos mundos», la primera aventura de Código Valdemar.</p>'+
-      '<ul class="reto-periodos"><li><strong>Desafío diario</strong><span>Una prueba · 1 llave</span></li><li><strong>Misión semanal</strong><span>Tres pruebas de lunes a domingo · 2 llaves</span></li></ul>'+
-      '<p>Elige una prueba y marca tu respuesta. Las ediciones cambian a medianoche, hora de Madrid. Las llaves que hayas ganado se quedan en tu cuenta.</p>'+
-      (signed?'':guestActions)+'<p role="status" aria-live="polite"></p><div data-challenges></div></section>'+
+      (signed?'<p>Elige una fecha para ver tus pruebas, continuar una misión o consultar lo que ya has resuelto. Horario de Madrid.</p>'+monthShell():
+        '<p>Entra en tu cuenta para ver tu calendario y tu progreso. Para jugar necesitas acceso a «El secreto de los dos mundos».</p>'+
+        '<ul class="reto-periodos"><li><strong>Desafío diario</strong><span>Una prueba · 1 llave</span></li><li><strong>Misión semanal</strong><span>Tres pruebas · 2 llaves</span></li></ul>'+guestActions)+
+      '<p role="status" data-list-status aria-live="polite"></p><div data-challenges></div></section>'+
       (signed||!standalone?published:'');
   }
   function question(item,withMesa) {
@@ -87,7 +248,7 @@
       <form data-challenge="${esc(item.id)}"><p role="status" aria-live="polite"></p><div data-question></div></form>
       <button type="button" class="text-link" data-repasar hidden>Repasar la última prueba</button></details>`;
   }
-  function bindChallenge(details,item,path,reload) {
+  function bindChallenge(details,item,path,reload,onProgress) {
     const form=details.querySelector('form'),fields=form.querySelector('[data-question]');
     const feedback=form.querySelector('[role=status]'),review=details.querySelector('[data-repasar]'),summary=details.querySelector('summary');
     const saved=summary.querySelector('[data-reto-progreso]');
@@ -139,6 +300,7 @@
       try {
         const result=await request(path,{id:item.id,revision:item.revision,index:item.index,option:Number(chosen.value)},'POST');
         if(!form.isConnected)return;
+        onProgress?.();
         if(!result.correct){
           note='Esa opción no encaja. Revisa la pregunta y elige otra respuesta.';renderBoard();focusOptions();return;
         }
@@ -168,16 +330,17 @@
     const panel=document.getElementById(panelId);
     if (!panel || panel.dataset.bound) return;
     panel.dataset.bound='1';
-    const status=panel.querySelector('[role=status]'), list=panel.querySelector('[data-challenges]');
+    const status=panel.querySelector('[data-list-status]')||panel.querySelector('[role=status]'), list=panel.querySelector('[data-challenges]');
     if (!window.GameAccountBridge?.isSignedIn()) {
       if(!calendar)status.textContent='Inicia sesión para consultar los retos de tus juegos.';
       return;
     }
-    status.textContent=calendar?'Cargando el calendario…':'Buscando retos del equipo editorial…';
+    const agenda=calendar?personalCalendar(panel):null;
+    const monthReady=agenda?.refresh();
+    status.textContent=calendar?'Cargando las pruebas disponibles…':'Buscando retos del equipo editorial…';
     try {
       const {items}=await request(path);
       if (!panel.isConnected) return;
-      if(calendar)panel.querySelector('.reto-periodos').hidden=items.length>0;
       if(!calendar&&!items.length){panel.hidden=true;return;}
       status.textContent=calendar&&!items.length?'Tu cuenta todavía no tiene acceso a las pruebas del calendario.':'';
       if(calendar&&!items.length){
@@ -185,7 +348,7 @@
         return;
       }
       list.innerHTML=items.map(item=>challengeCard(item,calendar)).join('');
-      const cards=list.querySelectorAll('details');
+      const cards=list.querySelectorAll('details.account-card').length?list.querySelectorAll('details.account-card'):list.querySelectorAll('details');
       items.forEach((item,index)=>bindChallenge(cards[index],item,path,async()=>{
         delete panel.dataset.bound;
         await mountPanel(panelId,path,calendar);
@@ -193,9 +356,12 @@
         status.textContent='Esta edición ha cambiado. Consulta la lista actualizada.';
         const refreshed=[...list.querySelectorAll('form[data-challenge]')].find(form=>form.dataset.challenge===item.id)?.closest('details');
         const destination=refreshed?.querySelector('summary')||list.querySelector('summary')||status;
+        if(refreshed)refreshed.hidden=false;
         if(destination===status)status.tabIndex=-1;
         destination.focus();
-      }));
+      },agenda?.refresh));
+      await monthReady;
+      if(agenda?.ready())for(const card of cards)if(!card.open)card.hidden=true;
     } catch(error) {
       if(!panel.isConnected)return;
       status.textContent=error.message||'No se pudieron cargar los retos.';

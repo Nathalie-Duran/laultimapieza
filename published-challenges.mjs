@@ -2,7 +2,7 @@ import {ApiError} from './auth-provider.mjs';
 import './web/motor-aventuras.js';
 import {createHash} from 'node:crypto';
 import {normalizeChallengeSchedule,isChallengeAvailable} from './challenge-schedule.mjs';
-import {calendarEditions} from './calendar-challenges.mjs';
+import {calendarEditions,madridCalendarDate,monthCalendar} from './calendar-challenges.mjs';
 import {worldSeasonAccess,creditPublishedChallenge,WORLD_CASE_COUNT} from './valdemar-wallet.mjs';
 
 export const challengeSchema = `CREATE TABLE IF NOT EXISTS lup_published_challenges (
@@ -98,13 +98,16 @@ export function challengeStore(query) {
     }
   };
 }
-export async function playPublished(store,{uid,billing,editorial,input,calendar=false,now=Date.now()}) {
+export async function playPublished(store,{uid,billing,editorial,input,calendar=false,month=null,now=Date.now()}) {
   const member=editorial ? null : await billing?.membership?.(store,uid,{readOnly:true});
   const data=await store.getMemberData(uid,{readOnly:!input});
   const access=editorial ? worldSeasonAccess(data,{editorial:true}) : member?.seasonAccess || {availableCases:[]};
   const scope=editorial?'editorial':'paid';
   const results=data.editorialMiniProgress?.[scope] || {};
-  const editions=calendar?calendarEditions(now):null;
+  if(calendar && !input && month!==null){
+    return monthCalendar({month,now,uid,records:results,receipts:data.valdemarSeasonOne?.[scope]?.entries||[],eligible:access.availableCases.includes(1)});
+  }
+  const editions=calendar?calendarEditions(now,uid,results):null;
   const progressKey=id=>calendar?'calendar/'+id:id;
   if (!input) {
     const rows=editions||await store.listChallenges(true);
@@ -134,6 +137,12 @@ export async function playPublished(store,{uid,billing,editorial,input,calendar=
     if(firstAttempt || firstSolution)visits[receipt]=correct?'solved':'attempted';
     const earned=prior?.earned??(prior?.solved?(calendar?row.prize:1):firstFinish?(row.prize??1):null);
     results[keyForRow]={solved:Boolean(prior?.solved||firstFinish),completed,stageVisits:visits,...(earned?{earned}:{})};
+    if(calendar){
+      const dates=results[keyForRow], today=madridCalendarDate(now);
+      dates.calendarVersion=row.revision;
+      if(first || prior?.startedOn)dates.startedOn=prior?.startedOn||today;
+      if(firstFinish || prior?.completedOn)dates.completedOn=prior?.completedOn||today;
+    }
     if(firstFinish) creditPublishedChallenge(data,scope,row.id,row.caseId,row.prize??1,calendar,row.title,row.rewardType);
     if(!calendar&&!editorial&&(first||firstFinish))await store.countChallenge(row.id,first,firstFinish);
     if(!calendar&&!editorial&&(firstAttempt||firstSolution))await store.countStage(row.id,index,key,firstAttempt,firstSolution);
@@ -176,3 +185,4 @@ function playerItem(row,record,uid,calendar) {
     prompt:stage.prompt,options:stage.options,solved:count===stages.length,
     ...(stage.materials?{objective:stage.objective,materials:stage.materials}:{})};
 }
+

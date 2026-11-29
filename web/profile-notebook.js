@@ -72,10 +72,10 @@
       const entry=game&&available.includes(item.id)?link(game.route+'&retomar=1','Abrir la aventura',false,game.title):'';
       return '<li><strong>'+escape(game?.title||'Aventura '+item.id)+'</strong><span>'+item.count+(item.count===1?' objeto':' objetos')+'</span>'+entry+'</li>';
     });
-    return '<section class="pn-career pn-collection"><h2>Mis reliquias</h2><p>Recupera las doce piezas de cada temporada para abrir su epílogo.</p><ul class="pn-relics">'+pieces.map((count,i)=>{
+    return '<section class="pn-career pn-collection"><h2>Mis sellos de temporada</h2><p>Cada aventura aporta una pieza al guardar su primer desenlace. Abre un sello para ver qué piezas tienes y cuáles te faltan. Con las doce podrás leer el epílogo.</p><ul class="pn-relics">'+pieces.map((count,i)=>{
       const s=seasons[i];if(!s)return '';
       return '<li><a href="#'+escape(s.board)+'?seccion=sello">'+(s.art?'<img src="/'+escape(s.art)+'" alt="" loading="lazy">':'')+
-        '<div><small>'+escape(s.name)+'</small><strong>'+escape(s.seal)+'</strong><span>'+(count===12?'Reliquia conseguida · ':'')+
+        '<div><small>'+escape(s.name)+'</small><strong>'+escape(s.seal)+'</strong><span>'+(count===12?'Sello completo · ':'')+
         count+' de 12 piezas</span><progress class="pn-meter" max="12" value="'+count+'" aria-label="Piezas de '+escape(s.seal)+'"></progress></div></a></li>';
     }).join('')+'</ul>'+(inventory.length?'<h3>Inventario de las aventuras</h3><p>Objetos y pruebas recogidos en cada temporada.</p><ul class="pn-career-grid">'+
       inventory.map((count,i)=>'<li><strong>'+escape(seasons[i]?.name||'Temporada '+(i+1))+'</strong><span>'+count+(count===1?' objeto guardado':' objetos guardados')+'</span></li>').join('')+'</ul>':'')+
@@ -289,7 +289,7 @@
         try {
           const {preferences}=await bridge.request(api);
           if(!current())return;
-          const options={milestones:'Mis aventuras terminadas y las reliquias de mis tableros',
+          const options={milestones:'Mis aventuras terminadas y los sellos de mis temporadas',
             pairs:'Confirmación cuando los dos elegimos jugar en pareja',
             challenges:'Nuevos retos extra publicados, incluidos los de casos que aún no he abierto',
             reminders:'Un recordatorio tras 14 días sin visitar mi cuenta ni avanzar en mi partida'};
@@ -511,6 +511,7 @@
       '"' + (recent?' data-classic-resume':'') + (owned.length ? '' : ' data-without-classic') + '>' + first + '</notebook-return>' : first;
     return '<div class="pn-dashboard">' +
       opening + (showSeasons ? '<div data-player-career>Cargando mi personaje…</div>' : '') +
+      (online && userId ? '<p>'+link('desafios?seccion=calendario&origen=perfil','Mi calendario de retos',false)+'</p>' : '') +
       (count || partial ? seasonProgress(count, partial) : '') + '</div>';
   }
 

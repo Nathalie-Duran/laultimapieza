@@ -34,10 +34,14 @@
         <li><strong>Compara las pruebas.</strong> Lee las dos fichas y busca un detalle común. Cuando el juego permita combinarlas, selecciona ambas y comprueba qué explica su relación.</li>
         <li><strong>Contrasta tu respuesta.</strong> Vuelve a la pregunta y busca una prueba que respalde tu decisión. Si necesitas una pista, mira cuántas llaves cuesta antes de abrirla. En la demo puedes pedir ayuda gratis.</li>
       </ol><h3>Hallazgo de la aventura</h3><p>Dentro de cada juego de temporada, abre «Hallazgo de la aventura». Identifica la muestra y elige el detalle que te permitió reconocerla. Puedes dejarla para después. El primer acierto suma 10 puntos de observación y guarda la ficha en tu colección.</p><p><a href="/#archivo">Retomar mi aventura</a> · <a href="/#perfil?seccion=coleccion&amp;ver=hallazgos">Ver mis hallazgos</a></p></section>
+      <section class="how-reference" aria-labelledby="how-seal-title"><h2 id="how-seal-title">El sello de temporada</h2>
+        <p>Cada temporada tiene un sello dividido en doce piezas, una por aventura. Cuando guardas el desenlace de una aventura por primera vez, su pieza se ilumina. Con las doce puedes leer el epílogo de esa temporada.</p>
+        <p>En <a href="/#tableros">Mapa de temporadas</a>, elige un tablero y abre su sello para ver qué aventuras te faltan. El de Código Valdemar se llama <a href="/#mapa?seccion=sello">Rosa de los Doce Rumbos</a>.</p>
+      </section>
       <section class="how-reference" aria-labelledby="how-extras-title"><h2 id="how-extras-title">Retos extra</h2><p>Abre <a href="/#desafios">Retos extra</a> en el menú para ganar llaves con las que pedir pistas. Elige qué te apetece jugar.</p><ul>
         <li><strong>Salas de minijuegos.</strong> Elige una temporada y entra en su sala. Hay seis minijuegos por sala.</li>
         <li><strong>Retos de aventura.</strong> Elige la temporada y busca tu aventura para ver su prueba opcional.</li>
-        <li><a href="/#desafios?seccion=calendario">Calendario de retos</a>. Aquí están el reto diario y la misión semanal. Las cuatro temporadas comparten el mismo calendario.</li>
+        <li><a href="/#desafios?seccion=calendario">Calendario de retos</a>. Elige un día para ver tus pruebas, retomar una misión o consultar las que ya has resuelto. También puedes abrirlo desde Mi cuenta.</li>
       </ul><p>Si has entrado en una sala desde tu partida, pulsa «Volver a mi aventura» para continuar donde estabas.</p></section>
       <section class="how-reference" aria-labelledby="how-return-title"><h2 id="how-return-title">Seguir otro día</h2>
         <p>La demo guarda el avance en este navegador. Para retomar un juego de temporada, entra en la misma cuenta y abre <a href="/#archivo">Mis partidas</a>. Espera a que el juego confirme tu última acción antes de salir.</p>
