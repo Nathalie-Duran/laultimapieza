@@ -118,6 +118,84 @@
     copy.append(detail,back);establish(active,false);
     layout.append(identificationForm(model,selection,request));
   }
+  function windowDesk({model,selection,body,request,leave}){
+    const desk=element('section');desk.className='destellos';body.append(desk);
+    const intro=element('header'),copy=element('div'),photo=fieldPhoto('alfeizar','La losa suelta bajo la ventana de Ada, después de la lluvia.');
+    intro.className='destellos-intro';copy.append(element('small','Hallazgo del vestíbulo'),element('h3',model.discovery?'La nota de los tres destellos':'Tres destellos en la ventana'));
+    intro.append(photo,copy);desk.append(intro);
+    if(model.discovery){
+      copy.append(element('p','El tercer cristal cede. En el marco hay un cajón tan estrecho como un sobre.'));
+      const note=element('blockquote',model.discovery.description);note.className='destellos-letter';
+      const album=element('a','Ver mis hallazgos');album.href='/#perfil?seccion=coleccion&ver=hallazgos';
+      desk.append(note,album,button('Volver a la partida',leave));return;
+    }
+    copy.append(element('p','Bajo la pizarra del alféizar aparecen tres tiras de papel encerado. Ada dibujó la ventana desde el patio. «Si vuelvo a faltar, repetid mis tres luces desde dentro».'));
+    const work=element('div');work.className='destellos-work';desk.append(work);
+    const order=selection.strips??=(model.strips||[]).map(strip=>strip.id);
+    const route=selection.route??=[];
+    const marks=new Map(model.marks.map(mark=>[mark.id,mark]));
+    const numeral=['','I','II','III'];
+    if(model.strips){
+      const sheet=element('section');sheet.className='destellos-paper';
+      sheet.append(element('small','Casa abandonada · Vista desde el patio'),element('h4','El dibujo rasgado'),
+        element('p','Toca dos tiras para intercambiarlas. Reconstruye los adornos de los bordes. Los números indican cuándo brilló cada cristal.'));
+      const pieces=element('div');pieces.className='destellos-pieces';
+      const status=element('p');status.className='destellos-caption';status.setAttribute('aria-live','polite');
+      const pattern={Marco:'║',Hoja:'❧',Espiral:'◎'};
+      function renderPieces(focus){
+        const buttons=order.map((id,i)=>{
+          const strip=model.strips.find(s=>s.id===id);
+          const node=button('',()=>{
+            if(selection.pick==null)selection.pick=i;
+            else{
+              const first=selection.pick;
+              [order[first],order[i]]=[order[i],order[first]];
+              selection.pick=null;
+            }
+            renderPieces(i);
+          });
+          node.className='destellos-strip';node.setAttribute('aria-pressed',String(selection.pick===i));
+          const prefix='Tira '+(i+1)+', '+strip.edges.join(' a ')+'. ';
+          const lit=strip.lights.findIndex(Boolean);
+          node.setAttribute('aria-label',prefix+'Destello '+numeral[strip.lights[lit]]+' en la fila '+['superior','central','inferior'][lit]+'.');
+          const edges=element('span');edges.className='destellos-edges';
+          for(const edge of strip.edges){const mark=element('span',pattern[edge]);mark.title=edge;edges.append(mark);}
+          node.append(edges);
+          for(const n of strip.lights){const pane=element('span',numeral[n]);pane.className=n?'destellos-pane encendido':'destellos-pane';node.append(pane);}
+          return node;
+        });
+        pieces.replaceChildren(...buttons);
+        status.textContent=selection.pick!=null?'Tira '+(selection.pick+1)+' seleccionada. Toca la tira con la que quieres intercambiarla.':'En el patio, el postigo de hierro queda a la derecha.';
+        if(focus!=null)buttons[focus].focus();
+      }
+      renderPieces();sheet.append(pieces,status);
+      if(!model.inside)sheet.append(element('p','Describe a tu pareja la fila y la columna de cada destello. Su cristalera lleva los emblemas.'));
+      work.append(sheet);
+    }
+    const room=element('section');room.className='destellos-room';
+    room.append(element('small',model.inside?'Casa habitada · Vista desde la habitación':'Respuesta de la casa habitada'),
+      element('h4',model.inside?'La cristalera interior':'Los emblemas del cristal'),
+      element('p',model.inside?(model.strips?'El postigo de hierro queda a la izquierda. Toca los tres cristales en el orden que anotó Ada.':'El postigo de hierro queda a la izquierda. Pide a tu pareja las posiciones que ve desde el patio y toca los tres cristales en orden.'):'Pide a tu pareja los nombres de los tres emblemas que coinciden con tus destellos. Márcalos en ese orden.'));
+    const glass=element('div');glass.className=model.inside?'destellos-glass':'destellos-glass destellos-list';
+    const tracker=element('p');tracker.setAttribute('aria-live','polite');tracker.className='destellos-tracker';
+    const undo=button('Quitar el último',()=>{route.pop();paint();});
+    const submit=button('Abrir el cajón de Ada',()=>{if(route.length===3)request({op:'trace',route:[...route],strips:[...order]});});
+    const actions=element('div');actions.className='destellos-actions';actions.append(undo,submit);
+    const keys=(model.inside||model.marks.map(mark=>mark.id)).map(id=>{
+      const mark=marks.get(id);
+      const key=button('',()=>{if(route.length<3&&!route.includes(id))route.push(id);paint();});
+      key.setAttribute('aria-label',mark.label);key.append(element('b',mark.mark),element('span',mark.label));glass.append(key);return {id,key};
+    });
+    function paint(){
+      for(const {id,key} of keys){const n=route.indexOf(id);key.setAttribute('aria-pressed',String(n!==-1));key.dataset.step=n<0?'':numeral[n+1];}
+      tracker.textContent=route.length?route.map((id,i)=>numeral[i+1]+' · '+marks.get(id).label).join('   →   '):'Tres cristales por pulsar.';
+      undo.disabled=!route.length;submit.disabled=route.length!==3;
+    }
+    paint();room.append(glass,tracker,actions);work.append(room);
+    const hint=element('details');hint.className='destellos-hint';hint.append(element('summary','Una pista de Elías'),element('p','«Apoya la palma sobre la mesa y luego levántala frente a la luz. El pulgar cambia de lado. Con una ventana pasa lo mismo. La fila sí se conserva».'));
+    desk.append(hint);
+    if(!model.credited)desk.append(element('small','La primera vez que recuperes la nota ganarás '+model.reward+' puntos de observación.'));
+  }
   function visualFinding({model,selection,body,request,leave}){
     const desk=element('section');desk.className='hallazgo-mesa';
     body.append(desk);
@@ -205,7 +283,7 @@
       const url='/api/valdemar/explorer'+(collection?'':'/'+id);
       const fold=element('details'),summary=element('summary');
       summary.append(element('strong',collection?'Mis hallazgos':'Hallazgo de la aventura'),
-        element('span',collection?'Las muestras que has identificado en tus aventuras.':'Actividad opcional. Identifica una muestra del escenario para añadirla a tu colección.'));
+        element('span',collection?'Las muestras que has identificado en tus aventuras.':mansion?'Descifra los tres destellos de la ventana de Ada.':'Actividad opcional. Identifica una muestra del escenario para añadirla a tu colección.'));
       const body=element('div'),status=element('p');status.setAttribute('role','status');status.tabIndex=-1;
       fold.append(summary,body,status);this.append(fold);
       if(mansion){
@@ -237,7 +315,8 @@
           return;
         }
         if(mansion&&!model.locked){
-          visualFinding({model,selection,body,request,leave:()=>{
+          const showFinding=model.windowCase?windowDesk:visualFinding;
+          showFinding({model,selection,body,request,leave:()=>{
             if(standalone){this.dispatchEvent(new CustomEvent('lup-finding-close',{bubbles:true}));return;}
             fold.open=false;
             const room=this.closest('.mansion-game');
@@ -269,7 +348,7 @@
       };
       const request=async input=>{
         if(busy)return;
-        busy=true;fold.setAttribute('aria-busy','true');status.textContent=input?'Comprobando la muestra…':collection?'Abriendo tus hallazgos…':'Consultando la muestra…';
+        busy=true;fold.setAttribute('aria-busy','true');status.textContent=mansion?(input?'Comprobando el recorrido…':'Abriendo el hallazgo…'):input?'Comprobando la muestra…':collection?'Abriendo tus hallazgos…':'Consultando la muestra…';
         for(const item of body.querySelectorAll('button,select,input'))item.disabled=true;
         try{
           const next=await window.GameAccountBridge.request(url,input?{...input,partnerId:model?.partnerId||null}:null,input?'POST':'GET');
@@ -277,7 +356,7 @@
           model=next;
           draw();
           status.textContent=next.awarded?'Hallazgo guardado en tu colección. Has ganado '+next.awarded+' puntos de observación.':next.message||'';
-          if(input){if(status.textContent)status.focus({preventScroll:true});else body.querySelector(mansion?'.hallazgo-vistas button':seasonal?'button.campo-lupa':'select')?.focus({preventScroll:true});}
+          if(input){if(status.textContent)status.focus({preventScroll:true});else body.querySelector(model.windowCase?'.destellos-work button':mansion?'.hallazgo-vistas button':seasonal?'button.campo-lupa':'select')?.focus({preventScroll:true});}
           if(next.awarded)this.dispatchEvent(new CustomEvent('lup-discovery',{bubbles:true,detail:{caseId:id,points:next.points}}));
         }catch(error){
           if(!this.isConnected)return;

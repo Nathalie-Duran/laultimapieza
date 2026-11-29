@@ -166,3 +166,23 @@ test('el enlace a Mis hallazgos deja abierta y enfocada la colección del perfil
   assert.equal(calls[0][0],'/api/valdemar/explorer');
   assert.match(component.text(),/Hallazgo de la aventura/);
 });
+
+test('los fragmentos del patio y el recorrido interior abren la nota en la mesa de Ada',async()=>{
+  const {explorerCase}=await import('../explorador-lup.mjs');
+  const data={valdemarCaseProgress:{paid:{1:{}}}};
+  const story={id:1,title:'Valdemar',explorador:{stage:1,names:['a','b','c'],signs:{A:['a'],B:['b']}}};
+  const endpoint=(_url,input,method)=>explorerCase({store:{saveMemberData:async()=>{}},uid:'one',scope:'paid',data,story,
+    record:{mansionEdition:'mansion',mansion:{current:1}},mode:'solo',input,method});
+  const {component}=mount({caseId:1,standalone:true,model:endpoint});await settle();
+  const strips=()=>component.byClass('destellos-pieces').children;
+  const play=id=>component.byClass('destellos-glass').children.find(key=>key.getAttribute('aria-label')===id).click();
+  assert.equal(component.find('form'),undefined);assert.equal(strips().length,3);
+  for(const name of ['Luna','Sol','Ancla'])play(name);
+  component.byButton('Abrir el cajón de Ada').click();await settle();
+  assert.match(component.text(),/dibujo del patio se corta/);
+  strips()[0].click();strips()[2].click();strips()[1].click();strips()[2].click();
+  component.byButton('Quitar el último').click();assert.equal(component.byButton('Abrir el cajón de Ada').disabled,true);
+  play('Ancla');component.byButton('Abrir el cajón de Ada').click();await settle();
+  assert.match(component.text(),/Elías estaba a mi lado en el patio/);assert.equal(component.find('a').href,collectionRoute);
+  assert.equal(data.valdemarCaseProgress.paid[1].explorerLup.discovery.points,10);
+});

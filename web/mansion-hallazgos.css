@@ -90,3 +90,36 @@ lup-explorador.hallazgo-mansion {
 @media (forced-colors:active) {
   .hallazgo-mansion .hallazgo-opciones label:has(input:checked) {outline:2px solid Highlight;outline-offset:-3px;}
 }
+
+.hallazgo-mansion .destellos {background:#142421;color:#fff1d7;padding:clamp(.85rem,2.4cqi,1.7rem);display:grid;gap:1rem}
+.hallazgo-mansion .destellos h3,.hallazgo-mansion .destellos h4 {font:600 clamp(1.35rem,3cqi,2.15rem)/1.12 Georgia,serif;color:inherit;margin:.25rem 0 .55rem}
+.hallazgo-mansion .destellos p {color:inherit;margin:.4rem 0;line-height:1.48;font-size:1rem;max-width:68ch}
+.destellos-intro {display:grid;grid-template-columns:minmax(7rem,.39fr) minmax(0,1fr);gap:clamp(.8rem,2.5cqi,1.8rem);align-items:center}
+.destellos-intro img {width:100%;height:clamp(7rem,18cqi,11rem);object-fit:cover;object-position:center 72%;border:1px solid #9c8965}
+.destellos small {font:600 .8rem/1.45 system-ui,sans-serif;letter-spacing:.03em}
+.destellos-work {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:1rem;align-items:start}
+.destellos-paper,.destellos-room {padding:clamp(.85rem,2cqi,1.4rem);border-radius:3px;min-width:0}
+.destellos-paper {background:#f0e0bf;color:#32291c;border:1px solid #c2a478}
+.destellos-room {background:#20352f;color:#fff0ce;border:1px solid #718477}
+.destellos-pieces,.destellos-glass {margin:.8rem 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem}
+.hallazgo-mansion .destellos-strip {min-width:0;padding:.22rem .2rem .4rem;display:grid;gap:.25rem;border:1px solid #a28a65;background:linear-gradient(105deg,#cfba91,#f6e7c7 45%,#dbc498);border-radius:2px;color:#43341c;min-height:44px;cursor:pointer}
+.hallazgo-mansion .destellos-strip[aria-pressed=true] {outline:3px solid #6b441e;outline-offset:1px}
+.destellos-edges {display:flex;justify-content:space-between;font:650 1.2rem/1.45 Georgia,serif}
+.destellos-pane {display:grid;place-content:center;box-sizing:border-box;min-height:2.8rem;border:1px solid #7f7059;background:repeating-linear-gradient(125deg,#e6d7b8 0 7px,#dfcfad 8px 9px);font:700 1.4rem/1 Georgia,serif}
+.destellos-pane.encendido {background:#57432a;color:#fff3c8;box-shadow:inset 0 0 0 2px #a68d66}
+.hallazgo-mansion .destellos-caption,.hallazgo-mansion .destellos-tracker {font-size:.88rem;line-height:1.45}
+.destellos-glass {padding:.5rem;background:#372b20;border:2px solid #96784b;box-shadow:inset 0 0 0 2px #4b3a27;gap:.28rem}
+.hallazgo-mansion .destellos-glass button {position:relative;display:grid;justify-items:center;align-content:center;gap:.12rem;min-width:0;min-height:3.1rem;padding:.25rem;border:1px solid #9b9778;color:#fff2cf;background:linear-gradient(135deg,#3c6157,#25453f 55%,#36594f);font:500 .8rem/1.3 system-ui,sans-serif;cursor:pointer}
+.destellos-glass button b {font:normal 1.4rem/1 Georgia,serif}
+.hallazgo-mansion .destellos-glass button[aria-pressed=true] {background:#f0ce85;color:#302617}
+.destellos-glass button[data-step]:not([data-step=""])::after {content:attr(data-step);position:absolute;right:.15rem;top:.1rem;font:bold .7rem Georgia,serif}
+.destellos-list {background:none;border:0;box-shadow:none;padding:0}
+.destellos-actions {display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-top:.65rem}
+.destellos-actions button,.destellos>button {min-height:44px;padding:.5rem .75rem;border:1px solid #b99b66;border-radius:3px;background:#f4d798;color:#28251c;cursor:pointer}
+.destellos-actions button:disabled {opacity:1;background:#384c45;color:#d4d7ca;border-color:#74867c;cursor:default}
+.destellos-hint {padding:.65rem .85rem;border:1px solid #768275;color:#fff0cc}
+.destellos-hint summary {cursor:pointer;min-height:1.6rem}
+.destellos-letter {margin:0;padding:clamp(1rem,4cqi,2.5rem);background:#eddfbe;color:#30281e;font:italic 1.28rem/1.65 Georgia,serif;border-inline-start:4px solid #b28d53}
+.destellos>a {color:#ffdea1;justify-self:start;text-underline-offset:.25em}
+.destellos>button {justify-self:start}
+@container(max-width:38rem){.destellos-intro {grid-template-columns:1fr}.destellos-intro img {height:6.5rem}}

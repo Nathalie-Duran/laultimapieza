@@ -42,7 +42,8 @@ test('las doce fichas comparten la portada, los modos y los accesos sin mezclar 
   }
   assert.equal(photos.size,12);
   assert.equal((catalog.detail(2).match(/Atender la llamada/g)||[]).length,1);
-  assert.equal((catalog.detail(1).match(/Abrir la carta de Ada/g)||[]).length,1);
+  assert.equal((catalog.detail(1).match(/Leer la carta/g)||[]).length,1);
+  assert.ok(catalog.detail(1).indexOf('id="carta-de-ada"')<catalog.detail(1).indexOf('id="vd-file-roles-title"'));
   assert.ok(catalog.detail(1).includes('id="carta-de-ada"'));
   assert.ok(catalog.mansionCover().includes('/valdemar/01/?carta=1'));
   for(const item of catalog.items){

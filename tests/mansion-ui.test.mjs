@@ -536,8 +536,10 @@ test('la foto, el marcador y las miniaturas permiten volver al llavero con los m
       assert.equal(seats().length,0);
       for(const source of ['.mansion-device-preview','.mansion-scene-open','.mansion-device-pin']){
         if(source!=='.mansion-device-pin')assert.ok(button(source).querySelector('img'));
+        if(source==='.mansion-device-preview')assert.equal(button(source).querySelector('img').src,world==='A'?'/mansion-llavero-fondo.webp':'/mansion-vestibulo-B.webp');
         await activate(source);
         assert.equal(ui.document.activeElement,ui.host.querySelector('.mansion-puzzle-title'));
+        assert.equal(ui.host.querySelector('.guardian-arch').dataset.world,world);
         assert.deepEqual(seats().map(slot=>slot.dataset.field),world==='A'?['escudo3','escudo4']:['escudo1','escudo2']);
         const selected=seats()[1];
         if(source==='.mansion-device-preview'){

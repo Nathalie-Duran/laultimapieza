@@ -48,7 +48,8 @@ test('la portada enlaza la demo vigente y distingue sus turnos del pase de la co
   assert.match(hero,/class="primaria" href="\/cinta-87\.html"/);
   assert.match(hero,/href="\/suscripcion\/"/);
   assert.match(html,/<nav aria-label="Principal"><a href="#casos">/);
-  assert.match(html,/<img src="\/juegos-de-misterio\/llave\.svg"/);
+  assert.match(html,/<img src="\/brand-logo\.png\?v=eye-1"/);
+  assert.match(html,/<link rel="icon" type="image\/png" href="\/brand-logo\.png">/);
   assert.match(hero,/10[-–]15 minutos/);
   assert.match(hero,/sin registro/i);
   assert.match(html,/un mismo dispositivo/);

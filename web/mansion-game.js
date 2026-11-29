@@ -924,11 +924,12 @@
           imageAction.setAttribute('aria-label',label);imageAction.title=label;
           // The marked object on this photograph provides the same keyboard action.
           imageAction.tabIndex=-1;imagePlane.insertBefore(imageAction,photo);imageAction.append(photo);
-          const dedicated=stage.number===1?'/mansion-vestibulo-B.webp':subject?.frontImage||
+          const rackPhoto=world==='A'?'/mansion-llavero-fondo.webp':'/mansion-vestibulo-B.webp';
+          const dedicated=stage.number===1?rackPhoto:subject?.frontImage||
             (subject?.dialogue?'/mansion-elias.webp':clockHere?'/mansion-instrument-reloj.webp':stage.number===11?'/mansion-instrument-radio.webp':null);
           const target=button(stage.number===1?'Ampliar el llavero':'Ver de cerca',()=>openDevice(true));
           target.setAttribute('aria-label',stage.number===1?'Ampliar el llavero del vestíbulo':'Ver de cerca · '+label);
-          if(stage.number===1)target.dataset.oldRack='true';
+          if(stage.number===1&&world==='B')target.dataset.oldRack='true';
           addPreview(target,dedicated||photo.src,'mansion-device-preview',dedicated?null:point);
         }
         if(platesHere){

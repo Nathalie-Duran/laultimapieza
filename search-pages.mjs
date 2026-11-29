@@ -71,26 +71,29 @@ export function renderCatalogue(items){
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
     <title>${esc(catalogue.title)}</title><meta name="description" content="${esc(catalogue.description)}"><link rel="canonical" href="${url}">
     <meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="La Última Pieza"><meta property="og:title" content="${esc(catalogue.title)}"><meta property="og:description" content="${esc(catalogue.description)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${origin+catalogue.image}"><meta property="og:image:alt" content="${esc(catalogue.imageAlt)}"><meta name="twitter:card" content="summary_large_image">
-    <link rel="icon" type="image/svg+xml" href="/juegos-de-misterio/llave.svg"><link rel="stylesheet" href="${page.path}pareja.css"><link rel="stylesheet" href="/juegos-de-misterio/catalogo.css?v=4"><script type="application/ld+json">${json(discovery)}</script><script defer src="/marketing-medicion.js?v=87b009e8750d"></script></head>
+    <link rel="icon" type="image/png" href="/brand-logo.png"><link rel="stylesheet" href="${page.path}pareja.css"><link rel="stylesheet" href="/brand.css?v=eye-1"><link rel="stylesheet" href="/juegos-de-misterio/catalogo.css?v=5"><script type="application/ld+json">${json(discovery)}</script><script defer src="/marketing-medicion.js?v=87b009e8750d"></script></head>
     <body class="misterio-catalogo"><a class="saltar" href="#contenido">Saltar al contenido</a>
-    <header class="misterio-cabecera"><div class="barra"><a class="marca" href="/" aria-label="La Última Pieza, inicio"><img src="/juegos-de-misterio/llave.svg" width="48" height="48" alt=""><span>La Última <i>Pieza</i></span></a>
+    <header class="misterio-cabecera"><div class="barra"><a class="marca" href="/" aria-label="La Última Pieza, inicio"><span class="brand-icon" aria-hidden="true"><img src="/brand-logo.png?v=eye-1" width="1280" height="1280" alt=""></span><span class="marca-nombre">La Última Pieza<small>Misterios para compartir</small></span></a>
     <nav aria-label="Principal"><a href="#casos">Los juegos</a><a class="nav-pase" href="${subscriptionPage.path}">Ver suscripción</a></nav></div></header>
     <main id="contenido" tabindex="-1">
     <section class="misterio-portada" aria-labelledby="portada-titulo">
       <figure class="misterio-imagen"><img src="${catalogue.image}" width="1080" height="720" fetchpriority="high" alt="${esc(catalogue.imageAlt)}"></figure>
       <div class="misterio-apertura"><p class="misterio-serie">Juegos de misterio online en español</p>
-        <h1 id="portada-titulo">Esta noche, jugáis a <em>detectives.</em></h1>
-        <p>Cada uno recibe una parte del caso. Escuchad las grabaciones, comparad lo que veis en vuestras pantallas y reconstruid juntos lo que pasó. También puedes investigar los dos papeles a solas.</p>
-        <div class="acciones"><a class="primaria" href="/cinta-87.html">Probar un caso gratis<span aria-hidden="true"> →</span></a><a class="secundaria" href="${subscriptionPage.path}">Ver el pase mensual</a></div>
+        <h1 id="portada-titulo">¿Qué esconde <em>la cinta 87?</em></h1>
+        <p>Dale al play. Una persona escucha la grabación y la otra contrasta las pistas. ¿Coinciden vuestras versiones? También puedes investigar los dos papeles a solas.</p>
+        <div class="acciones"><a class="primaria" href="/cinta-87.html">Jugar la demo gratis<span aria-hidden="true"> →</span></a><a class="secundaria" href="${subscriptionPage.path}">Ver el pase mensual</a></div>
         <small class="misterio-demo-datos">La cinta 87 · Demo de 10–15 minutos · Sin registro</small>
       </div>
     </section>
     <section class="misterio-papeles" aria-labelledby="papeles-titulo"><div class="misterio-contexto">
       <p class="misterio-serie">Dentro del primer caso · Código Valdemar</p>
-      <h2 id="papeles-titulo">Tú ves el bordado.<br>Tu pareja, la placa.</h2>
-      <p>Habéis llegado al mismo vestíbulo con treinta años de diferencia. Una puerta os separa de la persona que buscáis. Para encontrar la llave, tendréis que contaros lo que veis a cada lado.</p>
+      <h2 id="papeles-titulo">El mismo vestíbulo.<br>Treinta años de diferencia.</h2>
+      <p>En la casa habitada, encuentras la funda que Ada bordó para los medallones. En la abandonada queda el cuaderno del guarda. Comparad el dibujo con lo que él anotó aquella noche para abrir el salón.</p>
       <a href="${casePath(items[0])}">Descubrir <em>${esc(items[0].title)}</em> →</a>
-      </div><div class="misterio-par"><figure><img src="/mansion-vestibulo-A.webp" alt="El llavero en el vestíbulo de la casa habitada" width="480" height="270" loading="lazy"><figcaption>Casa habitada</figcaption></figure><figure><img src="/mansion-vestibulo-B.webp" alt="El mismo vestíbulo treinta años después" width="480" height="270" loading="lazy"><figcaption>Casa abandonada</figcaption></figure></div>
+      </div><div class="misterio-par">
+        <details class="misterio-vista"><summary><img src="/mansion-vestibulo-A.webp" alt="El llavero de la casa habitada" width="480" height="270" loading="lazy"><strong>Casa habitada</strong><span>Examinar la funda de Ada</span></summary><div><img src="/mansion-bordado-ada.webp" alt="Una huella y una pluma unidas por un hilo dorado" width="480" height="270" loading="lazy"><p>En un extremo del hilo hay un nudo. En el otro, un cabo suelto. ¿Por dónde empezaba Elías?</p></div></details>
+        <details class="misterio-vista"><summary><img src="/mansion-vestibulo-B.webp" alt="El mismo vestíbulo treinta años después" width="480" height="270" loading="lazy"><strong>Casa abandonada</strong><span>Abrir el cuaderno del guarda</span></summary><div><img src="/mansion-parte-guarda.svg" alt="Dos entradas en el cuaderno, una de noche y otra al alba" width="480" height="270" loading="lazy"><p>El guarda registró dos visitas bajo la misma ventana. ¿Qué fue lo que oyó después de anochecer?</p></div></details>
+      </div>
     </section>
     <section class="misterio-pase" id="pase" aria-labelledby="pase-titulo"><div><p class="misterio-serie">Pase mensual</p><h2 id="pase-titulo">Cuatro juegos de misterio cada mes.</h2>
       <p>La primera cuota abre los cuatro primeros casos de Código Valdemar. En solitario puedes investigar ambos papeles. En pareja, cada persona entra con su cuenta y su propia suscripción. <a href="${page.path}">Cómo jugar en pareja</a></p></div>

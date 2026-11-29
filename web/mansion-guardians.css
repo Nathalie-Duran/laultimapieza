@@ -14,22 +14,27 @@
 }
 .mansion-game .guardian-instructions strong {color:#fff1d3}
 .mansion-game .guardian-arch {
-  position:relative;container-type:inline-size;aspect-ratio:388/244;width:100%;
+  position:relative;container-type:inline-size;aspect-ratio:640/392;width:100%;
+  background:#684126 url('/mansion-llavero-fondo.webp') center/100% 100% no-repeat;
+  --plate-y:25%;--plate-x:50.5%;--slot-y:51%;--first:24.3%;--second:42.3%;--third:60.4%;
+}
+.mansion-game .guardian-arch[data-world="B"] {
+  aspect-ratio:388/244;--plate-y:23%;--plate-x:50%;--slot-y:50%;--first:23.4%;--second:41.8%;--third:60.3%;
   background:#40372e url('/mansion-vestibulo-B.webp') 80.71% 16.54% / 230.93% auto no-repeat;
 }
 .mansion-game .guardian-room-plate {
-  position:absolute;left:50%;top:23%;transform:translate(-50%,-50%);
+  position:absolute;left:var(--plate-x);top:var(--plate-y);transform:translate(-50%,-50%);
   color:#25180d;font:700 clamp(.59rem,3.4cqi,1.6rem)/1 Georgia,serif;
 }
 .mansion-game .guardian-slot {
-  position:absolute;top:50%;left:var(--socket-x);transform:translate(-50%,-50%);
+  position:absolute;top:var(--slot-y);left:var(--socket-x);transform:translate(-50%,-50%);
   display:grid;place-items:center;box-sizing:border-box;min-width:0;min-height:0;
   width:clamp(24px,17cqi,max(44px,10.4cqi));height:max(44px,10.4cqi);
   padding:0;border:0;border-radius:50%;background:transparent;color:#fff5d8;box-shadow:none;
 }
-.guardian-slot[data-field="escudo1"] {--socket-x:23.4%}
-.guardian-slot[data-field="escudo2"] {--socket-x:41.8%}
-.guardian-slot[data-field="escudo3"] {--socket-x:60.3%}
+.guardian-slot[data-field="escudo1"] {--socket-x:var(--first)}
+.guardian-slot[data-field="escudo2"] {--socket-x:var(--second)}
+.guardian-slot[data-field="escudo3"] {--socket-x:var(--third)}
 .guardian-slot[data-field="escudo4"] {--socket-x:77.7%}
 .mansion-game .guardian-slot .guardian-face {
   display:block;box-sizing:border-box;width:10.3cqi;aspect-ratio:1;border-radius:50%;

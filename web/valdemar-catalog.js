@@ -144,7 +144,7 @@
       <p class="mansion-entry-format">Aventura gráfica · 1–2 jugadores · 75–90 min estimados</p></div></section>`;
   }
   function mansionLetter() {
-    return `<details class="mansion-letter" id="carta-de-ada"><summary>Abrir la carta de Ada <span>Prólogo gratuito</span></summary>
+    return `<details class="mansion-letter" id="carta-de-ada"><summary class="vd-letter-summary"><img src="/mansion-cuaderno-carta.webp" alt="" width="108" height="78"><span class="vd-letter-title"><small>Prólogo gratuito</small><strong>La carta de Ada</strong></span><b class="vd-letter-action"><span>Leer la carta</span><span>Cerrar la carta</span></b></summary>
         <div class="mansion-letter-inside"><div><p class="mansion-paper-label">Correspondencia privada</p><h2>«No confiéis en los relojes»</h2>
         <p>Si estáis leyendo esto, significa que he fracasado. Debéis regresar a Valdemar. No confiéis en vuestros recuerdos. No confiéis en los relojes. Y, sobre todo, si escucháis mi voz detrás de una puerta, no la abráis.</p>
         <p>Lo que ocurrió aquella noche no fue un accidente. Tenéis que encontrar la primera pieza.</p><p class="mansion-signature">A.</p>
@@ -223,12 +223,15 @@
           ${unlocked?'':'<p class="vd-availability">'+esc(availability)+'</p>'}
         </div>
       </header>
+      ${item.id===1?sample:''}
       <section class="vd-brief vd-file-roles" aria-labelledby="vd-file-roles-title"><div><h2 id="vd-file-roles-title">Las dos perspectivas</h2><p>A solas investigas con las dos perspectivas. En pareja, cada persona sigue una y comparte sus hallazgos.</p><a class="vd-textlink" href="/#como-se-juega">Cómo se juega</a>
         <details class="vd-modes-help"><summary>Preparar la partida en pareja</summary><p>Elegíos en vuestros perfiles y seleccionad «En pareja» al entrar. Cada persona recibirá sus propias pistas.</p><a class="vd-textlink" href="/#perfil">Ver mi compañero de juego</a></details></div>
         <ol><li><strong>${roles[0]}</strong>${esc(item.roleA)}</li><li><strong>${roles[1]}</strong>${esc(item.roleB)}</li></ol>
       </section>
       ${unlocked?'':window.Colecciones?.proximoBloque?.(item.id)||''}
-      ${sample}${extra}${window.Colecciones?.reliquiaDeJuego?.(item.id,opts.seasonAccess)||''}${nearbyFiles(item)}
+      ${item.id===1?'':sample}
+      ${item.id===1&&extra?`<aside class="vd-file-leisure"><div><h2>Minijuegos opcionales</h2><p>En el taller de Ada puedes investigar seis objetos y ganar una llave al reconstruir la noche de la tormenta.</p></div>${extra}</aside>`:extra}
+      ${window.Colecciones?.reliquiaDeJuego?.(item.id,opts.seasonAccess)||''}${nearbyFiles(item)}
     </article>`;
   }
   window.ValdemarCatalog=Object.freeze({items:Object.freeze(items),get,path,access,home,list,detail,mansionCover});

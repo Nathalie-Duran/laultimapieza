@@ -34,6 +34,7 @@
 
   function guardianLock(fields,draft,stage,world,mode,submit) {
     const form=el('form','guardian-form'),rack=el('div','guardian-arch');
+    rack.dataset.world=world;
     const seats=new Map(fields.map(field=>[field.id,field]));
     const houses={B:{title:'Casa abandonada',start:0,pair:'I y II'},A:{title:'Casa habitada',start:2,pair:'III y IV'}};
     const own=houses[world],other=houses[world==='A'?'B':'A'];

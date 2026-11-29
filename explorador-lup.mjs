@@ -7,6 +7,36 @@ function choices(values,id,kind){
   return values.map(label=>({label,value:createHash('sha256').update(id+'|'+kind+'|'+label).digest('hex').slice(0,16)}));
 }
 const order=items=>[...items].sort((a,b)=>a.value.localeCompare(b.value));
+const windowMarks=[
+  {id:'luna',label:'Luna',mark:'☾'},{id:'rombo',label:'Rombo',mark:'◇'},{id:'rosa',label:'Rosa',mark:'✿'},
+  {id:'trebol',label:'Trébol',mark:'♣'},{id:'estrella',label:'Estrella',mark:'✶'},{id:'sol',label:'Sol',mark:'☀'},
+  {id:'corazon',label:'Corazón',mark:'♥'},{id:'ancla',label:'Ancla',mark:'⚓'},{id:'pica',label:'Pica',mark:'♠'}
+];
+const windowStrips=[
+  {id:'gota',edges:['Hoja','Espiral'],lights:[0,0,3]},
+  {id:'lluvia',edges:['Espiral','Marco'],lights:[1,0,0]},
+  {id:'tinta',edges:['Marco','Hoja'],lights:[0,2,0]}
+];
+
+async function windowFinding({base,role,previous,story,input,method,persist}){
+  const saved=previous.discovery;
+  const result={...base,location:'La ventana de Ada',windowCase:true};
+  if(saved?.edition==='destellos')return {...result,discovery:saved,awarded:0};
+  const desk={...result,credited:Boolean(saved),marks:[...windowMarks].sort((a,b)=>a.label.localeCompare(b.label,'es')),
+    ...(!role||role==='A'?{inside:windowMarks.map(mark=>mark.id)}:{}),
+    ...(!role||role==='B'?{strips:windowStrips}:{})};
+  if(method==='GET')return desk;
+  if(input?.op!=='trace')fail(400,'Reconstruye el recorrido de los tres destellos.');
+  const same=(actual,expected)=>Array.isArray(actual)&&actual.length===expected.length&&expected.every((v,i)=>actual[i]===v);
+  if(desk.strips&&!same(input.strips,['tinta','gota','lluvia']))return {...desk,correct:false,message:'El dibujo del patio se corta. Une las dos hojas y las dos espirales. El marco queda por fuera.'};
+  if(!same(input.route,['luna','sol','ancla']))return {...desk,correct:false,message:'El cajón sigue cerrado. Sigue los destellos I, II y III. Localiza el postigo en cada vista antes de trasladar las posiciones.'};
+  const discovery={caseId:story.id,caseTitle:story.title,category:'Correspondencia de Ada',name:'La nota de los tres destellos',
+    location:result.location,edition:'destellos',description:'«El primer destello lo hice yo con la linterna. Al segundo, alguien levantó la cortina de mi habitación. El tercero fue la respuesta que solo conocíamos Elías y yo. Elías estaba a mi lado en el patio». — Ada',
+    points:reward,at:saved?.at||Date.now()};
+  await persist({...previous,...(saved?{previousDiscovery:saved}:{}),discovery});
+  return {...result,discovery,correct:true,awarded:saved?0:reward,points:base.points+(saved?0:reward)};
+}
+
 export function explorerCollection(data,scope){
   const records=data.valdemarCaseProgress?.[scope] || {};
   const entries=Object.values(records).map(record=>record?.explorerLup?.discovery).filter(Boolean)
@@ -26,6 +56,14 @@ export async function explorerCase({store,uid,scope,data,story,record,role,mode,
   const previous=data.valdemarCaseProgress?.[scope]?.[id]?.explorerLup || {};
   const discovery=previous.discovery;
   const base={caseId:id,partnerId:pairId||null,reward,points:explorerCollection(data,scope).points};
+  const persist=async state=>{
+    const cases=(data.valdemarCaseProgress ||= {})[scope] ||= {};
+    (cases[id] ||= {}).explorerLup=state;
+    await store.saveMemberData(uid,data);
+  };
+  if(id===1&&(discovery||stage>=threshold)){
+    return windowFinding({base,role,previous,story,input,method,persist});
+  }
   if(discovery)return {...base,discovery,awarded:0};
   if(stage<threshold){
     if(method==='POST')fail(409,'Aún no has llegado al lugar de este hallazgo.');
@@ -42,11 +80,7 @@ export async function explorerCase({store,uid,scope,data,story,record,role,mode,
     ...(shown?{clues:viewRoles.map(r=>({role:r,text:def.clues[r]})),names:order(names),signs:evidenceChoices}:{})});
   if(method==='GET')return view(ready);
   if(!['examine','identify'].includes(input?.op))fail(400,'Elige si quieres examinar la muestra o comprobar su identificación.');
-  const persist=async state=>{
-    const cases=(data.valdemarCaseProgress ||= {})[scope] ||= {};
-    (cases[id] ||= {}).explorerLup=state;
-    await store.saveMemberData(uid,data);
-  };
+
   if(input.op==='examine'){
     if(!ready)await persist({...previous,examined:[context]});
     return view(true);

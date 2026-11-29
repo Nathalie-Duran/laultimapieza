@@ -13,8 +13,9 @@
 .misterio-cabecera {position:relative;z-index:1;background:#101a18;border-bottom:1px solid #3c443a}
 .misterio-cabecera .barra {min-height:4.65rem;flex-wrap:nowrap;gap:1rem}
 .misterio-cabecera .marca {flex-shrink:0;gap:.38rem;color:var(--papel);font:600 clamp(1.28rem,2.2vw,2.05rem)/1 Georgia,serif;letter-spacing:-.045em}
-.misterio-cabecera .marca img {width:clamp(2.2rem,3.5vw,3rem);height:auto}
-.misterio-cabecera .marca i {font-weight:400}
+.misterio-cabecera .marca {display:inline-flex;align-items:center;gap:.6rem;text-decoration:none}
+.marca-nombre {display:grid;gap:.2rem;font:700 clamp(.82rem,1.4vw,1.16rem)/1.2 Georgia,serif;text-transform:uppercase;letter-spacing:.06em}
+.marca-nombre small {color:#eabd77;font:600 clamp(.52rem,.8vw,.64rem)/1.3 system-ui,sans-serif;letter-spacing:.07em}
 .misterio-cabecera nav {gap:clamp(.65rem,2.6vw,2rem);justify-content:flex-end}
 .misterio-cabecera nav a {font-size:.95rem;color:var(--papel);text-decoration:none}
 .misterio-cabecera nav a:hover {text-decoration:underline}
@@ -49,9 +50,7 @@
 .misterio-contexto a,.misterio-pase p a {display:inline-block;font-weight:600;text-underline-offset:.22em}
 .misterio-contexto a {color:#374e40}
 .misterio-par {display:grid;grid-template-columns:1fr 1fr;gap:clamp(.45rem,1.1vw,1rem)}
-.misterio-par figure {margin:0;padding:.32rem .32rem 0;background:#fffaf0;border:1px solid #d7c9b0}
 .misterio-par img {display:block;width:100%;height:auto;aspect-ratio:1.42;object-fit:cover}
-.misterio-par figcaption {padding:.45rem .25rem .6rem;text-align:center;font:italic 500 clamp(.9rem,1.3vw,1.1rem)/1.3 Georgia,serif;color:#493f30}
 .misterio-pase {display:grid;grid-template-columns:minmax(0,1.3fr) minmax(15rem,.7fr);gap:clamp(1.4rem,5vw,5rem);align-items:center;background:#20362e;color:var(--papel);padding-block:clamp(2.15rem,4vw,4rem)}
 .misterio-pase p {max-width:65ch}
 .misterio-pase p:last-child {margin-bottom:0}
@@ -105,3 +104,17 @@
   .misterio-apertura .acciones a {font-size:.88rem;padding:.65rem .75rem}
 }
 
+
+.misterio-par {align-items:start}
+.misterio-vista {background:#fff9ec;border:1px solid #bdae92;box-shadow:0 .3rem 1rem #41351916}
+.misterio-vista summary {display:grid;gap:.3rem;list-style:none;padding:.35rem .35rem .85rem;cursor:pointer}
+.misterio-vista summary::-webkit-details-marker {display:none}
+.misterio-vista summary strong,.misterio-vista summary span {margin-inline:.45rem}
+.misterio-vista summary strong {font:600 clamp(1rem,1.6vw,1.3rem)/1.25 Georgia,serif}
+.misterio-vista summary span {color:#365443;font:600 .88rem/1.4 system-ui,sans-serif;text-decoration:underline;text-underline-offset:.2em}
+.misterio-vista summary span::after {content:' ＋'}
+.misterio-vista[open] summary span::after {content:' −'}
+.misterio-vista>div {border-top:1px solid #c5b393;padding:.6rem}
+.misterio-vista>div img {object-fit:contain;aspect-ratio:auto;height:auto}
+.misterio-vista>div p {margin:.6rem .15rem;color:#362e25;font-size:.95rem;line-height:1.45}
+@media(max-width:32rem){.misterio-papeles .misterio-par{grid-template-columns:1fr}.misterio-vista summary{grid-template-columns:6.5rem 1fr;align-content:center;align-items:end;column-gap:.5rem;padding:.4rem}.misterio-vista summary img{grid-row:span 2;aspect-ratio:1.5}.misterio-vista summary span{align-self:start}}

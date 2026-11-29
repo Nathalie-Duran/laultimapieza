@@ -19,9 +19,10 @@
 .ada-notebook dd{margin:.25rem 0 .7rem;max-width:64ch}
 .ada-final-card{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-block:1.2rem;padding:1rem clamp(1rem,3vw,1.8rem);border:1px solid #aa976e;border-radius:.4rem;color:#352b20;background:#faf1dc}
 .ada-final-card h3{font-family:Georgia,serif;margin:.15rem 0;font-size:1.35rem}
-.ada-final-card p{max-width:57ch;margin:.45rem 0}
+mansion-arcade .ma87-lobby .ada-final-card :is(h3,p){color:#352b20}
+mansion-arcade .ma87-lobby .ada-final-card p{max-width:57ch;margin:.45rem 0;font-size:1rem;line-height:1.55}
 .ada-final-card button{min-height:44px;padding:.55rem 1rem;background:#1d433b;color:#fff9e8;border:1px solid #345b50;border-radius:.3rem}
-.ada-final-card button:disabled{background:#eee5cf;color:#5a5042;border-color:#beae8e}
+mansion-arcade .ma87-lobby .ada-final-card button:disabled{background:#eee5cf;color:#574936;border-color:#9a8c72;opacity:1;cursor:not-allowed}
 @media(max-width:38rem){
   .ada-workshop-nav{align-items:flex-start;gap:.55rem}
   [data-ada-workshop]{overflow-wrap:break-word}
