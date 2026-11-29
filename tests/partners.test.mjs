@@ -123,6 +123,41 @@ test('una pareja confirma las dos realidades, comparte cargos y cierra el álbum
   assert.equal((await h.ok('bob',path)).mansion.completed,true);
   assert.equal((await h.call('alice',path,{partnerId,op:'inspect'})).httpStatus,409);
 });
+test('la mansión guarda la puntuación de etapa y misión de cada integrante sin duplicar respuestas',async()=>{
+  const h=harness(), path='/api/valdemar/cases/1/mansion';
+  for(const uid of ['alice','bob'])await h.fund(uid);
+  const {id:partnerId}=await h.startPair('alice',1,'bob');
+  await h.choose('bob',1);
+  const submit=(uid,stage,answers,extra={})=>h.ok(uid,path,{partnerId,op:'solve',stage,answers,...extra});
+  assert.equal((await h.ok('bob',path)).mansion.stage.score.available,10);
+  assert.equal((await submit('alice',1,{})).trialScore,undefined);
+  assert.equal((await submit('alice',1,{token:'fallo'})).trialScore.errors,1);
+  assert.equal((await submit('alice',1,{token:' FÁLLO '})).trialScore.changed,false);
+  assert.equal((await h.ok('bob',path)).mansion.stage.score.available,10);
+  assert.equal((await submit('alice',1,mansionFixture.levels[0].solution)).trialScore.awarded,8);
+  for(const uid of ['alice','bob']){
+    const state=await h.ok(uid,'/api/valdemar/cases/1/pair-state');
+    assert.equal(state.lastTrialScore.awarded,uid==='alice'?8:10);
+    assert.equal(state.mansionScore.available,10);
+  }
+  const quest=mansionFixture.sideQuests[0],extra={mission:quest.id};
+  assert.equal((await submit('bob',2,{token:'otro'},extra)).trialScore.available,8);
+  assert.equal((await submit('bob',2,{token:'otro'},extra)).trialScore.errors,1);
+  const won=await submit('bob',2,quest.solution,extra);
+  assert.equal(won.trialScore.key,'mansion-mission/nox');
+  assert.equal(won.trialScore.awarded,8);
+  assert.equal((await submit('alice',2,quest.solution,extra)).trialScore.changed,false);
+  for(const uid of ['alice','bob']){
+    const current=(await h.ok(uid,path)).mansion;
+    assert.equal(current.missions.find(q=>q.id===quest.id).score.awarded,uid==='bob'?8:10);
+    assert.equal(current.stage.score.available,10);
+  }
+  await h.game('bob','/mode',{partnerId,mode:'solo'});
+  const retained=(await h.ok('bob',path)).mansion.missions.find(q=>q.id===quest.id).score;
+  assert.equal(retained.skill,won.trialScore.skill);
+  assert.equal(retained.awarded,8);
+});
+
 const twoPapers={...story,id:13,evidenceCards:clues('expediente'),roles:['contenido-A-consigna','contenido-B-consigna'],
   side:{title:'Comparar las fuentes',mode:'multi',options:[],materials:clues('reto')},
   hour:{stages:story.hour.stages.map((stage,i)=>({...stage,materials:clues('etapa-'+i),
@@ -131,8 +166,22 @@ const circuitCase={...story,id:9,hour:{stages:story.hour.stages.map((stage,i)=>i
   task:'Examina en Pruebas compartidas los dos registros.',
   materials:[{id:'impulsos',label:'Cuaderno de continuidad',kind:'ledger',role:'A',body:'Mediciones de taller'},
     {id:'caja',label:'Placa de los bornes',kind:'visual',role:'B',body:'Catálogo de grabados'}]})}};
-const circuitSample={id:9,transcript:'Cadencia de ensayo.',panels:[{label:'Reverso',detail:'Marca de ensayo.'}]};
-const releases={stories:[{...story,mansionEdition:mansionFixture},circuitCase],samples:[circuitSample],nuevos:[twoPapers]};
+const circuitSample={id:9,transcript:'Cadencia de ensayo.',panels:[{label:'Reverso',detail:'Marca de ensayo.'}],answers:['sí','no'],correct:0};
+const releases={stories:[{...story,mansionEdition:mansionFixture},{...story,id:7},circuitCase],samples:[{...circuitSample,id:7},circuitSample],nuevos:[twoPapers]};
+
+test('un expediente sin opciones de muestra carece de puntuación y rechaza la respuesta directa del titular de esa carpeta',async()=>{
+  for(const id of [7,9]){
+    const h=harness(),pair=(await h.startPair('editor',id,'curator')).id;
+    await h.choose('curator',id);
+    for(const uid of ['editor','curator']){
+      const before=await h.game(uid,'',undefined,id);
+      if(id===7){assert.ok(before.sample);assert.equal(before.sample.answers,undefined);}
+      else assert.equal(before.sample,null);
+      assert.equal(before.sample?.score,undefined);
+      await assert.rejects(h.game(uid,'/sample',{answer:0,partnerId:pair},id),{status:404});
+    }
+  }
+});
 
 test('el circuito del caso 9 se retoma con sus dos observaciones repartidas entre los expedientes',async()=>{
   const h=harness(),pair=(await h.startPair('editor',9,'curator')).id;

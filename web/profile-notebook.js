@@ -244,8 +244,31 @@
       (input.online && input.userId ? '<button type="button" class="text-button" data-action="join">Unirme con un código de partida</button>' : '') + '</section>';
   }
 
-  function careerPanel(career, achievementsOnly = false) {
-    const {xp, level, nextLevelXp, skills, achievements, rewards} = career;
+  function selectedSkillSeason(report) {
+    const boards=report.career.skillSeasons;
+    const query=root.location?.hash.split('?')[1];
+    const requested=query && Number(new URLSearchParams(query).get('temporada'));
+    const active=report.access?.seasons?.find(s=>s.previousReady && s.completed<12 && s.availableCases.length);
+    return boards.find(board=>board.season===requested) || boards.find(board=>board.season===active?.number) ||
+      [...boards].reverse().find(board=>board.solved || report.career.pieces[board.season-1]) || boards[0];
+  }
+
+  function seasonName(number) {
+    const name=root.Colecciones?.seasons?.[number-1]?.name;
+    return 'Temporada '+number+(name?' · '+name:'');
+  }
+
+  function skillBoard(board,threshold) {
+    const cards=board.skills.map(skill=>'<li'+(skill.unlocked?' class="is-earned"':'')+'><strong>'+escape(skill.name)+
+      '</strong><span>'+skill.points+(skill.points===1?' punto':' puntos')+'</span><small>'+escape(skill.specialty)+
+      ' · '+(skill.unlocked?'Especialización conseguida':threshold-skill.points===1?'Falta 1 punto':'Faltan '+(threshold-skill.points)+' puntos')+'</small></li>');
+    return '<h3>'+escape(seasonName(board.season))+'</h3><p><strong>'+board.points+
+      (board.points===1?' punto de habilidad':' puntos de habilidad')+'</strong> · '+board.solved+
+      (board.solved===1?' prueba puntuada':' pruebas puntuadas')+'</p><ul class="pn-career-grid">'+cards.join('')+'</ul>';
+  }
+
+  function careerPanel(career, achievementsOnly = false, board) {
+    const {xp, level, nextLevelXp, achievements, rewards} = career;
     if (achievementsOnly) {
       const cards = achievements.map(item => {
         const earned = item.progress >= item.goal;
@@ -256,8 +279,8 @@
       return '<section class="pn-career"><h2>Mis logros</h2><p>Cada medalla indica qué necesitas resolver para conseguirla.</p><ul class="pn-career-grid">' +
         cards.join('') + '</ul></section>';
     }
-    const cards = skills.map(skill => '<li><strong>' + escape(skill.name) + '</strong><span>' + skill.points +
-      (skill.points === 1 ? ' punto' : ' puntos') + '</span><small>' + escape(skill.criterion) + '</small></li>');
+    const options=career.skillSeasons.map(s=>'<option value="'+s.season+'"'+(s.season===board.season?' selected':'')+'>'+
+      escape(seasonName(s.season))+'</option>').join('');
     const lines = rewards.filter(item=>item.count>0).map(item => '<li><span>' + escape(item.name) + '</span><strong>' +
       item.count + ' × ' + item.unit + ' XP</strong></li>');
     const modes=career.modes;
@@ -267,15 +290,16 @@
       (modes.unknown?'<p>'+resolved(modes.unknown)+' en guardados antiguos sin modalidad registrada.</p>':''):'';
     const rooms=career.roomStats;
     const arcade=rooms?.completed?'<p>Salas de minijuegos · '+rooms.completed+' de 24 resueltos. En cooperación · '+rooms.cooperative+'.</p>':'';
-    const specializations=Array.isArray(career.specializations)?'<h3>Especializaciones</h3>'+
-      (career.specializations.length?'<ul class="pn-career-grid">'+career.specializations.map(name=>'<li><strong>'+escape(name)+'</strong></li>').join('')+'</ul>':'')+
-      '<p>Cada habilidad abre su especialización al alcanzar cinco puntos.</p>':'';
-    return '<section class="pn-career pn-character"><div class="pn-section-heading"><h2>Mi trayectoria</h2><span class="pn-count">Nivel ' +
-      level + '</span></div>'+(career.rank?'<p>Rango · <strong>'+escape(career.rank)+'</strong>'+(career.nextRank?' · '+escape(career.nextRank.name)+' a partir del nivel '+career.nextRank.level:'')+'</p>':'')+'<p><strong>' + xp + ' XP</strong> · ' + (nextLevelXp - xp) + ' XP para el nivel ' +
+    return '<section class="pn-career pn-character"><h2>Mis habilidades de temporada</h2><p>En cada temporada empiezas con cero puntos. '+
+      'Al reunir '+career.specializationThreshold+' puntos en una habilidad consigues su especialización.</p>'+
+      '<label class="pn-season-picker">Ver temporada<select data-skill-season>'+options+'</select></label>'+
+      '<div data-skill-board aria-live="polite">'+skillBoard(board,career.specializationThreshold)+'</div>'+
+      '<details><summary>Mi trayectoria · experiencia total</summary><p>Nivel '+level+' · '+escape(career.rank)+
+      (career.nextRank?' · '+escape(career.nextRank.name)+' a partir del nivel '+career.nextRank.level:'')+'</p><p><strong>' + xp + ' XP</strong> · ' + (nextLevelXp - xp) + ' XP para el nivel ' +
       (level + 1) + '</p><progress class="pn-meter" max="500" value="' + (xp % 500) +
-      '" aria-label="Avance dentro del nivel ' + level + '"></progress><details><summary>Cómo he ganado experiencia</summary>' +
-      (lines.length?'<ul class="pn-xp-list">' + lines.join('') + '</ul>':'<p>Tu primera prueba resuelta aparecerá aquí.</p>')+'</details>'+statistics+arcade+'<h3>Mis ocho habilidades</h3>' +
-      '<ul class="pn-career-grid">' + cards.join('') + '</ul>'+specializations+'</section>';
+      '" aria-label="Avance dentro del nivel ' + level + '"></progress><p>La experiencia reúne tus cuatro temporadas. '+
+      'Las partidas anteriores al marcador conservan su experiencia y sus logros.</p>'+
+      (lines.length?'<ul class="pn-xp-list">' + lines.join('') + '</ul>':'<p>Tu primera prueba resuelta aparecerá aquí.</p>')+statistics+arcade+'</details></section>';
   }
 
   if (root.customElements && !root.customElements.get('play-notice-preferences')) {
@@ -366,7 +390,7 @@
       (hotel?.question?'<p>'+escape(hotel.question)+'</p>':'')+
       '<div class="pn-actions">'+(!sealNavigation&&suggested?link(suggested.route,'Continuar con '+suggested.title):'')+
       (sealNavigation?'':link(season.board+'?seccion=sello',pieces===12?'Abrir el sello completo':'Ver mi sello',!next))+
-      link('perfil?seccion=trayectoria','Ver mi trayectoria',false)+'</div></section>';
+      link('perfil?seccion=trayectoria&temporada='+(seasonIndex+1),'Ver mis habilidades de temporada',false)+'</div></section>';
   }
 
   if(root.customElements && !root.customElements.get('aventura-resumen')){
@@ -414,7 +438,13 @@
           if (archive) {
             this.innerHTML = archiveFindings(result.archive);
           } else if(trajectory) {
-            this.innerHTML=careerPanel(result.career);
+            const {career}=result;
+            this.innerHTML=careerPanel(career,false,selectedSkillSeason(result));
+            const selector=this.querySelector('[data-skill-season]');
+            selector.onchange=()=>{
+              const selected=career.skillSeasons.find(s=>s.season===Number(selector.value));
+              if(selected)this.querySelector('[data-skill-board]').innerHTML=skillBoard(selected,career.specializationThreshold);
+            };
           } else if(collection) {
             this.innerHTML=collectionPanel(result.career.pieces,result.career.inventory,result.career.inventoryCases,result.access?.availableCases);
           } else if (keys) {
@@ -450,8 +480,12 @@
           const games=await pairedGames(data.games,bridge),{career,access}=data;
           if(!this.isConnected || this.readToken!==token || !bridge.isSignedIn())return;
           const character = this.closest('.pn-dashboard')?.querySelector('[data-player-career]');
-          if (character && career) character.innerHTML = '<p class="pn-kicker">Nivel '+escape(career.level)+' · '+escape(career.xp)+' XP</p>'+
-            link('perfil?seccion=trayectoria','Ver mi personaje',false);
+          if (character && career) {
+            const board=career.skillSeasons && selectedSkillSeason(data);
+            const score=board?'<p class="pn-kicker">'+escape(seasonName(board.season))+' · '+board.points+
+              (board.points===1?' punto de habilidad':' puntos de habilidad')+'</p>':'';
+            character.innerHTML=score+link('perfil?seccion=trayectoria','Ver mi personaje',false);
+          }
           const latest = root.ExperienceUI.seasonReturn(games);
           let card;
           if (latest && latest.time >= Number(this.dataset.classicTime)) {

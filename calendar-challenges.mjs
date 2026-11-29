@@ -174,7 +174,7 @@ export function calendarEditions(now=Date.now(),uid,records={}){
   return rows;
 }
 
-export function monthCalendar({month,now,uid,records,receipts,eligible}){
+export function monthCalendar({month,now,uid,records,receipts,eligible,stageScore}){
   const today=madridCalendarDate(now);
   if(month==='current')month=today.slice(0,7);
   if(!/^[1-9]\d{3}-(0[1-9]|1[0-2])$/.test(month) || month.startsWith('9999')){
@@ -198,6 +198,12 @@ export function monthCalendar({month,now,uid,records,receipts,eligible}){
       completed:solved?total:Math.min(total,record?.completed?.length||0),total,prize:row.prize,
       earned:receipt?.amount||record?.earned||0,completedOn:record?.completedOn||(Number.isFinite(receipt?.at)?madridCalendarDate(receipt.at):null),
       startedOn:record?.startedOn||null,playable:eligible&&active};
+    if(stageScore){
+      const caseId=record?.scoreCaseId||receipt?.caseId||row.caseId;
+      const scores=Array.from({length:total},(_,index)=>stageScore(row,caseId,index,index<result.completed));
+      result.score=scores[Math.min(result.completed,total-1)];
+      result.trialPoints=scores.reduce((sum,score)=>sum+score.awarded,0);
+    }
     slots.set(row.id,result);
     return result;
   }

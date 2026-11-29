@@ -12,6 +12,43 @@
     if(node.textContent!==value)node.textContent=value;
     node.hidden=!value;
   }
+  function trialScore(score){
+    if(!score?.skill||!Number.isInteger(score.available)||!Number.isInteger(score.max)||!Number.isInteger(score.penalty))return null;
+    const box=element('aside','mj-trial-score');
+    box.setAttribute('aria-label','Puntuación de esta prueba');
+    box.append(element('strong',null,score.skill));
+    if(score.solved){
+      box.append(element('span',null,score.legacy?'Completada anteriormente':score.awarded+' de '+score.max+' puntos conseguidos'));
+    }else{
+      box.append(element('span',null,score.available+' de '+score.max+' puntos disponibles'),
+        element('small',null,'Cada respuesta incorrecta distinta que confirmes resta '+score.penalty+' puntos de tu puntuación, hasta un mínimo de 0.'));
+    }
+    return box;
+  }
+  function trialFeedback(score,correct){
+    if(!score?.skill||!Number.isInteger(score.available))return '';
+    if(score.legacy)return 'Prueba completada anteriormente.';
+    if(score.solved)return (score.changed?'Has conseguido ':'Puntuación guardada · ')+score.awarded+' de '+score.max+' puntos de '+score.skill+'.';
+    if(correct!==false)return '';
+    const outcome=score.changed?'Error registrado.':'Esta respuesta ya estaba registrada.';
+    return outcome+' Siguen disponibles '+score.available+' de '+score.max+' puntos de '+score.skill+'.';
+  }
+  function trialReceipt(frame,score){
+    if(!frame||!score?.solved)return;
+    let note=frame.querySelector('.mj-trial-receipt');
+    if(!note){
+      note=element('p','mj-trial-receipt');
+      note.setAttribute('role','status');
+      frame.insertBefore(note,frame.children[1]||null);
+    }
+    note.textContent='Última prueba · '+trialFeedback(score,true);
+  }
+  function showTrial(container,score){
+    const budget=trialScore(score);
+    if(!container||!budget)return;
+    container.querySelector('.mj-trial-score')?.remove();
+    container.insertBefore(budget,container.firstChild||null);
+  }
   function mount(host,initial={}){
     mounted.get(host)?.destroy();
     let state={},disposed=false;
@@ -97,5 +134,5 @@
     }};
     mounted.set(host,handle);update(initial);return handle;
   }
-  window.MesaDeJuego=Object.freeze({mount});
+  window.MesaDeJuego=Object.freeze({mount,trialScore,trialFeedback,trialReceipt,showTrial});
 })();

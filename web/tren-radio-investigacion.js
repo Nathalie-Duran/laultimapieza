@@ -407,22 +407,26 @@
     const board=el('div','rail-board');const progress=live('rail-feedback');
     const help=el('details','rail-hint');help.append(el('summary','','Una pista de observación'),el('p','',spec.hint));
     const controls=el('div','rail-actions');
-    const targets=[["B-18"],["Norte","Taller","Puente","Andén"],[1,3,1],["22:06","22:10","22:14"],["Central","Fotografía del ramo","Apeadero del Río","Resguardo del padre"]];
-    const target=targets[index],dial=index===2;
+    const positions=[1,4,3,3,4][index],dial=index===2;
+    let checking=false;
     const read=()=>dial?state.dials:state.sequence;
-    const same=()=>read().length===target.length&&read().every((v,i)=>v===target[i]);
     function add(value){
       if(state.sequence.includes(value)){progress.textContent='Esa pieza ya está colocada. Puedes deshacer el último movimiento.';return;}
-      if(state.sequence.length>=target.length){progress.textContent='El soporte está lleno. Deshaz el último movimiento para cambiarlo.';return;}
+      if(state.sequence.length>=positions){progress.textContent='El soporte está lleno. Deshaz el último movimiento para cambiarlo.';return;}
       state.sequence.push(value);paint();
     }
     function action(label,run){return button(label,event=>{const controls=[...board.querySelectorAll('button')];const pos=controls.indexOf(event.currentTarget);run();if(pos>=0&&!event.currentTarget.isConnected){const next=board.querySelectorAll('button')[pos];if(next&&!next.disabled)next.focus({preventScroll:true});}},'rail-key');}
     function remove(){state.sequence.pop();paint();}
     const undo=action('Deshacer el último movimiento',remove);
     const check=action('Contrastar el instrumento',async()=>{
-      if(!same()){progress.textContent=['La fecha o la marca no encajan con el sobre. Contrasta las dos fuentes.','La señal sigue roja. Revisa la parada del saco y el desvío de la vía bloqueada.','Las marcas del registro no coinciden. Comprueba el cristal, la muesca y el filtro.','Las horas no encajan. Contrasta la foto y el sentido del desfase de la revisora.','Revisa el orden: estación y fuente de la madre, después estación y fuente del padre.'][index];return;}
-      if(pair){check.disabled=true;try{const reply=await controller.shareMechanism(index,read().slice());if(!reply.opened){progress.textContent=reply.feedback;return;}}catch(err){progress.textContent=err.message;return;}finally{check.disabled=false;}}
-      state.open=true;unseal();
+      if(checking||!operates||read().length!==positions)return;
+      checking=true;check.disabled=true;
+      try{
+        const reply=await controller.shareMechanism(index,read().slice());
+        if(!reply.opened){progress.textContent=reply.feedback;return;}
+        state.open=true;unseal();
+      }catch(err){progress.textContent=err.message;}
+      finally{checking=false;check.disabled=read().length!==positions;}
     });controls.append(undo,check);
     function unseal(){board.hidden=true;controls.hidden=true;help.hidden=true;progress.textContent=spec.reward;box.dataset.open='true';onOpen(!pair||!operates);}
     function paint(){
@@ -452,7 +456,7 @@
         for(const part of ['Central','Apeadero del Río','Invitación sin estación','Resguardo del padre','Fotografía del ramo'])put(part,part);
       }
       board.append(picks);if(!dial){board.append(el('output','rail-strip',state.sequence.length?state.sequence.join(' → '):'Sin piezas colocadas'));}
-      check.disabled=!dial&&state.sequence.length!==target.length;
+      check.disabled=checking||!dial&&state.sequence.length!==positions;
     }
     const files=el('aside','rail-files');files.append(invitation,folders,help);
     const workbench=el('div','rail-workbench');workbench.append(board,controls,progress);

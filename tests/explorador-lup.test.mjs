@@ -4,6 +4,7 @@ import {valdemarRequest} from '../valdemar-api.mjs';
 import {resetValdemarProgress} from '../valdemar-wallet.mjs';
 import {competitiveSpecimen} from '../explorer-challenge-deck.mjs';
 import {createGameApi} from '../game-api.mjs';
+import {trialTotals} from '../trial-scoring.mjs';
 
 const ids=Array.from({length:48},(_,i)=>i+1);
 function harness(){
@@ -35,6 +36,20 @@ function harness(){
       ownerName:'Iria',guestName:'Noa',email:'noa@example.test',progress:{hourStep:1,consentVersion:2},...options}};
 }
 const status=n=>error=>error.status===n;
+test('la colección conserva todas las fichas históricas y suma solo las puntuaciones registradas válidas',async()=>{
+  const h=harness(),values=[undefined,-2,14,4.5,'8',0,8,10];
+  for(const [i,points] of values.entries()){
+    const id=i+1;h.start('one',id,'paid',{explorerLup:{discovery:{caseId:id,name:'Muestra '+id,at:id,...(points===undefined?{}:{points})}}});
+  }
+  const album=await h.call(null,'one');
+  assert.equal(album.total,8);assert.equal(album.points,18);
+  assert.equal(trialTotals(h.get('one'),'paid')[0].skills['Observación'],album.points);
+  for(const [i,expected] of [null,null,null,null,null,0,8,10].entries()){
+    assert.equal(album.entries.find(card=>card.caseId===i+1).points,expected);
+    const viewed=await h.call(i+1,'one');assert.equal(viewed.discovery.points,expected);
+    assert.equal(viewed.score.legacy,expected===null);
+  }
+});
 const selection=(card,side='A')=>({op:'identify',partnerId:card.partnerId,
   name:card.names.find(n=>n.label==='Muestra C').value,sign:card.signs.find(s=>s.label===(side==='A'?'Rasgo uno':'Rasgo dos')).value});
 
@@ -75,6 +90,38 @@ function duelAnswer(card,identity,evidence){
   return {op:'identify',partnerId:card.partnerId,name:option(card.names,specimen.names,identity),
     sign:option(card.signs,specimen.signs,evidence)};
 }
+
+test('el hallazgo guarda en la colección el valor adjudicado y respeta errores válidos repetidos',async()=>{
+  const h=harness();h.start('one',1);
+  const card=await h.call(1,'one',{op:'examine'}),correct=selection(card);
+  const wrong={...correct,name:card.names.find(entry=>entry.value!==correct.name).value};
+  const first=await h.call(1,'one',wrong);
+  assert.equal(first.score.errors,1);assert.equal(first.score.available,8);
+  assert.equal((await h.call(1,'one',wrong)).score.changed,false);
+  const verified=await h.call(1,'one',correct);
+  assert.equal(verified.score.awarded,8);assert.equal(verified.discovery.points,8);assert.equal(verified.awarded,8);
+  assert.equal((await h.call(1,'one',correct)).awarded,0);
+  assert.equal((await h.call(null,'one')).points,8);
+});
+
+test('el duelo mantiene cada nota personal al cambiar de modalidad y revela después sus dos criterios',async()=>{
+  const h=harness();h.start('one',1);h.start('two',1);
+  const sample=await h.call(1,'one',{op:'examine'}),answer=selection(sample);
+  await h.call(1,'one',{...answer,name:sample.names.find(entry=>entry.value!==answer.name).value});
+  h.pair();
+  const examine={op:'examine',partnerId:'pair'};
+  const a=await h.call(1,'one',examine),b=await h.call(1,'two',examine);
+  assert.equal(a.score.available,8);assert.equal(b.score.available,10);
+  const waiting=await h.call(1,'one',duelAnswer(a,true,true));
+  assert.equal(waiting.score.awarded,0);assert.equal(waiting.duel.result,undefined);
+  await h.call(1,'two',duelAnswer(b,true,true));
+  for(const [uid,points] of [['one',8],['two',10]]){
+    const result=await h.call(1,uid);
+    assert.deepEqual(result.duel.result.scores,{A:2,B:2});assert.equal(result.duel.result.winner,null);
+    assert.equal(result.discovery.points,points);assert.equal(result.score.awarded,points);
+    assert.equal((await h.call(null,uid)).points,points);
+  }
+});
 
 function unrevealed(card,foreign){
   assert.equal(card.duel.result,undefined);
@@ -117,6 +164,7 @@ test('el duelo guarda entregas independientes y revela el resultado a los dos so
   await assert.rejects(h.call(1,'one',{...b,role:'B'}),status(400));
   for(const uid of ['one','two'])assert.ok(!(await h.call(1,uid)).duel.participants.some(p=>p.submitted));
   const waiting=await h.call(1,'two',b);
+  assert.equal(waiting.score.errors,0);
   assert.equal(waiting.duel.state,'waiting');unrevealed(waiting,taskA);
   await h.call(1,'two',duelAnswer(guest,true,true));
   for(const uid of ['one','two']){

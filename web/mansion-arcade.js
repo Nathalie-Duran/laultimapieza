@@ -40,6 +40,34 @@
     archivo:s=>s.words, relojero:s=>s.teeth, museo:s=>s.items,
     cartas:s=>({order:s.order,message:s.message}), jardin:s=>s.turns, espejo:s=>s.items
   };
+  function restoreBoard(id,saved){
+    const board=initial[id]();
+    if(!saved||typeof saved!=='object')return board;
+    const shortText=value=>typeof value==='string'?value.slice(0,24):'';
+    const inRange=(value,limit)=>Number.isInteger(value)&&value>=0&&value<limit;
+    if(id==='archivo'){
+      board.words=board.words.map((_,i)=>shortText(saved.words?.[i]));
+      if(inRange(saved.offset,26))board.offset=saved.offset;
+    }else if(id==='relojero'){
+      board.teeth=board.teeth.map((_,i)=>[12,18,24,30,36].includes(saved.teeth?.[i])?saved.teeth[i]:0);
+    }else if(id==='cartas'){
+      if(Array.isArray(saved.order))board.order=[...new Set(saved.order.filter(key=>fragments.some(([id])=>key===id)))];
+      board.message=shortText(saved.message);
+    }else if(id==='jardin'){
+      board.turns=board.turns.map((_,i)=>inRange(saved.turns?.[i],4)?saved.turns[i]:0);
+    }else{
+      const limit=id==='museo'?clues.length:rooms.length;
+      if(Array.isArray(saved.items))board.items=[...new Set(saved.items.filter(index=>inRange(index,limit)))].slice(0,3);
+      if(id==='museo'&&inRange(saved.examined,limit))board.examined=saved.examined;
+    }
+    return board;
+  }
+  function ready(id,s){
+    if(id==='archivo')return s.words.every(word=>word.trim());
+    if(id==='relojero')return s.teeth.every(Boolean);
+    if(id==='cartas')return s.order.length===4&&Boolean(s.message.trim());
+    return id==='jardin'||s.items.length===3;
+  }
   function archive(s) {
     const guide=[...alphabet].map((letter,i)=>'<span><small>'+letter+'</small><b>'+alphabet[(i+s.offset)%26]+'</b></span>').join('');
     return `<p>La archivera avanzaba una letra por cada muesca del sello. La primera tira lleva tres muescas. La segunda lleva cinco. Recupera las palabras originales con su alfabeto de 26 letras.</p>
@@ -116,20 +144,50 @@
       this.load();
     }
     async load() {
+      const generation=this.generation=(this.generation||0)+1;
+      this.states={};this.coop=null;this.coopControl=null;this.busy=false;
+      this.current=undefined;this.player=null;this.notice='';
       this.innerHTML='<section class="ma-panel">'+this.heading()+'<p role="status">Abriendo la sala de juegos…</p></section>';
       try {
         const signed=window.GameAccountBridge?.isSignedIn()===true;
         this.signed=signed;
         this.preview=!signed;
         if(signed){
-          try { const response=await window.GameAccountBridge.request(endpoint);this.games=response.games;this.coop=response.coop??null; }
-          catch(error){if(error.status!==403 && error.status!==402)throw error;this.preview=true;}
+          try {
+            const response=await window.GameAccountBridge.request(endpoint);
+            if(this.generation!==generation)return;
+            this.games=response.games;this.coop=response.coop??null;this.player=window.GameAccountBridge.playerId?.();
+          }catch(error){if(this.generation!==generation)return;if(error.status!==403 && error.status!==402)throw error;this.preview=true;}
         }
-        if(this.preview)this.games=(await import('./mansion-arcade-catalog.js')).mansionArcadeCatalog;
+        if(this.preview){
+          const catalog=(await import('./mansion-arcade-catalog.js')).mansionArcadeCatalog;
+          if(this.generation!==generation)return;
+          this.games=catalog;
+        }
         this.show();
       } catch(error) {
+        if(this.generation!==generation)return;
         this.innerHTML='<section class="ma-panel">'+this.heading()+'<p role="status">'+esc(error.message)+'</p><button type="button" data-act="retry">Volver a consultar</button></section>';
       }
+    }
+    draftKey(id){return this.player?'lup.sala.v1.'+encodeURIComponent(this.player)+'.1.'+id:null;}
+    draft(id){
+      const key=this.draftKey(id);let saved;
+      try{if(key)saved=JSON.parse(sessionStorage.getItem(key));}catch{}
+      return restoreBoard(id,saved);
+    }
+    saveDraft(id,clear=false){
+      const key=this.draftKey(id);if(!key)return;
+      try{if(clear)sessionStorage.removeItem(key);else sessionStorage.setItem(key,JSON.stringify(this.states[id]));}catch{}
+    }
+    setScore(id,score){
+      if(!score)return;
+      const game=this.games.find(item=>item.id===id);
+      if(!game)return;
+      game.score=score;
+      if(this.current!==id)return;
+      const card=window.MesaDeJuego?.trialScore?.(score);
+      if(card)this.querySelector('[data-room-trial-score]')?.replaceChildren(card);
     }
     focusControl(act,value) {
       const target=[...this.querySelectorAll('[data-act]')].find(el=>el.dataset.act===act && (value===undefined||el.dataset.value===String(value)));
@@ -181,7 +239,7 @@
         this.innerHTML=this.lobby(back);
       } else {
         this.innerHTML=`<section class="ma-panel ma87-panel" data-station="${esc(game.id)}"><header class="reto-cabecera"><img class="reto-foto" src="/sala-${esc(game.id)}.webp" width="768" height="512" alt="" decoding="async"><div class="reto-cabecera-copy"><p class="reto-procedencia">Sala de Ada · ${esc(stationDetails[game.id].kind)}</p>${this.heading(game.title)}</div></header>${this.shared?'<div data-ma-mesa></div>':''}
-          ${screens[game.id](this.states[game.id])}<div class="ma-actions ma87-actions"><button type="button" class="ma-check" data-act="check" ${this.busy?'disabled':''}>${checks[game.id]}</button>
+          <div data-room-trial-score></div>${screens[game.id](this.states[game.id])}<div class="ma-actions ma87-actions"><button type="button" class="ma-check" data-act="check" ${this.busy?'disabled':''}>${checks[game.id]}</button>
           ${this.shared?'':'<button type="button" data-act="back">Sala de minijuegos</button>'}${back}</div><p data-ma-feedback role="status" aria-live="polite">${esc(this.notice)}</p></section>`;
       }
       if(this.shared){
@@ -195,11 +253,12 @@
             steps:game?['Examina el material de la mesa.','Manipula los objetos y comprueba tu propuesta.','Puedes volver a las estaciones al terminar.']:[]},
           tools:game&&!complete?[leave]:[],next:!game?goToStations:complete?leave:null});
       }
+      if(game)this.setScore(game.id,game.score);
       if(game&&window.EstacionCompartida){
         const slot=document.createElement('div');this.querySelector('.reto-cabecera').after(slot);
-        window.EstacionCompartida.mount(slot,{room:this,id:game.id,endpoint,
-          onSolved:()=>{game.solved=true;this.states[game.id].complete=true;this.notice='Habéis resuelto la estación. Cada participante recibe sus llaves en Código Valdemar la primera vez que resuelve la estación.';this.show();this.dispatchEvent(new CustomEvent('mansion-arcade-reward',{bubbles:true,detail:{awarded:0}}));},
-          onReplay:()=>{this.states[game.id]=initial[game.id]();this.notice='';this.show();}
+        window.EstacionCompartida.mount(slot,{room:this,id:game.id,endpoint,score:game.score,onScore:score=>this.setScore(game.id,score),
+          onSolved:()=>{game.solved=true;this.states[game.id].complete=true;this.saveDraft(game.id,true);this.notice='Habéis resuelto la estación. Cada participante recibe sus llaves en Código Valdemar la primera vez que resuelve la estación.';this.show();this.dispatchEvent(new CustomEvent('mansion-arcade-reward',{bubbles:true,detail:{awarded:0}}));},
+          onReplay:()=>{this.states[game.id]=initial[game.id]();this.saveDraft(game.id,true);this.notice='';this.show();}
         });
       }
       if(focusTitle)this.querySelector('h1,h2')?.focus();
@@ -218,10 +277,15 @@
         this.show();
         this.querySelector('[data-field="'+field+'"]')?.focus();
       }
+      this.saveDraft(this.current);
     }
     async check() {
       if(this.busy)return;
-      const id=this.current;
+      const id=this.current,generation=this.generation;
+      if(!ready(id,this.states[id])){
+        this.notice='Completa tu propuesta antes de comprobarla.';
+        this.querySelector('[data-ma-feedback]').textContent=this.notice;return;
+      }
       this.busy=true;
       const control=this.querySelector('[data-act="check"]');
       control.disabled=true;
@@ -230,17 +294,26 @@
       try {
         const proposal=attempt[id](this.states[id]);
         const result=await (this.coopControl?this.coopControl.solve(proposal):window.GameAccountBridge.request(endpoint,{id,attempt:proposal},'POST'));
+        if(this.generation!==generation)return;
+        this.setScore(id,result.score);
         if(result.correct){
           this.games.find(g=>g.id===id).solved=true;
           this.states[id].complete=true;
+          this.saveDraft(id,true);
           if(result.awarded)this.dispatchEvent(new CustomEvent('mansion-arcade-reward',{bubbles:true,detail:{awarded:result.awarded}}));
         }
-        if(this.current===id)this.notice=result.correct?(result.awarded?'¡Resuelto! Has ganado '+keyCount(result.awarded)+' de Código Valdemar.':'¡Resuelto! Ya habías recibido las llaves de este minijuego.'):feedback[id];
-      } catch(error) { if(this.current===id)this.notice=error.message; }
+        if(this.current===id){
+          const message=result.correct?(result.awarded?'¡Resuelto! Has ganado '+keyCount(result.awarded)+' de Código Valdemar.':'¡Resuelto! Ya habías recibido las llaves de este minijuego.'):feedback[id];
+          const receipt=this.coopControl?.mine?'':window.MesaDeJuego?.trialFeedback?.(result.score,result.correct);
+          this.notice=[message,receipt].filter(Boolean).join(' ');
+        }
+      } catch(error) { if(this.generation===generation&&this.current===id)this.notice=error.message; }
       finally {
-        this.busy=false;
-        if(this.current===id){this.show();this.focusControl('check');}
-        else if(this.current){const other=this.querySelector('[data-act="check"]');if(other)other.disabled=false;}
+        if(this.generation===generation){
+          this.busy=false;
+          if(this.current===id){this.show();this.focusControl('check');}
+          else if(this.current){const other=this.querySelector('[data-act="check"]');if(other)other.disabled=false;}
+        }
       }
     }
     clickControl(event) {
@@ -265,7 +338,7 @@
         if(this.preview||!this.games.some(game=>game.id===value)||!Object.hasOwn(initial,value))return;
         this.querySelector('dialog[open]')?.close?.();
         this.current=value;
-        if(!this.states[value] || this.states[value].complete)this.states[value]=initial[value]();
+        if(!this.states[value] || this.states[value].complete)this.states[value]=this.draft(value);
         this.notice='';this.show(true);return;
       }
       if(act==='back'){this.backToStations();return;}
@@ -281,6 +354,7 @@
       if(act==='letter' && !state.order.includes(value))state.order.push(value);
       if(act==='undo')state.order.pop();
       if(act==='turn')state.turns[Number(value)]=(state.turns[Number(value)]+1)%4;
+      this.saveDraft(this.current);
       this.show();
       if(act==='look')this.focusControl('mark');
       else if(act==='mark')this.focusControl('look',state.examined);

@@ -45,7 +45,8 @@ test('Cada sala exige el primer juego de su temporada y expone solo las estacion
   for(const [i,caseId] of caseIds.entries()){
     const season=i+2,db=fixture([caseId]),[id,attempt]=firstStation(season);
     const {games}=await db.request(season);
-    assert.deepEqual(games,estacionesDeSala(season).map((id,i)=>({id,prize:prizes[i],solved:false})));
+    assert.deepEqual(games.map(({score,...game})=>game),estacionesDeSala(season).map((id,i)=>({id,prize:prizes[i],solved:false})));
+    assert.ok(games.every(game=>game.score.available===10&&game.score.solved===false));
     assert.equal(games.length,6);
     assert.deepEqual(games.map(g=>[g.id,g.prize]),rooms.find(room=>room.id===season).games.map(g=>[g.id,g.prize]));
     assert.equal(db.writes(),0);
@@ -85,6 +86,19 @@ test('Al resolver 18 estaciones el llavero suma 24 llaves una sola vez y cada cu
   assert.ok(wallet.history.every(e=>e.kind==='seasonArcade'));
 });
 
+test('dos selecciones equivalentes consumen un solo error y cinco distintas permiten ganar la llave con cero puntos',async()=>{
+  const db=fixture(),game=rooms[0].games[0],[id,answer]=firstStation(2);
+  const misses=layouts(game).filter(values=>!validaEstacion(2,id,values));
+  const vote=attempt=>db.request(2,'POST',{id,attempt});
+  assert.equal((await vote(misses[0])).score.available,8);
+  assert.equal((await vote([...misses[0]].reverse())).score.errors,1);
+  for(const miss of misses.slice(1,6))await vote(miss);
+  const result=await vote(answer);
+  assert.equal(result.correct,true);assert.equal(result.awarded,1);
+  assert.equal(result.score.awarded,0);assert.equal(result.score.errors,5);assert.equal(result.score.solved,true);
+  assert.equal((await vote(misses[0])).score.changed,false);
+});
+
 test('Un reintento de transacción o una respuesta perdida conservan un único premio; la revisión editorial es independiente',async()=>{
   const db=fixture(),[id,attempt]=firstStation(3),input={id,attempt};
   let calls=0;
@@ -93,15 +107,18 @@ test('Un reintento de transacción o una respuesta perdida conservan un único p
     if(!calls++)throw Object.assign(Error('deadlock'),{code:'ER_LOCK_DEADLOCK'});
     return result;
   });
-  assert.deepEqual(await db.request(3,'POST',input,{withStore:retry}),{correct:true,awarded:1});
+  const solved=await db.request(3,'POST',input,{withStore:retry});
+  assert.equal(solved.correct,true);assert.equal(solved.awarded,1);assert.equal(solved.score.awarded,10);
   assert.equal(calls,2);
   const [second,answer]=stations.get(3)[1];
   const lost=async op=>{await db.withStore(op);throw Error('Respuesta perdida');};
   await assert.rejects(db.request(3,'POST',{id:second,attempt:answer},{withStore:lost}),/Respuesta perdida/);
-  assert.deepEqual(await db.request(3,'POST',{id:second,attempt:answer}),{correct:true,awarded:0});
+  const reloaded=await db.request(3,'POST',{id:second,attempt:answer});
+  assert.equal(reloaded.correct,true);assert.equal(reloaded.awarded,0);assert.equal(reloaded.score.changed,false);
   const editor={editorial:true,billing:null};
   assert.ok((await db.request(3,'GET',null,editor)).games.every(g=>!g.solved));
-  assert.deepEqual(await db.request(3,'POST',input,editor),{correct:true,awarded:1});
+  const editorial=await db.request(3,'POST',input,editor);
+  assert.equal(editorial.correct,true);assert.equal(editorial.awarded,1);assert.equal(editorial.score.awarded,10);
   assert.equal(db.record('ana').valdemarSeasonOne.editorial.entries.length,1);
   assert.equal(db.record('ana').valdemarSeasonOne.paid.entries.length,2);
 });

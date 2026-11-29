@@ -14,12 +14,14 @@ function fixture(){
     setAttribute(key,value){this.attrs[key]=value;}
     addEventListener(name,handler){this.handlers[name]=handler;}
     nodes(){return [this,...this.children.flatMap(node=>node.nodes())];}
+    querySelector(selector){return this.nodes().find(child=>selector.startsWith('.')?child.className===selector.slice(1):child.tag===selector);}
+    get firstChild(){return this.children[0]||null;}
     click(options={}){let prevented=false;this.handlers.click?.({preventDefault(){prevented=true;},...options});return prevented;}
   }
-  const window={},document={createElement:tag=>new Element(tag)},host=new Element('div');
+  const window={addEventListener(){}},document={createElement:tag=>new Element(tag),addEventListener(){}},host=new Element('div');
   runInNewContext(source,{window,document});
   const find=cls=>host.nodes().find(node=>node.className===cls);
-  return {window,host,find};
+  return {window,document,host,find};
 }
 test('el objetivo persiste en una sola ubicación al pasar de la investigación al reto y volver',()=>{
   const {window,host,find}=fixture(),dock=new host.constructor('aside');
@@ -93,4 +95,45 @@ test('la guía usa la acción local, conserva el enlace de respaldo y respeta lo
   const next=window.MesaDeJuego.mount(host,{family:'archivo',help:{context:'archivo'}});
   assert.equal(host.children.length,1);assert.notEqual(find('mj-help'),link);
   view.destroy();assert.equal(host.children.length,1);next.destroy();
+});
+
+test('el presupuesto publicado conserva la respuesta al actualizar un fallo y reconoce un reintento',async()=>{
+  const {window,document,host}=fixture();
+  runInNewContext(await readFile(new URL('../web/valdemar-hour.js',import.meta.url),'utf8'),{window,document});
+  const initial={key:'hour/2',skill:'Observación',max:10,penalty:2,errors:0,available:10,awarded:0,solved:false};
+  const reduced={...initial,errors:1,available:8,changed:true};
+  let repeated=false;
+  const form=window.ValdemarHour.decision({task:'Contrasta el indicio',mode:'single',options:[{id:'a',label:'Primero'}],score:initial},1,{
+    caseId:18,submit:async()=>({correct:false,feedback:'Revisa el recibo.',hour:{current:1},trialScore:{...reduced,changed:!repeated}})
+  },()=>assert.fail('No debe avanzar al equivocarse'));
+  host.append(form);
+  assert.equal(form.firstChild.className,'mj-trial-score');
+  const text=()=>form.firstChild.children.map(child=>child.textContent).join(' ');
+  assert.match(text(),/Observación.*10 de 10.*resta 2 puntos.*mínimo de 0/);
+  const input=form.querySelector('input');input.checked=true;input.handlers.change();
+  await form.handlers.submit({preventDefault(){}});
+  assert.match(text(),/8 de 10/);assert.equal(form.querySelector('input'),input);
+  assert.match(form.querySelector('.vhour-status').textContent,/Error registrado.*8 de 10/);
+  repeated=true;await form.handlers.submit({preventDefault(){}});
+  assert.match(form.querySelector('.vhour-status').textContent,/ya estaba registrada.*8 de 10/);
+  const floor={...reduced,errors:8,available:0};form.updateScore(floor);
+  assert.match(text(),/0 de 10/);assert.equal(form.querySelector('input').checked,true);
+  const {trialFeedback,trialScore}=window.MesaDeJuego;
+  assert.match(trialFeedback({...floor,solved:true,awarded:0},true),/0 de 10 puntos de Observación/);
+  assert.match(trialFeedback({...reduced,solved:true,awarded:8,changed:true},true),/Has conseguido 8 de 10/);
+  assert.equal(trialFeedback({...reduced,legacy:true,solved:true},true),'Prueba completada anteriormente.');
+  assert.equal(trialScore(null),null);
+});
+
+test('actualizar la puntuación personal por presencia mantiene la etapa y sus controles',async()=>{
+  const {window}=fixture();
+  runInNewContext(await readFile(new URL('../web/modalidad-juego.js',import.meta.url),'utf8'),{window});
+  const previous={key:'hour/1',errors:0,available:10,solved:false};
+  const current={...previous,errors:1,available:8};
+  const data={hour:{current:0,score:previous},progress:{}};
+  const changes=[];
+  const view={update(){assert.fail('No hay que reconstruir los controles');},updateScore:score=>changes.push(score.available)};
+  assert.ok(window.ModalidadJuego.syncProgress(data,{hour:{current:0,score:current},progress:{}},view,()=>{}));
+  assert.equal(data.hour.score.available,8);assert.deepEqual(changes,[8]);
+  assert.equal(window.ModalidadJuego.syncProgress(data,{hour:{current:0,score:previous},progress:{}},view,()=>{}),false);
 });

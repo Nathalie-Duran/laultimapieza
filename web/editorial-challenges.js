@@ -114,13 +114,20 @@
       const verb=item.state==='completed'?'Repasar':item.state==='started'?'Continuar':'Jugar';
       const finishedDate=item.completedOn?'Completado el '+shortDay.format(dateOf(item.completedOn)):'';
       const prize=item.earned>0?item.earned+(item.earned===1?' llave ganada':' llaves ganadas'):item.prize+(item.prize===1?' llave':' llaves');
-      const facts=[windowCaption,progress,finishedDate,prize+' para '+seasonOfPrize(item)].filter(Boolean);
+      const remaining=open&&!item.score?.solved&&item.score?.skill && Number.isInteger(item.score.available)?
+        'Prueba de '+item.score.skill+' · '+item.score.available+' de '+item.score.max+' puntos disponibles':'';
+      const facts=[windowCaption,progress,finishedDate,prize+' para '+seasonOfPrize(item),editionScore(item),remaining].filter(Boolean);
       return '<article class="cal-edition" data-kind="'+key+'"><div class="cal-edition-top"><strong>'+label+'</strong>'+
         (state?'<span class="cal-state" data-state="'+esc(item.state)+'">'+state[0]+' '+state[1]+'</span>':'')+'</div>'+
         '<h4>'+esc(item.title)+'</h4>'+meter+'<p>'+esc(facts.join(' · '))+'</p>'+
         (open?'<button class="button" type="button" data-open-edition="'+esc(item.id)+'" aria-label="'+esc(verb+' · '+item.title)+'">'+verb+'</button>':'')+'</article>';
     });
     return heading+(entries.join('')||'<p>No hay pruebas programadas para esta fecha.</p>');
+  }
+  function editionScore(item){
+    if(!Number.isInteger(item.trialPoints)||!(item.solved||item.completed||item.index||item.trialPoints>0))return '';
+    if(item.trialPoints===0 && item.score?.legacy)return 'Puntuación histórica sin registrar';
+    return item.trialPoints+(item.trialPoints===1?' punto de habilidad registrado':' puntos de habilidad registrados');
   }
   function monthShell(){
     return '<section class="cal-personal" data-personal-calendar aria-label="Mi calendario mensual">'+
@@ -260,7 +267,7 @@
     const provenance=calendar?'':kind+' · Temporada '+Math.ceil(item.caseId/12)+' · Caso '+((item.caseId-1)%12+1)+' · ';
     return `<details class="account-card" name="reto-en-juego"><summary>${esc(edition+item.title)}<span data-challenge-payout>${esc(prizeCaption(item))}</span><span data-reto-progreso></span></summary>
       <p>${esc(provenance)}${item.total} ${item.total===1?'prueba':'pruebas'}${scheduleCaption(item.schedule,calendar)}</p><div data-mesa-reto></div>
-      <form data-challenge="${esc(item.id)}"><p role="status" aria-live="polite"></p><div data-question></div></form>
+      <form data-challenge="${esc(item.id)}"><p role="status" aria-live="polite"></p><div data-trial-score></div><div data-question></div></form>
       <button type="button" class="text-link" data-repasar hidden>Repasar la última prueba</button></details>`;
   }
   function bindChallenge(details,item,path,reload,onProgress) {
@@ -268,11 +275,19 @@
     const feedback=form.querySelector('[role=status]'),review=details.querySelector('[data-repasar]'),summary=details.querySelector('summary');
     const saved=summary.querySelector('[data-reto-progreso]');
     const host=details.querySelector('[data-mesa-reto]');
+    const scoreSlot=form.querySelector('[data-trial-score]');
     let mesa=null,busy=false,reviewing=false,note='';
     function focusOptions(){(fields.querySelector('input:checked')||fields.querySelector('input'))?.focus();}
     function focusEvidence(){const first=fields.querySelector('.calendar-evidence summary');if(first)first.focus();else focusOptions();}
     function renderBoard(){
+      const budget=window.MesaDeJuego?.trialScore?.(item.score);
       const done=item.solved&&!reviewing;
+      if(scoreSlot){
+        if(budget && done && item.total>1){
+          const label=document.createElement('p');label.textContent='Puntuación de la última prueba';
+          scoreSlot.replaceChildren(label,budget);
+        }else scoreSlot.replaceChildren(...(budget?[budget]:[]));
+      }
       if(!mesa){
         feedback.textContent=note||(done?'Reto completado. El premio ya figura en tu llavero.':'');
         return;
@@ -288,7 +303,9 @@
       const done=item.solved&&!reviewing;
       const payout=summary.querySelector('[data-challenge-payout]');
       if(payout)payout.textContent=prizeCaption(item);
-      saved.textContent=item.solved?' · Resuelto':item.index?' · Guardado '+item.index+' de '+item.total:'';
+      const progress=item.solved?' · Resuelto':item.index?' · Guardado '+item.index+' de '+item.total:'';
+      const points=editionScore(item);
+      saved.textContent=progress+(points?' · '+points:'');
       review.hidden=!done;fields.hidden=done;
       fields.innerHTML=done?'':question(item,!!mesa);
       renderBoard();
@@ -316,11 +333,14 @@
         const result=await request(path,{id:item.id,revision:item.revision,index:item.index,option:Number(chosen.value)},'POST');
         if(!form.isConnected)return;
         onProgress?.();
+        const receipt=window.MesaDeJuego?.trialFeedback?.(result.score,result.correct);
         if(!result.correct){
-          note='Esa opción no encaja. Revisa la pregunta y elige otra respuesta.';renderBoard();focusOptions();return;
+          if(result.score)item.score=result.score;
+          note=['Esa opción no encaja. Revisa la pregunta y elige otra respuesta.',receipt].filter(Boolean).join(' ');
+          renderBoard();focusOptions();return;
         }
         const wasSolved=item.solved;
-        item=result.next;reviewing=false;note=result.explanation||'Respuesta correcta.';
+        item=result.next;reviewing=false;note=[result.explanation||'Respuesta correcta.',receipt].filter(Boolean).join(' ');
         if(item.solved){
           if(!wasSolved){
             details.dispatchEvent(new CustomEvent('editorial-challenge-solved',{bubbles:true}));
@@ -332,7 +352,12 @@
       }catch(error){
         if(!form.isConnected)return;
         if(error.status===404||error.status===409)await reload();
-        else{note=error.message||'No se ha podido comprobar la respuesta. Vuelve a intentarlo.';renderBoard();}
+        else{
+          if(error.trialScore)item.score=error.trialScore;
+          note=[error.message||'No se ha podido comprobar la respuesta. Vuelve a intentarlo.',
+            window.MesaDeJuego?.trialFeedback?.(error.trialScore,false)].filter(Boolean).join(' ');
+          renderBoard();
+        }
       }finally{
         busy=false;if(button.isConnected)button.disabled=false;
       }

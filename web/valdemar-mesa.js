@@ -190,21 +190,25 @@
     return details;
   }
   function audioEvidence(p) {
-    const block = exhibit('Audio',p.soundTitle);
-    const player = el('audio');
-    player.controls = true;
-    player.preload = 'none';
-    player.setAttribute('aria-label',p.soundTitle);
-    player.src = recording(p.sound);
-    const transcript = exhibit('Leer','Transcripción sonora');
-    transcript.append(el('p',p.transcript));
-    block.append(player,transcript);
+    const block = exhibit('Audio',p.soundTitle||'Grabación del caso');
+    if(p.sound?.length){
+      const player = el('audio');
+      player.controls = true;
+      player.preload = 'none';
+      player.setAttribute('aria-label',p.soundTitle||'Grabación');
+      player.src = recording(p.sound);
+      block.append(player);
+    }
+    if(p.transcript){
+      const transcript = exhibit('Leer','Transcripción sonora');
+      transcript.append(el('p',p.transcript));block.append(transcript);
+    }
     return block;
   }
   function pictureEvidence(p) {
-    const block = exhibit('Imagen',p.pictureTitle);
+    const block = exhibit('Imagen',p.pictureTitle||'Lámina del caso');
     const strip = el('div',null,'mesa-tiras');
-    for (const [n,panel] of p.panels.entries()) {
+    for (const [n,panel] of (p.panels||[]).entries()) {
       const frame = el('figure',null,'mesa-lamina');
       frame.append(illustration(panel.icon,panel.label,n));
       const caption = el('figcaption');
@@ -212,20 +216,22 @@
       frame.append(caption);
       strip.append(frame);
     }
-    const description = exhibit('Leer','Descripción de la lámina');
-    description.append(el('p',p.pictureAlt));
-    block.append(strip,description);
+    block.append(strip);
+    if(p.pictureAlt){
+      const description = exhibit('Leer','Descripción de la lámina');
+      description.append(el('p',p.pictureAlt));block.append(description);
+    }
     return block;
   }
   function noteEvidence(p) {
-    const block = exhibit('Documento',p.noteTitle);
+    const block = exhibit('Documento',p.noteTitle||'Nota del caso');
     const note = el('div',null,'mesa-nota');
     for (const paragraph of String(p.note).split(/\n+/).filter(Boolean)) note.append(el('p',paragraph));
     block.append(note);
     return block;
   }
   function siteEvidence(p, id) {
-    const block = exhibit('Web del caso',p.siteTitle);
+    const block = exhibit('Web del caso',p.siteTitle||'Registro');
     const explorer = el('div',null,'mesa-archivo');
     const label = el('label','Buscar por nombre, lugar o dato del registro');
     const search = el('input');
@@ -259,6 +265,12 @@
   function verdict(p, id, checkAnswer) {
     const area = el('section',null,'mesa-hipotesis');
     const question = el('h3','Contrastar una hipótesis');
+    const budget=el('div');
+    function showScore(score){
+      const card=window.MesaDeJuego?.trialScore?.(score);
+      if(card){p.score=score;budget.replaceChildren(card);}
+    }
+    showScore(p.score);
     const group = el('fieldset');
     group.append(el('legend','Elige la explicación que encaja con las pruebas.'));
     const options = p.answers.map((answer,i) => {
@@ -287,16 +299,19 @@
       try {
         const result = await checkAnswer(selected);
         solved = result?.correct === true;
-        status.textContent = solved ? 'Hipótesis corroborada. '+result.explanation :
-          'Esta hipótesis deja alguna prueba sin explicar. Revisa la secuencia del audio, la lámina y el registro antes de volver a intentarlo.';
+        showScore(result?.score);
+        status.textContent=[solved?'Hipótesis corroborada.':'Esta hipótesis deja alguna prueba sin explicar. Revisa los materiales antes de volver a intentarlo.',
+          solved && result.explanation,window.MesaDeJuego?.trialFeedback?.(result?.score,solved)].filter(Boolean).join(' ');
       } catch (error) {
-        status.textContent = error.message || 'No se ha podido contrastar la hipótesis. Puedes volver a intentarlo.';
+        showScore(error.trialScore);
+        status.textContent=[error.message || 'No se ha podido contrastar la hipótesis. Puedes volver a intentarlo.',
+          window.MesaDeJuego?.trialFeedback?.(error.trialScore,false)].filter(Boolean).join(' ');
       } finally {
         submit.disabled = solved;
         group.disabled = solved;
       }
     });
-    area.append(question,group,submit,status);
+    area.append(question,budget,group,submit,status);
     return area;
   }
 
@@ -331,7 +346,12 @@
     heading.id=id+'-tarea';
     section.setAttribute('aria-labelledby',heading.id);
     const css=el('style',styles);
-    section.append(css,heading,audioEvidence(p),pictureEvidence(p),noteEvidence(p),siteEvidence(p,id),verdict(p,id,checkAnswer));
+    section.append(css,heading);
+    if(p.sound?.length||p.transcript)section.append(audioEvidence(p));
+    if(p.panels?.length||p.pictureAlt)section.append(pictureEvidence(p));
+    if(p.note)section.append(noteEvidence(p));
+    if(p.rows?.length)section.append(siteEvidence(p,id));
+    if(p.answers?.length && typeof checkAnswer==='function')section.append(verdict(p,id,checkAnswer));
     host.replaceChildren(section);
   };
 })();

@@ -8,6 +8,14 @@ const source = file => readFile(new URL('../web/' + file, import.meta.url), 'utf
 const boards=['mapa','expedicion','umbravia','necropolis'];
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 
+const trial=(available,solved=false,changed=true)=>({skill:'Observación',max:10,penalty:2,errors:(10-available)/2,
+  available,awarded:solved?available:0,solved,changed});
+function trialText(host){
+  const cards=host.nodes().filter(node=>node.className==='mj-trial-score');
+  assert.equal(cards.length,1,'Una sola puntuación visible en el reto');
+  return cards[0].nodes().map(node=>node.textContent||'').join(' ');
+}
+
 async function roomHarness(){
   const {window,document}=await load('aventura-escena.js');
   const location={hash:'#valdemar-jugar?id=1&seccion=evidencias',get href(){return 'https://juego.test/'+this.hash;}};
@@ -111,6 +119,71 @@ test('una cuenta sin derecho al juego conserva el enlace a la sala y la indicaci
   }
 });
 
+test('el reto de los mundos mantiene la propuesta al fallar y sólo muestra el premio validado, también al repetir',async()=>{
+  for(const id of [13,25,37]){
+    const {window,document,host,location}=await roomHarness();
+    runInNewContext(await source('valdemar-hour.js'),{window,document});
+    window.ValdemarHour.mount=()=>({pause(){}});
+    window.ModalidadJuego={create(frame){frame.dataset.playMode='solo';return {entry:document.createElement('div'),mount(){},destroy(){}};}};
+    window.Keyring={update(target,reply){if(reply.wallet)target.wallet=reply.wallet;},render(){}};
+    const game={story:{title:'Aventura',roles:['Archivo','Campo']},mode:'solo',progress:{},hour:{current:0,stages:[{title:'Inicio'}],stage:{title:'Inicio',materials:[]},journal:[]},
+      side:{title:'El sello',task:'Elige una marca',brief:'Observa las marcas.',mode:'single',materials:[],options:[{id:'a',label:'Luna'},{id:'b',label:'Sol'}]},
+      sideScore:trial(10),wallet:{balance:0,won:[]},hintOptions:[]};
+    let confirm,tries=0;
+    const bridge={isSignedIn:()=>true,playerId:()=>'demo',request:async(path,body)=>{
+      if(!path.endsWith('/reward'))return game;
+      tries++;
+      if(body.proof.choice[0]==='a')throw Object.assign(Error('Revisa las marcas.'),{status:422,trialScore:trial(8)});
+      await new Promise(resolve=>{confirm=resolve;});
+      return {score:trial(8,true,tries===2),wallet:{balance:1,won:[id]},feedback:'Marca confirmada.'};
+    }};
+    location.hash='#mundos-jugar?id='+id+'&seccion=reto';
+    window.Mundos.mountGame(id,bridge);await tick();
+    const form=()=>host.querySelector('.vhour-task');
+    const choose=value=>{const input=form().nodes().find(node=>node.tag==='input'&&node.value===value);
+      input.checked=true;input.listeners.change();return form().listeners.submit({preventDefault(){}});};
+    assert.match(trialText(host),/10 de 10 puntos disponibles/);
+    const first=form();await choose('a');assert.equal(form(),first);
+    assert.match(trialText(host),/8 de 10 puntos disponibles/);
+    assert.ok(host.nodes().some(n=>n.textContent?.includes('Error registrado')));
+    const pending=choose('b');await tick();assert.equal(form(),first);assert.match(trialText(host),/puntos disponibles/);
+    confirm();await pending;assert.match(trialText(host),/8 de 10 puntos conseguidos/);
+    host.nodes().find(n=>n.textContent==='Repetir el reto sin premio adicional').click();
+    const replay=choose('b');await tick();confirm();await replay;
+    assert.equal(tries,3);
+    assert.ok(host.nodes().some(n=>n.textContent?.includes('Puntuación guardada')));
+    assert.match(trialText(host),/8 de 10 puntos conseguidos/);
+  }
+});
+
+test('el tablero privado de Valdemar conserva la barra al reiniciar y contrasta una victoria repetida con el servidor',async()=>{
+  const {window,document}=await load('aventura-escena.js');
+  const file=await source('valdemar-player.js');
+  // Mount the score panel with an in-memory edition instead of importing an authenticated browser Blob.
+  runInNewContext(file.replace('window.ValdemarPlayer={render,clear};',
+    'window.mountTestBoard=c=>{active=c;buildGame(c);mountGame(c);};'),{window,document});
+  window.Keyring={update(target,data){if(data.wallet)target.wallet=data.wallet;},render(){}};
+  const make=()=>document.createElement('section');
+  let win,miss,confirm,requests=0;
+  const game={title:'Los sellos',pitch:'Elige tu sello.',mount(board,onWin,onMiss){win=onWin;miss=onMiss;board.append(make());}};
+  const c={id:3,identity:'ana',navigation:{writing(){},written(){}},pending:new Set(),frame:make(),help:make(),balance:make(),game,
+    data:{story:{title:'El caso'},sideScore:trial(10),hintOptions:[],wallet:{balance:0,won:[]},parallelPrize:1},
+    bridge:{isSignedIn:()=>true,playerId:()=>'ana',request:async(_path,body)=>{
+      requests++;
+      if(body.checkOnly)return {score:trial(8)};
+      await new Promise(resolve=>{confirm=resolve;});
+      return {score:trial(8,true,requests===2),wallet:{balance:1,won:[3]}};
+    }}};
+  window.mountTestBoard(c);
+  assert.match(trialText(c.gamePanel),/10 de 10 puntos disponibles/);
+  miss(['una marca']);await tick();assert.match(trialText(c.gamePanel),/8 de 10 puntos disponibles/);
+  win();await tick();assert.match(trialText(c.gamePanel),/disponibles/);confirm();await tick();
+  assert.match(trialText(c.gamePanel),/8 de 10 puntos conseguidos/);assert.match(c.rewardStatus.textContent,/Has conseguido 8/);
+  c.restart.click();assert.match(trialText(c.gamePanel),/8 de 10 puntos conseguidos/);
+  win();await tick();assert.equal(requests,3);confirm();await tick();
+  assert.equal(c.data.sideScore.awarded,8);assert.match(c.rewardStatus.textContent,/Puntuación guardada/);
+});
+
 test('desde cada tablero, cerrar su sala con Volver, Escape o Atrás recupera la pestaña, la respuesta y el foco',async()=>{
   const {window,document,location,history,delegated}=await roomHarness();
   for(const [i,id] of [2,13,29,48].entries()){
@@ -162,6 +235,7 @@ async function load(file) {
       get lastElementChild(){return this.children.at(-1);},
       insertBefore(item,before){item.remove();this.children.splice(before?this.children.indexOf(before):this.children.length,0,item);item.parentElement=this;},
       append(...items) { for(const item of items)this.insertBefore(item,null); },
+      hasChildNodes(){return this.children.length>0;},
       prepend(...items) {for(const item of [...items].reverse())this.insertBefore(item,this.children[0]);},
       get nextSibling(){const siblings=this.parentElement?.children||[];return siblings[siblings.indexOf(this)+1];},
       remove(){if(this.parentElement){this.parentElement.children=this.parentElement.children.filter(node=>node!==this);this.parentElement=null;}},
@@ -454,4 +528,86 @@ test('La entrada abre el lugar actual y da foco al instrumento al explorar o rea
   visited.rooms[1].instrumentSolved = true;
   inventory.update(visited, 1);
   assert.equal(inventory.startExploring(), false);
+});
+
+test('la ficha declara el objetivo, muestra su coste y conserva los objetos seleccionados al fallar',async()=>{
+  const {window,document}=await load('expedition-inventory.js');
+  runInNewContext(await source('mesa-de-juego.js'),{window,document});
+  const points=(skill,available)=>({skill,available,max:10,penalty:2,solved:false,changed:available<10});
+  const room={index:0,place:'Archivo',visited:true,items:['carta','ficha'].map(id=>({id,label:id,held:true,detail:'Detalle',contributed:true})),links:[],
+    fieldNote:{objective:'Encuentra la firma',score:points('Observación',10)},
+    assignment:{prize:1,complete:false,fragments:['Fragmento'],score:points('Intuición',10)}};
+  const model={rooms:[room],revision:4},requests=[];
+  const bag=window.ExpeditionInventory.create(async request=>{
+    requests.push(request);
+    const inventory=structuredClone(model),trialScore=points('Intuición',8);
+    inventory.rooms[0].assignment.score=trialScore;inventory.revision++;
+    return {inventory,trialScore};
+  },()=>{},13);
+  bag.update(model,0);
+  const nodes=()=>bag.node.nodes(),texts=()=>nodes().map(n=>n.textContent).filter(Boolean).join(' ');
+  assert.match(texts(),/Observación 10 de 10 puntos disponibles/);
+  const selector=nodes().find(n=>n.dataset.focusKey==='trial');
+  selector.value='assignment';selector.listeners.change();
+  assert.match(texts(),/Intuición 10 de 10 puntos disponibles/);assert.match(texts(),/resta 2 puntos/);
+  for(const box of nodes().filter(n=>n.type==='checkbox')){box.checked=true;box.listeners.change();}
+  assert.equal(requests.length,0);
+  await nodes().find(n=>n.textContent==='Crear ficha de contraste').listeners.click();
+  assert.equal(requests.length,1);assert.equal(requests[0].trial,'assignment');
+  assert.deepEqual(Array.from(requests[0].items),['carta','ficha']);
+  assert.match(texts(),/Intuición 8 de 10 puntos disponibles/);
+  assert.match(texts(),/La combinación no resuelve el objetivo elegido\. Error registrado\./);
+  assert.doesNotMatch(texts(),/Ficha de contraste guardada/);
+  assert.equal(nodes().filter(n=>n.type==='checkbox' && n.checked).length,2);
+});
+
+test('el instrumento conserva la lectura tras un error puntuado y distingue una interrupción de red',async()=>{
+  const {window,document}=await load('expedition-inventory.js');
+  for(const script of ['mesa-de-juego.js','field-instruments.js'])runInNewContext(await source(script),{window,document});
+  const points=(available,solved=false)=>({skill:'Habilidad',available,max:10,penalty:2,solved,changed:true,awarded:solved?available:0});
+  const room={index:0,place:'Andén',visited:true,items:[],links:[],instrumentSolved:false,instrumentScore:points(10),
+    instrument:{kind:'lock',title:'Cierre',brief:'Completa el código',note:'Busca dos pares',tables:[]}};
+  const model={rooms:[room],revision:3},answers=[];
+  const bag=window.ExpeditionInventory.create(async request=>{
+    answers.push(request.answer);
+    if(answers.length===1)throw Object.assign(new Error('La lectura no coincide.'),{trialScore:points(8)});
+    if(answers.length===2)throw new Error('Conexión interrumpida.');
+    const saved=points(8,true);
+    return {inventory:{revision:4,rooms:[{...room,instrumentScore:saved,instrumentSolved:true}]},trialScore:saved};
+  },()=>{},13);
+  bag.update(model,0);
+  const nodes=()=>bag.node.nodes(),texts=()=>nodes().map(n=>n.textContent).filter(Boolean).join(' ');
+  const form=nodes().find(n=>n.tag==='form'),input=nodes().find(n=>n.tag==='input');
+  input.value='3141';await form.listeners.submit({preventDefault(){}});
+  assert.equal(nodes().find(n=>n.tag==='form'),form);assert.equal(input.value,'3141');
+  assert.match(texts(),/Habilidad 8 de 10 puntos disponibles/);assert.match(texts(),/La lectura no coincide\. Error registrado/);
+  await form.listeners.submit({preventDefault(){}});
+  assert.match(texts(),/Conexión interrumpida/);assert.doesNotMatch(texts(),/Error registrado/);
+  input.value='3142';await form.listeners.submit({preventDefault(){}});
+  assert.match(texts(),/8 de 10 puntos conseguidos/);assert.match(texts(),/Has conseguido 8 de 10 puntos de Habilidad/);
+  assert.deepEqual(answers,['3141','3141','3142']);
+});
+
+test('la mesa parcial muestra únicamente los materiales del papel y puntúa solo cuando ofrece hipótesis',async()=>{
+  const {window,document}=await load('valdemar-mesa.js');
+  runInNewContext(await source('mesa-de-juego.js'),{window,document});
+  const host=document.createElement('section');
+  const sample={task:'Consulta la transcripción',soundTitle:'Grabación',transcript:'Pasos al final del pasillo',
+    score:{skill:'Intuición',available:10,max:10,penalty:2,solved:false}};
+  const texts=()=>host.nodes().map(n=>n.textContent).filter(Boolean).join(' ');
+  window.montarMesa(host,sample,()=>assert.fail('Esta proyección no tiene una respuesta pública.'));
+  assert.match(texts(),/Pasos al final del pasillo/);assert.doesNotMatch(texts(),/hipótesis|Web del caso|10 puntos|undefined/i);
+  const full={...sample,note:'Nota del guardia',answers:['Oeste','Este']},sent=[];
+  window.montarMesa(host,full,async answer=>{
+    sent.push(answer);return {correct:answer===1,explanation:answer===1?'Llegó por el este.':null,
+      score:{...sample.score,available:8,solved:answer===1,awarded:answer===1?8:0,changed:true}};
+  });
+  const options=host.nodes().filter(n=>n.type==='radio'),submit=host.nodes().find(n=>n.textContent==='Contrastar hipótesis');
+  assert.match(texts(),/Intuición 10 de 10 puntos disponibles/);
+  await submit.listeners.click();assert.equal(sent.length,0);
+  options[0].checked=true;await submit.listeners.click();
+  assert.match(texts(),/8 de 10 puntos disponibles/);assert.match(texts(),/Error registrado/);
+  options[0].checked=false;options[1].checked=true;await submit.listeners.click();
+  assert.match(texts(),/8 de 10 puntos conseguidos/);assert.match(texts(),/Llegó por el este/);
+  assert.deepEqual(sent,[0,1]);assert.equal(submit.disabled,true);
 });

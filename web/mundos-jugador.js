@@ -71,6 +71,12 @@
       const body=payload===undefined?undefined:{...payload,partnerId:c.data?.partner?.id||null};
       const result=await c.bridge.request('/api/valdemar/cases/'+c.item.id+(action?'/'+action:''),body);
       if(!active(c))throw Error('Has salido de esta investigación.');
+      if(action==='stage'||action==='deduce'){
+        if(result.deductionScore)c.data.deductionScore=result.deductionScore;
+        if(action==='deduce'&&result.trialScore)c.data.deductionScore=result.trialScore;
+        if(action==='stage'&&result.trialScore&&!result.trialScore.solved)c.hour?.updateScore?.(result.trialScore);
+        if(result.trialScore?.solved)window.MesaDeJuego?.trialReceipt?.(c.frame,result.trialScore);
+      }
       if(tracking)c.navigation.written(result?.correct===false?null:true);
       return result;
     } catch(error) {
@@ -121,6 +127,7 @@
   }
   function updateWallet(c,data) {
     window.Keyring.update(c.data,data);
+    if(data.sideScore){c.data.sideScore=data.sideScore;c.showSideScore?.(data.sideScore);}
     const n=c.data.wallet.balance;
     c.balance.textContent=n+(n===1?' llave':' llaves')+' · '+worlds.edition(c.item.world).title;
   }
@@ -139,6 +146,7 @@
     }
     const send=el('button',label,'md-cta');send.type='submit';
     form.append(group,send,status);
+    if(action==='deduce')window.MesaDeJuego?.showTrial?.(form,c.data.deductionScore);
     form.addEventListener('submit',async event=>{
       event.preventDefault();if(send.disabled)return;
       const choice=form.querySelector('input:checked')?.value;
@@ -148,7 +156,10 @@
         const r=await request(c,action,action==='deduce'?{hypothesis:choice}:{choice});
         c.data.progress=r.progress;
         if(action==='ending')c.endingAccess=r.seasonAccess;
-        if(action==='deduce' && !r.correct) status.textContent='Queda una prueba sin explicar. Contrasta las fuentes del cuaderno antes de volver a intentarlo.';
+        if(action==='deduce' && !r.correct){
+          window.MesaDeJuego?.showTrial?.(form,r.trialScore);
+          status.textContent=['Queda una prueba sin explicar. Contrasta las fuentes del cuaderno antes de volver a intentarlo.',window.MesaDeJuego?.trialFeedback?.(r.trialScore,false)].filter(Boolean).join(' ');
+        }
         else{renderEnd(c);c.panels.desenlace.focus({preventScroll:true});}
       }catch(e){
         if(e.status===409 && active(c)){
@@ -182,6 +193,14 @@
       id:c.item.id,world:c.item.world,title:side.title,caseTitle:c.item.title,
       photo:window.RetosTemporada?.ficha(c.item.id)?.photo||'/mundo-'+c.item.id+'.webp'
     }));
+    const scoreSlot=el('div');
+    c.showSideScore=score=>{
+      if(!score)return;
+      c.data.sideScore=score;
+      const card=window.MesaDeJuego?.trialScore?.(score);
+      if(card)scoreSlot.replaceChildren(card);
+    };
+    c.showSideScore(c.data.sideScore);target.append(scoreSlot);
     if(!replay && c.data.wallet.won.includes(c.item.id)){
       target.append(live(feedback||'Reto resuelto. Ya recibiste las llaves de '+worlds.edition(c.item.world).title+'.'),button('Consultar mis pistas',()=>select(c,'pistas',true),'md-cta'),button('Repetir el reto sin premio adicional',()=>{
         renderSide(c,'',true);target.focus({preventScroll:true});
@@ -200,15 +219,18 @@
         submit:async(_index,choice)=>{
           try {
             const result=await request(c,'reward',{proof:{choice}});
+            c.showSideScore(result.score);
             updateWallet(c,result);refreshHelp(c);
             const balance=c.data.wallet.balance;
             const note='Tu llavero de '+worlds.edition(c.item.world).title+' tiene '+balance+(balance===1?' llave.':' llaves.');
-            return {correct:true,feedback:[result.feedback,note].filter(Boolean).join(' ')};
+            const outcome=replay?'Reto resuelto de nuevo. El premio ya está en tu historial.':result.feedback;
+            return {correct:true,feedback:[outcome,note,window.MesaDeJuego?.trialFeedback?.(result.score,true)].filter(Boolean).join(' ')};
           }catch(error){
-            if(error.status===422)return {correct:false,feedback:error.message};throw error;
+            if(error.status===422){c.showSideScore(error.trialScore);return {correct:false,feedback:error.message,trialScore:error.trialScore};}
+            throw error;
           }
         }
-      },(_data,note)=>{window.ValdemarHour.stopVoice(c.sideVoice);renderSide(c,replay?'Reto resuelto de nuevo. El premio ya está en tu historial.':note);target.focus({preventScroll:true});}
+      },(_data,note)=>{window.ValdemarHour.stopVoice(c.sideVoice);renderSide(c,note);target.focus({preventScroll:true});}
     ));
     target.append(work);
   }

@@ -1,3 +1,4 @@
+import {unwrapTrialResult} from './trial-errors.mjs';
 import { ApiError } from './auth-provider.mjs';
 import { seasonBlocks, SEASON_NAMES } from './progression.mjs';
 import { hasCaseActivity,recordCaseActivity } from './season-activity.mjs';
@@ -198,6 +199,7 @@ export function resetValdemarProgress(data,{editorial=false,now=Date.now()}={}) 
     .map(c=>c.subscription);
   for(const scope of editorial ? ['paid','editorial'] : ['paid']){
     if(data.valdemarCaseProgress)delete data.valdemarCaseProgress[scope];
+      if(data.trialScores)delete data.trialScores[scope];
     const wallet=walletRecord(data,scope==='editorial');
     const welcomes=[...new Set([...wallet.welcomes,...(scope==='paid'?subscriptions:['editorial'])])];
     // Retain the identities of previously granted welcomes across repeated resets and billing sync.
@@ -353,7 +355,7 @@ export async function valdemarWallet(store, ownerUid, { editorial = false, seaso
 // is ambiguous and the caller can replay the same idempotent user action.
 export async function withValdemarTransaction(withStore, operation) {
   for (let attempt = 0; ; attempt++) {
-    try { return await withStore(operation); }
+    try { return unwrapTrialResult(await withStore(operation)); }
     catch (error) {
       const retryable = error.code === 'ER_LOCK_DEADLOCK' || error.code === 'ER_LOCK_WAIT_TIMEOUT';
       if (!retryable || attempt >= 2) throw error;

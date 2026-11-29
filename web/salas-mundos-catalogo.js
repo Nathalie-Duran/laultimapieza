@@ -335,4 +335,4 @@
   ]);
 
   root.SalasMundosCatalogo = Object.freeze({2: chartroom, 3: club, 4: workshop});
-})(window);
+})(typeof window==='undefined'?globalThis:window);

@@ -1,8 +1,8 @@
 import {ApiError} from './auth-provider.mjs';
 import {trialEvent} from './aventuras-autor.mjs';
 import {creditSeasonArcade,withValdemarTransaction} from './valdemar-wallet.mjs';
-import {estacionesDeSala,validaEstacion} from './salas-soluciones.mjs';
-import {arcadePair,arcadePairView,playArcadePair} from './arcade-cooperation.mjs';
+import {estacionesDeSala,piezasEstacion,validaEstacion} from './salas-soluciones.mjs';
+import {arcadePair,arcadePairView,playArcadePair,roomScore} from './arcade-cooperation.mjs';
 
 const prizes=[1,1,1,2,1,2];
 
@@ -23,19 +23,22 @@ export async function seasonArcadeRequest({season,method,input,uid,editorial,wit
       const data=await store.getMemberData(uid,{readOnly:true});
       const entries=data.valdemarSeasonOne?.[scope]?.entries||[];
       const solved=new Set(entries.filter(e=>e.kind==='seasonArcade'&&e.caseId===caseId).map(e=>e.id));
-      return {games:ids.map((id,i)=>({id,prize:prizes[i],solved:solved.has(caseId+'/'+id)})),coop:arcadePairView(pair)};
+      return {games:ids.map((id,i)=>({id,prize:prizes[i],solved:solved.has(caseId+'/'+id),score:roomScore(data,scope,caseId,id)})),coop:arcadePairView(pair)};
     }
     const index=ids.indexOf(input?.id);
     if(index<0)throw new ApiError(400,'Elige una estación de esta sala.');
     if(Object.hasOwn(input,'coop'))return playArcadePair({store,pair:await arcadePair(store,billing,uid,caseId,scope),input,caseId,prize:prizes[index],
       validate:(id,attempt)=>validaEstacion(season,id,attempt),
+      normalize:(id,attempt)=>piezasEstacion(season,id,attempt),
       award:(data,scope,id,prize)=>creditSeasonArcade(data,scope,caseId,id,prize)});
     const correct=validaEstacion(season,input.id,input.attempt);
     if(!editorial)await trialEvent(store,{game:'juego/'+caseId,edition:0,trial:input.id,participant:'u/'+uid,solved:correct});
-    if(!correct)return {correct:false,awarded:0};
+    const answer=piezasEstacion(season,input.id,input.attempt);
+    if(!answer)return {correct:false,awarded:0};
     const data=await store.getMemberData(uid);
-    const fresh=creditSeasonArcade(data,scope,caseId,input.id,prizes[index]);
-    if(fresh)await store.saveMemberData(uid,data);
-    return {correct:true,awarded:fresh?prizes[index]:0};
+    const score=roomScore(data,scope,caseId,input.id,answer,correct);
+    const fresh=correct&&creditSeasonArcade(data,scope,caseId,input.id,prizes[index]);
+    if(fresh||score.changed)await store.saveMemberData(uid,data);
+    return {correct,awarded:fresh?prizes[index]:0,score};
   });
 }

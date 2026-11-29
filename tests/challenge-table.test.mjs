@@ -4,10 +4,14 @@ import {readFile} from 'node:fs/promises';
 import {runInNewContext} from 'node:vm';
 
 const source=await readFile(new URL('../web/editorial-challenges.js',import.meta.url),'utf8');
+const boardSource=await readFile(new URL('../web/mesa-de-juego.js',import.meta.url),'utf8');
 function harness(editions){
   let focus;
   class Node {
-    constructor(){this.nodes={};this.events={};this.dataset={};this.isConnected=true;this.textContent='';}
+    constructor(){this.nodes={};this.events={};this.dataset={};this.isConnected=true;this.textContent='';this.children=[];}
+    setAttribute(name,value){this[name]=value;}
+    append(...nodes){this.children.push(...nodes);}
+    replaceChildren(...nodes){this.children=nodes;}
     querySelector(selector){return this.nodes[selector]??null;}
     querySelectorAll(selector){return selector==='details'?cards:selector==='form[data-challenge]'?cards.map(card=>card.form):[];}
     addEventListener(name,fn){this.events[name]=fn;}
@@ -31,7 +35,7 @@ function harness(editions){
     cards=[...markup.matchAll(/<form data-challenge="([^"]+)">/g)].map(([,id])=>{
       const details=new Node(),form=new Node(),host=new Node(),summary=new Node(),saved=new Node(),review=new Node();
       form.dataset.challenge=id;const fields=questionList(details);
-      form.nodes={'[role=status]':new Node(),'[data-question]':fields};form.closest=()=>details;
+      form.nodes={'[role=status]':new Node(),'[data-trial-score]':new Node(),'[data-question]':fields};form.closest=()=>details;
       details.nodes={'form':form,'summary':summary,'[data-mesa-reto]':host,'[data-repasar]':review};
       summary.nodes['[data-reto-progreso]']=saved;
       return Object.assign(details,{form,host,summary,saved,fields,review,open:false,choose(index){fields.nodes['input:checked']=this.options[index];}});
@@ -49,12 +53,39 @@ function harness(editions){
     table.update=val=>{table.state={...table.state,...val};};tables.push(table);return table;
   }}};
   class Event {constructor(type,properties){this.type=type;Object.assign(this,properties);}}
-  runInNewContext(source,{window:win,document:{getElementById:id=>id===primaryId?panel:null},CustomEvent:Event});
+  const context={window:win,document:{getElementById:id=>id===primaryId?panel:null,createElement:()=>new Node()},CustomEvent:Event};
+  const mount=win.MesaDeJuego.mount;
+  runInNewContext(boardSource,context);win.MesaDeJuego={...win.MesaDeJuego,mount};
+  runInNewContext(source,context);
   return {mount:()=>win.EditorialChallenges.mount(),list,status,events,requests,tables,get cards(){return cards;},get focus(){return focus;},
     respond(fn){nextReply=fn;},replaceItems(value){items=value;},open(card){card.open=true;card.fire('toggle');}};
 }
 const base={id:'calendar',title:'Turno en el archivo',caseId:1,revision:3,index:0,total:3,prompt:'Primer enunciado',options:['Primera','Segunda','Tercera'],prize:2,solved:false,
   schedule:{kind:'weekly',startsOn:'2026-11-23',endsOn:'2026-11-29'}};
+
+test('las cartas de calendario y edición anuncian el máximo, distinguen un fallo repetido y muestran el premio de la prueba resuelta',async()=>{
+  for(const id of ['calendar','published']){
+    const grade=(available,solved=false,changed=true)=>({skill:'Inteligencia',max:10,penalty:2,available,solved,changed,awarded:solved?available:0});
+    const first={...base,id,total:2,score:grade(10)},game=harness([first]);
+    await game.mount();const card=game.cards[0];game.open(card);
+    const slot=card.form.querySelector('[data-trial-score]');
+    const copy=()=>slot.children.at(-1).children.map(n=>n.textContent).join(' ');
+    assert.match(copy(),/Inteligencia 10 de 10 puntos disponibles/);assert.match(copy(),/resta 2 puntos/);
+    card.choose(0);game.respond(async()=>({correct:false,score:grade(8)}));await card.form.fire('submit');
+    assert.match(copy(),/8 de 10 puntos disponibles/);assert.match(game.tables[0].state.result,/Error registrado/);
+    game.respond(async()=>({correct:false,score:grade(8,false,false)}));await card.form.fire('submit');
+    assert.match(copy(),/8 de 10/);assert.match(game.tables[0].state.result,/ya estaba registrada/);
+    const next={...first,index:1,score:grade(10),trialPoints:8};
+    card.choose(2);game.respond(async()=>({correct:true,score:grade(8,true),next}));await card.form.fire('submit');
+    assert.match(game.tables[0].state.result,/Has conseguido 8 de 10 puntos de Inteligencia/);assert.match(copy(),/10 de 10 puntos disponibles/);
+    card.choose(2);const last={...next,solved:true,score:grade(10,true),trialPoints:18};
+    game.respond(async()=>({correct:true,score:last.score,next:last}));await card.form.fire('submit');
+    assert.match(copy(),/10 de 10 puntos conseguidos/);assert.match(card.saved.textContent,/18 puntos de habilidad registrados/);
+    assert.match(slot.children[0].textContent,/última prueba/);
+    assert.deepEqual(game.events,['editorial-challenge-solved']);
+    const reopen=harness([last]);await reopen.mount();reopen.open(reopen.cards[0]);assert.match(reopen.cards[0].saved.textContent,/18 puntos/);
+  }
+});
 
 test('una misión semanal monta la mesa al abrirse y conserva intento, avance, confirmación y repaso',async()=>{
   const game=harness([base]);await game.mount();const card=game.cards[0];

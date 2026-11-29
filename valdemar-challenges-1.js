@@ -71,7 +71,7 @@
     return table;
   }
 
-  function railway(host, win) {
+  function railway(host, win, miss) {
     let positions = [0, 15], history = [], done = false;
     let notice = '1996 espera en A1; 2026 espera en D4.';
     function move(label, dr, dc) {
@@ -96,7 +96,9 @@
       }, 'atras', done || !history.length);
       paint(host, element('p', 'El mismo mando mueve dos vagonetas a través del tiempo. Lleva la de 1996 a D4 y la de 2026 a A1. Deben llegar a la vez. Si una encuentra un muro o el borde, espera mientras la otra avanza. Aprovecha esas paradas.'),
         element('p', 'V = vagoneta · M = muelle de destino · × = muro · punto = vía libre. El norte queda arriba.'), maps,
-        region('opciones', ...moves, undo), status(notice));
+        region('opciones', ...moves, undo, control('Comprobar la llegada', () => {
+          miss?.(positions.slice()); notice='Todavía no han llegado las dos vagonetas a sus muelles.'; draw();
+        }, 'llegada', done)), status(notice));
     }
     draw();
   }
@@ -112,7 +114,7 @@
   ];
   const roomNames=['1 · baja, patio','2 · baja, reloj','3 · baja, calle','4 · alta, patio','5 · alta, reloj','6 · alta, calle'];
 
-  function hotel(host, win) {
+  function hotel(host, win, miss) {
     const sheet = Array(6).fill('');
     let notice = 'El libro de huéspedes está abierto.', done = false;
     function draw() {
@@ -150,6 +152,7 @@
         const rooms = Object.fromEntries(sheet.map((guest,i) => [guest,i+1]));
         if(sheet.includes('')) { notice='Asigna los cinco nombres y marca la habitación vacía antes de entregar el parte.'; draw(); return; }
         const contradicted = hotelRules.filter(rule => rule.names.every(n => rooms[n]) && !rule.ok(...rule.names.map(n => rooms[n])));
+        if (contradicted.length) miss?.(sheet.slice());
         if (contradicted.length) notice = 'El reparto contradice esta nota de recepción: «' + contradicted[0].text + '»';
         else {notice = 'Cinco huéspedes duermen donde pidieron. La sexta habitación queda lista para el turno de mañana.'; done = true;}
         draw();
@@ -192,7 +195,7 @@
     return [-1,0,1].map(offset=>town[row+dr+offset*dc][col+dc-offset*dr]).join('');
   }
 
-  function conversation(host,win){
+  function conversation(host,win, miss){
     let page=0, position=null, heading=null, notice='', finished=false;
     const coordinate=(row,col)=>'ABCDE'[col]+(row+1);
     function draw(){
@@ -223,6 +226,7 @@
       });
       const check=control('Revelar mi encuadre',()=>{
         if(cameraView(...position,heading)!==frame){
+          miss?.([page,...position,heading]);
           notice='La vista desde '+coordinate(...position)+' hacia el '+compass[heading][0].toLowerCase()+' muestra '+Array.from(cameraView(...position,heading),code=>landmarks[code][0]).join(', ')+'. Compara los dos márgenes de la postal.';
         }else if(page<postcards.length-1){
           page++;position=null;heading=null;notice='Encuadre confirmado. Ha aparecido la siguiente postal.';
@@ -257,7 +261,7 @@
   }
 
   const trackNames = ['Péndulo', 'Marimba', 'Claqueta'];
-  function mixer(host, win) {
+  function mixer(host, win, miss) {
     let page=0, phases=[0,0,0], notice='', finished=false, audio=null;
     const listen = async levels => {
       try {
@@ -290,7 +294,7 @@
         detail.append(beatRow(trackNames[i],Array.from({length:8},(_,n)=>Number(hits.includes(n+1)))),row);
       });
       const check=control(page===0?'Guardar primera mezcla':'Guardar segunda mezcla',()=>{
-        if(current.some((n,i)=>n!==target[i])) {notice='La señal todavía difiere en '+current.filter((n,i)=>n!==target[i]).length+' pulsos.';draw();return;}
+        if(current.some((n,i)=>n!==target[i])) {miss?.([page,...current]);notice='La señal todavía difiere en '+current.filter((n,i)=>n!==target[i]).length+' pulsos.';draw();return;}
         if(page===0){page=1;phases=[0,0,0];notice='Primera sintonía guardada. Falta la despedida de madrugada.';draw();}
         else {finished=true;notice='Las dos sintonías vuelven a sonar. La emisora os guarda la cinta maestra.';draw();win();}
       },'guardar',finished);

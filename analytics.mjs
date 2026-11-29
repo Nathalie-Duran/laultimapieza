@@ -361,6 +361,7 @@ export async function readAnalytics(query, {days, billingEnabled, stories}) {
   const [seasonCoverage] = await query('SELECT started_at FROM lup_reporting_since WHERE id=2');
   const [acquisitionCoverage] = await query('SELECT started_at FROM lup_reporting_since WHERE id=3');
   const seasonRows = await query(`SELECT JSON_EXTRACT(m.data_json,'$.valdemarCaseProgress.paid') AS progress,
+    JSON_EXTRACT(m.data_json,'$.trialScores.paid') AS trial_scores,
     JSON_EXTRACT(m.data_json,'$.acquisitionSources') AS acquisition_sources,
     JSON_EXTRACT(m.data_json,'$.valdemarSeasonOne.paid.won') AS won,
     JSON_EXTRACT(m.data_json,'$.valdemarSeasonOne.paid.opened') AS opened,
@@ -370,6 +371,7 @@ export async function readAnalytics(query, {days, billingEnabled, stories}) {
     JSON_UNQUOTE(JSON_EXTRACT(m.data_json,'$.progressReset.at')) AS reset_at,
     JSON_EXTRACT(m.data_json,'$.cycles') AS cycles
     FROM lup_member_data m WHERE (JSON_EXTRACT(m.data_json,'$.valdemarCaseProgress.paid') IS NOT NULL
+      OR JSON_EXTRACT(m.data_json,'$.trialScores.paid') IS NOT NULL
       OR JSON_EXTRACT(m.data_json,'$.valdemarSeasonOne.paid') IS NOT NULL
       OR JSON_LENGTH(JSON_EXTRACT(m.data_json,'$.cycles')) > 0)
       AND NOT EXISTS (SELECT 1 FROM lup_editorial_users e WHERE e.user_id=m.user_id)`);
@@ -379,15 +381,21 @@ export async function readAnalytics(query, {days, billingEnabled, stories}) {
     progress:jsonValue(row.progress,{}),resetAt:timestamp(row.reset_at)
   })),{first,now,since:timestamp(seasonCoverage?.started_at)});
   acquisition.since=timestamp(acquisitionCoverage?.started_at);
-  const skills=Object.fromEntries(standards.skills.map(s=>[s.name,0]));
+  const skillSeasons=standards.skillSeasons.map(board=>({
+    season:board.season,skills:Object.fromEntries(board.skills.map(s=>[s.name,0]))
+  }));
   const medals=Object.fromEntries(standards.achievements.map(a=>[a.name,0]));
   const extraWins=new Map();
   let knownBalances=0,keys=0;
   const seasonActivity = summarizeSeasonActivity(seasonRows.map(row => {
     const unlockedHints = {open:jsonValue(row.opened,[]), second:jsonValue(row.second_hints,[]), solution:jsonValue(row.solution_hints,[])};
     const progress=jsonValue(row.progress,{}),won=jsonValue(row.won,[]),entries=jsonValue(row.wallet_entries,null);
-    const career=seasonCareer({valdemarCaseProgress:{paid:progress},valdemarSeasonOne:{paid:{won,entries}}},'paid');
-    for(const s of career.skills)skills[s.name]+=s.points;
+    const trialScores=jsonValue(row.trial_scores,{});
+    const career=seasonCareer({valdemarCaseProgress:{paid:progress},valdemarSeasonOne:{paid:{won,entries}},trialScores:{paid:trialScores}},'paid');
+    for(const board of career.skillSeasons){
+      const combined=skillSeasons[board.season-1].skills;
+      for(const skill of board.skills)combined[skill.name]+=skill.points;
+    }
     for(const a of career.achievements)if(a.progress>=a.goal)medals[a.name]++;
     if(Array.isArray(entries)){
       knownBalances++;keys+=entries.reduce((sum,e)=>sum+(Number.isSafeInteger(e?.amount)?e.amount:0),0);
@@ -403,7 +411,7 @@ export async function readAnalytics(query, {days, billingEnabled, stories}) {
       sideIds:new Set([...jsonValue(row.won,[]), ...unlockedHints.open, ...unlockedHints.second, ...unlockedHints.solution])
     };
   }),{now,first,days,since:timestamp(seasonCoverage?.started_at)});
-  const rewards={keys,knownBalances,skills,medals,
+  const rewards={keys,knownBalances,skillSeasons,medals,
     rules:standards.rewards.map(({name,unit})=>({name,unit})),extraWins:[...extraWins.values()].sort((a,b)=>b.solved-a.solved)};
   const billing = await readBilling(query, billingEnabled, byDay, selectedDays, now);
   const daily = [...selectedDays.values()];

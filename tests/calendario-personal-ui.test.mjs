@@ -74,6 +74,17 @@ test('el total mensual cuenta una misión una vez y en su fecha de resolución',
   await ui.mount();await tick();
   assert.equal(ui.root.querySelector('[data-month-total]').textContent,'2 retos completados · 3 llaves ganadas');
 });
+
+test('el día distingue puntos de la siguiente prueba, puntos ganados en toda la edición e históricos sin nota',async()=>{
+  const model=fixture(), {daily,weekly}=model.days.at(-2);
+  Object.assign(weekly,{trialPoints:16,score:{skill:'Inteligencia',available:8,max:10,solved:false}});
+  Object.assign(daily,{trialPoints:0,score:{skill:'Inteligencia',available:10,max:10,solved:false}});
+  Object.assign(model.days[26].daily,{trialPoints:0,score:{skill:'Inteligencia',solved:true,legacy:true}});
+  const ui=harness(()=>model);await ui.mount();await tick();
+  assert.match(ui.detail.innerHTML,/16 puntos de habilidad registrados · Prueba de Inteligencia · 8 de 10 puntos disponibles/);
+  ui.press({date:'2026-11-27'});assert.match(ui.detail.innerHTML,/Puntuación histórica sin registrar/);
+  assert.doesNotMatch(ui.detail.innerHTML,/0 puntos de habilidad registrados/);
+});
 test('las cuentas desconectadas ven el acceso al calendario sin datos personales',async()=>{
   const ui=harness(()=>{throw Error('consulta inesperada');},false);
   await ui.mount();assert.equal(ui.calls.length,0);

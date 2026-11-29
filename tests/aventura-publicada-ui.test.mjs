@@ -6,6 +6,7 @@ import '../web/motor-aventuras.js';
 
 const code=await readFile(new URL('../web/aventura-publicada.js',import.meta.url),'utf8');
 const controls=await readFile(new URL('../web/controles-prueba.js',import.meta.url),'utf8');
+const deskCode=await readFile(new URL('../web/mesa-de-juego.js',import.meta.url),'utf8');
 function fixture(){
   class Element{
     constructor(tag){this.tag=tag;this.children=[];this.events={};this.attributes={};this.isConnected=true;this.style={};this.value='';}
@@ -26,19 +27,54 @@ function fixture(){
   const components={},calls=[],shots=[],location={hash:'#aventura?juego=ejemplo&caso=1'};
   const state={titulo:'El puente',modo:'solo',papel:'A',pareja:null,revision:1,paso:0,caseId:1,vista:{
     escena:{id:'puente',titulo:'El puente',texto:'Lee el plano.'},acciones:[],inventario:[],cuaderno:[]}};
-  let answer;
+  let answer,submitResponse;
   const window={GameAccountBridge:{isSignedIn:()=>true,playerId:()=>1,request:async(path,body)=>{
     calls.push({path,body});
     if(path==='/api/aventuras')return {aventuras:[]};
-    if(body)return {...state,ok:JSON.stringify(body.intento)===JSON.stringify(answer),mensaje:'Respuesta comprobada.'};
+    if(body)return submitResponse?submitResponse(body):{...state,ok:JSON.stringify(body.intento)===JSON.stringify(answer),mensaje:'Respuesta comprobada.'};
     return state;
   }},Colecciones:{seasons:[{board:'mapa',name:'Código Valdemar'}],catalogBoard:()=>({board:'mapa'})},
   MesaDeJuego:{mount:(host,panel)=>{shots.push(panel);return {destroy(){}};}}};
   const document={createElement:tag=>new Element(tag)};
+  const mountedDesk=window.MesaDeJuego;
+  runInNewContext(deskCode,{window,document});
+  window.MesaDeJuego={...window.MesaDeJuego,...mountedDesk};
   runInNewContext(controls,{window,document});
   runInNewContext(code,{window,document,location,customElements:{define:(id,data)=>components[id]=data},HTMLElement:Element,URLSearchParams,clearInterval(){},setInterval(){}});
-  return {game:new components['aventura-publicada'](),list:new components['aventuras-publicadas'](),calls,shots,state,expect(v){answer=v;}};
+  return {game:new components['aventura-publicada'](),list:new components['aventuras-publicadas'](),calls,shots,state,
+    expect(v){answer=v;},onSubmit(fn){submitResponse=fn;}};
 }
+
+test('una prueba publicada muestra el presupuesto personal del servidor y mantiene los controles tras un fallo',async()=>{
+  const {game,state,onSubmit}=fixture(),base={skill:'Habilidad',available:10,max:10,penalty:2,awarded:0,solved:false};
+  const task={id:'candado',titulo:'Ajustar la llave',tipo:'prueba',controles:[{tipo:'texto',label:'Lectura'}],score:base};
+  state.vista.acciones=[task,{id:'mirar',tipo:'observar',titulo:'Leer el margen'}];
+  game.connectedCallback();await game.open('solo');
+  const [taskForm,readForm]=game.nodes().filter(n=>n.tag==='form'),field=taskForm.nodes().find(n=>n.tag==='input');
+  assert.ok(taskForm.nodes().some(n=>n.textContent==='10 de 10 puntos disponibles'));
+  assert.ok(!readForm.nodes().some(n=>n.className==='mj-trial-score'));
+  const wrong={...base,available:8,changed:true},right={...wrong,solved:true,awarded:8};
+  onSubmit(body=>{
+    const ok=body.intento==='llave',score=ok?right:wrong;
+    return {...state,ok,score,mensaje:ok?'Abierto.':'Revisa la lectura.',vista:{...state.vista,acciones:ok?[]:[{...task,score}]}};
+  });
+  field.value='candado';await game.play(task,field.value);
+  assert.ok(taskForm.nodes().some(n=>n.textContent==='8 de 10 puntos disponibles'));
+  assert.equal(field.value,'candado');
+  assert.match(game.feedback.textContent,/Error registrado.*8 de 10 puntos de Habilidad/);
+  await game.play(task,'llave');
+  assert.match(game.feedback.textContent,/Has conseguido 8 de 10 puntos de Habilidad/);
+});
+
+test('el otro expediente ve su puntuación personal al actualizarse la partida publicada',async()=>{
+  const {game,state}=fixture();state.modo='duo';
+  game.connectedCallback();await game.open('duo');
+  game.state={...state,paso:0};
+  state.paso=1;
+  state.lastTrialScore={skill:'Inteligencia',available:10,max:10,penalty:2,awarded:10,solved:true,changed:false};
+  await game.refreshPair();
+  assert.match(game.feedback.textContent,/Tu compañero.*10 de 10 puntos de Inteligencia/);
+});
 test('la elección de modalidad es explícita y el catálogo omite ediciones ausentes',async()=>{
   const {game,list,calls,shots}=fixture();game.connectedCallback();
   assert.equal(calls.length,0);assert.ok(game.nodes().some(n=>n.textContent==='Jugar en pareja'));

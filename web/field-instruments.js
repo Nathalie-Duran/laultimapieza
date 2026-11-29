@@ -181,7 +181,7 @@
     return () => positions.map(item=>item.value).join('-');
   }
   const instruments = {lock,circuit,lamp,strata};
-  function render(container, definition, solved, onSubmit) {
+  function render(container, definition, solved, onSubmit, score) {
     const build = definition && Object.hasOwn(instruments,definition.kind) && instruments[definition.kind];
     if (!build) return;
     const section = el('section');
@@ -189,6 +189,13 @@
     section.setAttribute('aria-label',definition.title);
     section.append(el('h4',definition.title));
     container.append(section);
+    const budget=el('div');
+    function showScore(value){
+      const card=window.MesaDeJuego?.trialScore?.(value);
+      if(card)budget.replaceChildren(card);
+    }
+    showScore(score);
+    section.append(budget);
     if (solved) { section.append(el('p','Prueba de campo resuelta y guardada.')); return; }
     const head=classed('div','instrument-head'),image=el('img'),copy=el('div');
     const photos={lock:'cierre',circuit:'panel',lamp:'luz',strata:'muestras'};
@@ -212,9 +219,13 @@
       try {
         const result = await onSubmit(answer);
         success = result === true || result?.correct === true;
-        status.textContent = success ? 'Prueba de campo resuelta y guardada.' : 'El resultado no coincide con las pistas. Puedes ajustar la mesa y volver a comprobar.';
+        showScore(result?.trialScore);
+        status.textContent=[success?'Prueba de campo resuelta y guardada.':'El resultado no coincide con las pistas. Puedes ajustar la mesa y volver a comprobar.',
+          window.MesaDeJuego?.trialFeedback?.(result?.trialScore,success)].filter(Boolean).join(' ');
       } catch (error) {
-        status.textContent = error?.message || 'No se ha podido guardar. Vuelve a intentarlo.';
+        showScore(error.trialScore);
+        status.textContent=[error?.message || 'No se ha podido guardar. Vuelve a intentarlo.',
+          window.MesaDeJuego?.trialFeedback?.(error.trialScore,false)].filter(Boolean).join(' ');
       } finally {
         panel.disabled = success;
         if (status.isConnected) status.focus({preventScroll:true});

@@ -3,6 +3,7 @@ import './web/motor-aventuras.js';
 import {createHash} from 'node:crypto';
 import {normalizeChallengeSchedule,isChallengeAvailable} from './challenge-schedule.mjs';
 import {calendarEditions,madridCalendarDate,monthCalendar} from './calendar-challenges.mjs';
+import {recordAttempt,scoreFor} from './trial-scoring.mjs';
 import {worldSeasonAccess,creditPublishedChallenge,WORLD_CASE_COUNT} from './valdemar-wallet.mjs';
 
 export const challengeSchema = `CREATE TABLE IF NOT EXISTS lup_published_challenges (
@@ -108,13 +109,23 @@ export async function playPublished(store,{uid,billing,editorial,input,calendar=
   const rewardKind=calendar?'calendarChallenge':'challenge';
   const creditedCases=new Map(receipts.filter(entry=>entry.kind===rewardKind&&Number.isInteger(entry.caseId)).map(entry=>[entry.id,entry.caseId]));
   if(calendar && !input && month!==null){
-    return monthCalendar({month,now,uid,records:results,receipts,eligible:access.availableCases.includes(1)});
+    return monthCalendar({month,now,uid,records:results,receipts,eligible:access.availableCases.includes(1),
+      stageScore:(row,caseId,index,legacySolved)=>scoreFor(data,scope,caseId,'calendar/'+row.id+'/'+index,{legacySolved})});
   }
   const editions=calendar?calendarEditions(now,uid,results):null;
   const progressKey=id=>calendar?'calendar/'+id:id;
+  const trialKey=(id,index)=>(calendar?'calendar/':'published/')+id+'/'+index;
+  function item(row,record){
+    const result=playerItem(row,record,uid,calendar,creditedCases.get(row.id));
+    const caseId=record?.scoreCaseId||creditedCases.get(row.id)||row.caseId;
+    const scores=Array.from({length:result.total},(_,index)=>scoreFor(data,scope,caseId,trialKey(row.id,index),{legacySolved:Boolean(record?.solved||index<(record?.completed?.length||0))}));
+    result.score=scores[result.index];
+    result.trialPoints=scores.reduce((sum,score)=>sum+score.awarded,0);
+    return result;
+  }
   if (!input) {
     const rows=editions||await store.listChallenges(true);
-    return {items:rows.filter(row=>isChallengeAvailable(row,now)&&access.availableCases.includes(row.caseId)).map(row=>playerItem(row,results[progressKey(row.id)],uid,calendar,creditedCases.get(row.id)))};
+    return {items:rows.filter(row=>isChallengeAvailable(row,now)&&access.availableCases.includes(row.caseId)).map(row=>item(row,results[progressKey(row.id)]))};
   }
   if(!uuid.test(input.id))throw new ApiError(400,'Elige un desafío.');
   const row=editions?editions.find(item=>item.id===input.id):await store.lockChallenge(input.id);
@@ -131,15 +142,17 @@ export async function playPublished(store,{uid,billing,editorial,input,calendar=
   if(!Number.isInteger(input.option)||input.option<0||input.option>=stage.options.length)throw new ApiError(400,'Elige una de las opciones.');
   const correct=globalThis.MotorAventuras.evaluarPrueba({tipo:'seleccion',respuesta:stage.answer},input.option);
   const key=signature(stage), receipt=index+'/'+key;
+  const caseId=prior?.scoreCaseId||creditedCases.get(row.id)||row.caseId;
+  const score=recordAttempt(data,scope,caseId,trialKey(row.id,index),[key,input.option],correct,{legacySolved:Boolean(prior?.solved||completed.length>index)});
   const visits=prior?.stageVisits||{};
   const firstAttempt=!Object.hasOwn(visits,receipt), firstSolution=correct && visits[receipt]!=='solved';
-  if(first || firstAttempt || firstSolution || correct && index===completed.length){
+  if(score.changed || first || firstAttempt || firstSolution || correct && index===completed.length){
     (data.editorialMiniProgress ||= {})[scope]=results;
     if(correct && index===completed.length)completed.push(key);
     const firstFinish=completed.length===stages.length && !prior?.solved;
     if(firstAttempt || firstSolution)visits[receipt]=correct?'solved':'attempted';
     const earned=prior?.earned??(prior?.solved?(calendar?row.prize:1):firstFinish?(row.prize??1):null);
-    results[keyForRow]={solved:Boolean(prior?.solved||firstFinish),completed,stageVisits:visits,...(earned?{earned}:{})};
+    results[keyForRow]={solved:Boolean(prior?.solved||firstFinish),completed,stageVisits:visits,scoreCaseId:caseId,...(earned?{earned}:{})};
     if(calendar){
       const dates=results[keyForRow], today=madridCalendarDate(now);
       dates.calendarVersion=row.revision;
@@ -151,7 +164,7 @@ export async function playPublished(store,{uid,billing,editorial,input,calendar=
     if(!calendar&&!editorial&&(firstAttempt||firstSolution))await store.countStage(row.id,index,key,firstAttempt,firstSolution);
     await store.saveMemberData(uid,data);
   }
-  return {correct,...(correct?{explanation:stage.explanation,next:playerItem(row,results[keyForRow],uid,calendar,creditedCases.get(row.id))}:{})};
+  return {correct,score,...(correct?{explanation:stage.explanation,next:item(row,results[keyForRow])}:{})};
 }
 
 function signature(stage){

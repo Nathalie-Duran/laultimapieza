@@ -157,11 +157,17 @@ test('parallel puzzles fund their own board; ordered and unordered choices valid
   for(const invalid of [['x','y'],['y','y'],['u','v'],[],null,['x'],['y','x','z']])await assert.rejects(act(13,'reward',{proof:{choice:invalid}}),{status:422});
   const proof={proof:{choice:['y','x']}};
   const wins=await Promise.all([act(13,'reward',proof),act(13,'reward',proof)]);
+  assert.deepEqual(wins.map(result=>result.score.awarded),[8,8]);
+  assert.equal((await api.call('cases/13')).sideScore.errors,1);
   assert.equal(wins[0].wallet.history.filter(row=>row.kind==='adventureEnding').length,24);
   assert.equal(wins[0].wallet.balance,13);assert.deepEqual(wins[1].wallet.balances,[13,13,0,0]);assert.equal(wins[1].feedback,'PREMIO PRIVADO');
   assert.equal(wins[0].keyChallenge.room,'expedicion');
   assert.equal(wins[0].keyChallenge.href,'/#desafios?seccion=sala&mundo=expedicion');
-  assert.equal((await act(25,'reward',{proof:{choice:['x','y']}})).wallet.balance,1);
+  for(const choice of [['x','z'],['z','x'],['x']]){
+    await assert.rejects(act(25,'reward',{proof:{choice}}),error=>error.status===422&&error.trialScore.available>=6);
+  }
+  const unordered=await act(25,'reward',{proof:{choice:['x','y']}});
+  assert.equal(unordered.wallet.balance,1);assert.equal(unordered.score.awarded,6);
   await assert.rejects(act(25,'second',{quotedCost:2}),{code:'NOT_ENOUGH_KEYS'});
   await act(33,'reward',proof);
   await act(25,'open',{quotedCost:1});await assert.rejects(act(25,'second'),{code:'HINT_PRICE_CHANGED'});await act(25,'second',{quotedCost:2});assert.deepEqual((await api.call('cases/25')).hints,['AYUDA PRIVADA','SEGUNDA AYUDA']);
@@ -172,6 +178,23 @@ test('parallel puzzles fund their own board; ordered and unordered choices valid
   await act(36,'ending',{choice:'c'});
   assert.deepEqual((await api.call('wallet')).wallet.balances,[13,13,1,0]);
   assert.deepEqual((await api.call('seasons')).completed,[...numbers(1,24),36]);assert.deepEqual((await api.call('wallet')).completed,numbers(1,12));
+});
+
+test('el reto de Valdemar confirma los fallos mediante la posición del tablero y mantiene el resultado tras reabrir',async()=>{
+  const api=service(memberAt(1)),submit=moves=>api.call('cases/2/reward',{proof:{moves},checkOnly:true});
+  const layout=[[0,4],[1,2],[2,3],[3,1],[4,5],[5,6]];
+  const neutral=await submit(layout);
+  assert.equal(neutral.score.errors,0);
+  const missed=await submit([...layout,6]);
+  assert.equal(missed.score.available,8);assert.equal(missed.score.solved,false);
+  assert.equal((await submit([...layout,6,6])).score.errors,1);
+  const pending=await api.call('cases/2');
+  assert.equal(pending.sideScore.available,8);assert.ok(!pending.wallet.won.includes(2));
+  await assert.rejects(submit([...layout,99]),{status:422});
+  const earned=await api.call('cases/2/reward',{proof:{moves:[...layout,6,[0,2],6]}});
+  assert.equal(earned.score.awarded,8);assert.equal(earned.score.solved,true);assert.ok(earned.wallet.won.includes(2));
+  const replay=await api.call('cases/2/reward',{proof:{moves:[...layout,6,[0,2],6]}});
+  assert.equal(replay.score.changed,false);
 });
 test('all twelve prior paid endings are required for every new operation, across all three season boundaries',async()=>{
   for(const [missing,target] of [[2,13],[15,25],[5,36],[36,37],[27,48],[3,37]]){

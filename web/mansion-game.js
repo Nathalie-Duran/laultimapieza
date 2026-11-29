@@ -190,7 +190,7 @@
         const stageChanged=state.current!==stageAtStart||Boolean(state.ending)!==endingAtStart;
         const failed=result?.correct===false;
         saveText=failed?'Respuesta comprobada':'Progreso guardado';
-        say(result?.message||result?.feedback||'',failed);
+        say([result?.message||result?.feedback,window.MesaDeJuego?.trialFeedback?.(result?.trialScore,!failed)].filter(Boolean).join(' '),failed);
         if(!failed&&!stageChanged)after?.(result);
         draw();
         if(stageChanged)focusArrival();
@@ -384,7 +384,9 @@
         perform:(action,extra={})=>act({...extra,op:'act',...params,action:action.id,world}),
         submit:answers=>act({op:'solve',...params,answers,world})
       });
-      return dressWorkbench(puzzle,shownStage.controls,drafts.get(key));
+      const bench=dressWorkbench(puzzle,shownStage.controls,drafts.get(key));
+      window.MesaDeJuego?.showTrial?.(bench,stage.score);
+      return bench;
     }
     function drawMap(){
       const map=el('section','mansion-map mansion-atlas mansion-map-home');
@@ -839,7 +841,14 @@
     }
     function update(value){
       const next=value?.mansion||value?.state||value;
-      if(!next||next.revision===state?.revision&&next.current===state?.current&&Boolean(next.ending)===Boolean(state?.ending))return;
+      if(!next)return;
+      if(next.revision===state?.revision&&next.current===state?.current&&Boolean(next.ending)===Boolean(state?.ending)){
+        if(next.stage?.score&&next.stage.score.errors>(state.stage?.score?.errors??-1)){
+          state={...state,stage:{...state.stage,score:next.stage.score}};
+          if(tab==='scene'&&activeDevice)window.MesaDeJuego?.showTrial?.(panel.querySelector('.mansion-puzzle'),next.stage.score);
+        }
+        return;
+      }
       const previousFocus=document.activeElement;
       const mayFocus=!previousFocus||previousFocus===document.body||
         !previousFocus.closest?.('dialog[open]')&&root.contains(previousFocus);

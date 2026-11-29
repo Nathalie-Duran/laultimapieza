@@ -14,7 +14,7 @@ function accessible(story, record) {
 }
 
 // Build the optional archive assignment from actual evidence in the released edition.
-function missionFor(story) {
+export function missionFor(story) {
   const stages = story.hour?.stages || [];
   const prize = 1 + Math.floor(((story.id - 1) % 12) / 4);
   const target = Math.min((prize - 1) * 2, stages.length - 1);

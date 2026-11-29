@@ -65,6 +65,27 @@ test('Dos perfiles autorizados comparten el mismo paso y mantienen sus papeles y
   f.pair.status='closed';await assert.rejects(read('bea'),{status:409});
   assert.equal((await f.play('GET',{}, {uid:'bea'})).completada,true);
 });
+
+test('la prueba publicada descuenta solo al participante que responde y guarda por separado las dos notas de pareja',async()=>{
+  const f=fixture();await f.edit(0,true);
+  const read=uid=>f.play('GET',{}, {uid,query:'modo=duo'});
+  const send=(uid,model,value)=>f.play('POST',f.move(model,value),{uid});
+  const start=await read('ana');
+  assert.equal(start.vista.acciones[0].score.available,10);
+  assert.equal((await send('ana',start,' ')).score,undefined);
+  const wrong=await send('ana',start,' equivocada ');
+  assert.equal(wrong.score.available,8);
+  assert.equal((await send('ana',start,'EQUIVOCADA')).score.changed,false);
+  const other=await read('bea');
+  assert.equal(other.vista.acciones[0].score.available,10);
+  assert.equal((await read('ana')).vista.acciones[0].score.available,8);
+  const win=await send('bea',other,'bien');
+  assert.equal(win.score.awarded,10);
+  assert.equal((await read('ana')).lastTrialScore.awarded,8);
+  assert.equal((await read('bea')).lastTrialScore.awarded,10);
+  await assert.rejects(send('bea',other,'bien'),{status:409});
+  assert.equal((await read('bea')).lastTrialScore.awarded,10);
+});
 test('Las operaciones editoriales requieren la cuenta propietaria antes de leer el motor o datos privados',async()=>{
   const origin='https://www.laultimapieza.es';
   const api=createGameApi({config:{},origins:[origin],verify:async req=>{if(!req.headers.get('authorization'))throw new ApiError(401,'Entra');return {userId:'otra',email:'otra@example.test',emailVerified:true};},withStore(){throw Error('No debe acceder a los datos');}});

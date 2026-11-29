@@ -10,12 +10,18 @@
   function specimenPhoto(id,description=''){
     const img=element('img');img.src='/hallazgo-campo-'+id+'.webp';img.alt=description;img.decoding='async';return img;
   }
+  function cardPoints(item){
+    return Number.isInteger(item?.points)?item.points+' puntos de Observación':'Puntuación no registrada';
+  }
+  function showBudget(container,score){
+    const budget=window.MesaDeJuego?.trialScore?.(score);if(budget)container.append(budget);
+  }
   function identifiedCard(item){
     const article=element('article'),copy=element('div');
     article.className='campo-coleccion';
     const photo=item.caseId===1?fieldPhoto('alfeizar',item.name):specimenPhoto(item.caseId,item.name);
     photo.loading='lazy';
-    copy.append(element('small',item.category+' · '+item.location),element('h4',item.name),element('p',item.description),element('small',item.caseTitle+' · '+item.points+' puntos de observación'));
+    copy.append(element('small',[item.category,item.location].filter(Boolean).join(' · ')),element('h4',item.name),element('p',item.description),element('small',[item.caseTitle,cardPoints(item)].filter(Boolean).join(' · ')));
     article.append(photo,copy);return article;
   }
   function identificationForm(model,selection,request,duel=false) {
@@ -50,28 +56,32 @@
     if(duel.state==='finished'){
       const result=duel.result;
       const heading=result.winner===null?'Empate':result.winner===duel.role?'Has ganado el duelo':theirName+' gana el duelo';
-      desk.append(element('h4',heading));
+      desk.append(element('h4',heading),element('p','Marcador del duelo'));
       const scores=element('ul');scores.className='duelo-marcador';
       for(const player of players){
         const own=player.role===duel.role;
         const line=element('li');line.append(element('span',(player.name||('Papel '+player.role))+(own?' (tú)':'')),
-          element('strong',result.scores[player.role]+'/2 puntos'));scores.append(line);
+          element('strong',result.scores[player.role]+'/2 puntos de duelo'));scores.append(line);
       }
       desk.append(scores,element('p','Tu respuesta es '+(result.own.identification?'correcta':'incorrecta')+' y el detalle elegido es '+(result.own.evidence?'correcto':'incorrecto')+'.'));
       if(model.discovery){
         const item=model.discovery;
-        desk.append(element('p','En tu colección: '+item.name+' · '+item.points+' puntos de observación.'));
+        desk.append(element('p',item.name+' · '+cardPoints(item)+' · Ficha guardada en tu colección.'));
         const album=element('a','Ver mis hallazgos');album.href='/#perfil?seccion=coleccion&ver=hallazgos';desk.append(album);
+      }else if(model.score){
+        desk.append(element('p','Necesitas acertar la identificación y el detalle para guardar la ficha. Para este hallazgo quedan '+model.score.available+' de '+model.score.max+' puntos de '+model.score.skill+'.'));
       }
     }else if(duel.state==='waiting'){
       desk.append(element('h4','Respuesta guardada'),
         element('p','Falta la respuesta de '+theirName+'. Puedes seguir jugando. Al volver aquí verás el resultado cuando ambos hayáis respondido.'),
         button('Actualizar resultado',()=>request()));
-    }else if(!model.examined){
-      desk.append(element('p','Jugáis por separado. Cada persona verá una pregunta distinta sobre la muestra. Guardad vuestras pistas en secreto hasta el final.'),
-        element('p','La respuesta correcta vale 1 punto y el detalle que la justifica vale otro. Podéis empatar. Responder antes no da puntos. Con los dos aciertos guardas el hallazgo y sumas 10 puntos de observación la primera vez.'),
-        button('Examinar mi muestra',()=>request({op:'examine'})));
     }else{
+      desk.append(element('p','En el duelo hay 2 puntos en juego. Acertar la identificación vale 1 punto y acertar el detalle vale otro. Los dos aciertos te permiten guardar la ficha en tu colección.'));
+      showBudget(desk,model.score);
+      if(!model.examined){
+        desk.append(element('p','Cada persona verá una pregunta distinta sobre la muestra. Los resultados se revelan cuando ambos habéis respondido.'),
+          button('Examinar mi muestra',()=>request({op:'examine'})),back);return;
+      }
       desk.append(element('h4','Tu muestra'));
       if(typeof model.image==='string'&&/^\/[\w./-]+\.(webp|png|jpe?g)$/i.test(model.image)&&!model.image.startsWith('//')){
         const img=element('img');img.src=model.image;img.alt=model.imageAlt||'Muestra del duelo';img.decoding='async';desk.append(img);
@@ -114,10 +124,11 @@
     if(model.discovery){
       const item=model.discovery;
       copy.append(element('small',item.location+' · '+item.category),element('h4',item.name),element('p',item.description),
-        element('p',item.points+' puntos de observación · Guardado en tu colección'));
+        element('p',cardPoints(item)+' · Guardado en tu colección'));
       const album=element('a','Ver mis hallazgos');album.href='/#perfil?seccion=coleccion&ver=hallazgos';copy.append(album,back);return;
     }
-    copy.append(element('small',model.category+' · '+model.reward+' puntos de observación'),element('h4',model.location));
+    copy.append(element('small',model.category),element('h4',model.location));
+    showBudget(copy,model.score);
     if(!model.examined){
       copy.append(element('p','Abre el estuche para inspeccionar la muestra de este lugar. Después podrás identificarla por uno de sus rasgos.'),
         button('Examinar la muestra',()=>request({op:'examine'})),back);return;
@@ -178,11 +189,11 @@
     if(model.discovery){
       const item=model.discovery;
       copy.append(element('small','Guardado en tu colección'),element('h5',item.name),element('p',item.description));
-      const points=element('p',item.points+' puntos de observación');points.className='hallazgo-puntos';copy.append(points);
+      const points=element('p',cardPoints(item));points.className='hallazgo-puntos';copy.append(points);
       const album=element('a','Ver mis hallazgos');album.href='/#perfil?seccion=coleccion&ver=hallazgos';copy.append(album,goBack);
       return;
     }
-    const reward=element('p',model.reward+' puntos de observación al identificar la muestra.');reward.className='hallazgo-puntos';copy.append(reward);
+    showBudget(copy,model.score);
     if(!model.examined){
       copy.append(element('p','La lluvia ha dejado al descubierto un fragmento en el alféizar. Examínalo para abrir el cuaderno de campo.'),button('Examinar la muestra',()=>request({op:'examine'})),goBack);
       return;
@@ -274,8 +285,8 @@
         wrap.append(select);return wrap;
       };
       const card=item=>{
-        const article=element('article');article.append(element('p',item.category+' · '+item.location),
-          element('h4',item.name),element('p',item.description),element('small',item.caseTitle+' · '+item.points+' puntos de observación'));
+        const article=element('article');article.append(element('p',[item.category,item.location].filter(Boolean).join(' · ')),
+          element('h4',item.name),element('p',item.description),element('small',[item.caseTitle,cardPoints(item)].filter(Boolean).join(' · ')));
         return article;
       };
       const draw=()=>{
@@ -306,7 +317,8 @@
         }
         if(model.locked){body.append(element('p','Encontrarás la muestra en la etapa '+model.stage+'. Puedes seguir con el objetivo de la aventura y volver aquí cuando llegues.'),
           button('Comprobar si ya está disponible',()=>request()));return;}
-        body.append(element('h4',model.location),element('p',model.category+' · '+model.reward+' puntos de observación por el primer acierto.'));
+        body.append(element('h4',model.location),element('p',model.category));
+        showBudget(body,model.score);
         if(!model.examined){body.append(button('Examinar la muestra',()=>request({op:'examine'})));return;}
         for(const clue of model.clues){const note=element('blockquote',clue.text);
           note.append(element('cite','Expediente '+clue.role));body.append(note);}
@@ -329,13 +341,20 @@
           if(!this.isConnected||generation!==cycle)return;
           const unchanged=background&&!showingRetry&&model?.duel?.state==='waiting'&&next.duel?.state==='waiting'&&model.partnerId===next.partnerId;
           const wasWaiting=model?.duel?.state==='waiting';
+          const revealed=next.duel?.state==='finished'&&(wasWaiting||input?.op==='identify');
+          const identified=next.duel?revealed&&next.duel.result?.own.identification&&next.duel.result?.own.evidence:
+            input?.op==='identify'&&next.correct===true;
+          const saved=identified&&next.discovery&&!model?.discovery&&!model?.score?.solved;
           if(model?.partnerId!==next.partnerId){selection.name='';selection.sign='';}
           model=next;
           showingRetry=false;
           if(!unchanged)draw();
-          status.textContent=next.duel?.state==='waiting'?(input?'Respuesta guardada.':''):next.awarded?'Hallazgo guardado en tu colección. Has ganado '+next.awarded+' puntos de observación.':wasWaiting&&next.duel?.state==='finished'?'El resultado del duelo está disponible.':next.duel?'':next.message||'';
+          if(next.duel?.state==='waiting')status.textContent=input?'Respuesta guardada.':'';
+          else if(saved)status.textContent='Hallazgo guardado en tu colección. '+cardPoints(next.discovery)+'.';
+          else if(revealed)status.textContent='El resultado del duelo está disponible.';
+          else status.textContent=[next.message,next.correct===false&&!next.duel&&window.MesaDeJuego?.trialFeedback?.(next.score,false)].filter(Boolean).join(' ');
           if(input){if(status.textContent)status.focus({preventScroll:true});else body.querySelector(next.duel?'input':mansion?'button.hallazgo-lupa':seasonal?'button.campo-lupa':'select')?.focus({preventScroll:true});}
-          if(next.awarded)this.dispatchEvent(new CustomEvent('lup-discovery',{bubbles:true,detail:{caseId:id,points:next.points}}));
+          if(saved)this.dispatchEvent(new CustomEvent('lup-discovery',{bubbles:true,detail:{caseId:id,points:next.points}}));
         }catch(error){
           if(!this.isConnected||generation!==cycle)return;
           status.textContent=error?.message||(collection?'No se han podido cargar tus hallazgos.':'No se ha podido cargar la muestra.');

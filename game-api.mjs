@@ -1,4 +1,5 @@
 import { randomBytes, randomUUID, createHash } from 'node:crypto';
+import {unwrapTrialResult} from './trial-errors.mjs';
 import { ApiError, isConfigured } from './auth-provider.mjs';
 import { readJourney, solveJourney } from './season-journey.mjs';
 import { checkPuzzle } from './progression.mjs';
@@ -17,7 +18,7 @@ const hash=code=>createHash('sha256').update(code).digest('hex');
 const AVATARS=new Set(['detective','cobre','jade','ambar','tinta','coral','plata']);
 const memberProfile=p=>({userId:p.userId,name:p.name,color:p.color,avatar:AVATARS.has(p.avatar)?p.avatar:'detective'});
 const fail=(status,message,code)=>{throw new ApiError(status,message,code);};
-const json=(value,status=200)=>new Response(JSON.stringify(value),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Vary':'Authorization'}});
+const json=(value,status=200)=>new Response(JSON.stringify(unwrapTrialResult(value)),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Vary':'Authorization'}});
 function member(record,uid) {
   if(!record?.session.members.some(m=>m.userId===uid)) fail(404,'Esta partida no está disponible.');
   return record.session;
@@ -380,7 +381,7 @@ export function createGameApi({config,storageReady=true,verify,withStore,engine,
       if(result.sessions)result.sessions=result.sessions.map(visibleSession);
       return json(result);
     } catch(error) {
-      if(error instanceof ApiError)return json({error:error.message,code:error.code},error.status);
+      if(error instanceof ApiError)return json({error:error.message,code:error.code,...(error.trialScore?{trialScore:error.trialScore}:{})},error.status);
       // Never disclose database credentials, SQL, tokens or provider response bodies.
       console.error('API request failed:',error.code||error.name||'Error');
       return json({error:'No se ha podido guardar. Reintenta la operación; tu última decisión confirmada sigue a salvo.',code:'STORAGE_UNAVAILABLE'},503);

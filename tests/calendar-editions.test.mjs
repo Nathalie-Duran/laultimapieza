@@ -33,11 +33,14 @@ test('el mes personal refleja las respuestas de una sola cuenta, el vencimiento 
   assert.equal((await month()).days[23].weekly.state,'started');
   assert.equal((await month('B')).days[23].weekly.state,'available');
   for(const [index,stage] of steps.entries())await call('A',{input:answer(index,stage.answer)});
-  await call('A',{input:answer(2,steps[2].answer)});
+  assert.equal((await call('A',{input:answer(2,steps[2].answer)})).next.trialPoints,28);
+  assert.equal((await call('A',{})).items.find(card=>card.id===weekly.id).trialPoints,28);
   cases=[];
   const history=await month('A',{month:'2026-12',now:at('2027-01-13T12:00Z')});
   const result=history.days[20].weekly;
   assert.equal(result.state,'completed');
+  assert.equal(result.trialPoints,28);
+  assert.equal(result.score.solved,true);
   assert.equal(result.rewardSeason,1);
   assert.deepEqual([result.completedOn,result.startedOn,result.completed,result.earned,result.playable],['2026-12-24','2026-12-24',3,2,false]);
   assert.equal(history.days[23].daily.state,'locked');

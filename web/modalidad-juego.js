@@ -198,7 +198,15 @@
         const latest=await readDossier();
         if(disposed||pending)return;
         if(latest.partner?.id!==partner.id){reopen();return;}
-        if(onState(latest))display('Tu pareja ha actualizado la investigación.');
+        const nextScore=latest.lastTrialScore||state.lastTrialScore;
+        const advanced=data.mansion?latest.mansion?.current>data.mansion.current||latest.mansion?.ending&&!data.mansion.ending:
+          latest.hour?.current>data.hour?.current;
+        const deduced=latest.progress?.deduced&&!data.progress?.deduced;
+        if(onState(latest)){
+          display('Tu pareja ha actualizado la investigación.');
+          const receipt=deduced?latest.deductionScore:advanced?nextScore:null;
+          if(receipt?.solved&&!receipt.legacy)window.MesaDeJuego?.trialReceipt?.(frame,receipt);
+        }
       } catch(error) {
         if(!disposed && partner)display(error.message||'No se ha podido actualizar la partida. Volveremos a intentarlo.');
       } finally {loading=false;}
@@ -217,11 +225,12 @@
 
   function progressChanged(data,state) {
     if (Object.hasOwn(data,'mansionRevision')) return (state.mansionRevision||0)!==data.mansionRevision ||
-      (state.edition && state.edition!==data.edition);
+      (state.edition && state.edition!==data.edition)||newScore(data.mansion?.stage?.score,state.mansionScore||state.mansion?.stage?.score);
     const current=state.hour?.current;
     if(!Number.isInteger(current)||current<data.hour.current||!state.progress)return false;
-    return (state.hour.radioStep||0)>(data.hour.radioStep||0)||(state.hour.trainMechanism||0)>(data.hour.trainMechanism||0)||(state.sharedHintCount||0)>(data.sharedHintCount||0)||(state.hour.inventory?.revision||0)>(data.hour.inventory?.revision||0)||current>data.hour.current||(!data.progress.deduced&&state.progress.deduced)||(!data.progress.choice&&state.progress.choice);
+    return newScore(data.hour.score,state.hour.score)||newScore(data.deductionScore,state.deductionScore)||(state.hour.radioStep||0)>(data.hour.radioStep||0)||(state.hour.trainMechanism||0)>(data.hour.trainMechanism||0)||(state.sharedHintCount||0)>(data.sharedHintCount||0)||(state.hour.inventory?.revision||0)>(data.hour.inventory?.revision||0)||current>data.hour.current||(!data.progress.deduced&&state.progress.deduced)||(!data.progress.choice&&state.progress.choice);
   }
+  function newScore(current,next){return Boolean(next&&(!current||next.key===current.key&&(next.errors>current.errors||next.solved&&!current.solved)));}
   function syncProgress(data,state,hourView,renderEnding) {
     if(!progressChanged(data,state))return false;
     const current=state.hour.current;
@@ -232,6 +241,8 @@
     if(!newerStage && (state.hour.inventory?.revision||0)>(data.hour.inventory?.revision||0)){
       data.hour.inventory=state.hour.inventory;hourView.updateInventory?.(state.hour.inventory);
     }
+    if(!newerStage&&newScore(data.hour.score,state.hour.score)){hourView.updateScore?.(state.hour.score);data.hour.score=state.hour.score;}
+    if(state.deductionScore)data.deductionScore=state.deductionScore;
     if(newerDecision)data.progress=state.progress;
     renderEnding();return true;
   }

@@ -12,7 +12,7 @@ const stages = modes.map((mode,i) => ({title:'Scene '+i,place:'Studio '+i,minute
 function service({seed={},withHour=true}={}) {
   let data=structuredClone(seed),writes=0,lock=Promise.resolve();
   const store={async getMemberData(){return structuredClone(data);},async saveMemberData(_,value){data=structuredClone(value);writes++;}};
-  const story={id:2,title:'Studio',evidenceCards:[],hypotheses:[{id:'a',label:'First'}],correctHypothesis:'a',
+  const story={id:2,title:'Studio',evidenceCards:[],hypotheses:[{id:'a',label:'First'},{id:'z',label:'Another theory'}],correctHypothesis:'a',
     deduction:'Explanation',choices:[{id:'b',label:'Second'},{id:'c',label:'Third'}],hints:[],outcomes:{b:'End',c:'Other'},
     ...(withHour?{hour:{stages}}:{})};
   function req(action,input,overrides={}) {
@@ -35,7 +35,8 @@ test('a case exposes only its current investigation and public phase outline',as
 test('correct retries advance exactly once and keep old case and wallet data',async()=>{
   const {req,writes,data}=service({seed:{old:'unchanged'}});
   const input={index:0,choice:['b']};const [a,b]=await Promise.all([req('stage',input),req('stage',input)]);
-  assert(a.correct&&b.correct);assert.deepEqual(a,b);assert.equal(writes(),1);assert.equal(data().old,'unchanged');
+  assert(a.correct&&b.correct);assert.equal(a.trialScore.changed,true);assert.equal(b.trialScore.changed,false);
+  assert.deepEqual({...a,trialScore:{...a.trialScore,changed:false}},b);assert.equal(writes(),1);assert.equal(data().old,'unchanged');
   assert.equal(a.hour.journal[0].materials[0].body,'drawing 0');assert.equal(a.hour.journal[0].success,'Solved 0');
   assert(!('answer' in a.hour.journal[0]));assert(!JSON.stringify(a.hour).includes('drawing 2'));
   assert.equal((await req()).hour.current,1);
@@ -67,4 +68,44 @@ test('legacy albums are readable and unfinished older deductions cannot close ea
 test('stages respect monthly access and do not expose an unreleased case',async()=>{
   const {req}=service();await assert.rejects(req('stage',{index:0,choice:['b']},{editorial:false,
     billing:{async membership(){return {canPlay:true,calendar:{unlockedCaseIds:[]}};}}}),e=>e.code==='CASE_NOT_RELEASED');
+});
+
+test('only distinct confirmed answers change the available points for the current trial',async()=>{
+  const {req}=service();
+  const submit=(index,choice)=>req('stage',{index,choice});
+  assert.equal((await req()).hour.score.available,10);
+  await assert.rejects(submit(0,[]),{status:400});
+  const duplicates=await Promise.all([submit(0,['a']),submit(0,['a'])]);
+  assert.deepEqual(duplicates.map(r=>[r.trialScore.available,r.trialScore.changed]),[[8,true],[8,false]]);
+  assert.equal((await submit(0,['c'])).trialScore.available,6);
+  assert.equal((await req()).hour.score.available,6);
+  const solved=await submit(0,['b']);
+  assert.equal(solved.trialScore.awarded,6);
+  assert.equal(solved.hour.score.available,10);
+  assert.equal((await submit(0,['b'])).trialScore.awarded,6);
+  assert.equal((await submit(1,['a','b'])).trialScore.errors,1);
+  assert.equal((await submit(1,['b','a'])).trialScore.errors,1);
+  assert.equal((await submit(1,['c','a'])).trialScore.awarded,8);
+  assert.equal((await submit(2,['b'])).trialScore,undefined);
+  assert.equal((await submit(2,['a','c'])).trialScore.errors,1);
+  assert.equal((await submit(2,['a','b'])).trialScore.errors,2);
+  assert.equal((await submit(2,['b','a'])).trialScore.errors,3);
+  assert.equal((await submit(2,['c','a'])).trialScore.awarded,4);
+});
+
+test('final hypothesis is scored once and historical deductions retain their original progress',async()=>{
+  const seed={valdemarCaseProgress:{editorial:{2:{hourStep:5}}}};
+  const {req}=service({seed});
+  await assert.rejects(req('deduce',{hypothesis:'unknown'}),{status:400});
+  assert.equal((await req()).deductionScore.available,10);
+  for(let i=0;i<2;i++)assert.equal((await req('deduce',{hypothesis:'z'})).trialScore.errors,1);
+  const solved=await req('deduce',{hypothesis:'a'});
+  assert.equal(solved.trialScore.awarded,8);
+  const replay=await req('deduce',{hypothesis:'a'});
+  assert.equal(replay.trialScore.changed,false);
+  assert.equal((await req()).deductionScore.awarded,8);
+  seed.valdemarCaseProgress.editorial[2].deduced=true;
+  const legacy=service({seed});
+  const historic=(await legacy.req('deduce',{hypothesis:'a'})).trialScore;
+  assert.deepEqual([historic.legacy,historic.awarded],[true,0]);
 });

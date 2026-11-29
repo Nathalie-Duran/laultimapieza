@@ -46,7 +46,7 @@
     ['C1 · Patio', [0, 1], 1], ['C2 · Salón', [1, 3], 1], ['C3 · Zaguán', [1, 3], 0]
   ];
 
-  function planos(el, win) {
+  function planos(el, win, miss) {
     const ui = panel(el, 'Han mezclado las nueve piezas del plano de un refugio. Gira una estancia pulsándola. La entrada llega desde el oeste a A1. La salida conduce al este desde C3. El recorrido debe pasar por el taller A3 y la galería B1.');
     ui.section.className += ' vd-refugio';
     ui.board.style.display = 'grid';
@@ -110,7 +110,10 @@
       redraw();
       ui.status.textContent = 'El recorrido vuelve a una estancia anterior. Hay una vuelta cerrada.';
     }
-    const trace = action('Recorrer el plano', walk);
+    const trace = action('Comprobar el recorrido', () => {
+      walk();
+      if(!solved)miss?.(blueprints.map((_,i)=>ports(i).join('-')));
+    });
     const undo = action('Deshacer un giro', () => {
       if (!history.length || solved) return;
       surveyed.clear();
@@ -136,7 +139,7 @@
     redraw();
   }
 
-  function sobremesa(el, win) {
+  function sobremesa(el, win, miss) {
     const ui = panel(el, 'En el ensayo del banquete hay seis sillas alrededor de una mesa. Los números crecen en sentido horario. Inés permanece en la silla 1. Pulsa dos sillas para intercambiar a sus ocupantes y cumple los cuatro acuerdos.');
     ui.section.className += ' vd-banquete';
     ui.board.append(tag('span', 'Mesa del brindis', 'vd-table-centre'));
@@ -174,9 +177,10 @@
       ui.board.append(seat);
       return seat;
     });
-    const listen = action('Escuchar a los invitados', () => {
+    const listen = action('Comprobar los cuatro acuerdos', () => {
       const failed = agreements.filter(([, check]) => !check());
       if (failed.length) {
+        miss?.(guests.slice());
         ui.status.textContent = (4 - failed.length) + ' de 4 acuerdos cumplidos. Te recuerdan uno pendiente: ' + failed[0][0];
       } else if (!solved) {
         solved = true;
@@ -219,7 +223,7 @@
     return legal.find(move => move.balanced) || legal[0];
   }
 
-  function faroles(el, win) {
+  function faroles(el, win, miss) {
     const ui = panel(el, 'El farolero te reta a dos rondas. En cada turno, retira de una a tres fichas de una sola fila. Después juega él. Gana quien retire la última ficha de la mesa. Puedes deshacer una ronda de movimientos para ensayar otra respuesta.');
     ui.section.className += ' vd-faroles';
     const rounds = [[4, 6], [3, 5, 7]];
@@ -250,6 +254,7 @@
       stock[other.row] -= other.take;
       const reply = 'Quitas ' + take + ' de la fila ' + rowNames[row] + '. El farolero retira ' + other.take + ' de la fila ' + rowNames[other.row] + '. ';
       phase = stock.every(n => n === 0) ? 'lost' : 'play';
+      if(phase==='lost')miss?.([level,before,row,take]);
       ui.status.textContent = reply + (phase === 'lost' ? 'Se lleva la última ficha. Puedes deshacer o volver a empezar esta ronda.' : 'Te toca.');
       draw();
     }
@@ -290,7 +295,7 @@
     startLevel();
   }
 
-  function sellos(el, win) {
+  function sellos(el, win, miss) {
     const ui = panel(el, 'La valija del tranvía parte al acabar el minuto 9. Tramita cinco encargos en el orden que elijas. La prensa empieza con tinta roja. Cada cambio de color consume un minuto adicional. En la tira de tiempo, ↻ es un cambio de tinta y los números identifican encargos. Un encargo puede terminar exactamente en su minuto límite.');
     const jobs = [
       { name: 'Partida de nacimiento', color: 'roja', minutes: 1, limit: 3 },
@@ -314,6 +319,7 @@
         time += job.minutes + (ink === job.color ? 0 : 1);
         ink = job.color;
         late = time > job.limit;
+        if(late)miss?.(history.map(step=>step.id));
         solved = !late && history.length === jobs.length;
         ui.status.textContent = late ? 'El sello marca el minuto ' + time + '. El encargo vencía en el ' + job.limit + '. Puedes deshacer varios sellos y reorganizar la cola.' : solved ? 'El tranvía se lleva la valija completa. Los cinco documentos llevan un sello a tiempo.' : job.name + ' sellado en el minuto ' + time + '.';
         redraw();

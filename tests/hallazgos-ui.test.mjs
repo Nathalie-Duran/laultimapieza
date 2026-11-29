@@ -4,6 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {runInNewContext} from 'node:vm';
 
 const componentSource=await readFile(new URL('../web/explorador-lup.js',import.meta.url),'utf8');
+const mesaSource=await readFile(new URL('../web/mesa-de-juego.js',import.meta.url),'utf8');
 const collectionRoute='/#perfil?seccion=coleccion&ver=hallazgos';
 
 const settled=()=>new Promise(resolve=>setImmediate(resolve));
@@ -43,6 +44,7 @@ function mount({collection=false,standalone=false,hash='',model={},answer}={}){
   const document={createElement:tag=>new Element(tag),body:new Element('body'),head:new Element('head'),querySelector:()=>null,activeElement:null};
   const registry=new Map();
   const window={GameAccountBridge:{request:async(...args)=>{calls.push(args);return answer?answer(...args):model;}}};
+  runInNewContext(mesaSource,{window,document});
   runInNewContext(componentSource,{HTMLElement:Element,document,window,location:{hash},URLSearchParams,CustomEvent,
     requestAnimationFrame:callback=>callback(),customElements:{get:name=>registry.get(name),define:(name,cls)=>registry.set(name,cls)}});
   const Component=registry.get('lup-explorador'),component=new Component();
@@ -85,6 +87,7 @@ test('el enlace a Mis hallazgos deja abierta y enfocada la colección del perfil
 });
 
 const participants=[{role:'A',name:'Lina'},{role:'B',name:'Marc'}];
+const observation={key:'explorer',skill:'Observación',max:10,penalty:2,errors:1,available:8,awarded:0,solved:false};
 const witness=[{value:'m-a',label:'Fragmento claro'},{value:'m-b',label:'Fragmento veteado'}];
 const readings=[{value:'s-a',label:'Presenta estrías'},{value:'s-b',label:'Conserva el borde liso'}];
 function byButton(component,label){
@@ -112,13 +115,14 @@ test('el duelo solo acepta el primer envío; reserva el marcador y permite volve
       }
     }else if(failRead){failRead=false;throw Error('Lectura interrumpida');}
     const state=finished?'finished':submitted?'waiting':'open';
-    return {examined,partnerId:'pareja-ficticia',duel:{state,role:'A',participants,
+    return {examined,partnerId:'pareja-ficticia',score:finished?{...observation,errors:2,available:6}:observation,duel:{state,role:'A',participants,
       ...(finished?{result:{winner:'B',scores:{A:1,B:2},own:{identification:true,evidence:false}}}:{})},
       ...(state==='open'&&examined?{names:witness,signs:readings,
         image:'/hallazgo-campo-15.webp',location:'Mesa de pruebas',clues:[{role:'A',text:'Observación privada de Lina.'}]}:{})};
   };
   const {component,calls}=mount({standalone:true,answer});await settled();
   await click(byButton(component,'Examinar mi muestra'));
+  assert.match(component.text(),/8 de 10 puntos disponibles/);assert.match(component.text(),/resta 2 puntos/);
   assert.match(component.text(),/Observación privada de Lina/);
   assert.doesNotMatch(component.text(),/[012]\/2 puntos|gana el duelo|Empate/);
   const send=byButton(component,'Enviar mi respuesta');assert.equal(send.disabled,true);
@@ -129,13 +133,56 @@ test('el duelo solo acepta el primer envío; reserva el marcador y permite volve
   assert.equal(calls.filter(([,input])=>input?.op==='identify').length,1);
   release();await settled();
   assert.match(component.text(),/Marc/);assert.match(component.text(),/Respuesta guardada/);
+  assert.doesNotMatch(component.text(),/puntos disponibles|puntos de Observación|puntos de duelo/);
   assert.equal(component.find('input'),undefined);assert.doesNotMatch(component.text(),/[012]\/2 puntos|gana el duelo|Empate/);
   failRead=true;await click(byButton(component,'Actualizar resultado'));assert.match(component.text(),/Lectura interrumpida/);
   await click(byButton(component,'Volver a consultar'));assert.match(component.text(),/Respuesta guardada/);
   finished=true;await click(byButton(component,'Actualizar resultado'));
   assert.match(component.text(),/Marc gana el duelo/);assert.match(component.text(),/1\/2 puntos/);assert.match(component.text(),/2\/2 puntos/);
+  assert.match(component.text(),/quedan 6 de 10 puntos de Observación/);
   assert.doesNotMatch(component.text(),/Observación privada de Lina|Fragmento veteado|Presenta estrías/);
   assert.equal(calls.filter(([,input])=>input?.op==='identify').length,1);
+});
+
+test('la colección distingue una ficha con cero de otra sin puntuación histórica',async()=>{
+  const entries=[{caseId:1,caseTitle:'Mansión',name:'Piedra',points:0},{caseId:22,caseTitle:'Taller',name:'Sello',points:null}];
+  const {component,open}=mount({collection:true,model:{total:2,points:0,entries}});
+  await open();
+  const [first,second]=component.querySelectorAll('article');
+  assert.match(first.text(),/Piedra.*0 puntos de Observación/);
+  assert.match(second.text(),/Sello.*Puntuación no registrada/);assert.doesNotMatch(second.text(),/null|undefined|\d+ puntos/);
+});
+
+test('un empate a dos guarda la ficha del primer participante aunque su nota personal sea cero',async()=>{
+  let finished=false;
+  const {component}=mount({standalone:true,answer:async()=>({
+    score:{...observation,errors:5,available:0,awarded:0,solved:finished},points:0,
+    duel:{role:'A',participants,state:finished?'finished':'waiting',
+      ...(finished?{result:{winner:null,scores:{A:2,B:2},own:{identification:true,evidence:true}}}:{})},
+    ...(finished?{discovery:{name:'Muestra',points:0}}:{})
+  })});
+  await settled();assert.doesNotMatch(component.text(),/puntos de Observación|Empate/);
+  let saves=0;component.addEventListener('lup-discovery',()=>saves++);finished=true;
+  await click(byButton(component,'Actualizar resultado'));
+  assert.match(component.text(),/Empate.*2\/2 puntos de duelo.*0 puntos de Observación/);
+  assert.equal(saves,1);
+});
+
+test('el hallazgo individual presenta el saldo del servidor y guarda la ficha incluso con cero puntos',async()=>{
+  let tries=0;
+  const base={examined:true,category:'Mineral',location:'Taller',clues:[{role:'A',text:'Veta oscura'}],names:witness,signs:readings};
+  const {component}=mount({standalone:true,answer:async(url,input)=>{
+    if(!input)return {...base,score:{...observation,available:2}};
+    if(++tries===1)return {...base,score:{...observation,changed:true,available:0},correct:false,message:'Revisa el detalle.'};
+    return {score:{...observation,changed:true,solved:true,available:0},correct:true,awarded:0,points:0,discovery:{caseId:15,name:'Piedra',points:0}};
+  }});
+  await settled();assert.match(component.text(),/2 de 10 puntos disponibles/);
+  let saves=0;component.addEventListener('lup-discovery',()=>saves++);
+  choose(component,'name','m-a');choose(component,'sign','s-b');
+  component.find('form').events.get('submit')({preventDefault(){}});await settled();
+  assert.match(component.text(),/Error registrado.*0 de 10/);
+  choose(component,'sign','s-a');component.find('form').events.get('submit')({preventDefault(){}});await settled();
+  assert.equal(saves,1);assert.match(component.text(),/Hallazgo guardado en tu colección\. 0 puntos de Observación/);
 });
 
 test('el hallazgo individual abre directamente el estuche y mantiene el regreso dentro de la aventura',async()=>{

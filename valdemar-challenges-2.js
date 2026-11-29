@@ -60,7 +60,7 @@
       '<rect width="620" height="115" rx="8" fill="#19383e"/><path d="M0 94h198l18-44h183l22 44h199v21H0" fill="#29616c"/><path d="M190 54h239m-239 10h239" stroke="#d2aa75" stroke-width="5"/><path d="M192 32q120 33 234 0" fill="none" stroke="#dbd1b0" stroke-width="2"/><path d="M203 32v35m213-35v35m-108-20v16" stroke="#b69268" stroke-width="4"/><g fill="#f2eee3" font-size="14" font-family="sans-serif"><text x="16" y="22">Pueblo</text><text x="448" y="22">Embarcadero</text><text x="306" y="99" text-anchor="middle">'+(15-elapsed)+' min hasta el ferry</text></g><g transform="translate('+x+' 34)"><rect x="-4" y="0" width="8" height="9" fill="#ffcf70"/><path d="M-5 0q5-12 10 0" fill="none" stroke="#ffd483"/></g>'+crewTokens,620,115);
   }
 
-  function tidalBridge(host, award) {
+  function tidalBridge(host, award, miss) {
     const finish = winOnce(award);
     const {body, status} = gamePanel(host,
       'El ferry llega en 15 minutos de juego. La pasarela admite a una o dos personas con el único farol. Un cruce dura lo que tarde la persona más lenta. Lleva a las cuatro al embarcadero. Puedes pensar sin límite de tiempo y deshacer cualquier travesía.');
@@ -106,7 +106,7 @@
       if(!landed) actions.append(control(light ? 'Volver al pueblo' : 'Cruzar al embarcadero', () => {
         if(!chosen.size){ status.textContent = 'Elige al menos una persona en la orilla del farol.'; return; }
         const cost = Math.max(...[...chosen].map(i => crew[i].time));
-        if(elapsed + cost > 15){ status.textContent = 'Este cruce acabaría en el minuto '+(elapsed+cost)+'. Deshaz una travesía para probar otra combinación.'; return; }
+        if(elapsed + cost > 15){ miss?.([elapsed,light,...positions,...[...chosen].sort()]);status.textContent = 'Este cruce acabaría en el minuto '+(elapsed+cost)+'. Deshaz una travesía para probar otra combinación.'; return; }
         history.push({positions:[...positions],light,elapsed});
         light = 1-light; elapsed += cost;
         chosen.forEach(i => { positions[i] = light; });
@@ -143,17 +143,18 @@
     '<path d="M17 10h66v58H17zM27 20h45m-45 7h26"/><path d="M30 52q9-22 8-7t7 1q4-13 4 1t11 1l11-2"/>'
   ];
   const categories = ['Sonido', 'Firma', 'Antigüedad'];
-  function lostAuction(host, award) {
+  function lostAuction(host, award, miss) {
     const finish = winOnce(award);
     const {body, status} = gamePanel(host,
       'Monta una exposición con tres piezas distintas: una que suene, una firmada y una anterior a 1970. Dispones de 10 fichas y dos inspecciones para leer el tope exacto de una puja rival. El empate favorece al rival. Solo pagas si ganas y pagas exactamente lo que ofreces.');
-    let index, budget, passes, inspected, collection, history;
+    let index, budget, passes, inspected, collection, history, bids;
     function reset(){
-      index=0; budget=10; passes=2; inspected=new Set(); collection=new Set(); history=[];
+      index=0; budget=10; passes=2; inspected=new Set(); collection=new Set(); history=[]; bids=[];
       status.textContent='Se abre la sala. Puedes consultar los lotes de toda la sesión.'; paint();
     }
     function advance(offer){
       const lot = auctionLots[index];
+      bids.push(offer);
       let feedback;
       if(offer === null) feedback='Pasaste el turno.';
       else if(offer > lot.rival){ budget-=offer; collection.add(lot.category); feedback='Adjudicado por '+offer+' fichas.'; }
@@ -164,6 +165,7 @@
       if(won) status.textContent='Las tres vitrinas están completas. Sobran '+budget+' fichas.';
       else if(index === auctionLots.length) status.textContent='Cerró la subasta. Faltan: '+categories.filter(type => !collection.has(type)).join(', ')+'. Puedes volver a pujar desde el principio.';
       else status.textContent=history[history.length-1];
+      if(!won&&index===auctionLots.length)miss?.(bids.slice());
       paint(); if(won) finish();
     }
     function paint(){
@@ -234,7 +236,7 @@
     return {image:illustration(description,art,146,102),description};
   }
 
-  function contactSheet(host,award){
+  function contactSheet(host,award, miss){
     const finish=winOnce(award);
     const {body,status}=gamePanel(host,'Reconstruye las dos tomas del traslado de la caja. Escoge primero una placa anterior al encendido del faro y después la posterior. Compara la orientación, la marea y la carga.');
     const selected=[null,null];let conclusion=null,finished=false;
@@ -261,6 +263,7 @@
       if(finished)return;
       if(selected.includes(null)||conclusion===null){status.textContent='Escoge las dos placas y el sentido del traslado.';return;}
       const [a,b]=selected.map(i=>exposures[i]);
+      if(a===b||a.reverse||b.reverse||a.rings!==3||b.rings!==3||a.lit||!b.lit||conclusion!==1)miss?.([...selected,conclusion]);
       if(a===b){status.textContent='Son dos exposiciones distintas. Revisa la luz.';return;}
       if(a.reverse||b.reverse){status.textContent='El punto de vista no coincide con la nota del espigón. Vuelve a situar el faro respecto al almacén.';return;}
       if(a.rings!==3||b.rings!==3){status.textContent='La marea cambió entre tus tomas o no corresponde al registro. Compara las anillas del poste.';return;}
@@ -273,7 +276,7 @@
       grid,group('Primera toma',photos,i=>selected[0]=i),group('Segunda toma',photos,i=>selected[1]=i),group('Sentido del traslado',choices,i=>conclusion=i),check);
   }
 
-  function paperGarden(host,award){
+  function paperGarden(host,award, miss){
     const finish=winOnce(award);
     const {body,status}=gamePanel(host,'Una compuerta une cada pareja de depósitos. Al abrirla, el agua pasa hasta que se vacía el origen o se llena el destino. Resuelve el reparto sin añadir ni tirar agua. Puedes deshacer todos los trasvases.');
     const beds=[{name:'Rosal',capacity:8},{name:'Dalia',capacity:5},{name:'Semillero',capacity:3}];
@@ -305,6 +308,7 @@
     },'secundario');
     const check=control('Abrir el riego',()=>{
       if(amounts[2]!==0||amounts[0]!==amounts[1]){
+        miss?.(amounts.slice());
         status.textContent=amounts[2]?'El semillero aún contiene agua. Consérvalo vacío para la lluvia.':'El rosal y la dalia recibirían distintas cantidades. Revisa los niveles.';
         return;
       }
