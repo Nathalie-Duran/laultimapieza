@@ -9,8 +9,15 @@ async function load(file) {
   const document = new EventTarget();
   function createElement(tag) {
     return {
-      tag, dataset:{}, attributes:{}, listeners:{}, children:[], isConnected:true,style:{setProperty(){},removeProperty(){}},
-      classList:{toggle(){}},
+      tag, dataset:{}, attributes:{}, listeners:{}, children:[], isConnected:true,
+      style:{setProperty(){},removeProperty(){},getPropertyValue(){return '';}},
+      get classList(){
+        return {
+          add:(...tokens)=>{this.className=[...new Set([...(this.className||'').split(/\s+/).filter(Boolean),...tokens])].join(' ');},
+          toggle(){}
+        };
+      },
+      get lastElementChild(){return this.children.at(-1);},
       insertBefore(item,before){item.remove();this.children.splice(before?this.children.indexOf(before):this.children.length,0,item);item.parentElement=this;},
       append(...items) { for(const item of items)this.insertBefore(item,null); },
       prepend(...items) {for(const item of [...items].reverse())this.insertBefore(item,this.children[0]);},
@@ -26,12 +33,16 @@ async function load(file) {
       focus() { document.activeElement = this; },
       scrollIntoView() { this.scrolled = true; },
       querySelector(selector) {
+        const tab=/^\[data-case-go="([^"]+)"\]$/.exec(selector);
+        if(tab)return this.nodes().find(item=>item.dataset.caseGo===tab[1]);
         if (selector === '[data-visit-room]') return this.nodes().find(item => item.dataset.visitRoom);
         if (selector === '.vd-taller h4') return this.nodes().find(item => item.className === 'vd-taller')?.children.find(item => item.tag === 'h4');
         if (selector.startsWith('.')) return this.nodes().find(item => item.matches(selector));
         return this.nodes().find(item => item.tag === selector);
       },
-      querySelectorAll() { return this.nodes().filter(item => item.dataset.focusKey); }
+      querySelectorAll(selector) {
+        return this.nodes().filter(item=>selector==='button' ? item.tag==='button' : item.dataset.focusKey);
+      }
     };
   }
   Object.assign(document, {createElement, body:createElement('body'),createTextNode(text){

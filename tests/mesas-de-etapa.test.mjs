@@ -29,6 +29,35 @@ function element(tag) {
     focus(){}};
 }
 function nodes(node){return [node,...node.children.flatMap(nodes)];}
+
+test('el anexo visual del banquete conserva el sello interactivo y admite otras láminas',async()=>{
+  const context={window:{},document:{createElement:element,createElementNS:(_,tag)=>element(tag)}};
+  for(const name of ['valdemar-mesa.js','valdemar-evidencias.js','banquete-mesa.js']){
+    runInNewContext(await readFile(new URL('../web/'+name,import.meta.url),'utf8'),context);
+  }
+  const game=context.window;
+  function render(detail){
+    const sample={id:10,pictureTitle:'Envío',panels:[{label:'Sello',detail,icon:'carta'}]};
+    const stage={materials:game.ValdemarMesa.materials(10,0,sample)};
+    const summary=element('summary'),card=element('details');
+    summary.querySelector=()=>null;
+    card.dataset.material='anexo-visual';
+    card.append(summary);
+    card.querySelector=selector=>selector===':scope > summary' ? summary : nodes(card).find(n=>n.className==='ve-content');
+    const shelf={dataset:{},querySelectorAll:()=>[card],querySelector:()=>card};
+    const props={caseId:10,index:0,stage,shelf,controller:{sample}};
+    game.ArchivosDeCaso[10](props);
+    game.ValdemarMesa.illustrate(props);
+    return card;
+  }
+  const rose=render('Una rosa de seis hojas');
+  const leaves=nodes(rose).filter(n=>n.className==='bq-leaf');
+  assert.equal(leaves.length,6);
+  leaves.forEach(leaf=>leaf.events.click());
+  assert.equal(nodes(rose).find(n=>n.className==='bq-status').textContent,'6 hojas señaladas.');
+  assert.equal(nodes(render('Un escudo')).filter(n=>n.tag==='svg').length,1);
+});
+
 function decision(stage,index,submit) {
   const context={window:{addEventListener(){}},document:{createElement:element,createElementNS:(_,tag)=>element(tag),addEventListener(){}}};
   runInNewContext(script,context);

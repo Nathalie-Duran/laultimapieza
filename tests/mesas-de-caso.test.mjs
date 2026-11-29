@@ -8,7 +8,8 @@ const source=file=>readFile(new URL(file,web),'utf8');
 
 async function loader(failOnce){
   const requests=[];
-  const context={window:{},URL,document:{
+  const context={window:new EventTarget(),location:new URL('https://juego.example/#casos'),URL,URLSearchParams,document:{
+    readyState:'complete',
     currentScript:{src:'https://juego.example/archivo-objetos.js?v=prueba'},
     createElement:tag=>({tag,remove(){}}),
     head:{async append(asset){
@@ -29,14 +30,20 @@ async function loader(failOnce){
 
 test('Jugar carga cada mesa de su temporada con su hoja de estilo y reutiliza los archivos',async()=>{
   const {game,requests}=await loader();
+  const themes={7:'fotoclub',8:'jardin',9:'herencias',10:'banquete'};
   await game.ArchivoObjetos.open(1);
   assert.equal(requests.length,0);
   for(let id=2;id<=48;id++){
+    const before=requests.length;
     await Promise.all([game.ArchivoObjetos.open(id),game.ArchivoObjetos.open(id)]);
     assert.equal(typeof game.MesasDeCaso[id],'function','Falta la mesa del juego '+id);
     assert.equal(typeof game.ArchivosDeCaso[id],'function','Falta el lector de evidencias del juego '+id);
+    const themed=requests.slice(before).map(url=>url.pathname)
+      .filter(path=>Object.values(themes).some(name=>path.startsWith('/'+name+'-')));
+    const expected=themes[id] ? ['sala.css','archivo.css','mesa.css','sala.js','mesa.js'].map(file=>'/'+themes[id]+'-'+file) : [];
+    assert.deepEqual(themed.sort(),expected.sort(),'Recursos específicos del juego '+id);
   }
-  assert.equal(requests.length,21);
+  assert.equal(new Set(requests.map(url=>url.href)).size,requests.length,'Un archivo se ha solicitado más de una vez');
   for(const url of requests){
     assert.equal(url.search,'?v=prueba');
     if(url.pathname.endsWith('.js')&&!url.pathname.endsWith('/tercer-jugador-evidencias.js')){
