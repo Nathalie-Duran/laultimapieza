@@ -282,8 +282,9 @@
 }
 @media(max-width:26rem){
   #valdemar-player .mansion-primary-actions .mansion-tabs {grid-template-columns:repeat(2,minmax(0,1fr))}
-  #valdemar-player .mansion-extra-actions {width:100%}
-  #valdemar-player .mansion-extra-actions :is(.ae-finding-trigger,.mansion-ada-door) {flex:1 1 auto}
+  #valdemar-player .mansion-extra-actions {display:grid;grid-template-columns:minmax(4.5rem,1fr) minmax(0,1.75fr);width:100%}
+  #valdemar-player .mansion-extra-actions :is(.ae-finding-trigger,.mansion-ada-door) {min-width:0;padding-inline:.32rem;white-space:normal}
+  #valdemar-player .mansion-extra-actions .ae-finding-trigger[hidden]+.mansion-ada-door {grid-column:1/-1}
 }
 @media(forced-colors:active){
   #valdemar-player .mansion-primary-actions .mansion-tab[aria-selected=true] {border:2px solid Highlight}

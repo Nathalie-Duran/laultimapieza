@@ -401,12 +401,12 @@
     c.modeControl=window.ModalidadJuego.create(c.frame,story,c.data.mode,save,onPaper,options);
     host.append(c.modeControl.entry);
   }
-  function blockEntry(c,{title,question,photo,alt,mode,modeHelp,locked}={}) {
+  function blockEntry(c,{title,question,photo,alt,mode,modeHelp,locked,mapLabel='Ver en el plano'}={}) {
     const number=String(c.id).padStart(2,'0'),item=window.ValdemarCatalog?.get(c.id)||{};
     const block=Math.ceil(c.id/4);
     const entry=element('header',null,'vd-block-entry'),nav=element('nav',null,'vd-block-links');
     nav.setAttribute('aria-label','Navegación del juego');
-    nav.append(link('Volver a la ficha','/valdemar/'+number+'/'),link('Ver en el plano','/#mapa?mes='+block+'&lugar='+c.id));
+    nav.append(link('Volver a la ficha','/valdemar/'+number+'/'),link(mapLabel,'/#mapa?mes='+block+'&lugar='+c.id));
     if(c.balance)nav.append(c.balance);
     const content=element('div',null,'vd-block-cover'),copy=element('div',null,'vd-block-copy');
     const photoNode=element('img',null,'vd-block-photo');
@@ -799,7 +799,7 @@
       mountGame(data.mansion);
     }
     const header=blockEntry(c,{
-      title:'El secreto de los dos mundos',mode:c.modeControl,
+      title:'El secreto de los dos mundos',mode:c.modeControl,mapLabel:'Mapa de la temporada',
       modeHelp:'A solas, cambia de casa para comparar lo que encuentres. En pareja, cada persona explora su propia versión de la mansión desde su cuenta. Contad qué veis y usad las pistas del otro para mover vuestro mecanismo.'
     });
     header.classList.add('mansion-case-entry');

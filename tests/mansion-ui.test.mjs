@@ -451,7 +451,11 @@ test('la misma entrada a la Sala de Ada sigue en el mapa, la estancia y el mecan
   });
   function assertEntry(){
     const toolbar=ui.host.querySelector('.mansion-primary-actions');
-    assert.ok(toolbar.querySelector('.ae-finding-trigger'));
+    const tabs=toolbar.querySelector('.mansion-tabs'),extras=toolbar.querySelector('.mansion-extra-actions');
+    assert.equal(tabs.attrs.role,'tablist');
+    assert.deepEqual(tabs.children.map(node=>node.textContent),['Escenario','Inventario','Evidencias','Pistas']);
+    assert.ok(extras.querySelector('.ae-finding-trigger'));
+    assert.equal(extras.querySelector('a'),entry);
     assert.deepEqual(toolbar.querySelectorAll('a').filter(node=>node.dataset.visitRoom==='mapa'),[entry]);
     assert.equal(entry.tag,'a');
     assert.equal(entry.attrs['aria-haspopup'],'dialog');
