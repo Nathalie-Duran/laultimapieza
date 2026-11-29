@@ -196,28 +196,17 @@
   .mansion-game .mansion-note-print {aspect-ratio:2.35; margin:0;}
   .mansion-game .mansion-notebook-archive .mansion-note-print {aspect-ratio:2.3;}
 }
-.mansion-game-area .mansion-game :is(.mansion-stage,.mansion-puzzle) > .mansion-clue-entry {
-  display: flex;
-  position: static;
-  align-items: center;
-  justify-content: flex-start;
-  gap: .85rem;
-  width: 100%;
-  min-height: 3.6rem;
-  padding: .35rem .75rem;
-  margin: 0 0 .6rem;
-  text-align: left;
-  color: #f7ead0;
-  background: #27352d;
-  border: 1px solid #9b8661;
-  border-radius: .25rem;
+.mansion-game-area .mansion-scene-tools .mansion-clue-entry:has(.mansion-find-photo) {
+  grid-template-columns:minmax(2.5rem,3.75rem) minmax(0,1fr) auto;
+  min-height:3.6rem;
 }
-.mansion-game .mansion-clue-entry .mansion-find-photo {
-  display: block;
-  width: clamp(4rem,12vw,7rem);
-  height: 3rem;
-  object-fit: contain;
-}
+.mansion-game .mansion-clue-entry .mansion-find-photo {width:100%;height:auto;object-fit:contain}
+.mansion-game .mansion-clue-source {display:block;margin-top:.3rem;font-size:.83rem;line-height:1.35;color:#e5d8bd}
+.mansion-game .mansion-room-description {margin-block:.6rem;color:var(--house-ink,#f4eddf)}
+.mansion-game .mansion-room-description summary {cursor:pointer;min-height:44px;align-content:center}
+.mansion-game .mansion-room-description p {max-width:64ch;line-height:1.5}
+.mansion-game .mansion-notebook-house {display:grid;gap:.65rem;min-width:0}
+.mansion-game .mansion-notebook-house h5 {margin:.4rem 0 0;color:var(--house-ink,#f4eddf);font:600 1rem/1.35 system-ui,sans-serif}
 .mansion-game .mansion-clue-entry:focus-visible {
   outline: 3px solid #f7d38a;
   outline-offset: 2px;

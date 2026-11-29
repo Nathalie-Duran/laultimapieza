@@ -12,7 +12,7 @@
     node.addEventListener('click',run);return node;
   }
   const mechanisms=[
-    ['escudos','Escudos del vestíbulo','⬟'],['guardian','El álbum de Elías','▣'],
+    ['escudos','El llavero del vestíbulo','⬟'],['guardian','El álbum de Elías','▣'],
     ['pozo','Aparejo del pozo','⚓'],['reloj','Reloj de la casa','◷'],
     ['elementos','Mesa de elementos','⚗'],['fotografias','Mesa de superposición','▧'],
     ['esferas','Tres esferas','◉'],['riego','Llaves de riego','✦'],
@@ -33,7 +33,7 @@
   }
 
   function guardianLock(fields,draft,stage,world,mode,submit) {
-    const form=el('form','guardian-form'),arch=el('div','guardian-arch');
+    const form=el('form','guardian-form'),rack=el('div','guardian-arch');
     const seats=new Map(fields.map(field=>[field.id,field]));
     const houses={B:{title:'Casa abandonada',start:0,pair:'I y II'},A:{title:'Casa habitada',start:2,pair:'III y IV'}};
     const own=houses[world],other=houses[world==='A'?'B':'A'];
@@ -51,14 +51,19 @@
     const note=el('p','guardian-announcement');note.setAttribute('role','status');
     const instructions=el('p','guardian-instructions');
     if(!done)instructions.append(el('strong',null,'Coloca los medallones de '+own.pair+'. '),
-      el('span',null,'Hay un solo medallón de cada animal. Pulsa una de tus posiciones y elige el animal que deduzcas de las evidencias. Revisa ambas antes de confirmar.'));
-    arch.setAttribute('role','group');arch.setAttribute('aria-label','Posiciones del arco, de izquierda a derecha');
-    const slotViews=[];
+      el('span',null,(mode==='duo'?'Pide a tu pareja que te describa el indicio de la otra casa. ':'Consulta el indicio de la otra casa en Evidencias. ')+
+        'Pulsa una posición y elige un animal. Hay un solo medallón de cada animal.'));
+    rack.setAttribute('role','group');rack.setAttribute('aria-label','Llavero de pared con cuatro huecos para medallones, de izquierda a derecha. El cajetín inferior guarda la llave del salón.');
+    const plate=el('span','guardian-room-plate','Salón');
+    rack.append(plate);
+    const houseKey=el('div','guardian-houses'),slotViews=[];
     for(const side of ['B','A']){
       const house=houses[side],group=el('section','guardian-house'),sockets=el('div','guardian-sockets');
       group.dataset.own=String(side===world);
       const who=side===world?'Tus posiciones':mode==='duo'?'Posiciones de tu pareja':'Posiciones de la otra casa';
-      group.append(el('h4','guardian-house-name',house.title),el('p','guardian-house-owner',who),sockets);
+      const positions=el('ul','guardian-positions');
+      group.append(el('h4','guardian-house-name',house.title),el('p','guardian-house-owner',who+' · '+house.pair),positions);
+      sockets.setAttribute('role','group');sockets.setAttribute('aria-label',house.title+' · '+house.pair);
       for(let i=house.start;i<house.start+2;i++){
         const id='escudo'+(i+1),field=side===world?seats.get(id):null;
         const fixed=stage.contributions?.[side]?.done===true;
@@ -66,13 +71,16 @@
         slot.dataset.field=id;slot.dataset.movable=String(Boolean(field&&!fixed));
         const face=el('span','guardian-face'),status=el('span','guardian-setting');
         face.setAttribute('aria-hidden','true');
-        slot.append(el('span','guardian-numeral',roman[i]),face,status);sockets.append(slot);
-        slotViews.push({slot,field,face,status,fixed});
+        const numeral=el('span','guardian-numeral',roman[i]);numeral.setAttribute('aria-hidden','true');
+        slot.append(numeral,face);sockets.append(slot);
+        if(!field||fixed)slot.setAttribute('role','img');
+        const entry=el('li');entry.append(el('b',null,roman[i]+' '),status);positions.append(entry);
+        slotViews.push({slot,field,face,status,fixed,label:roman[i],house:house.title});
       }
-      arch.append(group);
+      rack.append(sockets);houseKey.append(group);
     }
     if(!done)form.append(instructions);
-    form.append(arch);
+    form.append(rack,houseKey);
     const bench=el('fieldset','guardian-bench'),legend=el('legend','guardian-legend'),tray=el('div','guardian-tray');
     bench.append(legend,tray);
     const latch=el('button','guardian-latch','Confirmar posiciones '+own.pair);latch.type='submit';
@@ -91,7 +99,7 @@
     const chips=new Map();
     let trayField;
     function draw(){
-      for(const {slot,field,face,status,fixed} of slotViews){
+      for(const {slot,field,face,status,fixed,label,house} of slotViews){
         const selection=field&&!done?chosen(field):null;
         slot.dataset.filled=String(Boolean(selection));slot.dataset.fixed=String(Boolean(fixed));
         face.replaceChildren();
@@ -100,7 +108,7 @@
         if(slot.dataset.movable==='true'){
           slot.setAttribute('aria-pressed',String(field===active));
           slot.setAttribute('aria-label','Editar posición '+number(field)+' · '+status.textContent);
-        }
+        }else slot.setAttribute('aria-label',house+' · '+label+' · '+status.textContent);
       }
       if(done)return;
       const placed=placedCount();
@@ -778,7 +786,7 @@
       box.append(elementLock(stage,wheelField,world,mode,draft,submit,onRead));return box;
     }
     if(kind==='escudos' && fields.length && fields.every(field=>/^escudo[1-4]$/.test(field.id)&&field.options?.length&&field.options.every(option=>guardianArt.has(option.value)))){
-      heading.textContent='Los cuatro guardianes';
+      heading.textContent='El llavero del vestíbulo';
       box.append(guardianLock(fields,draft,stage,world,mode,submit));return box;
     }
     if(contribution?.objective&&kind!=='guardian')box.append(el('p','mansion-role-objective',contribution.objective));

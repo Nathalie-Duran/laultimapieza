@@ -2,10 +2,10 @@
 // player confirmations and actual answers remain in the authenticated edition.
 const objectives = {
   escudo1: {
-    goal:'Devuelve los cuatro medallones a sus huecos para abrir el arco.',
+    goal:'Encaja los cuatro medallones del llavero para recuperar la llave del salón.',
     A:['Examina el bordado y coloca los medallones III y IV.', 'Sigue el hilo desde su comienzo. Anota un rasgo de cada motivo y el orden en que aparecen.', 'Describe el recorrido a la otra casa. Pide a tu pareja las marcas del III y del IV y coloca los medallones que encajen.'],
     B:['Examina el bronce y coloca los medallones I y II.', 'Compara las dos marcas de la placa. Anota un rasgo que distinga a cada una y la cifra que lleva.', 'Describe las marcas con sus cifras a la otra casa. Pide a tu pareja el orden de los motivos de la tela y coloca los dos primeros medallones.'],
-    together:'¿Qué rasgo permite reconocer cada guardián y qué marca fija su puesto en el arco?'
+    together:'¿Qué rasgo distingue a cada animal y cómo se reconoce su posición en el llavero?'
   },
   figura: {
     goal:'Ayuda a Elías a recuperar la figura de Ada y a completar la página de su álbum.',

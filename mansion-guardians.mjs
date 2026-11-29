@@ -15,17 +15,17 @@ const evidence={
 const parts={
   A:{objective:'Coloca los medallones de III y IV según las marcas que se conservan en la otra casa.',
     feedback:'Revisa qué marca corresponde al III y cuál al IV. Compara cada descripción con el relieve del medallón.',
-    success:'Los medallones de III y IV han encajado en el arco.'},
+    success:'Los medallones III y IV encajan. Cede el pestillo derecho del cajetín.'},
   B:{objective:'Coloca los medallones de I y II según el recorrido del hilo que conserva la otra casa.',
     feedback:'Vuelve a seguir el hilo desde su comienzo. Comprueba tanto el motivo como el puesto que ocupa.',
-    success:'Los medallones de I y II han encajado en el arco.'}
+    success:'Los medallones I y II encajan. Cede el pestillo izquierdo del cajetín.'}
 };
 
 // Apply after opening the authenticated edition. Keep the stored answer, station
 // identities, evidence order and contribution IDs used by existing checkpoints.
 export function guardianEdition(edition){
   const level=edition.levels[0],partsByHouse=level.contributions;
-  if(level.title!=='Los cuatro guardianes'||!partsByHouse?.A||!partsByHouse.B||
+  if(!['Los cuatro guardianes','El llavero del vestíbulo'].includes(level.title)||!partsByHouse?.A||!partsByHouse.B||
     !['escudo1','escudo2','escudo3','escudo4'].every(id=>level.controls.some(field=>field.id===id)))return edition;
   const revisedEntries=new Map();
   for(const [world,oldTitle] of [['A','Versos bordados por Ada'],['B','Dos escudos de bronce']]){
@@ -43,13 +43,24 @@ export function guardianEdition(edition){
       return 'En '+position+' coloca el medallón de '+name+'.';
     }).join(' ');
   }
-  const contributions=Object.fromEntries(['A','B'].map(world=>[world,{...partsByHouse[world],...parts[world],solutionHint:solution(world)}]));
-  const revised={...level,brief:'Del arco se han soltado cuatro medallones. En la casa abandonada se pueden colocar I y II. En la habitada se pueden colocar III y IV. Cada casa conserva un indicio sobre los huecos de la otra.',
+  const contributions=Object.fromEntries(['A','B'].map(world=>[world,{...partsByHouse[world],...parts[world],solutionHint:solution(world)+' Esas dos posiciones liberan uno de los pestillos del cajetín.'}]));
+  const revised={...level,title:'El llavero del vestíbulo',
+    brief:'El llavero de la pared tiene un cajetín rotulado «Salón» y cuatro huecos para medallones. Los dos primeros se mueven en la casa abandonada y los otros dos en la habitada. Cada casa conserva una pista sobre la otra mitad.',
+    arrival:'El cajetín se abre y deja caer la llave del salón. Al girarla en la puerta, se oye pasar una página.',
+    controls:level.controls.map(field=>{
+      const place=['I','II','III','IV'][Number(field.id.slice(-1))-1];
+      return place?{...field,label:'Medallón '+place}:field;
+    }),
     evidence:level.evidence.map(item=>revisedEntries.get(item)||item),contributions};
   return {...edition,levels:[revised,...edition.levels.slice(1)],
+    rooms:edition.rooms.map(room=>room[0]===level.room?[
+      ...room.slice(0,3),
+      'A la derecha de la puerta del salón hay un llavero de pared. Bajo las cuatro posiciones se lee «Salón». Junto al llavero cuelga una tela bordada.',
+      'En la pared del vestíbulo quedan el llavero y su cajetín. Una placa de bronce conserva dos marcas que han desaparecido de la madera.',
+      ...room.slice(5)]:room),
     hints:[[
       'Observa primero el indicio de tu casa. Identifica dos rasgos distintos y anota cuál va primero. Esa información corresponde al mecanismo de la otra casa.',
       'El bordado se lee desde el comienzo del hilo y ocupa I y II. La placa lleva las cifras III y IV. Asocia cada motivo con un único medallón antes de colocarlo.'
     ],...edition.hints.slice(1)],
-    explanations:[solution('B')+' '+solution('A'),...edition.explanations.slice(1)]};
+    explanations:[solution('B')+' '+solution('A')+' Al encajar los cuatro medallones, los pestillos liberan el cajetín de la llave del salón.',...edition.explanations.slice(1)]};
 }

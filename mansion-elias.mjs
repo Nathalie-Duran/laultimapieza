@@ -35,7 +35,7 @@ export function eliasEdition(edition){
   const figureHint='El dibujo del reverso permite reconocer la figura que Ada dobló para Elías. Entrégale la opción «'+answerLabel('figura')+'».';
   const placeHint='Para guardar el lugar donde jugaban los dos hermanos, anota «'+answerLabel(placeId)+'» en el álbum.';
   const revised={...level,title:'El álbum de Elías',sceneEncounter:'elias',
-    brief:'Tras cruzar el arco, encuentras a Elías, el hermano de Ada, en el salón de la casa habitada. A su álbum le falta una fotografía. En la casa abandonada, esa misma foto sigue sobre la mesa. Elías recuerda dónde jugaban aquella tarde. Ada dejó dibujada en el reverso la figura de papel que le regaló. Ayúdale a reunir las dos partes del recuerdo.',
+    brief:'La llave del vestíbulo ha abierto el salón de Elías. Al álbum que sostiene le falta una fotografía. En la casa abandonada, esa misma foto sigue sobre la mesa. Elías recuerda dónde jugaban los dos hermanos aquella tarde. Ada dibujó detrás de la foto la figura de papel que le regaló.',
     evidence:level.evidence.map(item=>revisedEntries.get(item)||item),
     controls:level.controls.map(field=>({...field,label:field.id==='figura'?'Figura de papel para Elías':'Lugar del recuerdo en el álbum'})),
     contributions:{

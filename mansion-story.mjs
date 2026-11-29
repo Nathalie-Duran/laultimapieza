@@ -8,12 +8,12 @@ const episodeStory = {
 
 const beats = {
   arco:{
-    lead:'La carta advierte que lo de aquella noche no fue un accidente. Tras la verja, un arco corta el paso al salón. En una casa alguien bordó sus figuras. En la otra, alguien se tomó la molestia de grabarlas en bronce.',
-    question:'¿Qué quiso conservar Valdemar a los dos lados de la verja?',
-    finding:'El arco se ha abierto al reunir el bordado y el bronce. Al otro lado se oye pasar una página.'
+    lead:'La carta advierte que lo de aquella noche no fue un accidente. Ya en el vestíbulo, se oye pasar una página detrás de una puerta cerrada. A su lado, el llavero de pared tiene cuatro huecos vacíos y un cajetín rotulado «Salón».',
+    question:'¿Cómo se abre el cajetín para averiguar quién lee al otro lado de la puerta?',
+    finding:'Al encajar el cuarto medallón se abre el cajetín. La llave cae en la bandeja. Gira en la cerradura del salón y alguien deja de pasar páginas.'
   },
   album:{
-    lead:'Al otro lado del arco, Elías pasa el dedo por un hueco en su álbum. Allí iba la foto de una tarde con su hermana Ada. A treinta años de distancia, alguien dejó una fotografía suelta sobre esa misma mesa.',
+    lead:'El lector es Elías. Al ver la puerta del salón abierta, levanta el álbum y señala cuatro esquinas vacías. Allí iba la foto de una tarde con su hermana Ada. Treinta años después, la fotografía sigue suelta sobre esa misma mesa.',
     question:'¿Puede Elías reconocer aquella tarde si le devuelven el detalle que falta?',
     finding:'El lugar que recuerda Elías y el dibujo de Ada pertenecen a la misma tarde. Al cerrar el álbum, Elías golpea suavemente el brazo del sillón. Así sonaba el cubo al rozar la piedra del pozo.'
   },
