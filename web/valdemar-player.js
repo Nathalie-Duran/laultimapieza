@@ -250,8 +250,8 @@
   function updateWallet(c,data) {
     window.Keyring.update(c.data,data);
     const wallet=c.data.wallet;
-    c.balance.textContent=wallet.balance===1?'1 llave':wallet.balance+' llaves';
-    const prize=wallet.won.includes(c.id)?'Premio del reto recibido':c.data.parallelPrize+(c.data.parallelPrize===1?' llave':' llaves')+' al resolverlo por primera vez';
+    c.balance.textContent=wallet.balance+(wallet.balance===1?' llave':' llaves')+' · Código Valdemar';
+    const prize=wallet.won.includes(c.id)?'Premio del reto recibido':c.data.parallelPrize+(c.data.parallelPrize===1?' llave':' llaves')+' de Código Valdemar al resolverlo por primera vez';
     if(c.legacyExtra)c.legacyExtra.update({progress:prize});
     else if(!c.scene||!window.MesaDeJuego)c.rewardStatus.textContent=prize;
     else if(c.view==='game')c.scene.returnFrom(c.gamePanel);
@@ -307,7 +307,7 @@
       c.retryReward.hidden=true;c.rewardStatus.textContent='Comprobando tu victoria…';
       const result=await request(c,'reward',{proof:{moves:session.moves}});
       updateWallet(c,result);
-      c.rewardStatus.textContent='Victoria registrada. Has ganado '+c.data.parallelPrize+(c.data.parallelPrize===1?' llave.':' llaves.');c.restart.hidden=false;
+      c.rewardStatus.textContent='Victoria registrada. Has ganado '+c.data.parallelPrize+(c.data.parallelPrize===1?' llave':' llaves')+' de Código Valdemar.';c.restart.hidden=false;
     },e=>{
       c.rewardStatus.textContent=errorMessage(e);
       if(e?.status===422)c.restart.hidden=false;
@@ -739,7 +739,7 @@
     c.frame.dataset.vdCase='01';
     function showBalance(amount){
       if(!Number.isInteger(amount))return;
-      c.balance.textContent=amount===1?'1 llave':amount+' llaves';
+      c.balance.textContent=amount+(amount===1?' llave':' llaves')+' · Código Valdemar';
     }
     c.balance=element('span','','vd-balance');c.balance.setAttribute('aria-live','polite');
     showBalance(data.mansion?.balance??data.wallet?.balance);

@@ -120,7 +120,7 @@
   function updateWallet(c,data) {
     window.Keyring.update(c.data,data);
     const n=c.data.wallet.balance;
-    c.balance.textContent=n+(n===1?' llave':' llaves');
+    c.balance.textContent=n+(n===1?' llave':' llaves')+' · '+worlds.edition(c.item.world).title;
   }
   function refreshHelp(c) {
     const h=c.panels.pistas;
@@ -181,7 +181,7 @@
       photo:window.RetosTemporada?.ficha(c.item.id)?.photo||'/mundo-'+c.item.id+'.webp'
     }));
     if(!replay && c.data.wallet.won.includes(c.item.id)){
-      target.append(live(feedback||'Reto resuelto. Ya recibiste las llaves de esta actividad.'),button('Consultar mis pistas',()=>select(c,'pistas',true),'md-cta'),button('Repetir el reto sin premio adicional',()=>{
+      target.append(live(feedback||'Reto resuelto. Ya recibiste las llaves de '+worlds.edition(c.item.world).title+'.'),button('Consultar mis pistas',()=>select(c,'pistas',true),'md-cta'),button('Repetir el reto sin premio adicional',()=>{
         renderSide(c,'',true);target.focus({preventScroll:true});
       }));
       return;
@@ -198,7 +198,10 @@
         submit:async(_index,choice)=>{
           try {
             const result=await request(c,'reward',{proof:{choice}});
-            updateWallet(c,result);refreshHelp(c);return {correct:true,feedback:result.feedback};
+            updateWallet(c,result);refreshHelp(c);
+            const balance=c.data.wallet.balance;
+            const note='Tu llavero de '+worlds.edition(c.item.world).title+' tiene '+balance+(balance===1?' llave.':' llaves.');
+            return {correct:true,feedback:[result.feedback,note].filter(Boolean).join(' ')};
           }catch(error){
             if(error.status===422)return {correct:false,feedback:error.message};throw error;
           }

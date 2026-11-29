@@ -36,8 +36,11 @@
       }catch{/* The saved-games link remains usable if the latest checkpoint is unavailable. */}
     }
     async showWallet(){
-      this.innerHTML='<div><h2>Tu llavero</h2><p>Una pista orientativa cuesta una llave. Una pista detallada cuesta dos y la solución explicada cuesta tres.</p></div>';
-      if(!window.GameAccountBridge?.isSignedIn())return;
+      this.innerHTML='<div><h2>Mis llaves</h2></div>';
+      if(!window.GameAccountBridge?.isSignedIn()){
+        this.firstElementChild.insertAdjacentHTML('beforeend','<p>Entra para consultar las llaves que tienes en cada temporada.</p>');
+        return;
+      }
       const status=document.createElement('p');
       status.setAttribute('role','status');
       status.textContent='Consultando saldo…';
@@ -45,7 +48,14 @@
       try{
         const {wallet}=await request('/api/valdemar/seasons');
         if(!status.isConnected || !wallet)return;
-        status.textContent=wallet.balance+(wallet.balance===1?' llave disponible':' llaves disponibles');
+        const id=Number(this.dataset.caseId);
+        status.textContent='';
+        const balances=document.createElement('div');balances.className='kr-hub';
+        balances.innerHTML=id?window.Keyring.seasonWallet(wallet,id):window.Keyring.summary(wallet);
+        const more=document.createElement('a');
+        more.href='/#perfil?seccion=llaves';more.textContent='Ver mi llavero e historial';
+        balances.append(more);
+        this.append(balances);
         const won=new Set(wallet.won);
         for(const label of this.panel.querySelectorAll('[data-reto-premio]')){
           if(won.has(Number(label.dataset.retoPremio)))label.textContent='Premio recibido';
@@ -64,6 +74,10 @@
     completed:['✓','Completado'],closed:['–','Cerrado'],locked:['⊘','Sin acceso']
   };
   const editionKinds=[['daily','Desafío diario'],['weekly','Misión semanal'],['event','Evento especial']];
+  function seasonOfPrize(item){
+    const number=item.rewardSeason||Math.ceil((item.caseId||1)/12);
+    return window.Colecciones?.seasons?.[number-1]?.name||(number===1?'Código Valdemar':'Temporada '+number);
+  }
   const dateOf=iso=>new Date(iso+'T12:00:00Z');
   const isoDay=date=>date.toISOString().slice(0,10);
 
@@ -99,7 +113,8 @@
       const open=item.playable&&item.state!=='locked'&&item.state!=='upcoming';
       const verb=item.state==='completed'?'Repasar':item.state==='started'?'Continuar':'Jugar';
       const finishedDate=item.completedOn?'Completado el '+shortDay.format(dateOf(item.completedOn)):'';
-      const facts=[windowCaption,progress,finishedDate,item.earned>0?item.earned+(item.earned===1?' llave ganada':' llaves ganadas'):item.prize+(item.prize===1?' llave':' llaves')].filter(Boolean);
+      const prize=item.earned>0?item.earned+(item.earned===1?' llave ganada':' llaves ganadas'):item.prize+(item.prize===1?' llave':' llaves');
+      const facts=[windowCaption,progress,finishedDate,prize+' para '+seasonOfPrize(item)].filter(Boolean);
       return '<article class="cal-edition" data-kind="'+key+'"><div class="cal-edition-top"><strong>'+label+'</strong>'+
         (state?'<span class="cal-state" data-state="'+esc(item.state)+'">'+state[0]+' '+state[1]+'</span>':'')+'</div>'+
         '<h4>'+esc(item.title)+'</h4>'+meter+'<p>'+esc(facts.join(' · '))+'</p>'+
@@ -220,8 +235,8 @@
     const guestActions='<div class="calendar-access"><a class="button primary" href="/#planes">Ver la suscripción</a><button type="button" class="text-link" data-action="auth-login">Ya tengo acceso · Entrar</button></div>';
     const published='<section class="account-card" id="published-challenges"><h2>Retos de la edición</h2><p role="status" aria-live="polite"></p><div data-challenges></div></section>';
     return '<section class="account-card reto-calendario" id="calendar-challenges">'+heading+
-      (signed?'<p>Elige una fecha para ver tus pruebas, continuar una misión o consultar lo que ya has resuelto. Horario de Madrid.</p>'+monthShell():
-        '<p>Entra en tu cuenta para ver tu calendario y tu progreso. Para jugar necesitas acceso a «El secreto de los dos mundos».</p>'+
+      (signed?'<p>Elige un día para ver tus pruebas. Las llaves del calendario sirven para pedir pistas en Código Valdemar. Horario de Madrid.</p>'+monthShell():
+        '<p>Entra en tu cuenta para ver tu calendario. Para jugar necesitas acceso a «El secreto de los dos mundos». Las llaves que ganes aquí sirven para pedir pistas en Código Valdemar.</p>'+
         '<ul class="reto-periodos"><li><strong>Desafío diario</strong><span>Una prueba · 1 llave</span></li><li><strong>Misión semanal</strong><span>Tres pruebas · 2 llaves</span></li></ul>'+guestActions)+
       '<p role="status" data-list-status aria-live="polite"></p><div data-challenges></div></section>'+
       (signed||!standalone?published:'');
@@ -237,7 +252,7 @@
   }
   function prizeCaption(item){
     const amount=item.earned??item.prize??1;
-    return ' · '+amount+(amount===1?' llave':' llaves')+(item.earned?' ya en tu llavero':' por la primera resolución');
+    return ' · '+amount+(amount===1?' llave':' llaves')+' para '+seasonOfPrize(item)+(item.earned?' · Premio recibido':' por la primera resolución');
   }
   function challengeCard(item,calendar) {
     const edition=calendar?scheduleKinds[item.schedule.kind]+' · ':'';

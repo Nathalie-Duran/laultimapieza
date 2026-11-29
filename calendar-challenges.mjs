@@ -194,7 +194,7 @@ export function monthCalendar({month,now,uid,records,receipts,eligible}){
     else if(!eligible)state='locked';
     else if(startsOn>today)state='upcoming';
     else state=active?'available':'closed';
-    const result={id:row.id,title:receipt?.title||row.title,startsOn,endsOn,state,
+    const result={id:row.id,title:receipt?.title||row.title,rewardSeason:Math.ceil((receipt?.caseId||row.caseId)/12),startsOn,endsOn,state,
       completed:solved?total:Math.min(total,record?.completed?.length||0),total,prize:row.prize,
       earned:receipt?.amount||record?.earned||0,completedOn:record?.completedOn||(Number.isFinite(receipt?.at)?madridCalendarDate(receipt.at):null),
       startedOn:record?.startedOn||null,playable:eligible&&active};

@@ -17,6 +17,9 @@ test('el mes personal refleja las respuestas de una sola cuenta, el vencimiento 
   const first=await month(),day=first.days[23];
   assert.deepEqual([first.month,first.today,first.days.length],['2026-12','2026-12-24',31]);
   assert.equal(day.daily.state,'available');
+  assert.equal(day.daily.rewardSeason,1);
+  assert.equal(day.weekly.rewardSeason,1);
+  assert.equal(day.event.rewardSeason,1);
   assert.equal(first.days[22].daily.state,'closed');
   assert.equal(first.days[24].daily.state,'upcoming');
   assert.equal(day.event.id,first.days[24].event.id);
@@ -35,6 +38,7 @@ test('el mes personal refleja las respuestas de una sola cuenta, el vencimiento 
   const history=await month('A',{month:'2026-12',now:at('2027-01-13T12:00Z')});
   const result=history.days[20].weekly;
   assert.equal(result.state,'completed');
+  assert.equal(result.rewardSeason,1);
   assert.deepEqual([result.completedOn,result.startedOn,result.completed,result.earned,result.playable],['2026-12-24','2026-12-24',3,2,false]);
   assert.equal(history.days[23].daily.state,'locked');
   assert.equal(members.get('A').valdemarSeasonOne.paid.entries.length,1);
@@ -75,7 +79,7 @@ test('el calendario exige acceso a la primera aventura y reconoce los accesos co
   const play=input=>playPublished(store,{uid:'cuenta',billing,calendar:true,now,input});
   const [daily]=calendarEditions(now,'cuenta');
   const answer={id:daily.id,revision:daily.revision,index:0,option:daily.answer};
-  assert.ok((await play()).items.some(item=>item.id===daily.id));
+  assert.equal((await play()).items.find(item=>item.id===daily.id).rewardSeason,1);
   assert.equal((await play(answer)).correct,true);
   for(const nextCase of [13,25,37]){
     access={availableCases:[1,nextCase]};
@@ -83,6 +87,7 @@ test('el calendario exige acceso a la primera aventura y reconoce los accesos co
     await play(answer);
   }
   assert.equal(data.valdemarSeasonOne.paid.entries.length,1);
+  assert.equal(data.valdemarSeasonOne.paid.entries[0].caseId,1);
   access={availableCases:[13,25,37]};
   assert.deepEqual((await play()).items,[]);
   await assert.rejects(play(answer),{status:404});

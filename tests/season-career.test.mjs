@@ -93,7 +93,7 @@ test('una misión editorial entrega experiencia por su tipo aunque cambie su nú
 
 test('Account navigation renders collectible progress and the key history for the signed-in owner', async () => {
   const elements = new Map(), paths = [];
-  const wallet = {balance:2,history:[]};
+  const wallet = {season:1,balance:2,balances:[2,0,9,1],history:[]};
   const historyNode = {};
   const career = seasonCareer({valdemarCaseProgress:{paid:{1:{choice:'completed',missionPrize:2}}}},'paid');
   assert.equal(career.xp,320);
@@ -101,9 +101,11 @@ test('Account navigation renders collectible progress and the key history for th
     customElements:{get:key=>elements.get(key), define:(key,cls)=>elements.set(key,cls)},
     Colecciones:{seasons: Array.from({length:4},(_,i)=>({board:'board'+i,name:'Temporada '+i,seal:'Reliquia '+i}))},
     GameAccountBridge:{isSignedIn:()=>true,request:async path=>{ paths.push(path);return {wallet,career}; }},
-    Keyring:{history:value=>{assert.equal(value,wallet); return historyNode;}}
+    Keyring:{}
   };
   class HTMLElement {}
+  runInNewContext(await readFile(new URL('../web/keyring.js',import.meta.url),'utf8'),{window});
+  window.Keyring={...window.Keyring,history:value=>{assert.equal(value,wallet);return historyNode;}};
   runInNewContext(await readFile(new URL('../web/profile-notebook.js',import.meta.url),'utf8'),{window,HTMLElement,Intl});
   const collection = new (elements.get('profile-collection'))();
   collection.isConnected = true;
@@ -129,6 +131,9 @@ test('Account navigation renders collectible progress and the key history for th
   keyring.querySelector = () => ({append:node=>assert.equal(node,historyNode)});
   await keyring.connectedCallback();
   assert.match(keyring.innerHTML,/2 llaves disponibles/);
+  assert.match(keyring.innerHTML,/9 llaves disponibles/);
+  assert.match(keyring.innerHTML,/0 llaves disponibles/);
+  assert.match(keyring.innerHTML,/1 llave disponible/);
   assert.deepEqual(paths,['/api/valdemar/partidas','/api/valdemar/partidas','/api/valdemar/partidas','/api/valdemar/seasons']);
 });
 

@@ -177,16 +177,13 @@ function availableKeyChallenge(access,wallet,id,release) {
   if (!wallet.won.includes(id)) return null;
   const boards=['mapa','expedicion','umbravia','necropolis'];
   const current=Math.floor((id-1)/12);
-  const order=[current,...boards.map((_,index)=>index).filter(index=>index!==current)];
-  for(const index of order){
-    const caseId=1+index*12;
-    const kind=index===0?'mansionArcade':'seasonArcade';
-    if(access.availableCases.includes(caseId) && wallet.history.filter(row=>row.kind===kind && row.caseId===caseId).length<6){
-      return {room:boards[index],title:'la sala de minijuegos',href:'/#desafios?seccion=sala&mundo='+boards[index]};
-    }
+  const caseId=1+current*12;
+  const kind=current===0?'mansionArcade':'seasonArcade';
+  if(access.availableCases.includes(caseId) && wallet.history.filter(row=>row.kind===kind && row.caseId===caseId).length<6){
+    return {room:boards[current],title:'la sala de minijuegos',href:'/#desafios?seccion=sala&mundo='+boards[current]};
   }
-  if(access.availableCases.includes(1))return {calendar:true,title:'el calendario de retos',href:'/#desafios?seccion=calendario&mundo='+boards[current]};
-  const other = access.availableCases.find(candidate => candidate>1 && !wallet.won.includes(candidate) && releasedStory(release,candidate));
+  if(current===0 && access.availableCases.includes(1))return {calendar:true,title:'el calendario de retos',href:'/#desafios?seccion=calendario&mundo='+boards[current]};
+  const other = access.availableCases.find(candidate => candidate>1 && candidate>=caseId && candidate<caseId+12 && !wallet.won.includes(candidate) && releasedStory(release,candidate));
   if (!other) return null;
   const route = other <= CASE_ORDER.length ? 'valdemar-jugar' : 'mundos-jugar';
   return {id:other,title:releasedStory(release,other).side?.title||'otro reto de aventura',href:'#'+route+'?id='+other+'&seccion=reto&desde='+id+'&volver=pistas'};
@@ -525,7 +522,7 @@ export async function valdemarRequest({path,method,input,uid,editorial,withStore
     if (action === 'inventory') {
       const result = await progressAction(store,uid,scope,story,action,input,pair);
       if (result.inventory.rooms.some(room => room.assignment?.complete)) {
-        result.wallet = await valdemarWallet(store,uid,{editorial,seasonAccess:access,pair});
+        result.wallet = await valdemarWallet(store,uid,{editorial,seasonAccess:access,pair},'read',id);
       }
       return result;
     }

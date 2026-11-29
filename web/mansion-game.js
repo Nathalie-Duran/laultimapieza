@@ -572,7 +572,7 @@
     }
     function missions(){
       const list=el('section','mansion-missions'),intro=el('header','inventory-mission-heading');
-      intro.append(el('h3',null,'Misiones opcionales'),el('p',null,'Completa estas historias para conseguir llaves de pista.'));
+      intro.append(el('h3',null,'Misiones opcionales'),el('p',null,'Completa estas historias para conseguir llaves de Código Valdemar.'));
       list.append(intro);
       for(const mission of state.missions||[]){
         const section=el('article','mansion-card');
@@ -715,7 +715,7 @@
       if(source){picture.src=source;picture.alt='';picture.decoding='async';cover.append(picture);}
       intro.append(el('p','mansion-hint-location','Pistas · Prueba '+stage.number+' de '+(state.total||15)),
         el('h3',null,stage.title));
-      if(fundsKnown)intro.append(el('p','mansion-hint-balance','Tu saldo · '+keys(state.balance)));
+      if(fundsKnown)intro.append(el('p','mansion-hint-balance','Código Valdemar · '+keys(state.balance)));
       intro.append(button('Volver a la prueba',async()=>{
         if(roomId!==stage.room)await travel(stage.room);
         if(roomId!==stage.room)return;
@@ -744,7 +744,7 @@
           content.append(el('p','mansion-hint-purpose',info.detail));
           if(need)content.append(el('span','mansion-hint-price','Requiere '+amount));
           else if(pendingHint===tier.op){
-            const sentence=tier.cost===1?'Se descontará 1 llave de tu saldo.':'Se descontarán '+amount+' de tu saldo.';
+            const sentence=tier.cost===1?'Se descontará 1 llave de Código Valdemar.':'Se descontarán '+amount+' de Código Valdemar.';
             const confirm=button('Confirmar · '+amount,()=>act({op:'hint',stage:stage.number,tier:tier.op,quotedCost:tier.cost},
               ()=>{pendingHint=null;},()=>focusTarget('.mansion-hint-read-'+tier.op)),'mansion-primary mansion-hint-confirm');
             const cancel=button('Cancelar',()=>{pendingHint=null;draw();focusTarget('.mansion-hint-buy-'+tier.op);},'mansion-secondary');
@@ -762,7 +762,7 @@
         button('Consultar mis evidencias',()=>{switchTab('evidence');builtTabs.get('evidence').focus();}));
       if(tiers.some(tier=>!tier.text&&fundsKnown&&tier.cost>state.balance)){
         const vault=el('aside','mansion-hint-keys');
-        vault.append(el('p',null,'La sala de Ada da llaves la primera vez que resuelves cada minijuego.'),
+        vault.append(el('p',null,'Cada minijuego de la sala de Ada te da llaves de Código Valdemar la primera vez que lo resuelves.'),
           button('Conseguir llaves en la sala de Ada',()=>{arcade.open=true;options.onSection?.('reto');summary.focus({preventScroll:true});summary.scrollIntoView?.({block:'center'});},'mansion-secondary'));
         desk.append(vault);
       }

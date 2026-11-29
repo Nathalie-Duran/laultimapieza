@@ -108,7 +108,7 @@
       const progress=this.allowed?'<div class="ma87-progress"><strong>'+this.won.size+' de '+room.games.length+' estaciones resueltas</strong><progress aria-label="Estaciones resueltas" value="'+this.won.size+'" max="'+room.games.length+'"></progress><span>'+keys(earned)+' de '+total+'</span>'+back+'</div>':'';
       const trouble=this.accessError?'<div class="sala-aviso" role="status">No se ha podido consultar tu acceso. <button type="button" data-room-retry>Volver a comprobar</button></div>':'';
       this.innerHTML='<section class="ma87-lobby"><header class="ma87-hero">'+photo(room.photo,'ma87-scene')+'<div class="ma87-intro"><p>'+esc(seasons[this.number])+'</p><h1>'+esc(room.title)+'</h1><p>'+esc(room.intro||room.description||'Seis estaciones independientes para investigar con los objetos de esta sala.')+'</p></div></header><div data-ma-mesa></div>'+progress+trouble+
-        '<section class="ma87-section"><h2 tabindex="-1" data-room-list>Las seis estaciones</h2><p>Consigue hasta '+keys(total)+' para pedir pistas en tus juegos. Cada mesa entrega su premio la primera vez que la resuelves.</p><div class="ma87-stations">'+tiles+'</div></section></section>';
+        '<section class="ma87-section"><h2 tabindex="-1" data-room-list>Las seis estaciones</h2><p>Consigue hasta '+keys(total)+' para pedir pistas en '+esc(seasons[this.number])+'. Cada mesa entrega su premio la primera vez que la resuelves.</p><div class="ma87-stations">'+tiles+'</div></section></section>';
       this.mesa=window.MesaDeJuego.mount(this.querySelector('[data-ma-mesa]'),{
         family:'sala',title:room.title,next:{label:'Explorar las estaciones',run:()=>this.querySelector('[data-room-list]')?.focus()},
         help:{context:'sala',text:'Puedes jugar en '+room.title+' con acceso al primer juego de '+seasons[this.number]+'.',
@@ -145,7 +145,7 @@
       if(window.EstacionCompartida){
         const slot=document.createElement('div');this.querySelector('.sala-material').before(slot);
         window.EstacionCompartida.mount(slot,{room:this,id,endpoint:this.endpoint,
-          onSolved:()=>{this.won.add(id);this.finished=id;this.save(game,true);this.sync();this.mesa.update({progress:'Estación resuelta en pareja'});this.notice('Habéis resuelto la estación. El premio de cada persona queda registrado en su cuenta.');this.dispatchEvent(new CustomEvent('season-room-reward',{bubbles:true,detail:{awarded:0}}));},
+          onSolved:()=>{this.won.add(id);this.finished=id;this.save(game,true);this.sync();this.mesa.update({progress:'Estación resuelta en pareja'});this.notice('Habéis resuelto la estación. Cada participante recibe sus llaves en '+seasons[this.number]+' la primera vez que la resuelve.');this.dispatchEvent(new CustomEvent('season-room-reward',{bubbles:true,detail:{awarded:0}}));},
           onReplay:()=>{this.finished=null;this.drafts.delete(id);this.play(id);}
         });
       }
@@ -199,7 +199,7 @@
         if(this.current===game.id){
           this.finished=game.id;
           this.mesa.update({progress:'Premio del reto recibido'});
-          this.notice((game.success?game.success+' ':'')+(result.awarded?'Has ganado '+keys(result.awarded)+'.':'Ya recibiste las llaves de esta estación.'));
+          this.notice((game.success?game.success+' ':'')+(result.awarded?'Has ganado '+keys(result.awarded)+' de '+seasons[this.number]+'.':'Ya recibiste las llaves de esta estación.'));
         }else{
           this.drafts.delete(game.id);
           if(!this.current)this.lobby();
@@ -275,3 +275,4 @@
     const visit=document.createElement('visita-sala');visit.trigger=link;visit.setAttribute('mundo',board);frame.append(visit);
   });
 })();
+

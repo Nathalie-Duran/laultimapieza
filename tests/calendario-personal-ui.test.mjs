@@ -45,6 +45,7 @@ test('el calendario personal muestra días reales, etapas, fecha de resolución 
   assert.match(ui.days.innerHTML,/data-date="2026-11-29"[^>]+aria-current="date"/);
   assert.match(ui.detail.innerHTML,/La llave verde/);
   assert.match(ui.detail.innerHTML,/2 de 3 pruebas/);
+  assert.match(ui.detail.innerHTML,/2 llaves para Código Valdemar/);
   assert.match(ui.detail.innerHTML,/data-open-edition="weekly"/);
   ui.press({date:'2026-11-27'});
   assert.match(ui.detail.innerHTML,/Completado el 27 nov/);

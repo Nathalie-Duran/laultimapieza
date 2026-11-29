@@ -104,14 +104,17 @@ export async function playPublished(store,{uid,billing,editorial,input,calendar=
   const access=editorial ? worldSeasonAccess(data,{editorial:true}) : member?.seasonAccess || {availableCases:[]};
   const scope=editorial?'editorial':'paid';
   const results=data.editorialMiniProgress?.[scope] || {};
+  const receipts=data.valdemarSeasonOne?.[scope]?.entries||[];
+  const rewardKind=calendar?'calendarChallenge':'challenge';
+  const creditedCases=new Map(receipts.filter(entry=>entry.kind===rewardKind&&Number.isInteger(entry.caseId)).map(entry=>[entry.id,entry.caseId]));
   if(calendar && !input && month!==null){
-    return monthCalendar({month,now,uid,records:results,receipts:data.valdemarSeasonOne?.[scope]?.entries||[],eligible:access.availableCases.includes(1)});
+    return monthCalendar({month,now,uid,records:results,receipts,eligible:access.availableCases.includes(1)});
   }
   const editions=calendar?calendarEditions(now,uid,results):null;
   const progressKey=id=>calendar?'calendar/'+id:id;
   if (!input) {
     const rows=editions||await store.listChallenges(true);
-    return {items:rows.filter(row=>isChallengeAvailable(row,now)&&access.availableCases.includes(row.caseId)).map(row=>playerItem(row,results[progressKey(row.id)],uid,calendar))};
+    return {items:rows.filter(row=>isChallengeAvailable(row,now)&&access.availableCases.includes(row.caseId)).map(row=>playerItem(row,results[progressKey(row.id)],uid,calendar,creditedCases.get(row.id)))};
   }
   if(!uuid.test(input.id))throw new ApiError(400,'Elige un desafío.');
   const row=editions?editions.find(item=>item.id===input.id):await store.lockChallenge(input.id);
@@ -148,7 +151,7 @@ export async function playPublished(store,{uid,billing,editorial,input,calendar=
     if(!calendar&&!editorial&&(firstAttempt||firstSolution))await store.countStage(row.id,index,key,firstAttempt,firstSolution);
     await store.saveMemberData(uid,data);
   }
-  return {correct,...(correct?{explanation:stage.explanation,next:playerItem(row,results[keyForRow],uid,calendar)}:{})};
+  return {correct,...(correct?{explanation:stage.explanation,next:playerItem(row,results[keyForRow],uid,calendar,creditedCases.get(row.id))}:{})};
 }
 
 function signature(stage){
@@ -177,10 +180,10 @@ function completedStages(stages,record){
   }
   return completed;
 }
-function playerItem(row,record,uid,calendar) {
+function playerItem(row,record,uid,calendar,creditedCase=row.caseId) {
   const stages=assignedStages(row,record,uid), count=completedStages(stages,record).length;
   const index=Math.min(count,stages.length-1), stage=stages[index];
-  return {id:row.id,caseId:row.caseId,title:row.title,revision:row.revision,index,total:stages.length,schedule:normalizeChallengeSchedule(row.schedule),...(row.prize?{prize:row.prize}:{}),
+  return {id:row.id,caseId:row.caseId,rewardSeason:Math.ceil(creditedCase/12),title:row.title,revision:row.revision,index,total:stages.length,schedule:normalizeChallengeSchedule(row.schedule),...(row.prize?{prize:row.prize}:{}),
     ...(row.rewardType?{rewardType:row.rewardType}:{}),...(record?.solved?{earned:record.earned??(calendar?row.prize:1)}:{}),
     prompt:stage.prompt,options:stage.options,solved:count===stages.length,
     ...(stage.materials?{objective:stage.objective,materials:stage.materials}:{})};

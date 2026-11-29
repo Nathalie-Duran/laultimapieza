@@ -145,7 +145,7 @@
         return `<button type="button" class="ma87-station" data-act="detail" data-value="${esc(g.id)}" aria-haspopup="dialog"><img loading="lazy" alt="" src="/sala-${esc(g.id)}.webp"><span><small>${esc(detail.kind)}</small><strong>${esc(g.title)}</strong><small>${shared?.partnerJoined&&!shared.joined&&shared.phase!=='solved'?'Tu pareja te espera':g.solved?'Resuelta · premio recibido':keyCount(g.prize)+' al resolver'}</small></span></button>`;
       }).join('');
       const explore=this.shared?'':'<button type="button" data-act="stations">Explorar las estaciones</button>';
-      return `<section class="ma87-lobby"><header class="ma87-hero"><img class="ma87-scene" src="/sala-de-ada.webp" alt=""><div class="ma87-intro"><p>Casa de Ada · Código Valdemar</p>${this.heading()}<p>Hay seis mesas preparadas. Puedes descifrar los sellos de la archivera, reparar un reloj o seguir las acequias hasta el jardín. Elige por dónde empezar.</p>${explore}</div></header>${this.shared?'<div data-ma-mesa></div>':''}${progress}<section class="ma87-section"><h2 tabindex="-1" data-stations>Las seis estaciones</h2><p>Gana hasta ocho llaves para pedir pistas en las aventuras. Cada estación entrega sus llaves la primera vez que la resuelves.</p><div class="ma87-stations">${tiles}</div></section>${back}</section>`;
+      return `<section class="ma87-lobby"><header class="ma87-hero"><img class="ma87-scene" src="/sala-de-ada.webp" alt=""><div class="ma87-intro"><p>Casa de Ada · Código Valdemar</p>${this.heading()}<p>Hay seis mesas preparadas. Puedes descifrar los sellos de la archivera, reparar un reloj o seguir las acequias hasta el jardín. Elige por dónde empezar.</p>${explore}</div></header>${this.shared?'<div data-ma-mesa></div>':''}${progress}<section class="ma87-section"><h2 tabindex="-1" data-stations>Las seis estaciones</h2><p>Gana hasta ocho llaves para pedir pistas en Código Valdemar. Cada estación entrega sus llaves la primera vez que la resuelves.</p><div class="ma87-stations">${tiles}</div></section>${back}</section>`;
     }
     showDetail(id){
       const game=this.games.find(g=>g.id===id);
@@ -198,7 +198,7 @@
       if(game&&window.EstacionCompartida){
         const slot=document.createElement('div');this.querySelector('.reto-cabecera').after(slot);
         window.EstacionCompartida.mount(slot,{room:this,id:game.id,endpoint,
-          onSolved:()=>{game.solved=true;this.states[game.id].complete=true;this.notice='Habéis resuelto la estación. El premio de cada persona queda registrado en su cuenta.';this.show();this.dispatchEvent(new CustomEvent('mansion-arcade-reward',{bubbles:true,detail:{awarded:0}}));},
+          onSolved:()=>{game.solved=true;this.states[game.id].complete=true;this.notice='Habéis resuelto la estación. Cada participante recibe sus llaves en Código Valdemar la primera vez que resuelve la estación.';this.show();this.dispatchEvent(new CustomEvent('mansion-arcade-reward',{bubbles:true,detail:{awarded:0}}));},
           onReplay:()=>{this.states[game.id]=initial[game.id]();this.notice='';this.show();}
         });
       }
@@ -235,7 +235,7 @@
           this.states[id].complete=true;
           if(result.awarded)this.dispatchEvent(new CustomEvent('mansion-arcade-reward',{bubbles:true,detail:{awarded:result.awarded}}));
         }
-        if(this.current===id)this.notice=result.correct?(result.awarded?'¡Resuelto! Has ganado '+keyCount(result.awarded)+'.':'¡Resuelto! Ya habías recibido las llaves de este minijuego.'):feedback[id];
+        if(this.current===id)this.notice=result.correct?(result.awarded?'¡Resuelto! Has ganado '+keyCount(result.awarded)+' de Código Valdemar.':'¡Resuelto! Ya habías recibido las llaves de este minijuego.'):feedback[id];
       } catch(error) { if(this.current===id)this.notice=error.message; }
       finally {
         this.busy=false;

@@ -41,8 +41,8 @@ test('el historial identifica los minijuegos y conserva el título ganado al ree
   creditPublishedChallenge(data,'paid','edicion-de-ensayo',1,3,true,'La prueba del museo');
   creditPublishedChallenge(data,'paid','edicion-de-ensayo',1,1,true,'Nuevo título del editor');
   creditPublishedChallenge(data,'paid','archivo-antiguo',1,1,true);
-  const {balance,history}=await memory(data).run(store=>valdemarWallet(store,owner,{seasonAccess:{availableCases:[1,13]}}));
-  assert.equal(balance,7);
+  const {balances,history}=await memory(data).run(store=>valdemarWallet(store,owner,{seasonAccess:{availableCases:[1,13]}}));
+  assert.deepEqual(balances,[6,1,0,0]);
   assert.equal(history[0].activity,'Las cartas de Ada');
   assert.equal(history[1].station,'portulano');
   assert.equal(history[2].activity,'La prueba del museo');
@@ -82,7 +82,7 @@ test('los 48 finales históricos conservan su ámbito, fecha y el único premio 
   const read=editorial=>db.run(store=>valdemarWallet(store,owner,{editorial,summaryOnly:true,seasonAccess:{availableCases:[]}}));
   const wallets=await Promise.all([read(false),read(false)]);
   for(const wallet of wallets){
-    assert.equal(wallet.balance,48);
+    assert.deepEqual(wallet.balances,[12,12,12,12]);
     assert.equal(wallet.history.filter(row=>row.kind==='mansionEnding').length,1);
     assert.equal(wallet.history.find(row=>row.caseId===48).at,1281);
   }
@@ -137,6 +137,45 @@ test('editorial rewards are isolated from real accounts and never generate a pai
   assert.equal(creditValdemarWelcome(d),false);
   await assert.rejects(memory(d).run(store=>valdemarWallet(store,owner,options)),{code:'SUBSCRIPTION_REQUIRED'});
   await assert.rejects(memory({active:true}).run(store=>valdemarWallet(store,owner,options)),{code:'SUBSCRIPTION_REQUIRED'});
+});
+
+test('cuatro llaveros independientes conservan el gasto histórico y no lo aplican dos veces',async()=>{
+  const data=purchased();
+  data.valdemarSeasonOne={paid:{welcomes:[data.subscription],won:[12,37],opened:[],second:[14],entries:[
+    {kind:'welcome',id:data.subscription,caseId:null,amount:1,at:null},
+    {kind:'reward',id:12,caseId:12,amount:2,at:200},
+    {kind:'reward',id:37,caseId:37,amount:1,at:240},
+    {kind:'second',id:14,caseId:14,amount:-2,at:250}
+  ]}};
+  const db=memory(data), available={availableCases:[1,12,13,14,25,37]};
+  const call=(op,id)=>db.run(store=>valdemarWallet(store,owner,{seasonAccess:available},op,id));
+  for(const wallet of await Promise.all([call('read',14),call('second',14)])){
+    assert.deepEqual(wallet.balances,[1,0,0,1]);
+    assert.equal(wallet.season,2);assert.equal(wallet.balance,0);
+    assert.deepEqual(wallet.history.at(-1).legacyFunding,[2,0,0,0]);
+  }
+  await assert.rejects(call('open',13),{code:'NOT_ENOUGH_KEYS'});
+  await call('reward',13);const spent=await call('open',14);
+  assert.deepEqual(spent.balances,[1,0,0,1]);
+  assert.equal(spent.history.at(-1).legacyFunding,undefined);
+  await assert.rejects(call('open',25),{code:'NOT_ENOUGH_KEYS'});
+});
+
+test('la bienvenida sigue el primer bloque comprado y la renovación sigue su propio bloque',async()=>{
+  const data=purchased();
+  const first={...data.cycles[0],worldBlock:6};
+  const next={...first,id:'renew',worldBlock:7,plan:'four-boards-v1',renewal:true,start:first.start+1000};
+  data.cycles=[next,first];
+  const db=memory(data);
+  const read=()=>db.run(store=>valdemarWallet(store,owner,{summaryOnly:true}));
+  const [initial,retry]=await Promise.all([read(),read()]);
+  assert.deepEqual(initial.balances,[0,1,1,0]);assert.deepEqual(retry.history,initial.history);
+  const old=purchased();
+  old.cycles=data.cycles;
+  old.valdemarSeasonOne={paid:{welcomes:[old.subscription],entries:initial.history.map(row=>({
+    ...row,season:undefined,id:row.kind==='renewal'?next.subscription+'/'+next.start:old.subscription
+  }))}};
+  assert.deepEqual((await memory(old).run(store=>valdemarWallet(store,owner,{summaryOnly:true}))).balances,[0,1,1,0]);
 });
 
 test('lock failures retry after rollback while ambiguous connection failures propagate', async () => {

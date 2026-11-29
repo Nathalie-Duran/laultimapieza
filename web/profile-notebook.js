@@ -394,7 +394,7 @@
     if(!next)return '<div class="pn-key-challenge">'+link('desafios','Explorar las actividades opcionales',false)+'</div>';
     const action=root.RetosTemporada.enlace(id,true);
     return '<div class="pn-key-challenge"><h3>Ganar más llaves</h3><p>'+escape(next.title)+' · '+next.prize+
-      (next.prize===1?' llave':' llaves')+'</p><a class="button" href="'+escape(action.href)+'">Jugar al reto de aventura</a></div>';
+      (next.prize===1?' llave':' llaves')+' de '+escape(root.Colecciones?.seasons?.[Math.floor((id-1)/12)]?.name||'la temporada '+Math.ceil(id/12))+'</p><a class="button" href="'+escape(action.href)+'">Jugar al reto de aventura</a></div>';
   }
 
   if (root.customElements && !root.customElements.get('profile-collection')) {
@@ -418,9 +418,8 @@
           } else if(collection) {
             this.innerHTML=collectionPanel(result.career.pieces,result.career.inventory,result.career.inventoryCases,result.access?.availableCases);
           } else if (keys) {
-            this.innerHTML = '<section class="pn-career"><h2>Mi llavero</h2><p><strong>' +
-              escape(result.wallet.balance) + (result.wallet.balance === 1 ? ' llave disponible' : ' llaves disponibles') +
-              '</strong></p><p>Una pista orientativa cuesta 1 llave, una detallada cuesta 2 y una solución explicada cuesta 3.</p>'+keyChallenge(result)+'</section>';
+            this.innerHTML = '<section class="pn-career kr-profile"><h2>Mis llaves</h2>'+root.Keyring.summary(result.wallet)+
+              '<p>Una pista orientativa cuesta 1 llave, una detallada cuesta 2 y una solución explicada cuesta 3.</p>'+keyChallenge(result)+'</section>';
             this.querySelector('section').append(root.Keyring.history(result.wallet));
           } else {
             this.innerHTML = careerPanel(result.career, true);

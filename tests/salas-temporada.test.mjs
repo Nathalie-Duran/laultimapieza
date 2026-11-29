@@ -81,7 +81,7 @@ test('Al resolver 18 estaciones el llavero suma 24 llaves una sola vez y cada cu
   assert.equal(new Set(entries.map(e=>e.id)).size,18);
   for(const caseId of caseIds)assert.equal(entries.filter(e=>e.caseId===caseId).reduce((n,e)=>n+e.amount,0),8);
   const wallet=await db.withStore(store=>valdemarWallet(store,'ana',{seasonAccess:{availableCases:caseIds}}));
-  assert.equal(wallet.balance,24);
+  assert.deepEqual(wallet.balances,[0,8,8,8]);
   assert.ok(wallet.history.every(e=>e.kind==='seasonArcade'));
 });
 
