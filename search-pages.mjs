@@ -66,7 +66,7 @@ export function renderSearchPage(){
     <details><summary>¿Puedo investigar en solitario?</summary><p>Sí. En modalidad <strong>En solitario</strong> puedes consultar las pistas de ambos papeles y cotejarlas a tu ritmo.</p></details>
     <details><summary>¿Por dónde empezamos si queremos probar un juego?</summary><p>Podéis abrir la <a href="/cinta-87.html">demo de La cinta 87</a> desde el navegador. En el catálogo, cada ficha presenta el misterio y los papeles de la aventura.</p></details>
   </div></section>
-</main><footer><div class="barra"><a href="/">La Última Pieza</a><nav aria-label="Ayuda"><a href="/ayuda.html">Ayuda y contacto</a><a href="/privacidad.html">Privacidad y datos</a><a href="/#accesibilidad">Accesibilidad</a></nav></div></footer></body></html>`;
+</main><footer><div class="barra"><a href="/">La Última Pieza</a><nav aria-label="Ayuda"><a href="/ayuda.html">Ayuda y contacto</a><a href="/privacidad.html">Privacidad y datos</a><a href="/#accesibilidad">Accesibilidad</a><a href="https://www.instagram.com/ultimapiez/" rel="me">Instagram de La Última Pieza</a></nav></div></footer></body></html>`;
 }
 
 const css=`
