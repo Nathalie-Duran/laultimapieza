@@ -39,7 +39,7 @@
         <p>En <a href="/#tableros">Mapa de temporadas</a>, elige un tablero y abre su sello para ver qué aventuras te faltan. El de Código Valdemar se llama <a href="/#mapa?seccion=sello">Rosa de los Doce Rumbos</a>.</p>
       </section>
       <section class="how-reference" aria-labelledby="how-extras-title"><h2 id="how-extras-title">Retos extra</h2><p>Abre <a href="/#desafios">Retos extra</a> en el menú. Cada temporada tiene un llavero propio: las llaves que ganas allí abren las pistas de sus aventuras. En <a href="/#perfil?seccion=llaves">Mis llaves</a> las llaves disponibles aparecen en color. Cuando el saldo está a cero, el llavero aparece en gris.</p><ul>
-        <li><strong>Salas de minijuegos.</strong> Elige una temporada y entra en su sala. Hay seis minijuegos por sala.</li>
+        <li><strong>Sala de juegos.</strong> Pulsa «Sala de juegos» en la parte superior de cualquier aventura. Las doce aventuras de una temporada dan acceso a la misma sala y sus seis minijuegos.</li>
         <li><strong>Retos de aventura.</strong> Elige la temporada y busca tu aventura para ver su prueba opcional.</li>
         <li><a href="/#desafios?seccion=calendario">Calendario de retos</a>. Elige un día para ver tus pruebas, retomar una misión o consultar las que ya has resuelto. También puedes abrirlo desde Mi cuenta.</li>
       </ul><p>Si has entrado en una sala desde tu partida, pulsa «Volver a mi aventura» para continuar donde estabas.</p></section>

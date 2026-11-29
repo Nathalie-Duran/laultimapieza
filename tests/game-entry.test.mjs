@@ -5,6 +5,147 @@ import {runInNewContext} from 'node:vm';
 
 const source = file => readFile(new URL('../web/' + file, import.meta.url), 'utf8');
 
+const boards=['mapa','expedicion','umbravia','necropolis'];
+const tick=()=>new Promise(resolve=>setImmediate(resolve));
+
+async function roomHarness(){
+  const {window,document}=await load('aventura-escena.js');
+  const location={hash:'#valdemar-jugar?id=1&seccion=evidencias',get href(){return 'https://juego.test/'+this.hash;}};
+  const registry=new Map(),events=new EventTarget(),states=[{}];
+  const history={
+    get state(){return states.at(-1);},pushState(state){states.push(state);},
+    back(){states.pop();events.dispatchEvent(new Event('popstate'));},
+  };
+  const create=document.createElement;
+  class HTMLElement {
+    constructor(){return Object.setPrototypeOf(create('visita-sala'),new.target.prototype);}
+  }
+  document.createElement=tag=>{
+    if(tag==='visita-sala')return new (registry.get(tag))();
+    const node=create(tag);
+    if(tag==='dialog'){
+      node.showModal=()=>{node.open=true;};
+      node.close=()=>{node.open=false;node.listeners.close?.();};
+    }
+    return node;
+  };
+  const host=document.createElement('main');
+  document.getElementById=()=>host;
+  const delegated={};
+  document.addEventListener=(type,handler)=>{delegated[type]=handler;};
+  window.addEventListener=events.addEventListener.bind(events);
+  window.removeEventListener=events.removeEventListener.bind(events);
+  window.Mundos={
+    story:id=>({id,title:'Aventura '+id,world:boards[Math.floor((id-1)/12)]}),
+    edition:world=>({offset:boards.indexOf(world)*12,returnLabel:'Volver a la temporada',previous:{from:'temporada anterior'}}),
+    route:world=>'/#'+world,nameOf:world=>world
+  };
+  const context={window,document,location,history,HTMLElement,URLSearchParams,queueMicrotask,MutationObserver:class{observe(){}disconnect(){}},
+    customElements:{get:key=>registry.get(key),define:(key,cls)=>registry.set(key,cls)}};
+  for(const file of ['salas-mundos-catalogo','retos-temporada','colecciones','sala-temporada','valdemar-player','mundos-jugador']){
+    runInNewContext(await source(file+'.js'),context);
+  }
+  return {window,document,host,location,history,delegated};
+}
+
+test('las 48 aventuras conservan una entrada visible a su sala de juegos y la cuenta sin sesión ve el acceso correspondiente',async()=>{
+  const {window,host,location}=await roomHarness();
+  const guest={isSignedIn:()=>false,request(){throw Error('No debe solicitar datos de juego');}};
+  for(let id=1;id<=48;id++){
+    const board=boards[Math.floor((id-1)/12)];
+    location.hash='#'+(id<=12?'valdemar-jugar':'mundos-jugar')+'?id='+id;
+    if(id<=12)window.ValdemarPlayer.render(id,guest);else window.Mundos.mountGame(id,guest);
+    const entries=host.nodes().filter(node=>node.className?.split(' ').includes('ae-room-trigger'));
+    assert.equal(entries.length,1,'Entrada única para la aventura '+id);
+    const entry=entries[0];
+    assert.equal(entry.tag,'a');assert.equal(entry.dataset.visitRoom,board);
+    assert.equal(entry.textContent,'Sala de juegos');
+    assert.ok(entry.closest('.vd-block-links'),'En la navegación superior');
+    assert.match(entry.href,new RegExp('seccion=sala&mundo='+board+'$'));
+    assert.equal(entry.getAttribute('aria-haspopup'),'dialog');
+    assert.notEqual(entry.dataset.gameFinding,String(id));
+    assert.ok(host.nodes().some(node=>node.dataset.action==='auth-login'));
+    for(let node=entry;node;node=node.parentElement)assert.ok(!node.hidden&&node.tag!=='details','Visible antes de iniciar sesión');
+  }
+});
+
+test('la cabecera jugable incluye la sala antes de elegir modo en la mansión y durante una investigación de los demás mundos',async()=>{
+  const {window,document,host,location}=await roomHarness();
+  const hour={current:0,stages:[{title:'Escena'}],stage:{title:'Escena',place:'Sala',materials:[]},journal:[]};
+  const bridge={isSignedIn:()=>true,playerId:()=>'jugadora',request:async path=>{
+    if(path.endsWith('/mansion'))return {edition:'mansion',mode:null};
+    return {story:{title:'La aventura',roles:['Archivo','Campo']},mode:'solo',progress:{},hour,wallet:{balance:0}};
+  }};
+  window.ModalidadJuego={create(frame,_story,mode){
+    frame.dataset.playMode=mode||'pending';
+    return {entry:document.createElement('div'),mount(){},destroy(){}};
+  }};
+  window.Keyring={update(){},render(){}};
+  window.ValdemarHour.mount=()=>({pause(){}});
+  const worldsCases=Array.from({length:36},(_,i)=>13+i);
+  for(const id of [1,...worldsCases]){
+    location.hash='#'+(id===1?'valdemar-jugar':'mundos-jugar')+'?id='+id;
+    if(id===1)window.ValdemarPlayer.render(id,bridge);else window.Mundos.mountGame(id,bridge);
+    await tick();
+    assert.ok(!host.querySelector('.md-unavailable'),host.nodes().map(n=>n.textContent).join(' '));
+    const header=host.querySelector('.vd-block-entry');
+    assert.ok(header,'Cabecera jugable '+id);
+    const links=header.querySelector('.vd-block-links'),room=links.querySelector('.ae-room-trigger');
+    assert.equal(room.dataset.visitRoom,boards[Math.floor((id-1)/12)]);
+    assert.notEqual(room.hidden,true);
+    assert.equal(host.querySelector('.vd-player').dataset.playMode,id===1?'pending':'solo');
+    if(id>1)assert.ok(host.nodes().some(n=>n.dataset.gameFinding===String(id)));
+  }
+});
+
+test('una cuenta sin derecho al juego conserva el enlace a la sala y la indicación de acceso',async()=>{
+  const {window,host}=await roomHarness();
+  const denied={isSignedIn:()=>true,playerId:()=>'sin-pase',request:async()=>{throw Object.assign(Error('Necesitas acceso a esta temporada.'),{status:402});}};
+  for(const id of [1,2,8,13,25,37]){
+    if(id<=12)window.ValdemarPlayer.render(id,denied);else window.Mundos.mountGame(id,denied);
+    await tick();
+    const room=host.querySelector('.vd-block-links').querySelector('.ae-room-trigger');
+    assert.equal(room.dataset.visitRoom,boards[Math.floor((id-1)/12)]);
+    assert.ok(host.nodes().some(node=>node.tag==='a'&&node.href?.endsWith('#planes')));
+    assert.ok(!host.nodes().some(node=>node.dataset.gameFinding));
+  }
+});
+
+test('desde cada tablero, cerrar su sala con Volver, Escape o Atrás recupera la pestaña, la respuesta y el foco',async()=>{
+  const {window,document,location,history,delegated}=await roomHarness();
+  for(const [i,id] of [2,13,29,48].entries()){
+    const frame=document.createElement('main');frame.className='vd-player';
+    frame.dataset.caseView='evidencias';frame.dataset.playMode='solo';
+    const host=document.createElement('nav'),room=window.AventuraEscena.roomEntry(id);
+    const answer=document.createElement('input');answer.value='He visto la misma firma.';
+    host.append(room);frame.append(host,answer);
+    window.AventuraEscena.mountExplorer(host,frame,id);
+    const finding=host.nodes().find(node=>node.dataset.gameFinding);
+    assert.equal(finding.textContent,'Hallazgo');assert.notEqual(room,finding);
+    const append=frame.append.bind(frame);
+    frame.append=node=>{append(node);node.connectedCallback?.();};
+    location.hash='#'+(id<=12?'valdemar-jugar':'mundos-jugar')+'?id='+id+'&seccion=evidencias';
+    const before=location.href;
+    let intercepted=false;
+    delegated.click({target:room,button:0,preventDefault(){intercepted=true;}});
+    assert.equal(intercepted,true);
+    const sheet=frame.querySelector('dialog'),board=boards[i];
+    assert.equal(sheet.open,true);
+    assert.equal(sheet.getAttribute('aria-label'),window.Colecciones.sala(board).title);
+    const activity=sheet.querySelector(i===0?'mansion-arcade':'sala-temporada');
+    assert.ok(activity);if(i)assert.equal(activity.getAttribute('mundo'),board);
+    assert.equal(frame.querySelector('lup-explorador'),undefined);
+    const back=sheet.querySelector('button');
+    assert.equal(back.textContent,'Volver a mi aventura');
+    if(i===1)sheet.listeners.cancel({preventDefault(){}});else if(i===2)history.back();else back.click();
+    assert.equal(frame.querySelector('dialog'),undefined);
+    assert.equal(document.activeElement,room);assert.equal(location.href,before);
+    assert.equal(frame.dataset.caseView,'evidencias');assert.equal(answer.parentElement,frame);
+    assert.equal(answer.value,'He visto la misma firma.');
+  }
+});
+
+
 async function load(file) {
   const document = new EventTarget();
   const observers=new Map();
@@ -25,9 +166,20 @@ async function load(file) {
       get nextSibling(){const siblings=this.parentElement?.children||[];return siblings[siblings.indexOf(this)+1];},
       remove(){if(this.parentElement){this.parentElement.children=this.parentElement.children.filter(node=>node!==this);this.parentElement=null;}},
       replaceChildren(...items) {for(const item of [...this.children])item.remove();this.append(...items);},
-      matches(selector){return selector.split(',').some(part=>(this.className||'').split(' ').includes(part.slice(1)));},
+      matches(selector){return selector.split(',').some(token=>{
+        const parts=token.trim().split(/\s+/),part=parts.pop();
+        if(parts.length&&!this.parentElement?.closest(parts.join(' ')))return false;
+        if(part==='[data-visit-room]')return Boolean(this.dataset.visitRoom);
+        if(part==='[data-visit-calendar]')return this.dataset.visitCalendar!==undefined;
+        if(part.startsWith('.'))return (this.className||'').split(' ').includes(part.slice(1));
+        return this.tag===part;
+      });},
       closest(selector){return this.matches(selector)?this:this.parentElement?.closest(selector);},
       setAttribute(key, value) { this.attributes[key] = value; },
+      getAttribute(key) {return this.attributes[key]??null;},
+      hasAttribute(key) {return Object.hasOwn(this.attributes,key);},
+      removeAttribute(key) {delete this.attributes[key];},
+      insertAdjacentHTML(){},
       addEventListener(name, fn) { this.listeners[name] = fn; },
       click(){this.listeners.click?.();},
       nodes() { return [this, ...this.children.flatMap(child => child.nodes())]; },

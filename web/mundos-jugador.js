@@ -46,7 +46,10 @@
     c.observer?.disconnect();
     const panel=el('article',null,'md-unavailable'),art=el('img');
     art.src='/mundo-'+c.item.id+'.webp';art.alt='';
-    panel.append(art,el('h1',c.item.title),el('p',message));
+    const actions=el('nav',null,'vd-block-links');
+    actions.setAttribute('aria-label','Navegación del juego');
+    actions.append(window.AventuraEscena.roomEntry(c.item.id));
+    panel.append(actions,art,el('h1',c.item.title),el('p',message));
     if(new URLSearchParams(location.hash.split('?')[1]).get('seccion')==='reto'){
       panel.append(link('Volver a los retos de '+worlds.nameOf(c.item.world),'/#desafios?mundo='+c.item.world));
     }
@@ -58,7 +61,6 @@
     else if(reason==='gate') panel.append(link('Ver temporada anterior',worlds.edition(c.item.world).previous.href,'md-cta'));
     else panel.append(button('Volver a intentar',()=>{const {item,bridge,resume}=c;clear();mountGame(item.id,bridge,resume);},'md-cta'));
     panel.append(link(worlds.edition(c.item.world).returnLabel,worlds.route(c.item.world,c.item.id)));
-    panel.insertAdjacentHTML('beforeend',window.RetosTemporada?.salaDeAventura(c.item.id)||'');
     c.frame.replaceChildren(panel);c.frame.removeAttribute('aria-busy');
   }
   async function request(c,action,payload) {
@@ -216,7 +218,7 @@
     links.setAttribute('aria-label','Navegación del juego');
     const place=worlds.route(item.world,item.id);
     c.balance=el('span','','vd-balance');c.balance.setAttribute('aria-live','polite');
-    links.append(link('Volver a la ficha',place+'&seccion=ficha'),link(edition.returnLabel,place),c.balance);
+    links.append(link('Volver a la ficha',place+'&seccion=ficha'),link(edition.returnLabel,place),window.AventuraEscena.roomEntry(item.id),c.balance);
     const cover=el('div',null,'vd-block-cover'),photo=el('img',null,'vd-block-photo');
     photo.src='/mundo-'+item.id+'.webp';photo.alt=item.place;photo.width=768;photo.height=512;photo.decoding='async';
     const copy=el('div',null,'vd-block-copy'),heading=el('h1',item.title);heading.tabIndex=-1;

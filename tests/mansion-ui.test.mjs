@@ -124,7 +124,8 @@ test('la mansión deja el Hallazgo junto a las pestañas, también mientras se t
 });
 
 test('restaurar una sección de la mansión conserva las cuatro pestañas, el foco y las llaves',async()=>{
-  const {handle,click,find,document,sections,calls,host}=await view();
+  let roomVisits=0;
+  const {handle,click,find,document,sections,calls,host}=await view(1,'solo',undefined,{openRoom:()=>roomVisits++});
   await click('Inventario');
   find('button','Inventario').events.keydown({key:'ArrowRight',preventDefault(){}});
   assert.deepEqual(sections,['inventario','evidencias']);
@@ -133,9 +134,10 @@ test('restaurar una sección de la mansión conserva las cuatro pestañas, el fo
     assert.equal(document.activeElement.textContent,title);
     assert.equal(document.activeElement.attrs['aria-selected'],'true');
   }
-  const arcade=host.querySelector('.mansion-arcade-drawer');
-  handle.openSection('reto');assert.equal(arcade.open,true);
-  handle.openSection('pistas');assert.equal(arcade.open,false);
+  handle.openSection('reto');assert.equal(roomVisits,1);
+  assert.equal(host.querySelector('.mansion-arcade-drawer'),undefined);
+  assert.equal(document.activeElement.textContent,'Inventario');
+  handle.openSection('pistas');assert.equal(roomVisits,1);
   assert.deepEqual(sections,['inventario','evidencias']);
   assert.deepEqual(calls,[]);
 });

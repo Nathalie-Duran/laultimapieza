@@ -62,6 +62,16 @@
     header.append(image,copy);
     return header;
   }
+  function roomEntry(caseId){
+    const {board}=window.Colecciones.seasons[Math.floor((caseId-1)/12)];
+    const room=window.Colecciones.sala(board);
+    const door=el('a','ae-room-trigger','Sala de juegos');
+    door.href=room.href;
+    door.dataset.visitRoom=board;
+    door.setAttribute('aria-haspopup','dialog');
+    door.title=room.title;
+    return door;
+  }
   function mountExplorer(target,frame,id){
     let dialog=null;
     function dismiss(){if(dialog?.open)dialog.close();}
@@ -692,5 +702,5 @@
     navigation.destroy=()=>{finding.destroy();stop();};
     return navigation;
   }
-  window.AventuraEscena=Object.freeze({mount,mountExplorer,challengeHeader,hotelNavigation,caseNavigation,dutyLabels,stageDuties});
+  window.AventuraEscena=Object.freeze({mount,mountExplorer,roomEntry,challengeHeader,hotelNavigation,caseNavigation,dutyLabels,stageDuties});
 })();

@@ -407,6 +407,7 @@
     const entry=element('header',null,'vd-block-entry'),nav=element('nav',null,'vd-block-links');
     nav.setAttribute('aria-label','Navegación del juego');
     nav.append(link('Volver a la ficha','/valdemar/'+number+'/'),link('Ver en el plano','/#mapa?mes='+block+'&lugar='+c.id));
+    nav.append(window.AventuraEscena.roomEntry(c.id));
     if(c.balance)nav.append(c.balance);
     const content=element('div',null,'vd-block-cover'),copy=element('div',null,'vd-block-copy');
     const photoNode=element('img',null,'vd-block-photo');
@@ -707,9 +708,6 @@
         }});
     }else {
       head.append(description,still);
-      if(c.id===1){
-        description.insertAdjacentHTML('beforeend',window.RetosTemporada?.puertaSala('mapa')||'');
-      }
     }
     const nav=element('nav',null,'vd-tabs');nav.setAttribute('aria-label','Mesa de juego');
     c.viewButtons=new Map();
@@ -730,7 +728,7 @@
       c.frame.prepend(blockEntry(c,{title:story.title,question:legacy?story.question:undefined,
         photo:legacy?'/tren-detenido.jpg':undefined,alt:legacy?'El andén de la estación':undefined,mode:c.modeControl}));
     }
-    if(c.id===1&&c.scene)head.insertAdjacentHTML('afterend',window.RetosTemporada?.puertaSala('mapa')||'');
+    if(!common)headlinks.append(window.AventuraEscena.roomEntry(c.id));
     const roomReward=async()=>{
       try{const value=await request(c);if(valid(c)){updateWallet(c,value);if(c.view==='help')renderHelp(c);}}catch{}
     };
@@ -752,7 +750,7 @@
     }
   }
   function buildMansion(c) {
-    const data=c.data,arcadeHost=element('div',null,'vd-room-entry');
+    const data=c.data;
     c.frame.dataset.vdCase='01';
     function showBalance(amount){
       if(!Number.isInteger(amount))return;
@@ -777,7 +775,8 @@
     }
     function mountGame(state){
       c.mansionView?.destroy();
-      c.mansionView=window.MansionGame.mount(game,{state,role:paper,names:data.names,act,arcadeHost,blockEntry:true,
+      c.mansionView=window.MansionGame.mount(game,{state,role:paper,names:data.names,act,blockEntry:true,
+        openRoom:()=>c.frame.querySelector('.ae-room-trigger')?.click(),
         playerName:c.bridge.playerName?.(),editorialRolePreview:Boolean(data.editorialPreview&&!data.partner&&data.mode==='duo'),
         resumed:c.resume||Boolean(data.mode&&!c.freshMode)||state.current>1||Boolean(state.ending),playerId:c.bridge.playerId?.(),
         explore:roomId=>act({op:'inspect',roomId}),onSection:section=>saveSection(c,section)});
@@ -811,12 +810,21 @@
       if(!window.MansionGame?.mount)throw Error('La mansión no se ha cargado. Vuelve a abrir la partida.');
       mountGame(data.mansion);
     }
-    if(!arcadeHost.firstElementChild)arcadeHost.innerHTML=window.RetosTemporada?.puertaSala('mapa')||'';
     const header=blockEntry(c,{
       title:'El secreto de los dos mundos',mode:c.modeControl,
       modeHelp:'A solas, cambia de casa para comparar lo que encuentres. En pareja, cada persona explora su propia versión de la mansión desde su cuenta. Contad qué veis y usad las pistas del otro para mover vuestro mecanismo.'
     });
-    c.frame.replaceChildren(header,game,arcadeHost);
+    c.frame.replaceChildren(header,game);
+    let rewardRead=0;
+    c.frame.addEventListener('mansion-arcade-reward',async()=>{
+      const read=++rewardRead;
+      try{
+        const latest=await request(c,'mansion');
+        if(!valid(c)||read!==rewardRead||latest.mansionRevision<data.mansionRevision)return;
+        const amount=latest.mansion?.balance??latest.wallet?.balance;
+        showBalance(amount);c.mansionView?.setBalance(amount);
+      }catch{/* The next dossier read also reconciles the personal balance. */}
+    });
     c.modeControl.mount();
     if(data.mansion&&!c.routeSection&&(c.resume||c.freshMode))header.querySelector('h1').focus({preventScroll:true});
   }

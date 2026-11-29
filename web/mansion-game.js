@@ -125,8 +125,6 @@
     const expandedClues=new Set();
     stageGuide.setAttribute('aria-label','Objetivo de la prueba');
     dock.append(stageGuide);
-    const arcade=el('details','mansion-arcade-drawer');
-    const summary=el('summary','season-room-door','Sala de juegos de Ada · 6 minijuegos');
     const sections={scene:'escenario',bag:'inventario',evidence:'evidencias',hints:'pistas'};
     let lastSection,restoringSection=false;
     function currentSection(){
@@ -134,37 +132,12 @@
       if(tab==='scene'&&activeDevice&&state?.stage?.room===roomId)return 'resolver';
       return sections[tab];
     }
-    summary.addEventListener('click',()=>options.onSection?.(arcade.open?currentSection():'reto'));
-    const room=window.RetosTemporada?.puertaSala('mapa',true);
-    if(room)summary.innerHTML=room;
-    arcade.append(summary);
-    if(options.arcadeHost)options.arcadeHost.replaceChildren(arcade);
-    else root.append(arcade);
     const finding=window.AventuraEscena?.mountExplorer?.(toolbar,null,1);
-    arcade.addEventListener('toggle',()=>{
-      if(arcade.open&&!arcade.querySelector('mansion-arcade')){
-        const games=el('mansion-arcade');games.setAttribute('embedded','');arcade.append(games);
-      }
-    });
-    let rewardRead=0;
-    arcade.addEventListener('mansion-arcade-reward',async event=>{
-      const credit=event.detail?.awarded;
-      if(!Number.isInteger(credit)||credit<0||disposed)return;
-      const read=++rewardRead,prior=state;
-      if(credit>0&&Number.isInteger(state.balance)){
-        state.balance+=credit;
-        if(tab==='hints')draw();
-        return;
-      }
-      if(!options.explore)return;
-      try{
-        // An arcade played in pairs signals completion without sending personal balances.
-        const result=await options.explore(roomId),balance=result?.mansion?.balance;
-        if(disposed||state!==prior||read!==rewardRead||!Number.isInteger(balance)||state.balance===balance)return;
-        state.balance=balance;
-        if(tab==='hints')draw();
-      }catch{/* The next successful game request will reconcile the wallet. */}
-    });
+    function setBalance(amount){
+      if(disposed||!Number.isInteger(amount)||amount===state.balance)return;
+      state.balance=amount;
+      if(tab==='hints')draw();
+    }
     const builtTabs=new Map();
     for(const [id,label] of [['scene','Escenario'],['bag','Inventario'],['evidence','Evidencias'],['hints','Pistas']]){
       const control=button(label,()=>switchTab(id),'mansion-tab');control.id='mansion-tab-'+id;
@@ -186,9 +159,7 @@
     }
     let speaking=false;
     function switchTab(id){
-      const leavingArcade=arcade.open;
-      arcade.open=false;stopAudio();say('');missionSource=null;pendingHint=null;tab=id;draw();
-      if(leavingArcade&&!restoringSection)options.onSection?.(currentSection());
+      stopAudio();say('');missionSource=null;pendingHint=null;tab=id;draw();
     }
     function say(text,error=false){notice=text||'';noticeError=error;message.textContent=notice;message.dataset.error=String(error);}
     function focusTarget(selector){const target=panel.querySelector(selector);if(target){target.focus({preventScroll:true});target.scrollIntoView?.({block:'nearest'});}}
@@ -819,8 +790,9 @@
         button('Consultar mis evidencias',()=>{switchTab('evidence');builtTabs.get('evidence').focus();}));
       if(tiers.some(tier=>!tier.text&&fundsKnown&&tier.cost>state.balance)){
         const vault=el('aside','mansion-hint-keys');
-        vault.append(el('p',null,'Cada minijuego de la sala de Ada te da llaves de Código Valdemar la primera vez que lo resuelves.'),
-          button('Conseguir llaves en la sala de Ada',()=>{arcade.open=true;options.onSection?.('reto');summary.focus({preventScroll:true});summary.scrollIntoView?.({block:'center'});},'mansion-secondary'));
+        const door=el('a','mansion-secondary','Conseguir llaves en la sala de Ada');
+        door.href='/#desafios?seccion=sala&mundo=mapa';door.dataset.visitRoom='mapa';door.setAttribute('aria-haspopup','dialog');
+        vault.append(el('p',null,'Cada minijuego de la sala de Ada te da llaves de Código Valdemar la primera vez que lo resuelves.'),door);
         desk.append(vault);
       }
       panel.append(desk);
@@ -836,13 +808,12 @@
       if(shared&&(tab!=='scene'||!state.stage))header.append(mesaHost);
       message.textContent=notice;message.dataset.error=String(noticeError);
       const section=currentSection();
-      if(lastSection&&section!==lastSection&&!restoringSection&&!arcade.open)options.onSection?.(section);
+      if(lastSection&&section!==lastSection&&!restoringSection)options.onSection?.(section);
       lastSection=section;
     }
     function openSection(section,focus=false){
       if(section==='reto'||section==='extra'){
-        arcade.open=true;
-        if(focus){summary.focus({preventScroll:true});summary.scrollIntoView?.({block:'center'});}
+        options.openRoom?.();
         return;
       }
       const id=Object.keys(sections).find(key=>sections[key]===section)||'scene';
@@ -858,7 +829,7 @@
     }
     function destroy(){disposed=true;requestId++;stopAudio();finding?.destroy();shared?.destroy();root.remove();}
     if(state)draw();
-    return {update,destroy,openSection,openHints(){switchTab('hints');builtTabs.get('hints').focus();}};
+    return {update,setBalance,destroy,openSection,openHints(){switchTab('hints');builtTabs.get('hints').focus();}};
   }
   window.MansionGame=Object.freeze({mount});
 })();

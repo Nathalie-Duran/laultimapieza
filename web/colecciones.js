@@ -247,7 +247,7 @@
     const directory='/#desafios?mundo='+season.board;
     const story=game.id<=12?window.ValdemarCatalog.path(game.id):placeHref(season,local)+'&amp;seccion=ficha';
     const play=window.RetosTemporada.enlace(game.id,true);
-    const prize=ficha.prize+(ficha.prize===1?' llave':' llaves')+' de '+esc(season.name)+' de '+esc(season.name)+' la primera vez que lo resuelvas';
+    const prize=ficha.prize+(ficha.prize===1?' llave':' llaves')+' de '+esc(season.name)+' la primera vez que lo resuelvas';
     return '<section class="colecciones-atlas adventure-challenges extras-hall"><nav class="reto-migas" aria-label="Ruta del reto">'+back+'<a href="'+directory+'">Retos de aventura de '+esc(season.name)+'</a></nav>'+
       '<article class="extras-detail"><img class="extras-photo" src="'+esc(ficha.photo)+'" width="800" height="540" alt="">'+
       '<div><p class="extras-origin">Reto de aventura · '+esc(season.name)+'</p><h1>'+esc(ficha.title)+'</h1><p class="extras-intro">'+esc(ficha.action)+'</p>'+
