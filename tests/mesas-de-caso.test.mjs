@@ -30,7 +30,7 @@ async function loader(failOnce){
 
 test('Jugar carga cada mesa de su temporada con su hoja de estilo y reutiliza los archivos',async()=>{
   const {game,requests}=await loader();
-  const themes={7:'fotoclub',8:'jardin',9:'herencias',10:'banquete'};
+  const themes={7:'fotoclub',8:'jardin',9:'herencias',10:'banquete',11:'club'};
   await game.ArchivoObjetos.open(1);
   assert.equal(requests.length,0);
   for(let id=2;id<=48;id++){
@@ -40,8 +40,12 @@ test('Jugar carga cada mesa de su temporada con su hoja de estilo y reutiliza lo
     assert.equal(typeof game.ArchivosDeCaso[id],'function','Falta el lector de evidencias del juego '+id);
     const themed=requests.slice(before).map(url=>url.pathname)
       .filter(path=>Object.values(themes).some(name=>path.startsWith('/'+name+'-')));
-    const expected=themes[id] ? ['sala.css','archivo.css','mesa.css','sala.js','mesa.js'].map(file=>'/'+themes[id]+'-'+file) : [];
+    const files=id===11 ? ['sala.css','sala.js'] : ['sala.css','archivo.css','mesa.css','sala.js','mesa.js'];
+    const expected=themes[id] ? files.map(file=>'/'+themes[id]+'-'+file) : [];
     assert.deepEqual(themed.sort(),expected.sort(),'Recursos específicos del juego '+id);
+    if(id===11){
+      assert.deepEqual(requests.slice(before).filter(url=>url.pathname.startsWith('/valdemar-rifa.')).map(url=>url.pathname).sort(),['/valdemar-rifa.css','/valdemar-rifa.js']);
+    }
   }
   assert.equal(new Set(requests.map(url=>url.href)).size,requests.length,'Un archivo se ha solicitado más de una vez');
   for(const url of requests){

@@ -1,4 +1,5 @@
 import {banqueteStory} from './banquete-etapas.mjs';
+import {rifaStory} from './rifa-etapas.mjs';
 import {herenciasStory} from './herencias-etapas.mjs';
 import {jardinStages} from './jardin-etapas.mjs';
 import {fotoclubStages} from './fotoclub-etapas.mjs';
@@ -129,6 +130,7 @@ async function personalGames(data,scope,access,store,loadRelease,pairedCases) {
 function releasedStory(release,id) {
   const story = (id>CASE_ORDER.length ? release.nuevos : release.stories)?.find(item=>item.id===id);
   if (id===10 && story?.hour?.stages) return banqueteStory(story);
+  if (id===11 && story?.hour?.stages) return rifaStory(story);
   if (id>=4 && id<=8 && story?.hour?.stages) {
     const stages=story.hour.stages.map((stage,index)=>{
       if (!stage.brief?.includes('Pruebas compartidas')) return stage;
@@ -557,6 +559,6 @@ export async function valdemarRequest({path,method,input,uid,editorial,withStore
     if (newWorld) return {...dossier,side:visibleSide(story.side,role)};
     const gameScript = await asset('valdemar-challenges-'+Math.ceil(id/4)+'.js');
     // Case 9's two readings are delivered separately in its role-filtered evidence.
-    return {...dossier,sample:id===9 && story.hour ? null : visibleSample(sample,[7,8,10].includes(id) && story.hour ? role : null),gameScript,stationScript:id===1 ? release.stationScript : null};
+    return {...dossier,sample:[9,11].includes(id) && story.hour ? null : visibleSample(sample,[7,8,10].includes(id) && story.hour ? role : null),gameScript,stationScript:id===1 ? release.stationScript : null};
   });
 }

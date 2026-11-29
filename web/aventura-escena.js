@@ -6,7 +6,7 @@
     umbravia:{title:'El tercer jugador',symbol:'◐',inspect:'Alumbrar el lugar',bag:'Objetos del camino'},
     necropolis:{title:'La ira de Ra',symbol:'◉',inspect:'Examinar el enclave',bag:'Inventario de campo'}
   };
-  const points=[[30,54],[66,43],[51,68],[75,63]];
+  const points=[[30,54],[66,43],[51,68],[75,63],[44,37]];
   const formats={audio:'Escuchar',ledger:'Examinar',testimony:'Leer',visual:'Examinar',web:'Consultar',text:'Leer'};
   const objectives={Elegid:'Elegir',Elige:'Elegir',Ordenad:'Ordenar',Ordena:'Ordenar',Seleccionad:'Seleccionar',Identificad:'Identificar',Escoged:'Escoger',Escoge:'Escoger',Señalad:'Señalar',Reconstruid:'Reconstruir',Guardad:'Guardar',Colocad:'Colocar',Seguid:'Seguir'};
   function stageObjective(phase,firstProof){
@@ -303,12 +303,13 @@
   const trainActions=["Contrastar el billete","Trazar la maniobra","Restaurar el negativo","Montar la cronología","Reconstruir la cita"];
   const trainScenes=["La tinta del doblez dejó una marca en el libro. Examina los cuatro reversos y busca en el semanario qué fecha recuerda la madre.","El coche postal y los pasajeros circulaban por zonas distintas. Compara la orden de marcha con el parte de vías.","En la fotografía el ramo se lee de frente y el reloj parece marcar la 1:50. Contrasta la copia con la ficha de registro.","El billete del padre conserva dos horas impresas. Sitúalas respecto al momento de la foto teniendo en cuenta qué reloj atrasaba.","Coloca a cada progenitor bajo su reloj a las 22:10. Vincula cada posición a una fuente antes de decidir qué hacer con la carta."];
   function drawScene({world,stage,markers,instrumentBody,actions,visible,state,phase,style,data,caseId}){
+    const club=caseId===11 ? window.ClubDeJuegos : null;
     function marker(text,name,info,slot){
       const control=button('',()=>actions(name,info),'ae-marker');
       control.dataset.action=name;
       if(name==='material')control.dataset.material=info;
       control.style.setProperty('--x',points[slot][0]+'%');control.style.setProperty('--y',points[slot][1]+'%');
-      const icon=el('span','ae-glyph',slot===0?style.symbol:['','⌕','◈','↗'][slot]);icon.setAttribute('aria-hidden','true');
+      const icon=el('span','ae-glyph',slot===0?style.symbol:['','⌕','◈','↗','▧'][slot]);icon.setAttribute('aria-hidden','true');
       control.append(icon,el('span','ae-marker-label',text));return control;
     }
     if(world==='expedicion'||world==='valdemar'){
@@ -320,6 +321,7 @@
         }else if(index===state.current&&phase){const active=button(text,()=>actions('inspect'),'ae-stop');active.setAttribute('aria-current','step');item.append(active);}
         else {const future=el('span','ae-stop',text);future.setAttribute('aria-label',text+' · etapa futura');item.append(future);}
         if(caseId===6){const status=el('small','auction-stop-state',index===state.current&&phase?'En curso':index<state.current?'Investigada':'Por descubrir');item.append(status);}
+        club?.routeStop(item,index,state.current);
         list.append(item);
       }
       instrumentBody.append(list);
@@ -340,8 +342,11 @@
     }else instrumentBody.append(el('p',null,'Las pruebas ya resueltas están en el cuaderno de la investigación.'));
     if(!phase){markers.append(marker(data.progress?.choice?'Tu desenlace':'Abrir la resolución','ending',null,0));return;}
     markers.append(marker(style.inspect,'inspect',null,0));
-    for(const [i,item] of visible.slice(0,2).entries())markers.append(marker((formats[item.kind]||'Examinar')+' · '+item.label,'material',item.id,i+1));
-    markers.append(marker(caseId===3?trainActions[state.current]:caseId===4?radioActions[state.current]:caseId===6?window.Subasta.acciones[state.current]:caseId===5?window.ConsejoIsla.acciones[state.current]:'Resolver la etapa','decision',null,3));
+    const materialSlots=club?[1,2,4]:[1,2];
+    for(const [i,item] of visible.slice(0,materialSlots.length).entries()){
+      markers.append(marker((formats[item.kind]||'Examinar')+' · '+item.label,'material',item.id,materialSlots[i]));
+    }
+    markers.append(marker(caseId===3?trainActions[state.current]:caseId===4?radioActions[state.current]:caseId===6?window.Subasta.acciones[state.current]:caseId===5?window.ConsejoIsla.acciones[state.current]:club?.action(state.current)||'Resolver la etapa','decision',null,3));
   }
   function enableLamp(world,stage,markers){
     if(world==='umbravia'){
@@ -366,10 +371,11 @@
     }[world]||'Cuaderno de campo'),instrumentBody=el('div','ae-instrument-body');
     instrument.append(instrumentTitle,instrumentBody);
     const goal=el('p','case-consigna');
+    if(options.id===11)instrumentTitle.textContent='Recorrido por el club';
     host.append(stage,goal,instrument);
     if(story.question||story.intro){
       const opening=el('details','ae-instructions');
-      opening.append(el('summary',null,'Leer la apertura del caso'));
+      opening.append(el('summary',null,options.id===11?'La vitrina de la final':'Leer la apertura del caso'));
       if(options.id===6){
         instrumentTitle.textContent='Recorrido de la subasta';
         opening.querySelector('summary').textContent='El encargo de Amalia';
@@ -493,7 +499,8 @@
   }
   function hotelNavigation(frame,onSelect){return panelNavigation(frame,onSelect);}
   function configureInvestigationDesk(frame,navigation,options,onSelect){
-    const objectsTitle=({3:'Objetos del tren',4:'Objetos de la cabina',5:'Objetos de la isla',6:'Objetos de la subasta'})[options.id]||'Objetos del escenario';
+    const objectsTitle=({3:'Objetos del tren',4:'Objetos de la cabina',5:'Objetos de la isla',6:'Objetos de la subasta',11:'Objetos del club'})[options.id]||'Objetos del escenario';
+    const club=options.id===11 ? window.ClubDeJuegos : null;
     const shell=navigation.shell, tabs=shell.querySelector('.case-nav');
     const status=shell.querySelector('.case-progress');
     const guide=shell.querySelector('.case-instrucciones');
@@ -544,12 +551,15 @@
       for(const marker of markers.querySelectorAll('button')){
         const label=marker.querySelector('.ae-marker-label')?.textContent||marker.textContent;
         const item=button('',()=>marker.click(),'mansion-marker mansion-find');
-        const thumbnail=el('img','mansion-find-photo');
-        const objectArt=options.id===3?window.TrenArte:options.id===4?window.RadioArte:options.id===5?window.ConsejoIsla:options.id===6?window.Subasta:null;
-        const artwork=objectArt?.objeto(marker.dataset.action,marker.dataset.material,options.read().hour.current);
-        thumbnail.src=artwork || photo.querySelector('img').src;
-        thumbnail.alt='';
-        if(!artwork)thumbnail.style.objectPosition=marker.style.getPropertyValue('--x')+' '+marker.style.getPropertyValue('--y');
+        let thumbnail=club?.toolThumbnail(marker.dataset.action,marker.dataset.material,options.read().hour.current);
+        if(!thumbnail){
+          thumbnail=el('img','mansion-find-photo');
+          const objectArt=options.id===3?window.TrenArte:options.id===4?window.RadioArte:options.id===5?window.ConsejoIsla:options.id===6?window.Subasta:null;
+          const artwork=objectArt?.objeto(marker.dataset.action,marker.dataset.material,options.read().hour.current);
+          thumbnail.src=artwork || photo.querySelector('img').src;
+          thumbnail.alt='';
+          if(!artwork)thumbnail.style.objectPosition=marker.style.getPropertyValue('--x')+' '+marker.style.getPropertyValue('--y');
+        }
         item.append(thumbnail,el('span','mansion-find-label',label));
         objects.append(item);
       }
@@ -562,6 +572,7 @@
       const stage=hour.stage;
       chapterTitle.textContent=stage?'Capítulo '+(['I','II','III','IV','V'][hour.current]||String(hour.current+1))+' · '+stage.title:'Investigación completada';
       shortcuts.lastElementChild.hidden=!stage;
+      if(club&&stage)shortcuts.lastElementChild.textContent=club.action(hour.current)||'Resolver la etapa';
       if(options.id===6&&stage)shortcuts.lastElementChild.textContent=window.Subasta.acciones[hour.current];
       if(options.id===5&&stage)shortcuts.lastElementChild.textContent=window.ConsejoIsla.acciones[hour.current];
       if(options.id===4&&stage)shortcuts.lastElementChild.textContent=radioActions[hour.current];

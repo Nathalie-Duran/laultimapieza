@@ -1,4 +1,23 @@
 /* Valdemar — public catalogue and case covers */
+.vd-club-prologue {
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(15rem,.8fr); align-items:center;
+  gap:clamp(1rem,3vw,3rem); padding:clamp(1rem,3vw,2rem); margin-block:1.25rem;
+  color:#f8edda; background:#1e2c29; border:1px solid #796746; border-inline-start:4px solid #d5ae6f;
+}
+.vd-club-intro h2 {margin:0 0 .5rem; color:#f8edda; font:600 clamp(1.5rem,3vw,2rem)/1.1 Georgia,serif}
+.vd-club-intro p,.vd-club-sample p {margin:0; line-height:1.55; max-width:52ch}
+.vd-club-sample {color:#2c241a; background:#f3e7ce; border:1px solid #bda477; border-radius:.3rem; overflow:hidden}
+.vd-club-sample summary {display:flex; align-items:center; gap:1rem; padding:.75rem; cursor:pointer; list-style:none; font-weight:650}
+.vd-club-sample summary::-webkit-details-marker {display:none}
+.vd-club-sample summary:focus-visible {outline:3px solid #805725; outline-offset:-4px}
+.vd-club-sample summary:hover .vd-club-sample-label {text-decoration:underline; text-underline-offset:.2em}
+.vd-club-square {display:block; flex:0 0 4.25rem; width:4.25rem; aspect-ratio:1; border:1px solid #776244; border-radius:.2rem;
+  background:#d9c49d url('/valdemar-rifa-piezas.webp') 0 100% / 200% 200% no-repeat}
+.vd-club-sample[open] .vd-club-square {background-image:url('/valdemar-rifa-simbolos.webp'); background-position:0 0; background-size:400% 400%}
+.vd-club-replace,.vd-club-sample[open] .vd-club-lift {display:none}
+.vd-club-sample[open] .vd-club-replace {display:inline}
+.vd-club-sample p {padding:.75rem 1rem; border-top:1px solid #c3af88}
+@media(max-width:46rem){.vd-club-prologue {grid-template-columns:minmax(0,1fr)}}
 .vd-section,.vd-detail {
   --vd-ink:#f7f0e4; --vd-mist:#c4cdca; --vd-line:#43534e; --vd-gold:#f0ce94;
   --vd-dark:#101a19; --vd-paper:#ebe1c7; --vd-dim:#aebbb4;

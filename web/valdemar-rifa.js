@@ -2,14 +2,14 @@
   'use strict';
   const names=['peonza','golondrina','ancla','caracol','llave','liebre','molino','botón','uva','lazo','farol','nube','azulejo','pera','bota','faro'];
   const pieces=['alfil','caballo','torre','peón'];
-  const catalog=['mesa','neg','peon','onda','tiras','marca','reglas','valores','variantes','papeletas','descanso','cora','copias','editor'];
   const el=(tag,cls,txt)=>{
     const node=document.createElement(tag);if(cls)node.className='rifa-'+cls;if(txt)node.textContent=txt;return node;
   };
   function btn(cls,txt,action){const node=el('button',cls,txt);node.type='button';node.addEventListener('click',action);return node;}
   const fold=(v)=>String(v||'').toLocaleLowerCase('es').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
   const coord=(p)=>String.fromCharCode(65+p%4)+(1+Math.floor(p/4));
-  const publicFile=(m,role)=>m&&(!role||!['A','B'].includes(role)||!m.role||m.role==='AB'||m.role===role||m.role===(role==='A'?1:2));
+  const roleKey=role=>({1:'A',2:'B',A:'A',B:'B'}[role]||'');
+  const publicFile=(m,role)=>m&&(!roleKey(role)||!roleKey(m.role)||roleKey(m.role)===roleKey(role));
   function icon(name){
     const i=names.findIndex(n=>fold(n)===fold(name)),p=pieces.findIndex(n=>fold(n)===fold(name)),span=el('span','icon');
     span.setAttribute('aria-hidden','true');
@@ -27,6 +27,13 @@
   function notice(text){const n=el('p','readout',text);n.setAttribute('role','status');n.setAttribute('aria-atomic','true');return n;}
   function medal(name,sub){
     const wrap=el('div','medal');wrap.append(icon(name),el('strong',null,name));if(sub)wrap.append(el('small',null,sub));return wrap;
+  }
+  const stamps={anillo:'○',espiga:'',trébol:'♣',aspa:'×','media luna':'☾'};
+  function stamp(name){
+    const mark=el('span','stamp',stamps[name]);
+    mark.setAttribute('aria-hidden','true');
+    if(name==='espiga')mark.dataset.wheat='true';
+    return mark;
   }
   function grid(m){
     const visual=el('div','board-reader'),official=m.id==='mesa',rotation=!official;
@@ -95,36 +102,120 @@
     const clean=fold(text).replace(/dos golpes(?: seguidos)?/g,'golpe golpe'),marks=clean.match(/campana(?:da)?|golpe|clic/g)||[];
     for(const mark of marks){const hit=el('span','beat');hit.dataset.sound=mark.startsWith('campana')?'campana':mark;hit.append(el('i'),el('small',null,mark));wrap.append(hit);}return wrap;
   }
+  function tape(m,renderRecording) {
+    const panel=el('div','shelf-paper');
+    const extract=m.body.split('El árbitro')[0];
+    line(panel,'Localiza la pausa entre las dos retiradas.');
+    const pattern=beats(extract);
+    // Only this transcription matches the four sounds in the reconstruction.
+    const marks=[...pattern.children].map(mark=>mark.dataset.sound).join(' ');
+    if(marks!=='campana golpe clic golpe'||m.clip||!renderRecording){panel.append(pattern);return panel;}
+    const recording=renderRecording({...m,clip:'/club-cinta-descanso.wav'});
+    recording.classList.add('rifa-tape');
+    const audio=recording.querySelector('audio');
+    audio.setAttribute('aria-label','Recreación de los cuatro sonidos de la cinta del descanso');
+    const tools=el('div','tools');
+    tools.setAttribute('role','group');tools.setAttribute('aria-label','Buscar un sonido en la cinta');
+    const passages=[['Campana',0],['Primer golpe',1.28],['Clic',2.10],['Último golpe',2.86]];
+    const readout=notice('La campana marca la reanudación de la partida.');
+    function highlight(index) {
+      [...tools.children].forEach((control,i)=>control.setAttribute('aria-pressed',String(i===index)));
+      [...pattern.children].forEach((mark,i)=>mark.dataset.current=String(i===index));
+    }
+    passages.forEach(([name,time],i)=>{
+      const control=btn('tool',name,()=>{
+        audio.currentTime=time;highlight(i);
+        readout.textContent=name+' · '+time.toLocaleString('es-ES')+' s. Pulsa reproducir para escuchar desde aquí.';
+      });
+      tools.append(control);
+    });
+    audio.addEventListener('timeupdate',()=>highlight(passages.findLastIndex(([,start])=>audio.currentTime>=start)));
+    panel.append(recording,pattern,tools,readout);highlight(0);
+    return panel;
+  }
   function soundProof(m){
     const root=el('div','shelf-paper');
     // La grabación real y su transcripción permanecen en el reproductor original.
-    if(m.id==='onda'){line(root,'Marcas audibles desde el comienzo de la cinta');root.append(beats(m.body.split('El árbitro')[0]));}
-    else if(m.id==='peon'){
+    if(m.id==='peon'){
       const paper=el('div','turn-paper'),sheet=el('div','paper-hinge','Hoja de ensayo');sheet.dataset.angle='0';
       const status=notice('Esquina doblada arriba a la izquierda en esta hoja de ensayo.');
       let t=0;paper.append(sheet);root.append(paper,btn('tool','Girar hoja de ensayo',()=>{t=(t+1)%4;sheet.style.transform='rotate('+t*90+'deg)';status.textContent='Esquina doblada '+['arriba a la izquierda','arriba a la derecha','abajo a la derecha','abajo a la izquierda'][t]+'.';}),status);
     }else{
-      line(root,'Tres tiras que compara el presidente');
-      const strips=[['I','B2 → A3','golpe, golpe, clic'],['II','C2 → A1','golpe, clic, golpe'],['III','B2 → C1','golpe, clic, golpe']];
-      strips.forEach(([n,coords,sound])=>{if(m.body.includes(coords.split(' → ')[0])){const row=el('div','strip');row.append(el('strong',null,'Tira '+n+' · '+coords),beats(sound));root.append(row);}});
+      const clips=[...m.body.matchAll(/(?:La |«La )(primera|segunda|tercera)\b[^.]*?\b([A-D][1-4]) y ([A-D][1-4]), ([^.]+)/gi)];
+      if(clips.length){
+        line(root,'Tiras que compara el presidente');
+        for(const [,name,start,end,description] of clips){
+          const row=el('div','strip');
+          row.append(el('strong',null,start+' → '+end),el('span',null,'Tira '+name),el('span',null,description));
+          root.append(row);
+        }
+      }else line(root,m.body);
     }
     return root;
   }
   function receipts(m){
-    const r=el('div','receipt-grid');
-    for(const row of m.body.split('\n')){
-      const a=row.split('|').map(s=>s.trim());if(a.length<2||/momento/i.test(a[0]))continue;
-      const slip=el('div','receipt'),all=tokens(row,pieces),symbol=tokens(row,names);
-      slip.append(el('strong',null,a[0]));
+    const r=el('div','shelf-paper'),menu=el('div','tools'),tray=el('div','receipt-grid');
+    const source=m.body.split('\n').map(row=>row.trim()).filter(Boolean);
+    const rows=source.filter(row=>row.includes('|')).map(row=>row.split('|').map(cell=>cell.trim()));
+    const hasHeader=/^(momento|contacto|cuaderno|folio|trayecto|recorrido|variante|turno)\b/i.test(rows[0]?.[0]||'');
+    const columns=hasHeader?rows.shift():[];
+    if(!rows.length){line(r,m.body);return r;}
+    line(r,m.id==='talon'?'Abre un folio y fíjalo para cotejarlo con el otro.':'Abre un registro. Puedes fijarlo para contrastar dos declaraciones.');
+    let active=0,fixed=null;
+    const pin=btn('tool','Fijar registro',()=>{fixed=fixed===active?null:active;draw();});
+    function slip(i){
+      const record=rows[i],card=el('article','receipt');
+      if(i===fixed)card.append(el('small',null,'Registro fijado'));
+      card.append(el('strong',null,(m.id==='talon'?'Folio ':'')+record[0]));
+      for(let c=1;c<record.length;c++){
+        if(columns[c])card.append(el('small',null,columns[c]));
+        card.append(el('span',null,record[c]));
+      }
       const band=el('div','sample-row');
-      for(const word of [...all,...symbol])band.append(medal(word));
-      if(band.children.length)slip.append(band);
-      slip.append(el('span',null,a.slice(1).join(' · ')));r.append(slip);
+      for(const word of tokens(record.join(' '),Object.keys(stamps))){
+        const impression=el('span','medal');impression.append(stamp(word),el('strong',null,word));band.append(impression);
+      }
+      for(const word of [...tokens(record.join(' '),pieces),...tokens(record.join(' '),names)])band.append(medal(word));
+      if(band.childElementCount)card.append(band);
+      return card;
     }
-    return r;
+    function draw(){
+      [...menu.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===active)));
+      pin.setAttribute('aria-pressed',String(fixed===active));pin.textContent=fixed===active?'Soltar registro':'Fijar registro';
+      tray.replaceChildren();if(fixed!==null&&fixed!==active)tray.append(slip(fixed));tray.append(slip(active));
+    }
+    rows.forEach((row,i)=>{
+      const repeated=rows.some((other,j)=>i!==j&&other[0]===row[0]);
+      const label=(m.id==='talon'?'Folio ':'')+row[0]+(repeated?' · '+(i+1):'');
+      menu.append(btn('tab',label,()=>{active=i;draw();}));
+    });
+    r.append(menu,tray,pin);
+    for(const extra of source.filter(row=>!row.includes('|')))line(r,extra);
+    draw();return r;
   }
   function vitrine(m){
     const r=el('div','shelf-paper'),supports=el('div','case-slots'),info=notice('Examina una almohadilla de la vitrina.');
+    const rows=[...m.body.matchAll(/(Antes del descanso|Después de la campana):\s*([^.]+)/gi)];
+    if(rows.length){
+      const rail=el('div','impressions');
+      const readout=notice('Recorre los sellos en el orden en que quedaron impresos.');
+      const stampsInRail=[];
+      for(const [,period,list] of rows){
+        const row=el('div','stamp-row');row.append(el('strong',null,period));
+        for(const [i,value] of list.split(',').entries()){
+          const name=value.trim().toLocaleLowerCase('es');
+          if(!Object.hasOwn(stamps,name))continue;
+          const key=btn('specimen','',()=>{
+            for(const other of stampsInRail)other.setAttribute('aria-pressed',String(other===key));
+            readout.textContent=period+' · sello '+(i+1)+' · '+name+'.';
+          });
+          key.setAttribute('aria-pressed','false');key.setAttribute('aria-label',period+', sello '+(i+1)+', '+name);
+          key.append(stamp(name),el('span',null,name));stampsInRail.push(key);row.append(key);
+        }
+        rail.append(row);
+      }
+      r.append(rail,readout);
+    }
     for(const p of tokens(m.body,pieces)){
       const key=btn('specimen','',()=>{info.textContent='La almohadilla conserva una marca de base de '+p+'.';
         for(const n of supports.children)n.setAttribute('aria-pressed',String(n===key));
@@ -167,9 +258,19 @@
   }
   function note(m){
     const r=el('div','shelf-paper'),row=el('div','word-rail');
-    line(r,'Cuaderno de Cora · ensaya la lectura desde la grada');
-    for(let i=0;i<4;i++){const field=el('input');field.type='text';field.maxLength=1;field.setAttribute('aria-label','Inicial de la retirada '+(i+1));field.autocomplete='off';row.append(field);}
-    r.append(row);return r;
+    line(r,'Escribe la inicial que quedó a la vista en cada retirada.');
+    const readout=notice('Quedan cuatro iniciales por anotar.');
+    const fields=[];
+    function read(){
+      const empty=fields.filter(f=>!f.value.trim()).length;
+      readout.textContent=empty?'Iniciales pendientes · '+empty:'Lectura desde la grada · '+fields.map(f=>f.value).join('').toLocaleUpperCase('es');
+    }
+    for(let i=0;i<4;i++){
+      const label=el('label','letter',String(i+1)),field=el('input');
+      field.type='text';field.maxLength=1;field.setAttribute('aria-label','Inicial de la retirada '+(i+1));field.autocomplete='off';
+      field.addEventListener('input',read);fields.push(field);label.append(field);row.append(label);
+    }
+    r.append(row,readout);return r;
   }
   function revision(m){
     const r=el('div','shelf-paper');
@@ -182,9 +283,9 @@
     }
     return r;
   }
-  const plans={mesa:grid,neg:grid,peon:soundProof,onda:soundProof,tiras:receipts,marca:vitrine,reglas:scoreboard,valores:values,variantes:receipts,papeletas:receipts,descanso:strips,cora:note,copias:revision,editor:soundProof};
-  function create({stage,index,role,abrirDocumento,materialId}){
-    const available=(stage?.materials||[]).filter(m=>publicFile(m,role)&&catalog.includes(m.id));
+  const plans={mesa:grid,neg:grid,peon:soundProof,onda:tape,tiras:receipts,marca:vitrine,reglas:scoreboard,valores:values,variantes:receipts,papeletas:receipts,descanso:strips,cora:note,copias:revision,editor:soundProof,talon:receipts};
+  function create({stage,index,role,abrirDocumento,materialId,renderRecording}){
+    const available=(stage?.materials||[]).filter(m=>publicFile(m,role)&&Object.hasOwn(plans,m.id));
     const relevant=materialId?available.filter(m=>m.id===materialId):available;
     if(!relevant.length)return null;
     const section=el('section','viewer'),pane=el('div','pane'),menu=el('div','library'),actions=el('div','tools');
@@ -195,7 +296,7 @@
     function select(m){
       current=m;section.dataset.evidence=m.id;heading.textContent=m.label;
       for(const b of menu.children)b.setAttribute('aria-pressed',String(b.dataset.id===m.id));
-      pane.replaceChildren(plans[m.id](m));actions.replaceChildren();
+      pane.replaceChildren(plans[m.id](m,renderRecording));actions.replaceChildren();
       if(!materialId && typeof abrirDocumento==='function')actions.append(btn('tool','Abrir el documento completo',()=>abrirDocumento(current.id)));
     }
     if(!materialId&&relevant.length>1)for(const m of relevant){
@@ -207,16 +308,27 @@
   }
   window.ValdemarRifa={crear:create};
   window.ArchivosDeCaso ||= {};
-  window.ArchivosDeCaso[11]=({stage,index,role,shelf})=>{
+  window.ArchivosDeCaso[11]=({stage,index,role,shelf,renderRecording})=>{
     for(const card of shelf.querySelectorAll('details[data-material]')){
       const materialId=card.dataset.material;
-      const node=create({stage,index,role,materialId});
+      if(card.dataset.clubMounted)continue;
+      const node=create({stage,index,role,materialId,renderRecording});
       if(!node)continue;
       const title=card.querySelector('summary');
       if(!title)continue;
-      if(materialId==='mesa'){
-        const transcript=el('details','written'),summary=el('summary',null,'Leer las coordenadas en una tabla');
-        transcript.append(summary,...[...card.children].filter(n=>n!==title));card.append(transcript);
+      card.dataset.clubMounted='true';
+      const thumb=title.querySelector('.vhour-format-photo');
+      if(thumb){
+        const photo=el('img','photo');photo.src='/club-objeto-'+materialId+'.webp';
+        photo.width=120;photo.height=88;photo.alt='';photo.loading='lazy';photo.decoding='async';
+        thumb.replaceChildren(photo);
+      }
+      const original=[...card.children].filter(n=>n!==title);
+      if(node.querySelector('.rifa-tape')){
+        original.forEach(n=>n.remove());
+      }else if(!original.some(n=>n.classList.contains('vhour-recording'))){
+        const transcript=el('details','written'),summary=el('summary',null,materialId==='mesa'?'Leer las coordenadas en una tabla':'Consultar la fuente completa');
+        transcript.append(summary,...original);card.append(transcript);
       }
       title.after(node);
     }

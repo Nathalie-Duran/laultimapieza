@@ -6,6 +6,8 @@
     const node = document.createElement('details');
     node.className = 'vhour-fold expedition-inventory';
     const summary = document.createElement('summary');
+    const club = caseId === 11 ? window.ClubDeJuegos : null;
+    const thumbnail = item => club?.thumbnail(item) || window.ArchivoObjetos?.thumbnail(item);
     const body = document.createElement('div');
     const status = document.createElement('p');
     status.setAttribute('role', 'status');
@@ -80,7 +82,7 @@
       summary.textContent = 'Explorar e inventario · ' + count + (count === 1 ? ' prueba guardada' : ' pruebas guardadas');
       body.replaceChildren();
       if (!room) return;
-      let controls=body;
+      let controls=club ? club.openBag(summary,body,room,count,model.role) : body;
       if([3,4,5,6].includes(caseId)){
         summary.replaceChildren(element('strong',caseId===6?'Estuche de la consignataria':caseId===5?'Baúl de la cooperativa':caseId===4?'Archivo de cabina':'Maletín de viaje'),element('span',count+(count===1?' objeto guardado':' objetos guardados')));
         const desk=element('div','');desk.className='rail-bag-desk';
@@ -176,7 +178,7 @@
       loose.className='inventario-objetos';
       for (const item of visibleItems.filter(item => !item.held && item.canCollect)) {
         const collect=button('Recoger ' + item.label, () => act({operation:'collect', item:item.id}, 'Prueba guardada.'));
-        const image=window.ArchivoObjetos?.thumbnail(item);
+        const image=thumbnail(item);
         if(image)collect.prepend(image);
         loose.append(collect);
       }
@@ -211,7 +213,7 @@
           picks = tick.checked ? [...picks, item.id] : picks.filter(id => id !== item.id);
           ready();
         });
-        const image=window.ArchivoObjetos?.thumbnail(item);
+        const image=thumbnail(item);
         if(image)name.append(image);
         name.append(tick, document.createTextNode(' ' + item.label));
         line.append(name); collection.append(line);

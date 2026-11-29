@@ -713,7 +713,8 @@
       const sources=window.ValdemarMesa?.materials?.(controller.caseId,index,controller.sample)||[];
       const displayStage=sources.length?{...stage,materials:[...(stage.materials||[]),...sources]}:stage;
       const shelf=proofShelf(displayStage.materials||[],state,controller.role);
-      illustrateShelf({stage:displayStage,index,caseId:controller.caseId,role:controller.role,shelf,controller});
+      illustrateShelf({stage:displayStage,index,caseId:controller.caseId,role:controller.role,shelf,controller,
+        renderRecording:item=>recording(item,state)});
       return shelf;
     }
     const refreshHotelBag=initial.hotel&&inventory?window.HotelCuaderno?.bag({node:inventory.node,hotel:initial.hotel,read:()=>hour.inventory?.hotel,visit:controller.visitHotel}):null;

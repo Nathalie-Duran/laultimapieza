@@ -12,7 +12,7 @@
     ['El jardín de las promesas', 'El jardín', 'Dos personas esperan en bancos distintos. Cada una lleva una camelia blanca y asegura estar en el lugar de la cita. ¿Cómo pueden tener razón las dos?', 'Busca traslados y nuevas plantaciones en el archivo del jardín.', 'Recorre el parque actual a través de sus fotografías.', 'Una camelia blanca descansa sobre un banco de madera. Hay un segundo banco al fondo del invernadero.', '/valdemar-jardin-camelia.webp'],
     ['La casa de las dos herencias', 'La casa familiar', 'Dos hermanas dibujan de memoria la cocina de su infancia. ¿Por qué dan las ventanas a lugares distintos?', 'Reconstruye la casa a partir de los recuerdos de Lucía.', 'Sigue los recorridos de su hermana Mara y compáralos con el plano.', 'Dos planos sobre un caballete junto a una puerta tapiada.'],
     ['El banquete de las sillas vacías', 'El salón de bodas', 'Dos abuelos llevan treinta años sin hablarse. En la boda aparecen dos invitaciones en sobres nuevos, pero el papel lleva años doblado. ¿Quién las escribió?', 'Escucha lo que recuerda una de las familias.', 'Revisa la distribución de las mesas con la otra familia.', 'Dos sillas vacías en una mesa de boda con dos sobres entre las copas.'],
-    ['La partida que nadie ganó', 'El club de juegos', 'En la vitrina del club faltan las cuatro piezas capturadas en una final. ¿Qué mensaje dejaron los jugadores en el tablero?', 'Reproduce la secuencia que Alba dejó en su cuaderno.', 'Reconstruye las respuestas anotadas por León.', 'Dos manos levantan piezas sobre el tablero de ajedrez.'],
+    ['La partida que nadie ganó', 'El club de juegos', 'Alba y León podían ganar la final. Los dos dejaron que les capturaran piezas. ¿Qué alcanzó a ver la grada cada vez que quedó libre una casilla?', 'Abre el cuaderno de Alba y sitúa las retiradas en el plano de la rifa. Describe a tu compañero qué dibujos quedan al descubierto.', 'Examina las copias de la tribuna y escucha el registro de la final. Contrasta el orden y el momento de cada retirada con las notas de tu compañero.', 'Dos manos levantan piezas sobre el tablero de ajedrez.'],
     ['La oficina de los finales pendientes', 'El archivo municipal', 'En tres fotos del puente, el reloj de la torre siempre marca las seis. ¿Qué pasó en los once minutos que faltan?', 'Contrasta las horas en la sala del reloj.', 'Reconstruye el mismo intervalo con los testimonios del archivo.', 'Un reloj de pared sobre las estanterías del archivo, con una lámpara encendida.']
   ];
   const number = n => String(n).padStart(2,'0');
@@ -196,6 +196,16 @@
       ${sample}${extra}${window.Colecciones?.reliquiaDeJuego?.(item.id,opts.seasonAccess)||''}${nearbyFiles(item)}
     </article>`;
   }
+  function clubPrologue() {
+    return `<section class="vd-club-prologue" aria-labelledby="vd-club-prologue-title">
+      <div class="vd-club-intro"><h2 id="vd-club-prologue-title">Desde la grada</h2>
+        <p>Antes de ocupar tu asiento, prueba la casilla de muestra de la entrada. Aquí las piezas se colocan sobre los dibujos de la rifa. ¿Qué verías desde la grada al retirar la torre?</p></div>
+      <details class="vd-club-sample"><summary>
+        <span class="vd-club-square" aria-hidden="true"></span>
+        <span class="vd-club-sample-label"><span class="vd-club-lift">Levantar la torre</span><span class="vd-club-replace">Volver a colocar la torre</span></span>
+      </summary><p>Una peonza. Durante la final, los espectadores veían aparecer un dibujo cada vez que alguien retiraba una pieza.</p></details>
+    </section>`;
+  }
   function detail(id,opts={}) {
     const item=get(id);
     if(!item)return '<section class="vd-section"><h1>Historia no encontrada</h1><a class="vd-textlink" href="/#casos">Volver a los juegos</a></section>';
@@ -207,6 +217,7 @@
     return `<article class="vd-detail"><nav class="vd-route-links" aria-label="Explorar Código Valdemar"><a class="vd-back" href="/#casos?mes=${item.month}">Volver a los juegos del bloque ${item.month}</a><a class="vd-back" href="/#mapa?mes=${item.month}&amp;lugar=${item.id}">Situar en el plano</a></nav>
       <header class="vd-feature"><figure><img src="${item.image}" width="764" height="508" alt="${esc(item.coverAlt)}" fetchpriority="high"><figcaption>${esc(item.place)}</figcaption></figure>
       <div class="vd-description"><p class="vd-label">Código Valdemar · Historia ${number(item.id)}</p><h1>${esc(item.title)}</h1><p class="vd-hook">${esc(item.question)}</p><p class="vd-format">≈ 60 min <span aria-hidden="true">/</span> 1–2 personas</p><div class="vd-actions">${cta}</div>${window.RetosTemporada?.acceso(item.id,unlocked)||''}${unlocked?'':'<p class="vd-availability">'+esc(message)+'</p>'}</div></header>
+      ${item.id===11?clubPrologue():''}
       <section class="vd-brief"><div><h2>Los dos papeles</h2><details class="vd-modes-help"><summary>Cómo repartirse las pistas</summary><p>A solas puedes abrir ambas carpetas. En pareja, elegíos en vuestros perfiles y pulsad «En pareja» en el caso. Cada uno recibe una carpeta.</p><a class="vd-textlink" href="/#perfil">Ver mi compañero de juego</a></details></div><ol><li><strong>Papel 1</strong>${esc(item.roleA)}</li><li><strong>Papel 2</strong>${esc(item.roleB)}</li></ol></section>
       ${unlocked?'':window.Colecciones?.proximoBloque?.(item.id)||''}
       ${window.Colecciones?.reliquiaDeJuego?.(item.id,opts.seasonAccess)||''}${nearbyFiles(item)}${demo}</article>`;
