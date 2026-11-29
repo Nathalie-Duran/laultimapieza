@@ -1,0 +1,104 @@
+# Registro de pruebas cooperativas
+
+Cada uno de los 48 juegos tiene un guion descargable. El inventario enlaza cada prueba con su juego, conserva la acción concreta de los dos puestos cuando está documentada y permite comparar diseños que piden a los jugadores hacer lo mismo.
+
+[Abrir el inventario completo (CSV)](registro-pruebas.csv) · [Consultar las familias, coincidencias y criterios de alta](MECANICAS.md)
+
+## Cobertura de los guiones
+
+| Temporada | Juegos | Principales | Retos opcionales | Instrumentos adicionales | Misiones opcionales | Variantes propuestas | Filas |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Código Valdemar | 12 | 70 | 12 | 0 | 4 | 12 | 98 |
+| La ruta prohibida | 12 | 60 | 12 | 0 | 0 | 12 | 84 |
+| El tercer jugador | 12 | 60 | 12 | 0 | 0 | 12 | 84 |
+| La ira de Ra | 12 | 60 | 12 | 1 | 0 | 12 | 85 |
+| Total | 48 | 250 | 48 | 1 | 4 | 48 | 351 |
+
+Las 250 pruebas principales, los 48 retos opcionales, el instrumento adicional y las cuatro misiones suman 303 entradas de juego. Las 48 variantes son propuestas editoriales, una por título. El analizador del limo del juego 37 cuenta una sola vez, como instrumento. El guion ampliado de la mansión sustituye la ficha breve del juego 01.
+
+## Cómo leer una fila
+
+La referencia conserva el número del juego y la posición dentro de su clase. Por ejemplo, `01-P12` identifica la duodécima prueba principal de la mansión. Las letras X, I, M y V identifican, respectivamente, reto opcional, instrumento adicional, misión opcional y variante propuesta.
+
+Las columnas **tipo_especifico** y **accion** conservan el mecanismo y la maniobra descritos en la ficha. **familia**, **clave_operacion** y **operacion_normalizada** permiten comparar títulos. **otros_juegos_con_la_operacion** cuenta los demás títulos que usan esa clave, incluidas las propuestas. El CSV utiliza comas y codificación UTF-8.
+
+Las columnas de alcance indican si los papeles y el intercambio proceden de esa prueba, son un reparto editorial o describen el juego en general. Una celda de condición vacía indica que la ficha solo documenta la acción y su consecuencia. Las rutas de **fuentes** parten de la raíz del repositorio del juego. El estado identifica la evidencia de diseño o de implementación disponible en los guiones.
+
+## Las misiones opcionales de la mansión
+
+| Ref. | Misión | Intercambio y avance | Resultado |
+| --- | --- | --- | --- |
+| 01-M01 | Un refugio para Nox | A explica que Nox sigue la tela y retrocede ante el metal. B comunica que hay huellas bajo la pata del banco que da a la ventana. Con ambos datos, B traza el recorrido y A decide qué acceso al refugio debe quedar libre. | Nox entra y deja ver la llave. La misión concede una llave una sola vez. El capítulo principal continúa desde el mismo punto. |
+| 01-M02 | El diario de Ada | B describe el desgarro para que A pueda fijar la plantilla en la orientación correcta. A le devuelve, en orden, las tres marcas que dejan ver las perforaciones. | La anotación de Ada vuelve a leerse. El hallazgo se guarda en el álbum y concede una sola llave. |
+| 01-M03 | El jardín de los injertos | A comunica qué nudo ha marcado en cada ensayo. B le devuelve qué rama lleva ahora la cinta y qué ha quedado en ella. Así pueden seguir la misma rama en el árbol joven y el adulto. | El injerto del limonero recupera su etiqueta y el hallazgo del jardín concede una llave una sola vez. |
+| 01-M04 | La habitación oculta | A describe la mitad del sello. B identifica el sobre compatible, pide la altura de su ventana y comunica el trazo que distingue el envío. A solo puede reconocer el resguardo correcto con esa descripción. | Dentro hay dos llaves cosidas al recado. Ada pide a Elías que los niños de la fotografía se esperen. Eligió el correo del muro después de oír su propia voz en la radio antes de haber hablado. Las dos llaves se reciben una sola vez. |
+
+## Guiones por temporada
+
+### Código Valdemar
+
+| N.º | Guion PDF | Pruebas principales | Opcionales | Variantes propuestas |
+| --- | --- | --- | --- | --- |
+| 01 | [El secreto de los dos mundos](guiones/01.pdf) | 15 | 5 | 1 |
+| 02 | [Hotel Medianoche](guiones/02.pdf) | 5 | 1 | 1 |
+| 03 | [Cita en otra vida](guiones/03.pdf) | 5 | 1 | 1 |
+| 04 | [Frecuencia 23:17](guiones/04.pdf) | 5 | 1 | 1 |
+| 05 | [El Consejo de la Isla](guiones/05.pdf) | 5 | 1 | 1 |
+| 06 | [La subasta de los objetos perdidos](guiones/06.pdf) | 5 | 1 | 1 |
+| 07 | [El negativo número 13](guiones/07.pdf) | 5 | 1 | 1 |
+| 08 | [El jardín de las promesas](guiones/08.pdf) | 5 | 1 | 1 |
+| 09 | [La casa de las dos herencias](guiones/09.pdf) | 5 | 1 | 1 |
+| 10 | [El banquete de las sillas vacías](guiones/10.pdf) | 5 | 1 | 1 |
+| 11 | [La partida que nadie ganó](guiones/11.pdf) | 5 | 1 | 1 |
+| 12 | [La oficina de los finales pendientes](guiones/12.pdf) | 5 | 1 | 1 |
+
+### La ruta prohibida
+
+| N.º | Guion PDF | Pruebas principales | Opcionales | Variantes propuestas |
+| --- | --- | --- | --- | --- |
+| 13 | [Las tres bocas del estuario](guiones/13.pdf) | 5 | 1 | 1 |
+| 14 | [El observatorio que perdió el norte](guiones/14.pdf) | 5 | 1 | 1 |
+| 15 | [El jardín de las lluvias prestadas](guiones/15.pdf) | 5 | 1 | 1 |
+| 16 | [El tren bajo la montaña](guiones/16.pdf) | 5 | 1 | 1 |
+| 17 | [La puerta de las cien sombras](guiones/17.pdf) | 5 | 1 | 1 |
+| 18 | [El mercado de los pesos huecos](guiones/18.pdf) | 5 | 1 | 1 |
+| 19 | [Las voces del puente colgante](guiones/19.pdf) | 5 | 1 | 1 |
+| 20 | [La cámara de la marea quieta](guiones/20.pdf) | 5 | 1 | 1 |
+| 21 | [La biblioteca de las semillas](guiones/21.pdf) | 5 | 1 | 1 |
+| 22 | [El espejismo de las dos caravanas](guiones/22.pdf) | 5 | 1 | 1 |
+| 23 | [El teatro de los vientos](guiones/23.pdf) | 5 | 1 | 1 |
+| 24 | [La última casilla de ámbar](guiones/24.pdf) | 5 | 1 | 1 |
+
+### El tercer jugador
+
+| N.º | Guion PDF | Pruebas principales | Opcionales | Variantes propuestas |
+| --- | --- | --- | --- | --- |
+| 25 | [El huésped del azogue](guiones/25.pdf) | 5 | 1 | 1 |
+| 26 | [La última risa de la feria](guiones/26.pdf) | 5 | 1 | 1 |
+| 27 | [La función de los ausentes](guiones/27.pdf) | 5 | 1 | 1 |
+| 28 | [Las cartas bajo la lengua](guiones/28.pdf) | 5 | 1 | 1 |
+| 29 | [El turno de las sombras](guiones/29.pdf) | 5 | 1 | 1 |
+| 30 | [La frecuencia de los jueves](guiones/30.pdf) | 5 | 1 | 1 |
+| 31 | [La casa que cabe en un cajón](guiones/31.pdf) | 5 | 1 | 1 |
+| 32 | [Los pasajeros de la niebla](guiones/32.pdf) | 5 | 1 | 1 |
+| 33 | [El jardín de los nombres prestados](guiones/33.pdf) | 5 | 1 | 1 |
+| 34 | [El último toque de vísperas](guiones/34.pdf) | 5 | 1 | 1 |
+| 35 | [La voz del fondo](guiones/35.pdf) | 5 | 1 | 1 |
+| 36 | [Quien cierra el padrón](guiones/36.pdf) | 5 | 1 | 1 |
+
+### La ira de Ra
+
+| N.º | Guion PDF | Pruebas principales | Opcionales | Variantes propuestas |
+| --- | --- | --- | --- | --- |
+| 37 | [La barca que remontó la noche](guiones/37.pdf) | 5 | 2 | 1 |
+| 38 | [La hora robada al sol](guiones/38.pdf) | 5 | 1 | 1 |
+| 39 | [El nombre bajo la cal](guiones/39.pdf) | 5 | 1 | 1 |
+| 40 | [El sello de las vendas azules](guiones/40.pdf) | 5 | 1 | 1 |
+| 41 | [Las siete puertas del oeste](guiones/41.pdf) | 5 | 1 | 1 |
+| 42 | [La noche de las estrellas inmóviles](guiones/42.pdf) | 5 | 1 | 1 |
+| 43 | [El perfume que volvió con la crecida](guiones/43.pdf) | 5 | 1 | 1 |
+| 44 | [El juicio de los fragmentos](guiones/44.pdf) | 5 | 1 | 1 |
+| 45 | [La galería que contesta](guiones/45.pdf) | 5 | 1 | 1 |
+| 46 | [La barca del sol partido](guiones/46.pdf) | 5 | 1 | 1 |
+| 47 | [La sombra que dejó la reina](guiones/47.pdf) | 5 | 1 | 1 |
+| 48 | [Cuando despierte el disco](guiones/48.pdf) | 5 | 1 | 1 |
