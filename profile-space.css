@@ -408,6 +408,8 @@ aventura-resumen {display:block;min-width:0;margin-block:1rem}
 .pn-career h3, .pn-career-grid + h2 { margin-top: 1.5rem; }
 .pn-career details { margin-block: 1rem; }
 .pn-career summary { cursor: pointer; }
+.pn-season-picker { display: grid; gap: .4rem; width: fit-content; max-width: 100%; font-weight: 600; }
+.pn-season-picker select { box-sizing: border-box; max-width: 100%; min-height: 2.75rem; padding: .4rem .6rem; font: inherit; }
 .pn-career-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));

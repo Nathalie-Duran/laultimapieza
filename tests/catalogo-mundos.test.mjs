@@ -26,9 +26,9 @@ test('la ficha 12 ofrece la copia al carbón al visitante y permite a un jugador
   assert.doesNotMatch(ValdemarCatalog.detail(11),/vd-office-slip/);
 });
 
-test('las 48 fichas llevan a su propia reliquia y solo anuncian el bloque cuya cuota está programada',async()=>{
+test('las 48 fichas llevan a su sello de temporada y solo anuncian el bloque cuya cuota está programada',async()=>{
   const page=await publicSite(),future=Date.now()+30*86400000;
-  const access={availableCases:[],completed:[],seasons:[1,2,3,4].map(number=>({number,completed:2,previousReady:true,availableCases:[]}))};
+  const access={availableCases:[],completed:[],seasons:[1,2,3,4].map(number=>({number,completed:2,seal:{earned:[1,3],complete:false},previousReady:true,availableCases:[]}))};
   for(const [i,season] of page.Colecciones.seasons.entries()){
     const first=i*12+5;
     page.ClubAccess={state:{seasonAccess:access,renewal:{status:'active'},nextRenewalAt:future,
@@ -36,10 +36,15 @@ test('las 48 fichas llevan a su propia reliquia y solo anuncian el bloque cuya c
     for(let local=1;local<=12;local++){
       page.location.hash='#'+season.board+'?lugar='+local+'&seccion=ficha';
       const html=i?page.Mundos.view(season.board,{seasonAccess:access}):page.ValdemarCatalog.detail(local,{seasonAccess:access});
-      assert.ok(html.includes('href="/#'+season.board+'?seccion=sello">Reliquia · '+season.seal+' · 2/12 piezas'));
+      assert.ok(html.includes('href="/#'+season.board+'?seccion=sello">Ver sello de temporada · '+season.seal+' · 2/12 piezas'));
       assert.equal(html.includes('Próximo pago previsto'),local>=5&&local<=8);
     }
     const atlas=page.Colecciones.boards(access);
+    assert.ok(atlas.includes('Sello de temporada · 2/12 piezas recuperadas'));
+    if(i>0){
+      page.location.hash='#'+season.board+'?lugar=1';
+      assert.ok(page.Mundos.view(season.board,{seasonAccess:access}).includes('class="md-seal-link" href="#'+season.board+'?lugar=1&amp;seccion=sello"'));
+    }
     assert.equal((atlas.match(/Próximo pago previsto/g)||[]).length,1);
     page.ClubAccess.state.renewal.status='scheduled';
     assert.equal(page.Colecciones.proximoBloque(first),'');
@@ -199,3 +204,4 @@ test('los cuatro mapas abren su directorio y las 48 fichas enlazan el reto de la
     }
   }
 });
+

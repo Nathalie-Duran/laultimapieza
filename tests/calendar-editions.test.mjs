@@ -6,6 +6,70 @@ import {worldSeasonAccess} from '../valdemar-wallet.mjs';
 
 const at=(value)=>Date.parse(value);
 const schedule=(date,kind)=>calendarEditions(at(date)).find(item=>item.schedule.kind===kind);
+test('el mes personal refleja las respuestas de una sola cuenta, el vencimiento y las llaves en su fecha real',async()=>{
+  const members=new Map();
+  let cases=[1];
+  const store={getMemberData:async uid=>structuredClone(members.get(uid)||{}),saveMemberData:async(uid,value)=>members.set(uid,structuredClone(value))};
+  const billing={membership:async()=>({seasonAccess:{availableCases:cases}})};
+  const now=at('2026-12-23T23:01Z');
+  const call=(uid,extra)=>playPublished(store,{uid,billing,calendar:true,now,...extra});
+  const month=async(uid='A',extra={})=>call(uid,{month:'current',...extra});
+  const first=await month(),day=first.days[23];
+  assert.deepEqual([first.month,first.today,first.days.length],['2026-12','2026-12-24',31]);
+  assert.equal(day.daily.state,'available');
+  assert.equal(day.daily.rewardSeason,1);
+  assert.equal(day.weekly.rewardSeason,1);
+  assert.equal(day.event.rewardSeason,1);
+  assert.equal(first.days[22].daily.state,'closed');
+  assert.equal(first.days[24].daily.state,'upcoming');
+  assert.equal(day.event.id,first.days[24].event.id);
+  assert.equal(first.days[25].event,null);
+  assert.doesNotMatch(JSON.stringify(first),/"options"|"answer"|"explanation"|"prompt"/);
+  const personal=await call('A',{}), weekly=calendarEditions(now,'A')[1];
+  assert.notDeepEqual(personal.items,(await call('B',{})).items);
+  assert.deepEqual((await call('A',{})).items,personal.items);
+  const steps=[weekly,...weekly.steps], answer=(index,option)=>({id:weekly.id,revision:weekly.revision,index,option});
+  await call('A',{input:answer(0,(steps[0].answer+1)%steps[0].options.length)});
+  assert.equal((await month()).days[23].weekly.state,'started');
+  assert.equal((await month('B')).days[23].weekly.state,'available');
+  for(const [index,stage] of steps.entries())await call('A',{input:answer(index,stage.answer)});
+  assert.equal((await call('A',{input:answer(2,steps[2].answer)})).next.trialPoints,28);
+  assert.equal((await call('A',{})).items.find(card=>card.id===weekly.id).trialPoints,28);
+  cases=[];
+  const history=await month('A',{month:'2026-12',now:at('2027-01-13T12:00Z')});
+  const result=history.days[20].weekly;
+  assert.equal(result.state,'completed');
+  assert.equal(result.trialPoints,28);
+  assert.equal(result.score.solved,true);
+  assert.equal(result.rewardSeason,1);
+  assert.deepEqual([result.completedOn,result.startedOn,result.completed,result.earned,result.playable],['2026-12-24','2026-12-24',3,2,false]);
+  assert.equal(history.days[23].daily.state,'locked');
+  assert.equal(members.get('A').valdemarSeasonOne.paid.entries.length,1);
+  for(const invalid of ['2026-00','2026-13','x','9999-12','2026-1']){
+    await assert.rejects(month('A',{month:invalid}),{status:400});
+  }
+  const leap=await month('A',{month:'2028-02'});
+  assert.equal(leap.days.at(-1).date,'2028-02-29');
+});
+
+test('una edición ya empezada conserva sus pistas antiguas, su revisión y el mismo recibo',async()=>{
+  const now=at('2026-11-29T18:00Z'),old=calendarEditions(now)[1],key='calendar/'+old.id;
+  let data={editorialMiniProgress:{paid:{[key]:{completed:[],stageVisits:{},solved:false}}}};
+  const store={getMemberData:async()=>structuredClone(data),saveMemberData:async(_id,value)=>{data=value;}};
+  const call=extra=>playPublished(store,{uid:'antigua',billing:{membership:async()=>({seasonAccess:{availableCases:[1]}})},calendar:true,now,...extra});
+  const [fresh,existing]=(await call({})).items;
+  assert.equal(fresh.revision,2);
+  assert.equal(existing.revision,1);
+  assert.equal(existing.prompt,old.prompt);
+  for(const [index,stage] of [old,...old.steps].entries()){
+    await call({input:{id:old.id,revision:1,index,option:stage.answer}});
+  }
+  assert.equal(data.editorialMiniProgress.paid[key].calendarVersion,1);
+  assert.equal(data.valdemarSeasonOne.paid.entries.length,1);
+  const slot=(await call({month:'2026-11'})).days[28].weekly;
+  assert.equal(slot.state,'completed');
+  assert.equal(slot.startedOn,null);
+});
 test('el calendario exige acceso a la primera aventura y reconoce los accesos conservados',async()=>{
   const now=at('2026-11-28T12:00Z'),day=86400000;
   let data={active:false,cycles:[0,1,2].map(i=>({
@@ -16,9 +80,9 @@ test('el calendario exige acceso a la primera aventura y reconoce los accesos co
   const store={getMemberData:async()=>structuredClone(data),saveMemberData:async(_,record)=>{data=record;}};
   const billing={membership:async()=>({seasonAccess:access})};
   const play=input=>playPublished(store,{uid:'cuenta',billing,calendar:true,now,input});
-  const [daily]=calendarEditions(now);
+  const [daily]=calendarEditions(now,'cuenta');
   const answer={id:daily.id,revision:daily.revision,index:0,option:daily.answer};
-  assert.ok((await play()).items.some(item=>item.id===daily.id));
+  assert.equal((await play()).items.find(item=>item.id===daily.id).rewardSeason,1);
   assert.equal((await play(answer)).correct,true);
   for(const nextCase of [13,25,37]){
     access={availableCases:[1,nextCase]};
@@ -26,6 +90,7 @@ test('el calendario exige acceso a la primera aventura y reconoce los accesos co
     await play(answer);
   }
   assert.equal(data.valdemarSeasonOne.paid.entries.length,1);
+  assert.equal(data.valdemarSeasonOne.paid.entries[0].caseId,1);
   access={availableCases:[13,25,37]};
   assert.deepEqual((await play()).items,[]);
   await assert.rejects(play(answer),{status:404});
@@ -63,7 +128,7 @@ test('el calendario entrega el objetivo y dos pruebas consultables de cada paso 
     const store={getMemberData:async()=>({})};
     const billing={membership:async()=>({seasonAccess:{availableCases:[1]}})};
     const visible=await playPublished(store,{uid:'lector',billing,calendar:true,now});
-    for(const row of calendarEditions(now)){
+    for(const row of calendarEditions(now,'lector')){
       seen.add(row.title);
       const projection=visible.items.find(item=>item.id===row.id);
       assert.deepEqual(projection.materials,row.materials);
@@ -90,8 +155,8 @@ test('el calendario admite pausas, verifica cada prueba, premia una vez y conser
   const list=await play();
   assert.deepEqual(list.items.map(i=>i.prize),[1,2,2]);
   assert.ok(list.items.every(i=>!('answer' in i)&&!('steps' in i)&&!('explanation' in i)));
-  for(const privateRow of calendarEditions(now)){
-    const post=(index,option)=>({id:privateRow.id,revision:1,index,option});
+  for(const privateRow of calendarEditions(now,'persona')){
+    const post=(index,option)=>({id:privateRow.id,revision:privateRow.revision,index,option});
     const stages=[privateRow,...privateRow.steps];
     if(stages.length>1)await assert.rejects(play(post(1,0)),{status:409});
     for(const [i,stage] of stages.entries()){
@@ -112,3 +177,4 @@ test('el calendario admite pausas, verifica cada prueba, premia una vez y conser
   const blocked=await playPublished(store,{uid:'sinpase',billing:{membership:async()=>({seasonAccess:{availableCases:[]}})},calendar:true,now});
   assert.deepEqual(blocked.items,[]);
 });
+

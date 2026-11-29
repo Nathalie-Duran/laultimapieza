@@ -3,6 +3,7 @@ import './web/motor-aventuras.js';
 import {ApiError} from './auth-provider.mjs';
 import {hasGameConsent,partnerScope} from './partner-api.mjs';
 import {markRoomCooperation} from './valdemar-wallet.mjs';
+import {recordAttempt,scoreFor} from './trial-scoring.mjs';
 
 // The two inventories use different labels. Neither player receives the other half of the key.
 const objects={
@@ -81,12 +82,19 @@ function newRound(previous,role){
   return {round:randomUUID(),variant:previous?(previous.variant+1)%9:randomInt(9),joined:bit(role),prepared:0,solved:false,initial:!previous};
 }
 
-export async function playArcadePair({store,pair,input,caseId,validate,award,prize}){
+export function roomScore(data,scope,caseId,id,attempt,correct,cooperative=false){
+  const entries=data.valdemarSeasonOne?.[scope]?.entries||[];
+  const legacySolved=entries.some(e=>caseId===1?e.kind==='mansionArcade'&&e.id===id:e.kind==='seasonArcade'&&e.id===caseId+'/'+id);
+  const meta={legacySolved,mode:cooperative?'duo':'solo',cooperative};
+  return attempt==null?scoreFor(data,scope,caseId,'room/'+id,meta):recordAttempt(data,scope,caseId,'room/'+id,attempt,correct,meta);
+}
+
+export async function playArcadePair({store,pair,input,caseId,validate,normalize,award,prize}){
   const {coop,id}=input;
   if(!pair||!coop||typeof coop!=='object'||coop.partnerId!==pair.row.id)throw conflict();
   const {row,role}=pair,rounds=row.progress.arcadeRounds||{},s=rounds[id],flag=bit(role);
   if(coop.op!=='join'&&(!s||coop.round!==s.round))throw conflict();
-  let correct,awarded,changed=false;
+  let correct,awarded,score,changed=false;
   switch(coop.op){
     case 'join':
       if(s&&coop.round!==s.round&&(coop.round!=null||!s.initial))throw conflict();
@@ -104,25 +112,37 @@ export async function playArcadePair({store,pair,input,caseId,validate,award,pri
     case 'prepare':
       if(s.joined!==3||s.solved)throw conflict();
       correct=globalThis.MotorAventuras.evaluarPrueba({tipo:'seleccion',respuesta:preparation(id,s.variant,role).answer},coop.answer);
+      if(!correct&&!has(s.prepared,role)&&['1','2','3'].includes(coop.answer)){
+        const member=role==='A'?row.ownerId:row.guestId,scope=partnerScope(row,member),data=await store.getMemberData(member);
+        score=roomScore(data,scope,caseId,id,['prepare',role,s.variant,coop.answer],false,true);
+        if(score.changed)await store.saveMemberData(member,data);
+      }
       if(correct&&!has(s.prepared,role)){s.prepared|=flag;changed=true;}
       break;
     case 'solve':
-      if(s.solved)return {coop:arcadePairView(pair),correct:true,awarded:0};
+      if(s.solved){
+        const member=role==='A'?row.ownerId:row.guestId;
+        return {coop:arcadePairView(pair),correct:true,awarded:0,score:roomScore(await store.getMemberData(member),partnerScope(row,member),caseId,id,null,true,true)};
+      }
       if(phase(s)!=='play')throw conflict();
       correct=validate(id,input.attempt);awarded=0;
-      if(correct){
-        for(const member of [row.ownerId,row.guestId].sort()){
+      {
+        const answer=normalize(id,input.attempt);
+        if(answer===null)break;
+        const actor=role==='A'?row.ownerId:row.guestId;
+        for(const member of correct?[row.ownerId,row.guestId].sort():[actor]){
           const scope=partnerScope(row,member),data=await store.getMemberData(member);
-          const fresh=award(data,scope,id,prize);
-          const cooperation=markRoomCooperation(data,scope,caseId,id);
-          if(fresh||cooperation)await store.saveMemberData(member,data);
-          if(fresh&&member===(role==='A'?row.ownerId:row.guestId))awarded=prize;
+          const receipt=roomScore(data,scope,caseId,id,answer,correct,true);
+          const fresh=correct&&award(data,scope,id,prize);
+          const cooperation=correct&&markRoomCooperation(data,scope,caseId,id);
+          if(fresh||cooperation||receipt.changed)await store.saveMemberData(member,data);
+          if(member===actor){if(fresh)awarded=prize;score=receipt;}
         }
-        s.solved=true;changed=true;
+        if(correct){s.solved=true;changed=true;}
       }
       break;
     default:throw new ApiError(400,'Acción de sala en pareja desconocida.');
   }
   if(changed){row.progress.arcadeRounds=rounds;await store.savePartner(row);}
-  return {coop:arcadePairView(pair),...(correct!==undefined?{correct}:{}),...(awarded!==undefined?{awarded}:{})};
+  return {coop:arcadePairView(pair),...(score?{score}:{}),...(correct!==undefined?{correct}:{}),...(awarded!==undefined?{awarded}:{})};
 }

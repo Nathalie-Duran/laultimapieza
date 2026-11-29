@@ -147,7 +147,7 @@ test('las rutas del cuaderno de un titular sin cuota conservan cuenta, archivo y
   app.setFetch(async()=>Response.json({profile:{userId:'lector',name:'Alicia'},sessions:[],activeSessionId:null}));
   await app.bridge.load();
   assert.equal(app.bridge.playerName(),'Alicia');
-  const routes=[['#perfil','Cuaderno del aventurero'],['#perfil?seccion=trayectoria','profile-collection data-career'],
+  const routes=[['#perfil','Mi cuenta'],['#perfil?seccion=trayectoria','profile-collection data-career'],
     ['#perfil?seccion=coleccion','lup-explorador collection'],['#perfil?seccion=logros','<profile-collection>'],
     ['#perfil?seccion=coleccion&ver=hallazgos','lup-explorador collection'],
     ['#perfil?seccion=archivo-secreto','profile-collection data-archive'],['#perfil?seccion=llaves','profile-collection data-keys'],
@@ -186,28 +186,21 @@ test('el directorio de Mi cuenta enlaza cada tarea a su panel y conserva el acce
   app.setFetch(async()=>Response.json({profile:{userId:'jugadora',name:'Ada'},sessions:[],membership:{canPlay:false}}));
   await app.bridge.load();
   const menu=app.visit('#perfil').match(/<nav class="notebook-nav"[^>]*data-personal-menu>[\s\S]*?<\/nav>/)[0];
-  assert.match(menu,/<details class="pn-menu-group"><summary>Personaje y recompensas<\/summary>/);
-  const expected=[
-    ['Mi aventura',/class="pn-dashboard"/],['Los cuatro mundos',/id="universe-heading"/],
-    ['Retos extra',/adventure-challenges/],['Mis partidas',/id="pn-sessions-title"/],
-    ['Mi personaje',/<profile-collection data-career>/],['Mi compañero',/<preferred-partner>/],
-    ['Mis llaves',/<profile-collection data-keys>/],['Mis logros',/<profile-collection>/],
-    ['Archivo secreto',/<profile-collection data-archive>/],['Mi colección',/<profile-collection data-collection>/],
-    ['Mi suscripción',/Dar de baja mi suscripción/],['Configuración',/<play-notice-preferences>/]
-  ];
-  const links=[...menu.matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map(([,href,label])=>({href,label}));
-  for(const [label,content] of expected){
-    const matches=links.filter(link=>link.label===label);
-    assert.equal(matches.length,1,label);
-    const page=app.visit(matches[0].href);
-    assert.match(page,content,label);
-    if(matches[0].href.includes('#perfil?seccion=')&&label!=='Configuración'){
-      assert.ok(page.includes(' aria-current="page">'+label+'</a>'),label);
-      assert.match(page,/<details class="pn-menu-group" open>/);
-    }
+  const labels=[...menu.matchAll(/<a href="[^"]+"[^>]*>([^<]+)<\/a>/g)].map(match=>match[1]);
+  assert.deepEqual(labels,['Mis partidas','Mi colección','Jugar en pareja','Mi suscripción']);
+  for(const [href,expected] of [['#archivo',/id="pn-sessions-title"/],['#perfil?seccion=coleccion',/<lup-explorador collection>/],
+    ['#perfil?seccion=pareja',/<preferred-partner>/],['#suscripcion',/Dar de baja mi suscripción/]]){
+    assert.ok(menu.includes('href="'+href+'"'),href);
+    assert.match(app.visit(href),expected);
   }
-  assert.match(menu,/<div class="pn-menu-shortcuts">[^<]*(?:<a [^>]+>[^<]+<\/a>)*<a href="#suscripcion">Mi suscripción<\/a>/);
+  const collection=app.visit('#perfil?seccion=coleccion');
+  for(const id of ['llaves','logros','archivo-secreto','trayectoria']){
+    assert.ok(collection.includes('href="#perfil?seccion='+id+'"'),id);
+    assert.ok(app.visit('#perfil?seccion='+id).includes('href="#perfil?seccion='+id+'" aria-current="page"'),id);
+  }
+  assert.match(app.visit('#perfil'),/href="#perfil\?seccion=cuenta">Ajustes de cuenta/);
   const settings=app.visit('#perfil?seccion=cuenta');
+  assert.match(settings,/data-action="edit-profile"/);
   assert.match(settings,/href="#accesibilidad\?volver=perfil"/);
   assert.match(app.visit('#accesibilidad?volver=perfil'),/<display-preferences>/);
   app.bridge.reset();
@@ -230,7 +223,7 @@ test('cada entrada del cuaderno muestra la acción de acceso, pareja y archivo e
     app.setFetch(async()=>Response.json({profile:{userId:'persona',name:'Mi perfil'},sessions:[],activeSessionId:null,membership}));
     await app.bridge.load();
     const main=app.visit('#perfil');
-    assert.equal(main.includes('notebook-management'),membership.canManage);
+    assert.equal(app.visit('#perfil?seccion=cuenta').includes('notebook-management'),membership.canManage);
     assert.doesNotMatch(main,/preferred-partner|Noches para recordar|Mis reliquias|Aún no tienes partidas del archivo clásico/);
     const nav=main.match(/<nav class="notebook-nav"[\s\S]*?<\/nav>/)[0];
     assert.equal(nav.match(/href="#archivo"/g)?.length,1);

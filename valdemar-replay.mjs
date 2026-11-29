@@ -86,12 +86,17 @@ function validEvent(move) {
     && legalPosition(move[0]) && legalPosition(move[1]));
 }
 
-export function verifyValdemarVictory(caseId, moves) {
-  if (!Number.isInteger(caseId) || caseId < 1 || caseId > 12) return false;
+export function inspectValdemarAttempt(caseId, moves) {
+  const invalid={won:false,valid:false,errors:[],lastWrong:false};
+  if(!Number.isInteger(caseId)||!games[caseId]||!Array.isArray(moves)||!moves.length||moves.length>1024)return invalid;
 
   const host = new ControlTree('div');
-  let won = false;
-  games[caseId].mount(host, () => { won = true; });
+  let won=false,lastWrong=false;
+  const errors=new Map();
+  games[caseId].mount(host,()=>{won=true;},answer=>{
+    lastWrong=true;
+    if(errors.size<5)errors.set(JSON.stringify(answer),answer);
+  });
   function apply(move) {
     if (!validEvent(move)) return false;
     const select = Array.isArray(move);
@@ -111,5 +116,13 @@ export function verifyValdemarVictory(caseId, moves) {
     }
     return true;
   }
-  return globalThis.MotorAventuras.reproducirPrueba(moves,{maxPasos:1024,aplicar:apply,resuelta:()=>won});
+  for(const move of moves){
+    lastWrong=false;
+    if(won||!apply(move))return invalid;
+  }
+  return {won,valid:true,errors:[...errors.values()],lastWrong};
+}
+
+export function verifyValdemarVictory(caseId,moves){
+  return inspectValdemarAttempt(caseId,moves).won;
 }

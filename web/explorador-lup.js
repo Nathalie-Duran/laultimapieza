@@ -10,19 +10,25 @@
   function specimenPhoto(id,description=''){
     const img=element('img');img.src='/hallazgo-campo-'+id+'.webp';img.alt=description;img.decoding='async';return img;
   }
+  function cardPoints(item){
+    return Number.isInteger(item?.points)?item.points+' puntos de Observación':'Puntuación no registrada';
+  }
+  function showBudget(container,score){
+    const budget=window.MesaDeJuego?.trialScore?.(score);if(budget)container.append(budget);
+  }
   function identifiedCard(item){
     const article=element('article'),copy=element('div');
     article.className='campo-coleccion';
     const photo=item.caseId===1?fieldPhoto('alfeizar',item.name):specimenPhoto(item.caseId,item.name);
     photo.loading='lazy';
-    copy.append(element('small',item.category+' · '+item.location),element('h4',item.name),element('p',item.description),element('small',item.caseTitle+' · '+item.points+' puntos de observación'));
+    copy.append(element('small',[item.category,item.location].filter(Boolean).join(' · ')),element('h4',item.name),element('p',item.description),element('small',[item.caseTitle,cardPoints(item)].filter(Boolean).join(' · ')));
     article.append(photo,copy);return article;
   }
-  function identificationForm(model,selection,request) {
+  function identificationForm(model,selection,request,duel=false) {
     const form=element('form');form.className='campo-identificar';
-    const send=element('button','Comprobar identificación');send.type='submit';
+    const send=element('button',duel?'Enviar mi respuesta':'Comprobar identificación');send.type='submit';
     const sync=()=>{send.disabled=!(selection.name&&selection.sign);};
-    for(const [key,legend,options] of [['name','¿Qué has encontrado?',model.names],['sign','¿Qué detalle lo identifica?',model.signs]]){
+    for(const [key,legend,options] of [['name',duel&&model.prompt||'¿Qué has encontrado?',model.names],['sign',duel?'¿Qué observación respalda tu respuesta?':'¿Qué detalle lo identifica?',model.signs]]){
       const field=element('fieldset'),list=element('div');list.className='campo-opciones';
       field.append(element('legend',legend),list);
       // A folder opened with another partner can have different evidence.
@@ -36,6 +42,56 @@
     }
     form.append(send);sync();
     form.addEventListener('submit',e=>{e.preventDefault();if(!send.disabled)request({op:'identify',name:selection.name,sign:selection.sign});});return form;
+  }
+  function duelDesk({model,selection,body,request,leave}){
+    const duel=model.duel,desk=element('section');
+    desk.className='campo-duelo';desk.dataset.state=duel.state;
+    const players=duel.participants;
+    const self=players.find(player=>player.role===duel.role);
+    const other=players.find(player=>player.role!==duel.role);
+    const myName=self?.name||'Tú',theirName=other?.name||'Tu pareja';
+    const title=element('h3','Duelo de hallazgos');title.tabIndex=-1;
+    const back=button('Volver a la aventura',leave);back.className='duelo-volver';
+    desk.append(title,element('p',(myName==='Tú'?myName:myName+' (tú)')+' y '+theirName));body.append(desk);
+    if(duel.state==='finished'){
+      const result=duel.result;
+      const heading=result.winner===null?'Empate':result.winner===duel.role?'Has ganado el duelo':theirName+' gana el duelo';
+      desk.append(element('h4',heading),element('p','Marcador del duelo'));
+      const scores=element('ul');scores.className='duelo-marcador';
+      for(const player of players){
+        const own=player.role===duel.role;
+        const line=element('li');line.append(element('span',(player.name||('Papel '+player.role))+(own?' (tú)':'')),
+          element('strong',result.scores[player.role]+'/2 puntos de duelo'));scores.append(line);
+      }
+      desk.append(scores,element('p','Tu respuesta es '+(result.own.identification?'correcta':'incorrecta')+' y el detalle elegido es '+(result.own.evidence?'correcto':'incorrecto')+'.'));
+      if(model.discovery){
+        const item=model.discovery;
+        desk.append(element('p',item.name+' · '+cardPoints(item)+' · Ficha guardada en tu colección.'));
+        const album=element('a','Ver mis hallazgos');album.href='/#perfil?seccion=coleccion&ver=hallazgos';desk.append(album);
+      }else if(model.score){
+        desk.append(element('p','Necesitas acertar la identificación y el detalle para guardar la ficha. Para este hallazgo quedan '+model.score.available+' de '+model.score.max+' puntos de '+model.score.skill+'.'));
+      }
+    }else if(duel.state==='waiting'){
+      desk.append(element('h4','Respuesta guardada'),
+        element('p','Falta la respuesta de '+theirName+'. Puedes seguir jugando. Al volver aquí verás el resultado cuando ambos hayáis respondido.'),
+        button('Actualizar resultado',()=>request()));
+    }else{
+      desk.append(element('p','En el duelo hay 2 puntos en juego. Acertar la identificación vale 1 punto y acertar el detalle vale otro. Los dos aciertos te permiten guardar la ficha en tu colección.'));
+      showBudget(desk,model.score);
+      if(!model.examined){
+        desk.append(element('p','Cada persona verá una pregunta distinta sobre la muestra. Los resultados se revelan cuando ambos habéis respondido.'),
+          button('Examinar mi muestra',()=>request({op:'examine'})),back);return;
+      }
+      desk.append(element('h4','Tu muestra'));
+      if(typeof model.image==='string'&&/^\/[\w./-]+\.(webp|png|jpe?g)$/i.test(model.image)&&!model.image.startsWith('//')){
+        const img=element('img');img.src=model.image;img.alt=model.imageAlt||'Muestra del duelo';img.decoding='async';desk.append(img);
+      }
+      if(model.location)desk.append(element('p',model.location));
+      for(const clue of model.clues||[])if(clue.text)desk.append(element('blockquote',clue.text));
+      desk.append(element('p','Tienes un envío. Elige la identificación y el detalle antes de confirmar. Las puntuaciones se muestran cuando ambos habéis respondido.'),
+        identificationForm(model,selection,request,true));
+    }
+    desk.append(back);
   }
   // Inspection points are cropped positions on the unlabelled plate; observations and
   // candidate names enter the page exclusively through the player's authorized dossier.
@@ -68,10 +124,11 @@
     if(model.discovery){
       const item=model.discovery;
       copy.append(element('small',item.location+' · '+item.category),element('h4',item.name),element('p',item.description),
-        element('p',item.points+' puntos de observación · Guardado en tu colección'));
+        element('p',cardPoints(item)+' · Guardado en tu colección'));
       const album=element('a','Ver mis hallazgos');album.href='/#perfil?seccion=coleccion&ver=hallazgos';copy.append(album,back);return;
     }
-    copy.append(element('small',model.category+' · '+model.reward+' puntos de observación'),element('h4',model.location));
+    copy.append(element('small',model.category),element('h4',model.location));
+    showBudget(copy,model.score);
     if(!model.examined){
       copy.append(element('p','Abre el estuche para inspeccionar la muestra de este lugar. Después podrás identificarla por uno de sus rasgos.'),
         button('Examinar la muestra',()=>request({op:'examine'})),back);return;
@@ -132,11 +189,11 @@
     if(model.discovery){
       const item=model.discovery;
       copy.append(element('small','Guardado en tu colección'),element('h5',item.name),element('p',item.description));
-      const points=element('p',item.points+' puntos de observación');points.className='hallazgo-puntos';copy.append(points);
+      const points=element('p',cardPoints(item));points.className='hallazgo-puntos';copy.append(points);
       const album=element('a','Ver mis hallazgos');album.href='/#perfil?seccion=coleccion&ver=hallazgos';copy.append(album,goBack);
       return;
     }
-    const reward=element('p',model.reward+' puntos de observación al identificar la muestra.');reward.className='hallazgo-puntos';copy.append(reward);
+    showBudget(copy,model.score);
     if(!model.examined){
       copy.append(element('p','La lluvia ha dejado al descubierto un fragmento en el alféizar. Examínalo para abrir el cuaderno de campo.'),button('Examinar la muestra',()=>request({op:'examine'})),goBack);
       return;
@@ -183,27 +240,44 @@
   }
   class ExploradorLup extends HTMLElement {
     connectedCallback(){
-      if(this.firstElementChild)return;
+      if(this.firstElementChild){this.resumeFinding?.();return;}
       const collection=this.hasAttribute('collection');
+      const standalone=this.hasAttribute('standalone');
       const id=Number(this.getAttribute('case-id'));
       if(!collection&&(!Number.isInteger(id)||id<1||id>48))return;
-      const mansion=id===1&&!collection&&this.closest('.mansion-game');
+      const mansion=id===1&&!collection&&(this.closest('.mansion-game')||standalone);
       const seasonal=!collection&&id>=2&&id<=48;
       if(mansion)this.classList.add('hallazgo-mansion');
       if(seasonal)this.setAttribute('class',((this.getAttribute('class')||'')+' hallazgo-campo').trim());
       const selection={name:'',sign:''};
       const url='/api/valdemar/explorer'+(collection?'':'/'+id);
-      const fold=element('details'),summary=element('summary');
+      const fold=element(standalone?'section':'details'),summary=element('summary');
       summary.append(element('strong',collection?'Mis hallazgos':'Hallazgo de la aventura'),
         element('span',collection?'Las muestras que has identificado en tus aventuras.':'Actividad opcional. Identifica una muestra del escenario para añadirla a tu colección.'));
       const body=element('div'),status=element('p');status.setAttribute('role','status');status.tabIndex=-1;
-      fold.append(summary,body,status);this.append(fold);
+      if(!standalone)fold.append(summary);
+      fold.append(body,status);this.append(fold);
       if(mansion){
         const thumb=fieldPhoto('alfeizar');thumb.className='hallazgo-miniatura';summary.prepend(thumb);
       }
       let sampleThumb;
       if(seasonal){sampleThumb=specimenPhoto('estuche');sampleThumb.className='campo-miniatura';summary.append(sampleThumb);}
-      let busy=false,model=null;
+      let busy=false,model=null,timer,generation=0,showingRetry=false;
+      const leave=()=>{
+        if(standalone){this.dispatchEvent(new CustomEvent('lup-finding-close',{bubbles:true}));return;}
+        fold.open=false;
+        const target=mansion?.querySelector?.('.mansion-device-back')||mansion?.querySelector?.('.mansion-room-title')||summary;
+        target.focus({preventScroll:true});target.scrollIntoView({block:'nearest'});
+      };
+      const clearPoll=()=>{
+        if(timer!==undefined)window.clearTimeout(timer);
+        timer=undefined;
+      };
+      const schedule=()=>{
+        clearPoll();
+        if(this.isConnected&&fold.open&&model?.duel?.state==='waiting'&&window.setTimeout)
+          timer=window.setTimeout(()=>{if(document.hidden)schedule();else request(null,true);},8000);
+      };
       const field=(label,options,name)=>{
         const wrap=element('label',label),select=element('select');select.name=name;select.required=true;
         const blank=element('option','Elige una opción');blank.value='';select.append(blank);
@@ -211,8 +285,8 @@
         wrap.append(select);return wrap;
       };
       const card=item=>{
-        const article=element('article');article.append(element('p',item.category+' · '+item.location),
-          element('h4',item.name),element('p',item.description),element('small',item.caseTitle+' · '+item.points+' puntos de observación'));
+        const article=element('article');article.append(element('p',[item.category,item.location].filter(Boolean).join(' · ')),
+          element('h4',item.name),element('p',item.description),element('small',[item.caseTitle,cardPoints(item)].filter(Boolean).join(' · ')));
         return article;
       };
       const draw=()=>{
@@ -226,19 +300,16 @@
           else for(const entry of model.entries)body.append(Number.isInteger(entry.caseId)&&entry.caseId>=1&&entry.caseId<=48?identifiedCard(entry):card(entry));
           return;
         }
+        if(model.duel&&!model.locked){
+          duelDesk({model,selection,body,request,leave});return;
+        }
         if(mansion&&!model.locked){
-          visualFinding({model,selection,body,request,leave:()=>{
-            fold.open=false;
-            const target=mansion.querySelector('.mansion-device-back')||mansion.querySelector('.mansion-room-title')||summary;
-            target.focus();target.scrollIntoView({block:'center'});
-          }});return;
+          visualFinding({model,selection,body,request,leave});return;
         }
         if(seasonal){
           const file=model.discovery||model.examined?id:'estuche';
           sampleThumb.src='/hallazgo-campo-'+file+'.webp';
-          specimenDesk({id,model,selection,body,request,leave:()=>{
-            fold.open=false;summary.focus({preventScroll:true});summary.scrollIntoView({block:'nearest'});
-          }});return;
+          specimenDesk({id,model,selection,body,request,leave});return;
         }
         if(model.discovery){
           body.append(card(model.discovery));
@@ -246,7 +317,8 @@
         }
         if(model.locked){body.append(element('p','Encontrarás la muestra en la etapa '+model.stage+'. Puedes seguir con el objetivo de la aventura y volver aquí cuando llegues.'),
           button('Comprobar si ya está disponible',()=>request()));return;}
-        body.append(element('h4',model.location),element('p',model.category+' · '+model.reward+' puntos de observación por el primer acierto.'));
+        body.append(element('h4',model.location),element('p',model.category));
+        showBudget(body,model.score);
         if(!model.examined){body.append(button('Examinar la muestra',()=>request({op:'examine'})));return;}
         for(const clue of model.clues){const note=element('blockquote',clue.text);
           note.append(element('cite','Expediente '+clue.role));body.append(note);}
@@ -255,30 +327,50 @@
         form.addEventListener('submit',event=>{event.preventDefault();request({op:'identify',name:form.elements.namedItem('name').value,sign:form.elements.namedItem('sign').value});});
         body.append(form);
       };
-      const request=async input=>{
+      const request=async (input,background=false)=>{
         if(busy)return;
-        busy=true;fold.setAttribute('aria-busy','true');status.textContent=input?'Comprobando la muestra…':collection?'Abriendo tus hallazgos…':'Consultando la muestra…';
-        for(const item of body.querySelectorAll('button,select,input'))item.disabled=true;
+        clearPoll();
+        const cycle=generation;
+        busy=true;
+        if(!background){
+          fold.setAttribute('aria-busy','true');status.textContent=input?.op==='identify'&&model?.duel?'Enviando tu respuesta…':input?'Comprobando la muestra…':collection?'Abriendo tus hallazgos…':'Consultando la muestra…';
+          for(const item of body.querySelectorAll('button,select,input'))item.disabled=true;
+        }
         try{
           const next=await window.GameAccountBridge.request(url,input?{...input,partnerId:model?.partnerId||null}:null,input?'POST':'GET');
-          if(!this.isConnected)return;
+          if(!this.isConnected||generation!==cycle)return;
+          const unchanged=background&&!showingRetry&&model?.duel?.state==='waiting'&&next.duel?.state==='waiting'&&model.partnerId===next.partnerId;
+          const wasWaiting=model?.duel?.state==='waiting';
+          const revealed=next.duel?.state==='finished'&&(wasWaiting||input?.op==='identify');
+          const identified=next.duel?revealed&&next.duel.result?.own.identification&&next.duel.result?.own.evidence:
+            input?.op==='identify'&&next.correct===true;
+          const saved=identified&&next.discovery&&!model?.discovery&&!model?.score?.solved;
+          if(model?.partnerId!==next.partnerId){selection.name='';selection.sign='';}
           model=next;
-          draw();
-          status.textContent=next.awarded?'Hallazgo guardado en tu colección. Has ganado '+next.awarded+' puntos de observación.':next.message||'';
-          if(input){if(status.textContent)status.focus({preventScroll:true});else body.querySelector(mansion?'button.hallazgo-lupa':seasonal?'button.campo-lupa':'select')?.focus({preventScroll:true});}
-          if(next.awarded)this.dispatchEvent(new CustomEvent('lup-discovery',{bubbles:true,detail:{caseId:id,points:next.points}}));
+          showingRetry=false;
+          if(!unchanged)draw();
+          if(next.duel?.state==='waiting')status.textContent=input?'Respuesta guardada.':'';
+          else if(saved)status.textContent='Hallazgo guardado en tu colección. '+cardPoints(next.discovery)+'.';
+          else if(revealed)status.textContent='El resultado del duelo está disponible.';
+          else status.textContent=[next.message,next.correct===false&&!next.duel&&window.MesaDeJuego?.trialFeedback?.(next.score,false)].filter(Boolean).join(' ');
+          if(input){if(status.textContent)status.focus({preventScroll:true});else body.querySelector(next.duel?'input':mansion?'button.hallazgo-lupa':seasonal?'button.campo-lupa':'select')?.focus({preventScroll:true});}
+          if(saved)this.dispatchEvent(new CustomEvent('lup-discovery',{bubbles:true,detail:{caseId:id,points:next.points}}));
         }catch(error){
-          if(!this.isConnected)return;
+          if(!this.isConnected||generation!==cycle)return;
           status.textContent=error?.message||(collection?'No se han podido cargar tus hallazgos.':'No se ha podido cargar la muestra.');
-          body.replaceChildren(button('Volver a consultar',()=>request()));
-        }finally{busy=false;fold.removeAttribute('aria-busy');}
+          if(!background){showingRetry=true;body.replaceChildren(button('Volver a consultar',()=>request()));}
+        }finally{if(cycle===generation){busy=false;fold.removeAttribute('aria-busy');schedule();}}
       };
-      fold.addEventListener('toggle',()=>{if(fold.open&&!busy)request();});
-      if(collection&&new URLSearchParams(location.hash.split('?')[1]).get('ver')==='hallazgos'){
+      this.pauseFinding=()=>{generation++;busy=false;clearPoll();};
+      this.resumeFinding=()=>{if(fold.open)request();};
+      if(!standalone)fold.addEventListener('toggle',()=>{if(fold.open&&!busy)request();else if(!fold.open)clearPoll();});
+      if(standalone){fold.open=true;request();}
+      else if(collection&&new URLSearchParams(location.hash.split('?')[1]).get('ver')==='hallazgos'){
         fold.open=true;
         requestAnimationFrame(()=>{if(this.isConnected){summary.focus({preventScroll:true});summary.scrollIntoView({block:'center'});}});
       }
     }
+    disconnectedCallback(){this.pauseFinding?.();}
   }
   if(!customElements.get('lup-explorador'))customElements.define('lup-explorador',ExploradorLup);
 })();

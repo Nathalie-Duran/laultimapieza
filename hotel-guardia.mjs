@@ -13,7 +13,11 @@ const archiveOrder = [
   {A:'2130',B:'3021'}, {A:'1203',B:'2130'}, {A:'3012',B:'1302'},
   {A:'2013',B:'3102'}, {A:'1320',B:'2031'}
 ];
-function reject(message) { throw new ApiError(409,message,'HOTEL_GUARDIA'); }
+function reject(message,answer) {
+  const error=new ApiError(409,message,'HOTEL_GUARDIA');
+  if(answer!==undefined)error.confirmedAnswer=answer;
+  throw error;
+}
 export function operateHotel(story,record,role,input,now=Date.now()) {
   if (story.id!==2 || !story.hour?.hotel || record.choice) reject('Esta guardia ya no está disponible.');
   const index=record.hourStep || 0;
@@ -29,7 +33,8 @@ export function operateHotel(story,record,role,input,now=Date.now()) {
     if(input.operation==='hotel-archive'){
       const shelf=guard.archives ||= {};
       if(shelf[key])return false;
-      if(!Array.isArray(input.order) || input.order.length!==4 || input.order.join('')!==archiveOrder[index][input.desk])reject('Las cuatro fichas aún no forman una cadena. Contrasta las marcas de entrada y salida.');
+      if(!Array.isArray(input.order)||input.order.length!==4||new Set(input.order.map(String)).size!==4||!input.order.every(n=>/^[0-3]$/.test(String(n))))reject('Ordena las cuatro fichas antes de comprobar.');
+      if(input.order.join('')!==archiveOrder[index][input.desk])reject('Las cuatro fichas aún no forman una cadena. Contrasta las marcas de entrada y salida.',input.order.map(Number));
       shelf[key]=true;
       record.inventoryRevision=(record.inventoryRevision||0)+1;
       return true;
@@ -51,8 +56,8 @@ export function operateHotel(story,record,role,input,now=Date.now()) {
       positions=[Number(within(x,y,69,12,87,40)),Number(within(u,v,51,52,70,83))];
     }
     const correct=(input.edition===2?physical:solutions)[index][input.desk];
-    if(!Array.isArray(positions) || positions.length!==correct.length || !correct.every((v,i)=>positions[i]===v))
-      reject('Las marcas no coinciden. Contrasta cada posición con el documento del otro puesto.');
+    if(!Array.isArray(positions)||positions.length!==correct.length||!positions.every(v=>Number.isInteger(v)&&v>=0))reject('Completa los controles de tu puesto antes de comprobar.');
+    if(!correct.every((v,i)=>positions[i]===v))reject('Las marcas no coinciden. Contrasta cada posición con el documento del otro puesto.',positions);
     guard.done[key]=true;
   }
   record.inventoryRevision=(record.inventoryRevision||0)+1;

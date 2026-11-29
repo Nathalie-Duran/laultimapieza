@@ -1,0 +1,42 @@
+.kr-seasons {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));
+  gap:.65rem;
+  padding:0;
+  margin:.9rem 0 1.1rem;
+  list-style:none;
+}
+.kr-season,.kr-compact {--key-tint:#8de1da}
+.kr-season[data-season="2"],.kr-compact[data-season="2"] {--key-tint:#ffc775}
+.kr-season[data-season="3"],.kr-compact[data-season="3"] {--key-tint:#afdfac}
+.kr-season[data-season="4"],.kr-compact[data-season="4"] {--key-tint:#ffdc85}
+.kr-seasons .kr-season {
+  min-width:0;
+  padding:1rem;
+  margin:0;
+  color:#fbf4e3;
+  background:#172127;
+  border:1px solid #536366;
+  border-radius:.45rem;
+}
+.kr-season h3 {margin:0;font:650 1rem/1.35 var(--sans,system-ui,sans-serif);color:#fbf4e3}
+.kr-season p {display:grid;gap:.13rem;margin:.5rem 0 0;font-size:.92rem;line-height:1.4}
+.kr-season p>span {color:#cbd2d4}
+.kr-icons,.kr-keyset,.kr-compact {display:flex;align-items:center;flex-wrap:wrap;gap:.3rem}
+.kr-icons {min-height:1.5rem;margin-top:.6rem;gap:.4rem .65rem}
+.kr-keyset,.kr-empty,.kr-compact {color:var(--key-tint)}
+.kr-key {display:inline-block;flex:none;width:1.65rem;height:1rem}
+.kr-spent,.kr-empty,.kr-compact[data-empty="true"] {color:#9aa2a6}
+.kr-empty .kr-key {opacity:.75}
+.kr-keyset>span {font:650 .83rem/1.3 var(--sans,system-ui,sans-serif)}
+.kr-compact {display:inline-flex;gap:.45rem}
+.kr-compact>span {color:#f3ead6;font-weight:600;line-height:1.45}
+.adventure-challenges challenge-keyring:has(.kr-hub) {display:block}
+.adventure-challenges .kr-hub>a {display:inline-flex;min-height:2.75rem;align-items:center;color:#f6dc99;text-decoration:underline;text-underline-offset:.2em}
+.adventure-challenges .kr-hub>a:focus-visible {outline:2px solid currentColor;outline-offset:2px}
+.adventure-challenges .kr-hub:has(.kr-compact) {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.25rem 1rem}
+.adventure-challenges challenge-keyring [role="status"]:empty {display:none}
+@media (forced-colors:active) {
+  .kr-available,.kr-compact {color:LinkText}
+  .kr-spent,.kr-empty {color:GrayText}
+}

@@ -366,7 +366,17 @@ export function evaluateHourStage(story,record,input) {
     const task=(story.id===6?auctionDesks:islandDesks)[index];
     const prefix=story.id===6?'subasta/':'isla/';
     const readings=Array.isArray(choice)?choice.filter(id=>typeof id==='string' && id.startsWith(prefix)):[];
-    if (index===count && (!task.answer.every((value,i)=>readings[i]===prefix+i+'/'+value) || readings.length!==task.answer.length)) return {advanced:false, correct:false, feedback:readings.length?task.hint:'Completa la prueba de la mesa. Si no aparece, actualiza la página.'};
+    if (index===count && (!task.answer.every((value,i)=>readings[i]===prefix+i+'/'+value) || readings.length!==task.answer.length)){
+      const complete=readings.length===task.answer.length && readings.every((item,i)=>{
+        const start=prefix+i+'/';
+        if(!item.startsWith(start))return false;
+        const value=item.slice(start.length);
+        const options=task.fields[i][1];
+        return typeof options==='string'?value.trim().length>0&&value.length<=100:options.includes(value);
+      });
+      return {advanced:false, correct:false,...(complete?{submission:{readings}}:{}),
+        feedback:readings.length?task.hint:'Completa la prueba de la mesa. Si no aparece, actualiza la página.'};
+    }
     choice=choice.filter(id=>!readings.includes(id));
   }
   const allowed = new Set(stage.options.map(option => option.id));
@@ -398,5 +408,8 @@ export function evaluateHourStage(story,record,input) {
   const advanced = index === count && correct;
   if (advanced) record.hourStep = count + 1;
   const retry = sourcesMatch ? stage.retry : 'Vuelve a comprobar la deducción y qué observación aporta cada fuente que has elegido.';
-  return {advanced,correct,feedback:correct ? stage.success : retry};
+  if(stage.mode==='order' && choice.length!==answer.length)return {advanced,correct,feedback:retry};
+  const submission={choice:stage.mode==='multi'?[...choice].sort():choice};
+  if(corroboration && Array.isArray(input.sources))submission.sources=[...input.sources].sort();
+  return {advanced,correct,submission,feedback:correct ? stage.success : retry};
 }

@@ -35,7 +35,32 @@
     };
   }
 
-  function tidalBridge(host, award) {
+  function illustration(label, art, width, height) {
+    const image = tag('img');
+    image.alt = label;
+    image.width = width;
+    image.height = height;
+    image.style.cssText = 'display:block;width:100%;height:auto;border-radius:6px;';
+    image.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+width+' '+height+'">'+art+'</svg>');
+    return image;
+  }
+
+  function ferryPlan(positions, light, elapsed, chosen, crew) {
+    const colors = ['#fed994','#9ad4dc','#e7b7aa','#d2c2ed'];
+    const names = crew.map(p=>p.name.split(',')[0]);
+    const legend = positions.map((side,i)=>names[i]+' en '+(side?'el embarcadero':'el pueblo')).join(', ');
+    const crewTokens = positions.map((side,i)=>{
+      const rank = positions.slice(0,i).filter(v=>v===side).length;
+      const x = (side?447:23)+rank*40;
+      return '<g transform="translate('+x+' 64)"><rect x="-2" y="-14" width="38" height="47" rx="5" fill="#21343c" stroke="'+(chosen.has(i)?'#ffbd55':'#61808a')+'" stroke-width="'+(chosen.has(i)?3:1)+'"/><circle cx="17" cy="-1" r="6" fill="'+colors[i]+'"/><path d="M7 13q0-12 10-12t10 12" fill="'+colors[i]+'"/><text x="17" y="27" text-anchor="middle" fill="#fff" font-size="12">'+names[i]+'</text></g>';
+    }).join('');
+    const x = light?451:177;
+    return illustration('Plan de la travesía. '+legend+'. Farol en '+(light?'el embarcadero.':'el pueblo.'),
+      '<rect width="620" height="115" rx="8" fill="#19383e"/><path d="M0 94h198l18-44h183l22 44h199v21H0" fill="#29616c"/><path d="M190 54h239m-239 10h239" stroke="#d2aa75" stroke-width="5"/><path d="M192 32q120 33 234 0" fill="none" stroke="#dbd1b0" stroke-width="2"/><path d="M203 32v35m213-35v35m-108-20v16" stroke="#b69268" stroke-width="4"/><g fill="#f2eee3" font-size="14" font-family="sans-serif"><text x="16" y="22">Pueblo</text><text x="448" y="22">Embarcadero</text><text x="306" y="99" text-anchor="middle">'+(15-elapsed)+' min hasta el ferry</text></g><g transform="translate('+x+' 34)"><rect x="-4" y="0" width="8" height="9" fill="#ffcf70"/><path d="M-5 0q5-12 10 0" fill="none" stroke="#ffd483"/></g>'+crewTokens,620,115);
+  }
+
+  function tidalBridge(host, award, miss) {
     const finish = winOnce(award);
     const {body, status} = gamePanel(host,
       'El ferry llega en 15 minutos de juego. La pasarela admite a una o dos personas con el único farol. Un cruce dura lo que tarde la persona más lenta. Lleva a las cuatro al embarcadero. Puedes pensar sin límite de tiempo y deshacer cualquier travesía.');
@@ -51,7 +76,9 @@
     function paint() {
       const landed = positions.every(position => position === 1);
       const view = tag('div');
-      view.append(tag('p', 'Farol en '+(light ? 'el embarcadero' : 'el pueblo')+' · '+elapsed+' de 15 min empleados.'));
+      const plan = tag('div');
+      plan.append(ferryPlan(positions,light,elapsed,chosen,crew));
+      view.append(plan,tag('p', 'Farol en '+(light ? 'el embarcadero' : 'el pueblo')+' · '+elapsed+' de 15 min empleados.'));
       for (const side of [0,1]) {
         const group = tag('fieldset');
         group.append(tag('legend', side ? 'Embarcadero' : 'Pueblo'));
@@ -65,6 +92,7 @@
             else if(chosen.size < 2) chosen.add(index);
             else { status.textContent = 'Ya has elegido a dos. Quita a una persona antes de añadir otra.'; return; }
             choose.setAttribute('aria-pressed', String(chosen.has(index)));
+            plan.replaceChildren(ferryPlan(positions,light,elapsed,chosen,crew));
             status.textContent = chosen.size ? 'Con el farol: '+[...chosen].map(i => crew[i].name.split(',')[0]).join(' y ')+'.' : 'Elige quién lleva el farol.';
           }, 'pieza');
           choose.setAttribute('aria-pressed', String(chosen.has(index)));
@@ -78,7 +106,7 @@
       if(!landed) actions.append(control(light ? 'Volver al pueblo' : 'Cruzar al embarcadero', () => {
         if(!chosen.size){ status.textContent = 'Elige al menos una persona en la orilla del farol.'; return; }
         const cost = Math.max(...[...chosen].map(i => crew[i].time));
-        if(elapsed + cost > 15){ status.textContent = 'Este cruce acabaría en el minuto '+(elapsed+cost)+'. Deshaz una travesía para probar otra combinación.'; return; }
+        if(elapsed + cost > 15){ miss?.([elapsed,light,...positions,...[...chosen].sort()]);status.textContent = 'Este cruce acabaría en el minuto '+(elapsed+cost)+'. Deshaz una travesía para probar otra combinación.'; return; }
         history.push({positions:[...positions],light,elapsed});
         light = 1-light; elapsed += cost;
         chosen.forEach(i => { positions[i] = light; });
@@ -106,18 +134,27 @@
     {label:'Plano de la dársena de 1951', category:'Antigüedad', range:[2,3], rival:2, detail:'El archivo cartográfico tiene 2 fichas libres para el plano.'},
     {label:'Programa firmado de la verbena', category:'Firma', range:[4,6], rival:5, detail:'La familia de la cantante ofrece hasta 5 fichas.'}
   ];
+  const lotSketches = [
+    '<path d="M24 58q10-6 10-20 1-19 17-19t18 19q0 14 10 20z"/><path d="M45 62q6 12 13 0M48 18v-5h7v5"/>',
+    '<rect x="12" y="17" width="78" height="48" rx="2"/><path d="M54 21v39M18 51l11-13 8 8 7-7 5 10M61 44h19m-19 7h13"/><rect x="74" y="22" width="10" height="12"/>',
+    '<path d="M13 53v-18h17l8-18h22l11 18h13l6 18zM28 35h42m-20-17v17"/><circle cx="30" cy="54" r="9"/><circle cx="72" cy="54" r="9"/>',
+    '<path d="M37 12v26a14 14 0 0028 0V12M51 52v17" stroke-width="6"/>',
+    '<path d="M10 24l25-10 28 7 27-9v44l-27 10-28-8-25 10zM35 14v44m28-37v45"/><path d="M15 47l14-8 16 2 13-11 21 3" stroke-dasharray="4 3"/>',
+    '<path d="M17 10h66v58H17zM27 20h45m-45 7h26"/><path d="M30 52q9-22 8-7t7 1q4-13 4 1t11 1l11-2"/>'
+  ];
   const categories = ['Sonido', 'Firma', 'Antigüedad'];
-  function lostAuction(host, award) {
+  function lostAuction(host, award, miss) {
     const finish = winOnce(award);
     const {body, status} = gamePanel(host,
       'Monta una exposición con tres piezas distintas: una que suene, una firmada y una anterior a 1970. Dispones de 10 fichas y dos inspecciones para leer el tope exacto de una puja rival. El empate favorece al rival. Solo pagas si ganas y pagas exactamente lo que ofreces.');
-    let index, budget, passes, inspected, collection, history;
+    let index, budget, passes, inspected, collection, history, bids;
     function reset(){
-      index=0; budget=10; passes=2; inspected=new Set(); collection=new Set(); history=[];
+      index=0; budget=10; passes=2; inspected=new Set(); collection=new Set(); history=[]; bids=[];
       status.textContent='Se abre la sala. Puedes consultar los lotes de toda la sesión.'; paint();
     }
     function advance(offer){
       const lot = auctionLots[index];
+      bids.push(offer);
       let feedback;
       if(offer === null) feedback='Pasaste el turno.';
       else if(offer > lot.rival){ budget-=offer; collection.add(lot.category); feedback='Adjudicado por '+offer+' fichas.'; }
@@ -128,12 +165,21 @@
       if(won) status.textContent='Las tres vitrinas están completas. Sobran '+budget+' fichas.';
       else if(index === auctionLots.length) status.textContent='Cerró la subasta. Faltan: '+categories.filter(type => !collection.has(type)).join(', ')+'. Puedes volver a pujar desde el principio.';
       else status.textContent=history[history.length-1];
+      if(!won&&index===auctionLots.length)miss?.(bids.slice());
       paint(); if(won) finish();
     }
     function paint(){
       const view=tag('div');
-      view.append(tag('p','Caja: '+budget+' fichas · Inspecciones: '+passes+' · Vitrinas: '+(Array.from(collection).join(', ')||'vacías')+'.'));
+      const cases=tag('div',undefined,'opciones');
+      categories.forEach((type,i)=>{
+        const cabinet=tag('div',undefined,'pieza');
+        const symbol=tag('strong',['♫','✒','◷'][i]);symbol.setAttribute('aria-hidden','true');
+        cabinet.append(symbol,tag('span',' '+type+' · '+(collection.has(type)?'pieza adquirida':'vacía')));
+        cases.append(cabinet);
+      });
+      view.append(cases,tag('p','Caja: '+budget+' fichas · Inspecciones: '+passes+'.'));
       const catalogue=tag('details');
+      catalogue.open=index===0;
       catalogue.append(tag('summary','Catálogo completo y estimaciones'));
       const list=tag('ol');
       auctionLots.forEach(l=>list.append(tag('li',l.label+' · '+l.category+' · tope rival estimado de '+l.range[0]+' a '+l.range[1]+'.')));
@@ -144,6 +190,9 @@
       }
       if(index < auctionLots.length && collection.size !== categories.length){
         const lot=auctionLots[index];
+        const plate=illustration('Ilustración del lote '+(index+1)+': '+lot.label,
+          '<rect width="102" height="76" fill="#263238"/><g stroke="#e7c58a" stroke-width="2.6" stroke-linejoin="round" fill="none">'+lotSketches[index]+'</g>',102,76);
+        plate.style.cssText+='max-width:9rem;';view.append(plate);
         view.append(tag('h4','Lote '+(index+1)+' · '+lot.label),tag('p',lot.category+' · Tope rival estimado: '+lot.range.join(' a ')+' fichas.'));
         const actions=tag('div',undefined,'opciones');
         if(inspected.has(index))view.append(tag('p',lot.detail,'estado'));
@@ -161,141 +210,132 @@
     reset();
   }
 
-  const scenery = {
-    Faro: '⚓', Lonja: '⚖', Teatro: '♫', Puente: '≋', Fuente: '♒', Estación: '◷'
-  };
-  const plates = [
-    {id:'C', edges:['Puente','Teatro']}, {id:'F',edges:['Estación','Fuente']},
-    {id:'A',edges:['Faro','Lonja']}, {id:'D',edges:['Lonja','Puente']},
-    {id:'B',edges:['Lonja','Teatro']}, {id:'E',edges:['Lonja','Fuente']}
+  const exposures = [
+    {id:'A',reverse:true, rings:3, lit:false, cargo:'barca'},
+    {id:'B',reverse:false,rings:3, lit:false, cargo:'barca'},
+    {id:'C',reverse:false,rings:1, lit:true,  cargo:'barca'},
+    {id:'D',reverse:false,rings:2, lit:false, cargo:'muelle'},
+    {id:'E',reverse:false,rings:3, lit:true,  cargo:'muelle'},
+    {id:'F',reverse:true, rings:3, lit:true,  cargo:'barca'}
   ];
-  function contactSheet(host, award){
-    const finish=winOnce(award);
-    const {body,status}=gamePanel(host,
-      'Seis placas panorámicas se mezclaron en el revelado. Cada una muestra dos lugares. Colócalas como un paseo: el lugar de salida de una placa debe coincidir con el de entrada en la siguiente. Puedes dar la vuelta a cualquier placa.');
-    let order=[], reversed=new Set();
-    function edges(id){
-      const sides=plates.find(p=>p.id===id).edges;
-      return reversed.has(id)?[sides[1],sides[0]]:sides;
-    }
-    function inspect(){
-      if(order.length!==6){status.textContent='Has colocado '+order.length+' de seis placas.';return;}
-      const route=order.map(edges);
-      if(route[0][0]!=='Faro'){status.textContent='La primera imagen debe entrar por el faro. Revisa su orientación.';return;}
-      for(let n=1;n<route.length;n++)if(route[n][0]!==route[n-1][1]){status.textContent='Salto entre las placas '+n+' y '+(n+1)+': la primera termina en '+route[n-1][1].toLowerCase()+' y la siguiente empieza en '+route[n][0].toLowerCase()+'.';return;}
-      if(route[5][1]!=='Estación'){status.textContent='La última placa debe terminar en la estación.';return;}
-      const places=[route[0][0],...route.map(pair=>pair[1])];
-      if(places.indexOf('Teatro')>places.indexOf('Puente')){status.textContent='La tira encaja, pero has llegado al puente antes de pasar por el teatro. Revisa la vuelta por la lonja.';return;}
-      status.textContent='El paseo coincide con el cuaderno. Las seis placas forman una única panorámica.';finish();
-    }
-    function card(id,selected){
-      const frame=tag('div',undefined,'pieza'), sides=edges(id);
-      frame.append(tag('strong',selected ? 'Posición '+(order.indexOf(id)+1)+' · Placa '+id : 'Placa '+id));
-      const panorama=tag('div');
-      panorama.style.cssText='display:flex;margin:.45rem 0;gap:2px;color:#fff9e9;';
-      for(const side of sides){
-        const scene=tag('span');
-        scene.style.cssText='flex:1;text-align:center;padding:.4rem .2rem;background:linear-gradient(155deg,#454d4c,#252c29);border:1px solid #8b826c;border-radius:3px;';
-        const icon=tag('span',scenery[side]);
-        icon.setAttribute('aria-hidden','true'); icon.style.cssText='display:block;font-size:1.6rem;line-height:1.2;';
-        scene.append(icon,tag('small',side));panorama.append(scene);
-      }
-      frame.append(panorama);
-      const actions=tag('div',undefined,'opciones');
-      const rotate=control('Voltear '+id,()=>{if(reversed.has(id))reversed.delete(id);else reversed.add(id);status.textContent='Placa '+id+' volteada.';paint();},'secundario');
-      actions.append(rotate);
-      if(selected)actions.append(control('Retirar '+id,()=>{order=order.filter(x=>x!==id);status.textContent='Placa '+id+' devuelta a la mesa.';paint();},'secundario'));
-      else actions.append(control('Añadir '+id,()=>{order.push(id);status.textContent='Placa '+id+' colocada en la posición '+order.length+'.';paint();}));
-      frame.append(actions);return frame;
-    }
-    function paint(){
-      const view=tag('div'), desk=tag('div',undefined,'tablero'), strip=tag('div',undefined,'tablero');
-      for(const grid of [desk,strip]) grid.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.55rem;';
-      view.append(tag('blockquote','«Salí del faro para coger el tren. Oí el ensayo del teatro antes de pisar el puente». — Cuaderno del fotógrafo'));
-      plates.filter(p=>!order.includes(p.id)).forEach(p=>desk.append(card(p.id,false)));
-      order.forEach(id=>strip.append(card(id,true)));
-      if(desk.childElementCount)view.append(tag('h4','Mesa de placas'),desk);
-      view.append(tag('h4','Tira de contacto · '+order.length+'/6'),strip);
-      if(order.length){
-        const opts=tag('div',undefined,'opciones');
-        opts.append(control('Comprobar continuidad',inspect),control('Vaciar la tira',()=>{order=[];reversed=new Set();status.textContent='Las placas vuelven a la mesa.';paint();},'secundario'));
-        view.append(opts);
-      }
-      body.replaceChildren(view);
-    }
-    paint();
+
+  function dockExposure(photo){
+    const waterline=75+(photo.rings-1)*5;
+    const crane='<path d="M116 64V28l-28 11m28-11 11 9h-9M91 39v15q0 5 3 2" fill="none" stroke="#d3c9a7" stroke-width="2.7"/>';
+    const tower='<path d="M13 66l3-30h10l3 30z" fill="#d8c8a4"/><path d="M13 35h16l-8-8z" fill="#b8c4c0"/><rect x="17" y="36" width="8" height="5" fill="'+(photo.lit?'#fff5ac':'#344751')+'"/>'+
+      (photo.lit?'<path d="M16 37L0 29v15zM26 37l24-8v16z" fill="#f6e3a1" opacity=".6"/>':'');
+    const landmarks=photo.reverse?'<g transform="translate(146) scale(-1 1)">'+tower+crane+'</g>':tower+crane;
+    const boxX=photo.cargo==='barca'?70:27,boxY=photo.cargo==='barca'?waterline-13:63;
+    const art='<rect width="146" height="102" fill="#445960"/><path d="M0 62l19-9 17 6 23-11 17 8 21-8 30 7 19-3v22H0" fill="#354a4d"/>'+landmarks+
+      '<path d="M51 66V51l13-9 17 10v14z" fill="#c7c0a6"/><path d="M62 65V54h7v11" fill="#384548"/><rect x="0" y="'+waterline+'" width="146" height="30" fill="#6b969b"/><path d="M11 71h42v4H11zm5 3h3v20h-3zm30 0h3v20h-3z" fill="#b5a282"/>'+
+      '<rect x="131" y="64" width="5" height="31" fill="#695e49"/>'+Array.from({length:photo.rings},(_,i)=>'<path d="M130 '+(72+i*5)+'h7" stroke="#f1eee0" stroke-width="2"/>').join('')+
+      '<path d="M55 '+(waterline-4)+'h45l-7 7H63z" fill="#442f28"/><path d="M68 '+(waterline-4)+'v-7h10v7" fill="none" stroke="#d7d3bd"/>'+
+      '<g transform="translate('+boxX+' '+boxY+')"><rect width="10" height="8" fill="#e4b975"/><path d="m1 1 8 6m0-6-8 6" stroke="#6a4d2b"/></g>';
+    const description='Placa '+photo.id+'. De izquierda a derecha: '+(photo.reverse?'grúa, almacén y faro':'faro, almacén y grúa')+'. '+photo.rings+' anilla'+(photo.rings===1?'':'s')+
+      ' sobre el agua. Faro '+(photo.lit?'encendido':'apagado')+'. Caja en '+(photo.cargo==='barca'?'la barca.':'el muelle.');
+    return {image:illustration(description,art,146,102),description};
   }
 
-  const channels=[
-    {cols:3, layout:['s','s','c','c','s','c','c','s','s'], rotations:[0,0,1,0,1,2,2,1,0], flowers:{1:'Violeta',4:'Dalia',7:'Lirio'}},
-    {cols:4, layout:['c','c','c','c','s','s','s','s','c','c','c','s'], rotations:[1,3,1,0,1,0,0,1,1,2,0,0], flowers:{4:'Salvia',5:'Menta',6:'Melisa'}}
-  ];
-  const directionNames=['norte','este','sur','oeste'];
-  const pipeSigns={s:['│','─'],c:['└','┌','┐','┘']};
-  function paperGarden(host, award){
+  function contactSheet(host,award, miss){
     const finish=winOnce(award);
-    const {body,status}=gamePanel(host,
-      'Restaura los dos riegos del vivero. Pulsa un tramo para girarlo un cuarto de vuelta. El agua entra por la izquierda de la primera casilla y debe pasar por los tres bancales con nombre, antes de salir por la derecha de la última casilla.');
-    let level=0, rotations=[...channels[0].rotations], solved=false;
-    function exits(i){
-      const kind=channels[level].layout[i], r=rotations[i];
-      return kind==='s' ? [r%2,r%2+2] : [r%4,(r+1)%4];
+    const {body,status}=gamePanel(host,'Reconstruye las dos tomas del traslado de la caja. Escoge primero una placa anterior al encendido del faro y después la posterior. Compara la orientación, la marea y la carga.');
+    const selected=[null,null];let conclusion=null,finished=false;
+    const choices=['Del muelle a la barca','De la barca al muelle','La caja permaneció a bordo'];
+    const grid=tag('div',undefined,'tablero');
+    grid.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:.65rem;';
+    const photos=exposures.map(photo=>{
+      const card=tag('figure');card.style.cssText='margin:0;padding:.4rem;background:#243239;border:1px solid #748588;border-radius:6px;';
+      const {image,description}=dockExposure(photo), reading=tag('details');
+      reading.append(tag('summary','Descripción de la placa '+photo.id),tag('p',description));
+      card.append(image,tag('figcaption','Placa '+photo.id),reading);grid.append(card);return photo.id;
+    });
+    const controls=[];
+    function group(title,options,select){
+      const field=tag('fieldset'),row=tag('div',undefined,'opciones'), buttons=[];
+      field.append(tag('legend',title),row);
+      options.forEach((label,i)=>{
+        const key=control(label,()=>{select(i);buttons.forEach((item,n)=>item.setAttribute('aria-pressed',String(i===n)));status.textContent=title+' · '+label;},'pieza');
+        key.setAttribute('aria-pressed','false');buttons.push(key);controls.push(key);row.append(key);
+      });
+      return field;
     }
-    function trace(){
-      const map=channels[level], visited=new Set();let pos=0, entry=3;
-      while(!visited.has(pos)){
-        const ends=exits(pos),name=map.flowers[pos]?' ('+map.flowers[pos]+')':'';
-        if(!ends.includes(entry))return {ok:false,visited,message:'El agua intenta entrar en el tramo '+(pos+1)+name+' por el '+directionNames[entry]+'. Gira su canal o revisa el tramo anterior.'};
-        visited.add(pos);
-        const exit=ends.find(x=>x!==entry);
-        if(pos===map.layout.length-1 && exit===1){
-          const dry=Object.keys(map.flowers).filter(i=>!visited.has(Number(i))).map(i=>map.flowers[i]);
-          return dry.length ? {ok:false,visited,message:'El agua salió, pero siguen secos estos bancales: '+dry.join(', ')+'.'} : {ok:true,visited};
+    const check=control('Contrastar los negativos',()=>{
+      if(finished)return;
+      if(selected.includes(null)||conclusion===null){status.textContent='Escoge las dos placas y el sentido del traslado.';return;}
+      const [a,b]=selected.map(i=>exposures[i]);
+      if(a===b||a.reverse||b.reverse||a.rings!==3||b.rings!==3||a.lit||!b.lit||conclusion!==1)miss?.([...selected,conclusion]);
+      if(a===b){status.textContent='Son dos exposiciones distintas. Revisa la luz.';return;}
+      if(a.reverse||b.reverse){status.textContent='El punto de vista no coincide con la nota del espigón. Vuelve a situar el faro respecto al almacén.';return;}
+      if(a.rings!==3||b.rings!==3){status.textContent='La marea cambió entre tus tomas o no corresponde al registro. Compara las anillas del poste.';return;}
+      if(a.lit||!b.lit){status.textContent='El guardián encendió el faro entre la primera y la segunda exposición.';return;}
+      if(conclusion!==1){status.textContent='Las dos placas coinciden con el registro. Localiza la caja con la cruz en cada una y revisa tu conclusión.';return;}
+      finished=true;controls.forEach(item=>item.disabled=true);check.disabled=true;
+      status.textContent='B y E corresponden a la misma bajamar. La caja estaba en la barca antes del encendido y en el muelle después.';finish();
+    });
+    body.append(tag('blockquote','Parte del fotoclub · «Desde el espigón, el faro quedaba a la izquierda del almacén. En ambas tomas se veían tres anillas en el poste de marea. Entre los dos disparos, el guardián encendió la lámpara».'),
+      grid,group('Primera toma',photos,i=>selected[0]=i),group('Segunda toma',photos,i=>selected[1]=i),group('Sentido del traslado',choices,i=>conclusion=i),check);
+  }
+
+  function paperGarden(host,award, miss){
+    const finish=winOnce(award);
+    const {body,status}=gamePanel(host,'Una compuerta une cada pareja de depósitos. Al abrirla, el agua pasa hasta que se vacía el origen o se llena el destino. Resuelve el reparto sin añadir ni tirar agua. Puedes deshacer todos los trasvases.');
+    const beds=[{name:'Rosal',capacity:8},{name:'Dalia',capacity:5},{name:'Semillero',capacity:3}];
+    const amounts=[8,0,0],history=[];let source=null,solved=false;
+    const tanks=tag('div',undefined,'tablero'), controls=tag('div',undefined,'opciones');
+    tanks.style.cssText='display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem;max-width:32rem;';
+    body.append(tag('blockquote','Cuaderno de riego · «Tenemos ocho medidas. El rosal y las dalias necesitan la misma cantidad al abrir el riego. El semillero debe quedar vacío para recoger la lluvia».'),
+      tanks,tag('p','Elige el depósito de origen y después el de destino.'),controls);
+    const valves=beds.map((bed,i)=>{
+      const tank=tag('div'); tank.style.cssText='min-width:0;text-align:center;';
+      const meter=tag('div'), label=tag('strong',bed.name), level=tag('div');
+      const gate=control('Elegir '+bed.name,()=>{
+        if(source===i){source=null;status.textContent='Selección anulada. Elige otro depósito.';}
+        else if(source===null){source=i;status.textContent='Origen: '+bed.name+'. Elige el depósito que recibirá el agua.';}
+        else{
+          const amount=Math.min(amounts[source],bed.capacity-amounts[i]);
+          if(!amount){status.textContent='El depósito de destino está lleno. Elige otro.';return;}
+          history.push(amounts.slice());amounts[source]-=amount;amounts[i]+=amount;
+          status.textContent=beds[source].name+' → '+bed.name+' · '+amount+' medidas de agua.';source=null;
         }
-        const row=Math.floor(pos/map.cols), col=pos%map.cols, nr=row+[-1,0,1,0][exit], nc=col+[0,1,0,-1][exit];
-        if(nr<0||nc<0||nr>=map.layout.length/map.cols||nc>=map.cols)return {ok:false,visited,message:'El agua se pierde por el borde '+directionNames[exit]+' del tramo '+(pos+1)+'.'};
-        pos=nr*map.cols+nc;entry=(exit+2)%4;
+        refresh();
+      },'pieza');
+      gate.style.cssText='max-width:100%;white-space:normal;';
+      tank.append(meter,label,level,gate);tanks.append(tank);return {meter,level,gate};
+    });
+    const undo=control('Deshacer trasvase',()=>{
+      const previous=history.pop();if(!previous)return;
+      previous.forEach((v,i)=>amounts[i]=v);source=null;status.textContent='Trasvase deshecho.';refresh();
+    },'secundario');
+    const check=control('Abrir el riego',()=>{
+      if(amounts[2]!==0||amounts[0]!==amounts[1]){
+        miss?.(amounts.slice());
+        status.textContent=amounts[2]?'El semillero aún contiene agua. Consérvalo vacío para la lluvia.':'El rosal y la dalia recibirían distintas cantidades. Revisa los niveles.';
+        return;
       }
-      return {ok:false,visited,message:'El riego da una vuelta cerrada. Necesita una salida.'};
+      solved=true;source=null;refresh();status.textContent='El rosal y las dalias reciben cuatro medidas cada uno. El semillero queda listo para la lluvia.';finish();
+    });
+    controls.append(check,undo);
+    function refresh(){
+      valves.forEach(({meter,level,gate},i)=>{
+        const bed=beds[i],amount=amounts[i],height=bed.capacity*9,wet=amount*9;
+        const ticks=Array.from({length:bed.capacity},(_,n)=>'<path d="M21 '+(84-n*9)+'h6" stroke="#dce9dc" stroke-width="1.3"/>').join('');
+        const image=illustration('', '<rect width="80" height="100" rx="6" fill="#223b3b"/><rect x="19" y="'+(86-height)+'" width="42" height="'+height+'" fill="#374f50"/>'+
+          '<rect x="20" y="'+(86-wet)+'" width="40" height="'+wet+'" fill="#69bcb9"/><path d="M19 '+(85-height)+'v'+(height+1)+'h42v-'+(height+1)+'" fill="none" stroke="#d9cbb2" stroke-width="3"/>'+ticks,80,100);
+        meter.replaceChildren(image);level.textContent=amount+' de '+bed.capacity+' medidas';
+        gate.disabled=solved||(source===null?amount===0:source!==i&&amount===bed.capacity);
+        gate.setAttribute('aria-pressed',String(source===i));
+        gate.textContent=source===null?'Tomar de '+bed.name:source===i?'Cancelar origen':'Verter en '+bed.name;
+      });
+      undo.disabled=solved||!history.length;check.disabled=solved;
     }
-    function paint(wet=new Set()){
-      const map=channels[level], view=tag('div'), grid=tag('div',undefined,'tablero');
-      view.append(tag('h4',(level?'Huerto aromático':'Patio de flores')+' · '+(level+1)+'/2'),tag('p','Entrada desde el oeste al tramo 1. Salida hacia el este desde el tramo '+map.layout.length+'. Arriba es el norte.'));
-      grid.style.cssText='display:grid;gap:.3rem;grid-template-columns:repeat('+map.cols+',minmax(0,1fr));max-width:29rem;';
-      for(let i=0;i<map.layout.length;i++){
-        const kind=map.layout[i], sign=pipeSigns[kind][rotations[i]%(kind==='s'?2:4)];
-        const name=map.flowers[i]||'';
-        const tile=control('',()=>{
-          rotations[i]=(rotations[i]+1)%(kind==='s'?2:4);
-          status.textContent='Tramo '+(i+1)+': '+exits(i).map(d=>directionNames[d]).join(' y ')+'.';
-          paint(); body.querySelector('[data-pipe="'+i+'"]')?.focus();
-        },'pieza');
-        tile.dataset.pipe=String(i);
-        tile.setAttribute('aria-label','Tramo '+(i+1)+(name?', '+name:'')+', '+exits(i).map(d=>directionNames[d]).join(' y ')+'. Girar');
-        tile.style.cssText='display:grid;align-content:center;justify-items:center;padding:.15rem;min-width:0;min-height:3.8rem;'+(wet.has(i)?'box-shadow:inset 0 0 0 2px #65bfb1;':'');
-        const glyph=tag('span',sign);glyph.style.cssText='font-family:monospace;font-size:1.7rem;line-height:1;';glyph.setAttribute('aria-hidden','true');
-        const label=tag('small',(i+1)+(name?' · '+name:'')); label.style.cssText='font-size:.72rem;line-height:1.15;';
-        tile.append(glyph,label);tile.disabled=solved;grid.append(tile);
-      }
-      view.append(grid);
-      const opts=tag('div',undefined,'opciones');
-      if(!solved)opts.append(control('Probar el riego',()=>{
-        const result=trace();
-        if(!result.ok){status.textContent=result.message;paint(result.visited);return;}
-        solved=true;paint(result.visited);
-        status.textContent=level ? 'Ambos jardines reciben agua. Las seis plantas están regadas.' : 'Los tres parterres han recibido agua. Se abre la compuerta del huerto aromático.';
-        if(level===1)finish();
-      }),control('Recolocar este jardín',()=>{rotations=[...map.rotations];status.textContent='Canales devueltos a su posición inicial.';paint();},'secundario'));
-      if(solved&&level===0)opts.append(control('Abrir el huerto aromático',()=>{level=1;solved=false;rotations=[...channels[level].rotations];status.textContent='El segundo riego está listo para reparar.';paint();}));
-      view.append(opts);body.replaceChildren(view);
-    }
-    paint();
+    refresh();
   }
 
   Object.assign(window.Retos, {
     5:{title:'La pasarela de la marea',pitch:'El consejo ensaya el acceso al embarcadero para la próxima llegada del ferry. Cuatro viajeros tienen quince minutos y un solo farol para cruzar la pasarela. Decide quién lo lleva y quién vuelve a buscar al resto.',mount:tidalBridge},
     6:{title:'Tres vitrinas, diez fichas',pitch:'La sala organiza otra puja para montar una exposición. La caja de la exposición tiene diez fichas propias. Las tres que te confió Amalia quedan reservadas para su encargo. Consigue una pieza para cada vitrina.',mount:lostAuction},
-    7:{title:'El paseo de las seis placas',pitch:'El fotoclub conserva, además de los negativos del rescate, una serie panorámica del paseo. Las seis placas han llegado sueltas al laboratorio. Usa los lugares de sus extremos para reconstruir el recorrido.',mount:contactSheet},
-    8:{title:'Los canales del vivero',pitch:'En el vivero del jardín hay dos circuitos de riego por recomponer. Gira los tramos de acequia y sigue el agua hasta los tres bancales de cada circuito.',mount:paperGarden}
+    7:{title:'El traslado de la caja',pitch:'Seis negativos del muelle registran mareas y puntos de vista distintos. Identifica las dos exposiciones tomadas desde el espigón y averigua en qué sentido se trasladó la caja.',mount:contactSheet},
+    8:{title:'Las compuertas del vivero',pitch:'La balsa del vivero tiene ocho medidas de agua. Usa tres depósitos de distinto tamaño y sus compuertas para repartir la reserva entre el rosal y las dalias.',mount:paperGarden}
   });
 })();
+

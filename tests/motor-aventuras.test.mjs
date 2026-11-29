@@ -96,11 +96,11 @@ test('las vistas excluyen parámetros y metadatos editoriales, y todo audio requ
   const hidden='contenido-privado-del-editor';
   def.secreto=hidden;scene.acciones[0].parametros.secreto=hidden;
   scene.acciones[0].materiales[0].secreto=hidden;scene.acciones[0].opciones=[{id:'x',label:'X',clave:hidden}];
-  scene.audio='/mansion-storm.wav';
+  scene.audio='/mansion-ada-letter.wav';
   assert.ok(motor.validar(def).length);
-  scene.transcripcion='Viento continuo y dos golpes de madera.';
+  scene.transcripcion='Ada lee su carta.';
   const material=scene.acciones[0].materiales[0];
-  material.audio='/mansion-storm.wav';assert.ok(motor.validar(def).length);
+  material.audio='/mansion-ada-letter.wav';assert.ok(motor.validar(def).length);
   material.transcripcion=scene.transcripcion;assert.deepEqual(motor.validar(def),[]);
   let view=motor.vista(def,motor.iniciar(def));assert.equal(view.escena.transcripcion,scene.transcripcion);
   assert.equal(view.acciones[0].materiales[0].transcripcion,scene.transcripcion);

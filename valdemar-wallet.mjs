@@ -1,3 +1,4 @@
+import {unwrapTrialResult} from './trial-errors.mjs';
 import { ApiError } from './auth-provider.mjs';
 import { seasonBlocks, SEASON_NAMES } from './progression.mjs';
 import { hasCaseActivity,recordCaseActivity } from './season-activity.mjs';
@@ -23,6 +24,7 @@ function walletRecord(data, editorial) {
   wallet.won ||= [];
   wallet.opened ||= [];
   wallet.second ||= [];
+  if(wallet.keyringVersion!==1)migrateKeyrings(wallet,data.cycles||[]);
   return wallet;
 }
 
@@ -42,10 +44,62 @@ function ledger(wallet) {
   return wallet.entries;
 }
 
-function addEntry(wallet,kind,id,amount,caseId=null,at=Date.now()) {
+function caseSeason(caseId) {
+  return Number.isInteger(caseId) && caseId>=1 && caseId<=WORLD_CASE_COUNT ? Math.ceil(caseId/12) : 1;
+}
+
+function cycleSeason(cycle) {
+  return Number.isInteger(cycle?.worldBlock) && cycle.worldBlock>=1 && cycle.worldBlock<=SEASON_NAMES.length*3 ? Math.ceil(cycle.worldBlock/3) : 1;
+}
+
+function welcomeSeason(cycles,subscription) {
+  const first=cycles.filter(c=>c.subscription===subscription && c.end>c.start)
+    .sort((a,b)=>a.start-b.start)[0];
+  return cycleSeason(first);
+}
+
+function keyBalances(entries) {
+  const balances=SEASON_NAMES.map(()=>0);
+  for(const row of entries){
+    if(row.legacyFunding){
+      row.legacyFunding.forEach((amount,index)=>balances[index]-=amount);
+    }else balances[row.season-1]+=row.amount;
+  }
+  return balances;
+}
+
+function migrateKeyrings(wallet,cycles) {
+  const entries=ledger(wallet);
+  const byPeriod=new Map(cycles.map(cycle=>[renewalPeriod(cycle),cycle]));
+  for(const row of entries){
+    if(row.kind==='welcome')row.season=welcomeSeason(cycles,row.id);
+    else if(row.kind==='renewal')row.season=cycleSeason(byPeriod.get(row.id));
+    else row.season=caseSeason(row.caseId);
+  }
+  // Previously an unlocked hint could have been paid with keys from another
+  // board. Allocate just the historical shortfall, keeping total credit and
+  // purchased hints intact. Later transactions only use their own board.
+  const balances=keyBalances(entries);
+  for(const row of entries){
+    const index=row.season-1;
+    if(row.amount>=0||balances[index]>=0)continue;
+    const funding=SEASON_NAMES.map(()=>0);
+    funding[index]=-row.amount;
+    for(let donor=0;donor<balances.length && balances[index]<0 && funding[index]>0;donor++){
+      const amount=Math.min(Math.max(0,balances[donor]),-balances[index],funding[index]);
+      if(!amount)continue;
+      balances[donor]-=amount;balances[index]+=amount;
+      funding[donor]+=amount;funding[index]-=amount;
+    }
+    if(funding[index]!==-row.amount)row.legacyFunding=funding;
+  }
+  wallet.keyringVersion=1;
+}
+
+function addEntry(wallet,kind,id,amount,caseId=null,at=Date.now(),season=caseSeason(caseId)) {
   const entries=ledger(wallet);
   if(entries.some(row=>row.kind===kind && row.id===id))return false;
-  entries.push({kind,id,amount,caseId,at});
+  entries.push({kind,id,amount,caseId,at,season});
   return true;
 }
 
@@ -145,6 +199,7 @@ export function resetValdemarProgress(data,{editorial=false,now=Date.now()}={}) 
     .map(c=>c.subscription);
   for(const scope of editorial ? ['paid','editorial'] : ['paid']){
     if(data.valdemarCaseProgress)delete data.valdemarCaseProgress[scope];
+      if(data.trialScores)delete data.trialScores[scope];
     const wallet=walletRecord(data,scope==='editorial');
     const welcomes=[...new Set([...wallet.welcomes,...(scope==='paid'?subscriptions:['editorial'])])];
     // Retain the identities of previously granted welcomes across repeated resets and billing sync.
@@ -200,32 +255,34 @@ export function creditValdemarWelcome(data, now = Date.now()) {
   const wallet = walletRecord(data, false);
   let changed=false;
   if (!wallet.welcomes.includes(subscription)) {
-    addEntry(wallet,'welcome',subscription,1,null,now);
+    addEntry(wallet,'welcome',subscription,1,null,now,welcomeSeason(data.cycles,subscription));
     wallet.welcomes.push(subscription);
     changed=true;
   }
   for(const cycle of data.cycles||[]){
     if(cycle.plan==='four-boards-v1' && cycle.renewal && cycle.id && !cycle.revoked && cycle.start<=now &&
         !wallet.ignoredRenewals?.includes(renewalPeriod(cycle))) {
-      changed=addEntry(wallet,'renewal',renewalPeriod(cycle),1,null,cycle.start)||changed;
+      changed=addEntry(wallet,'renewal',renewalPeriod(cycle),1,null,cycle.start,cycleSeason(cycle))||changed;
     }
   }
   return changed;
 }
 
-function snapshot(wallet) {
+function snapshot(wallet,season=1) {
   const gift = Math.max(0,wallet.welcomes.length-(wallet.clearedWelcomes||0));
   const entries=ledger(wallet);
+  const balances=keyBalances(entries);
   return {
     gift,
-    balance: entries.reduce((sum,row)=>sum+row.amount,0),
+    season,balances,balance:balances[season-1],
     won: [...wallet.won],
     opened: [...wallet.opened],
     second: [...wallet.second],
     solution:[...(wallet.solution||[])],
     legacyEnvelopes:[...wallet.legacyEnvelopes],
-    history:entries.map(({kind,id,caseId,amount,at,title})=>{
-      const entry={kind,caseId,amount,at};
+    history:entries.map(({kind,id,caseId,amount,at,title,season,legacyFunding})=>{
+      const entry={kind,caseId,amount,at,season};
+      if(legacyFunding)entry.legacyFunding=[...legacyFunding];
       if(kind==='mansionArcade')title=mansionArcadeCatalog.find(game=>game.id===id)?.title;
       if(['challenge','calendarChallenge','mansionArcade'].includes(kind) && title)entry.activity=title;
       if(kind==='seasonArcade' && typeof id==='string' && id.startsWith(caseId+'/'))entry.station=id.slice(String(caseId).length+1);
@@ -244,7 +301,9 @@ export async function valdemarWallet(store, ownerUid, { editorial = false, seaso
   }
   const data = await store.getMemberData(ownerUid);
   const now = Date.now();
-  let changed = false;
+  const scope = editorial ? 'editorial' : 'paid';
+  const priorWallet=data.valdemarSeasonOne?.[scope];
+  let changed = Boolean(priorWallet && priorWallet.keyringVersion!==1);
   if (!editorial) {
     const access = seasonAccess || worldSeasonAccess(data,{now});
     const active = currentPaidSubscription(data, now);
@@ -254,10 +313,10 @@ export async function valdemarWallet(store, ownerUid, { editorial = false, seaso
     if (op !== 'read' && !access.availableCases.includes(caseId)) {
       throw new ApiError(409, 'Esta historia se abrirá con su bloque mensual.', 'CASE_NOT_RELEASED');
     }
-    changed = creditValdemarWelcome(data, now);
+    changed = creditValdemarWelcome(data, now) || changed;
   }
   const wallet = walletRecord(data, editorial);
-  const scope = editorial ? 'editorial' : 'paid';
+  const season=caseSeason(caseId);
   changed=settleEndingRewards(data,scope)||changed;
   const alreadyStarted = op !== 'read' && hasCaseActivity(data,scope,caseId);
   ledger(wallet);
@@ -276,7 +335,7 @@ export async function valdemarWallet(store, ownerUid, { editorial = false, seaso
     const purchased=wallet[hintFields[op]] ||= [];
     if (!purchased.includes(caseId)) {
       const price=op==='second' && wallet.legacyEnvelopes.includes(caseId) ? 0 : hintFees[op];
-      if (snapshot(wallet).balance < price)throw new ApiError(409,'Te faltan llaves para esta pista. Puedes ganarlas en los retos paralelos.','NOT_ENOUGH_KEYS');
+      if (keyBalances(wallet.entries)[season-1] < price)throw new ApiError(409,'Te faltan llaves de '+SEASON_NAMES[season-1]+' para esta pista.','NOT_ENOUGH_KEYS');
       if(checkPrice && price && price!==quotedCost)throw new ApiError(409,'Actualiza la página para consultar el precio actual de esta pista.','HINT_PRICE_CHANGED');
       addEntry(wallet,op,caseId,price ? -price : 0,caseId);
       purchased.push(caseId);
@@ -289,14 +348,14 @@ export async function valdemarWallet(store, ownerUid, { editorial = false, seaso
     }
   }
   if (changed) await store.saveMemberData(ownerUid, data);
-  return snapshot(wallet);
+  return snapshot(wallet,season);
 }
 
 // Only retry known rolled-back lock failures. A lost connection during COMMIT
 // is ambiguous and the caller can replay the same idempotent user action.
 export async function withValdemarTransaction(withStore, operation) {
   for (let attempt = 0; ; attempt++) {
-    try { return await withStore(operation); }
+    try { return unwrapTrialResult(await withStore(operation)); }
     catch (error) {
       const retryable = error.code === 'ER_LOCK_DEADLOCK' || error.code === 'ER_LOCK_WAIT_TIMEOUT';
       if (!retryable || attempt >= 2) throw error;

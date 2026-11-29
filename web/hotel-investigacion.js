@@ -624,7 +624,10 @@
   }
   async function send(operation,positions){if(busy)return;busy=true;const side=state.side;
    try{const reply=await controller.inventory({operation,index,edition:2,desk:side?'B':'A',positions});inv=reply.inventory;if(operation==='hotel-start')state.desks[side].open=true;status.textContent='Guardado.';}
-   catch(e){status.textContent=e.message;}finally{busy=false;redraw();}
+   catch(e){
+    if(e.trialScore)root.updateScore?.(e.trialScore);
+    status.textContent=[e.message,window.MesaDeJuego?.trialFeedback?.(e.trialScore,false)].filter(Boolean).join(' ');
+   }finally{busy=false;redraw();}
   }
   root.refreshShift=value=>{if(value?.shift&&value.revision>=inv.revision){inv=value;draw();}};
   draw();return root;

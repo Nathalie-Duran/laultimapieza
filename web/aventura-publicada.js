@@ -91,7 +91,7 @@
       try{
         const data=await bridge().request(pathFor(this.slug)+'?modo='+mode+(role?'&papel='+role:''));
         if(!this.current(gen))return;
-        this.state=data;this.draw();this.busy=false;
+        this.state=data;this.draw(window.MesaDeJuego?.trialFeedback?.(data.lastTrialScore,true)||'');this.busy=false;
         if(mode==='duo'&&!data.completada)this.poll=setInterval(()=>this.refreshPair(),5000);
       }catch(error){if(this.current(gen))this.choose(error.message);}
     }
@@ -102,7 +102,12 @@
         const data=await bridge().request(pathFor(this.slug)+'?modo=duo');
         if(!this.current(gen))return;
         if(data.paso!==this.state.paso||data.pareja!==this.state.pareja){
-          this.state=data;this.draw('Tu compañero ha actualizado la partida.',true);
+          this.state=data;
+          const receipt=window.MesaDeJuego?.trialFeedback?.(data.lastTrialScore,true);
+          this.draw(['Tu compañero ha actualizado la partida.',receipt].filter(Boolean).join(' '),true);
+        }else{
+          this.state=data;
+          this.refreshScores();
         }
       }catch(error){if(this.current(gen)&&[401,403,404,409].includes(error.status))this.choose(error.message);}
       finally{if(this.current(gen))this.busy=false;}
@@ -116,13 +121,27 @@
         const data=await bridge().request(pathFor(this.slug),{modo:state.modo,revision:state.revision,pareja:state.pareja,paso:state.paso,
           escena:state.vista.escena.id,accion:action.id,papel:state.papel,intento:answer});
         if(!this.current(gen))return;
-        if(!data.ok){this.feedback.textContent=data.mensaje||'Revisa los materiales e inténtalo de nuevo.';this.feedback.focus();return;}
-        this.state=data;this.draw(data.mensaje||'Acción guardada.',true);
+        const receipt=action.tipo==='prueba'?window.MesaDeJuego?.trialFeedback?.(data.score,data.ok):'';
+        if(!data.ok){
+          if(data.vista){this.state=data;this.refreshScores();}
+          this.feedback.textContent=[data.mensaje||'Revisa los materiales e inténtalo de nuevo.',receipt].filter(Boolean).join(' ');
+          this.feedback.focus();return;
+        }
+        this.state=data;this.draw([data.mensaje||'Acción guardada.',receipt].filter(Boolean).join(' '),true);
       }catch(error){
         if(!this.current(gen))return;
         if(error.status===409)await this.open(state.modo,state.modo==='solo'?state.papel:null);
         if(this.isConnected&&this.feedback){this.feedback.textContent=error.message;this.feedback.focus();}
       }finally{this.sending=false;if(this.current(gen))this.busy=false;}
+    }
+    refreshScores(){
+      for(const action of this.state.vista.acciones){
+        const host=this.scoreFields?.get(action.id),score=action.score;
+        if(!host||!score)continue;
+        if(host.currentScore===score.available && host.solved===score.solved)continue;
+        const card=window.MesaDeJuego?.trialScore?.(score);
+        if(card){host.replaceChildren(card);host.currentScore=score.available;host.solved=score.solved;}
+      }
     }
     draw(message='',focus=false){
       this.mesa?.destroy();
@@ -138,10 +157,13 @@
         const player=node('audio');player.controls=true;player.preload='none';player.src='/'+scene.audio.replace(/^\//,'');player.setAttribute('aria-label','Audio de '+scene.titulo);body.append(player);
         if(scene.transcripcion){const text=disclosure('Leer la transcripción',[node('p',scene.transcripcion)]);text.setAttribute('data-game-transcript','');body.append(text);}
       }
-      const panels=[],evidencePanels=[];
+      const panels=[],evidencePanels=[];this.scoreFields=new Map();
       for(const action of s.completada?[]:v.acciones){
         const form=node('form',null,'ap-task');form.append(node('h3',action.titulo));
         if(action.instrucciones)form.append(node('p',action.instrucciones));
+        if(action.tipo==='prueba'&&action.score){
+          const budget=node('div');this.scoreFields.set(action.id,budget);form.append(budget);
+        }
         for(const material of action.materiales||[]){
           const evidence=node('div',null,'ap-evidence');
           if(window.MotorAventuras?.montarMaterial)window.MotorAventuras.montarMaterial(evidence,material);
@@ -157,6 +179,7 @@
         }
         tasks.append(form);panels.push(form);
       }
+      this.refreshScores();
       const shelf=node('div',null,'ap-shelf');
       const inventory=disclosure('Inventario ('+v.inventario.length+')',v.inventario.length?v.inventario.map(item=>{
         const p=node('div',null,'ap-evidence');if(item.imagen)p.append(photo(item.imagen,cover(s.caseId)));p.append(node('strong',item.nombre),node('p',item.descripcion));return p;

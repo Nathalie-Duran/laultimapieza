@@ -3,7 +3,48 @@ import test from 'node:test';
 import {readFile} from 'node:fs/promises';
 import {runInNewContext} from 'node:vm';
 import {seasonCareer, rememberStage, mergeStageEvidence} from '../season-career.mjs';
+import {recordAttempt} from '../trial-scoring.mjs';
+import {readAnalytics} from '../analytics.mjs';
 import {creditMansionArcade,creditSeasonArcade,creditPublishedChallenge,markRoomCooperation} from '../valdemar-wallet.mjs';
+
+test('el marcador usa el premio confirmado, aísla las temporadas y conserva los hallazgos con puntuación histórica',()=>{
+  const data={valdemarCaseProgress:{paid:{1:{choice:'saved',hourStep:5,
+    explorerLup:{discovery:{caseId:1,points:10}}},13:{choice:'saved'}}}};
+  recordAttempt(data,'paid',1,'mansion/3','a',false,{skill:'Empatía'});
+  recordAttempt(data,'paid',1,'mansion/3','b',true,{skill:'Empatía'});
+  recordAttempt(data,'paid',1,'mansion/3','b',true,{skill:'Empatía'});
+  for(const answer of ['a','b','c'])recordAttempt(data,'paid',13,'hour/1',answer,false,{skill:'Empatía'});
+  recordAttempt(data,'paid',13,'hour/1','d',true,{skill:'Empatía'});
+  for(const answer of ['a','b','c','d','e'])recordAttempt(data,'paid',25,'hour/1',answer,false,{skill:'Empatía'});
+  recordAttempt(data,'paid',25,'hour/1','f',true,{skill:'Empatía'});
+  recordAttempt(data,'editorial',37,'deduction','z',true);
+  const career=seasonCareer(data,'paid');
+  assert.equal(career.specializationThreshold,5);
+  assert.deepEqual(career.skillSeasons.map(s=>[s.points,s.solved]),[[18,2],[4,1],[0,1],[0,0]]);
+  assert.deepEqual(career.skillSeasons.map(s=>s.skills.filter(skill=>skill.unlocked).map(skill=>skill.specialty)),
+    [['Rastreo de indicios','Mediación'],[],[],[]]);
+  assert.equal(career.skillSeasons[3].skills.length,8);
+  assert.deepEqual(career.caseResults[13].skills,[{name:'Empatía',points:4}]);
+  assert.equal(career.caseResults[1].skills.reduce((sum,s)=>sum+s.points,0),18);
+  assert.equal(career.xp,650);
+  assert.deepEqual(seasonCareer(data,'editorial').skillSeasons.map(s=>s.points),[0,0,0,10]);
+  assert.deepEqual(seasonCareer(data,'paid'),career);
+});
+
+test('los KPI suman recibos de jugadores en la temporada correspondiente sin acumular fichas y recibos del mismo hallazgo',async()=>{
+  const first={progress:{1:{explorerLup:{discovery:{caseId:1,points:10}}}},trial_scores:{1:{explorer:{skill:'Observación',awarded:8}}}};
+  const second={trial_scores:{13:{'hour/2':{skill:'Observación',awarded:4}}}};
+  const query=async sql=>{
+    if(sql.includes('AS trial_scores')){
+      assert.match(sql,/trialScores\.paid/);
+      return [first,second];
+    }
+    return sql.startsWith('SELECT COUNT')?[{total:0}]:[];
+  };
+  const {rewards}=await readAnalytics(query,{days:7,billingEnabled:false,stories:[]});
+  assert.deepEqual(rewards.skillSeasons.map(s=>s.skills['Observación']),[8,4,0,0]);
+  assert.equal(rewards.skills,undefined);
+});
 
 test('Only verified progress from the current account scope earns season XP', () => {
   const data = {valdemarCaseProgress: {
@@ -12,8 +53,7 @@ test('Only verified progress from the current account scope earns season XP', ()
   }, valdemarSeasonOne: {paid:{won:[1,1,0,49], opened:[1,2]}}, seasonEnding:'abrir'};
   const profile = seasonCareer(data,'paid');
   assert.equal(profile.xp, 20 + 300 + 50 + 20);
-  assert.equal(profile.skills.length, 8);
-  assert.equal(profile.skills.find(s => s.name === 'Cooperación').points, 0);
+  assert.deepEqual(profile.skillSeasons.map(board=>[board.skills.length,board.points]),Array(4).fill([8,0]));
   assert.deepEqual(profile.pieces,[1,0,0,0]);
   assert.equal(seasonCareer(data,'editorial').xp,40);
   assert.deepEqual(seasonCareer(data,'paid'),profile);
@@ -28,9 +68,8 @@ test('One shared complex testimony stage earns 30 XP once across replays and mer
   mergeStageEvidence(solo,team);
   const career = seasonCareer({valdemarCaseProgress:{paid:{8:solo}}},'paid');
   assert.equal(career.xp,30);
-  for(const skill of ['Inteligencia','Cooperación','Empatía','Observación']){
-    assert.equal(career.skills.find(item => item.name === skill).points,1);
-  }
+  assert.equal(career.skillSeasons[0].points,0);
+  assert.equal(career.modes.cooperative,1);
 });
 
 test('A board grants its seal only with twelve distinct endings', () => {
@@ -71,12 +110,10 @@ test('las 24 estaciones, los retos de edición y la cooperación cuentan una vez
   solveEditions();solveEditions();
   const profile=seasonCareer(data,'paid');
   assert.equal(profile.xp,10+16*10+8*30+10+30+10);
-  assert.equal(profile.skills.find(s=>s.name==='Habilidad').points,24);
-  assert.equal(profile.skills.find(s=>s.name==='Cooperación').points,4);
+  assert.deepEqual(profile.skillSeasons.map(board=>board.points),[0,0,0,0]);
   assert.equal(profile.achievements.find(a=>a.name==='Investigación en equipo').progress,4);
-  assert.equal(profile.skills.find(s=>s.name==='Inteligencia').points,3);
   assert.equal(profile.achievements.filter(a=>a.goal===6&&a.progress===6).length,4);
-  assert.ok(profile.specializations.includes('Mecanismos'));
+  assert.ok(profile.skillSeasons.every(board=>board.skills.every(skill=>!skill.unlocked)));
   assert.equal(seasonCareer(data,'editorial').xp,0);
   assert.equal(seasonCareer({valdemarCaseProgress:{paid:{1:{mode:'duo',inventory:{0:{items:[]}}}}}},'paid').xp,0);
 });
@@ -91,9 +128,40 @@ test('una misión editorial entrega experiencia por su tipo aunque cambie su nú
   assert.equal(career.achievements.find(a=>a.name==='Primera edición resuelta').progress,3);
 });
 
+test('Mi personaje abre la temporada disponible desde cero, cambia de tablero sin otra petición y admite el enlace del resumen',async()=>{
+  const data={};
+  recordAttempt(data,'paid',12,'deduction','correcta',true);
+  const career=seasonCareer(data,'paid'), elements=new Map();
+  const result={career,access:{seasons:[
+    {number:1,previousReady:true,completed:12,availableCases:[12]},
+    {number:2,previousReady:true,completed:0,availableCases:[13]}
+  ]}};
+  let reads=0;
+  const window={location:{hash:'#perfil?seccion=trayectoria'},customElements:{get:k=>elements.get(k),define:(k,v)=>elements.set(k,v)},
+    GameAccountBridge:{isSignedIn:()=>true,request:async()=>{reads++;return result;}}};
+  runInNewContext(await readFile(new URL('../web/profile-notebook.js',import.meta.url),'utf8'),{window,HTMLElement:class{},Intl,URLSearchParams});
+  const panel=new (elements.get('profile-collection'))(), picker={}, board={};
+  Object.assign(panel,{isConnected:true,hasAttribute:key=>key==='data-career',
+    querySelector:key=>key==='[data-skill-season]'?picker:board});
+  await panel.connectedCallback();
+  assert.match(panel.innerHTML,/<option value="2" selected>/);
+  assert.match(panel.innerHTML,/<strong>0 puntos de habilidad<\/strong>/);
+  assert.doesNotMatch(panel.innerHTML,/Especialización conseguida/);
+  picker.value='1';picker.onchange();
+  assert.match(board.innerHTML,/Temporada 1.*10 puntos de habilidad.*Deducción · Especialización conseguida/);
+  picker.value='4';picker.onchange();
+  assert.match(board.innerHTML,/Temporada 4.*0 puntos de habilidad/);
+  assert.doesNotMatch(board.innerHTML,/Especialización conseguida/);
+  assert.equal(reads,1);
+  window.location.hash='#perfil?seccion=trayectoria&temporada=1';
+  await panel.connectedCallback();
+  assert.match(panel.innerHTML,/<option value="1" selected>/);
+  assert.match(panel.innerHTML,/<strong>10 puntos de habilidad<\/strong>/);
+});
+
 test('Account navigation renders collectible progress and the key history for the signed-in owner', async () => {
   const elements = new Map(), paths = [];
-  const wallet = {balance:2,history:[]};
+  const wallet = {season:1,balance:2,balances:[2,0,9,1],history:[]};
   const historyNode = {};
   const career = seasonCareer({valdemarCaseProgress:{paid:{1:{choice:'completed',missionPrize:2}}}},'paid');
   assert.equal(career.xp,320);
@@ -101,9 +169,11 @@ test('Account navigation renders collectible progress and the key history for th
     customElements:{get:key=>elements.get(key), define:(key,cls)=>elements.set(key,cls)},
     Colecciones:{seasons: Array.from({length:4},(_,i)=>({board:'board'+i,name:'Temporada '+i,seal:'Reliquia '+i}))},
     GameAccountBridge:{isSignedIn:()=>true,request:async path=>{ paths.push(path);return {wallet,career}; }},
-    Keyring:{history:value=>{assert.equal(value,wallet); return historyNode;}}
+    Keyring:{}
   };
   class HTMLElement {}
+  runInNewContext(await readFile(new URL('../web/keyring.js',import.meta.url),'utf8'),{window});
+  window.Keyring={...window.Keyring,history:value=>{assert.equal(value,wallet);return historyNode;}};
   runInNewContext(await readFile(new URL('../web/profile-notebook.js',import.meta.url),'utf8'),{window,HTMLElement,Intl});
   const collection = new (elements.get('profile-collection'))();
   collection.isConnected = true;
@@ -114,19 +184,30 @@ test('Account navigation renders collectible progress and the key history for th
   collection.hasAttribute=name=>name==='data-collection';
   await collection.connectedCallback();
   assert.doesNotMatch(collection.innerHTML,/Mis logros/);
+  assert.match(collection.innerHTML,/Mis sellos de temporada/);
+  for(let n=0;n<4;n++)assert.ok(collection.innerHTML.includes('href="#board'+n+'?seccion=sello"'));
   assert.match(collection.innerHTML,/1 de 12 piezas/);
   assert.match(collection.innerHTML,/Inventario de las aventuras/);
   collection.hasAttribute=name=>name==='data-career';
+  const selector={},board={};
+  collection.querySelector=selectorText=>selectorText==='[data-skill-season]'?selector:board;
   await collection.connectedCallback();
-  for(const text of ['Mi trayectoria','Aprendiz','Especializaciones','En solitario','En cooperación','Mis ocho habilidades']){
+  for(const text of ['Mi trayectoria · experiencia total','Aprendiz','su especialización','En solitario','En cooperación','Mis habilidades de temporada']){
     assert.ok(collection.innerHTML.includes(text));
   }
+  assert.equal(collection.innerHTML.match(/<option /g).length,4);
+  selector.value='4';selector.onchange();
+  assert.match(board.innerHTML,/Temporada 4/);
+  assert.equal(board.innerHTML.match(/<li>/g).length,8);
   const keyring = new (elements.get('profile-collection'))();
   keyring.isConnected = true;
   keyring.hasAttribute = name => name === 'data-keys';
   keyring.querySelector = () => ({append:node=>assert.equal(node,historyNode)});
   await keyring.connectedCallback();
   assert.match(keyring.innerHTML,/2 llaves disponibles/);
+  assert.match(keyring.innerHTML,/9 llaves disponibles/);
+  assert.match(keyring.innerHTML,/0 llaves disponibles/);
+  assert.match(keyring.innerHTML,/1 llave disponible/);
   assert.deepEqual(paths,['/api/valdemar/partidas','/api/valdemar/partidas','/api/valdemar/partidas','/api/valdemar/seasons']);
 });
 
@@ -137,7 +218,7 @@ test('el resumen de cada aventura usa su propio expediente y respeta las llaves 
       valdemarSeasonOne:{paid:{won:[id],entries:[{caseId:id,amount:2},{caseId:id,amount:-1},{caseId:null,amount:1}]}}};
     const career=seasonCareer(data,'paid'), summary=career.caseResults[id];
     assert.equal(summary.xp,390);assert.equal(summary.completionXp,300);
-    assert.equal(summary.earnedKeys,2);assert.equal(summary.skills.find(skill=>skill.name==='Cooperación').points,1);
+    assert.equal(summary.earnedKeys,2);assert.deepEqual(summary.skills,[]);
     assert.equal(career.pieces[Math.floor((id-1)/12)],1);
     delete data.valdemarSeasonOne.paid.entries;
     assert.equal(seasonCareer(data,'paid').caseResults[id].earnedKeys,null);
@@ -170,7 +251,8 @@ test('el cuaderno solo sugiere aventuras disponibles y muestra el papel de las p
   const inline=notes.caseRecap(1,{career,access},entries,{inArchive:true});
   assert.match(inline,/300 XP/);assert.doesNotMatch(inline,/<h2>Aventura completada/);
   const inPlayer=notes.caseRecap(1,{career,access},entries,{sealNavigation:true});
-  assert.match(inPlayer,/Ver mi trayectoria/);assert.doesNotMatch(inPlayer,/Continuar con Caso 2|Ver mi sello/);
+  assert.match(inPlayer,/Ver mis habilidades de temporada/);assert.match(inPlayer,/seccion=trayectoria&temporada=1/);
+  assert.doesNotMatch(inPlayer,/Continuar con Caso 2|Ver mi sello/);
 });
 
 test('la portada del cuaderno da prioridad a la partida pendiente más reciente y conserva los detalles en su página',async()=>{
@@ -196,3 +278,4 @@ test('la portada del cuaderno da prioridad a la partida pendiente más reciente 
   await node.connectedCallback();
   assert.match(node.innerHTML,/Siguiente aventura disponible/);
 });
+

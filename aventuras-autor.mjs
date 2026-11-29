@@ -2,6 +2,8 @@ import {createHash} from 'node:crypto';
 import {ApiError} from './auth-provider.mjs';
 import {hasGameConsent,partnerCases,partnerInfo,partnerScope} from './partner-api.mjs';
 import {withValdemarTransaction} from './valdemar-wallet.mjs';
+import {recordAttempt,scoreFor} from './trial-scoring.mjs';
+import './web/motor-aventuras.js';
 
 const fail=(status,text)=>{throw new ApiError(status,text);};
 const slug=id=>typeof id==='string'&&/^[a-z][a-z0-9-]{1,62}$/.test(id)&&!Object.hasOwn(Object.prototype,id);
@@ -23,6 +25,19 @@ export async function authorAdmin(store,id,method,input,engine){
 async function allowed(store,billing,uid,editorial){
   if(editorial)return Array.from({length:48},(_,i)=>i+1);
   return (await billing?.membership(store,uid,{readOnly:true}))?.seasonAccess?.availableCases||[];
+}
+function trialOf(game,scene,action){
+  const catalog=globalThis.MotorAventuras.catalogo.find(rule=>rule.id===action.mecanica);
+  const skill={
+    'Mecanismos y conducciones':'Habilidad','Inventario y taller':'Habilidad','Tableros manipulables':'Habilidad',
+    'Naturaleza y materiales':'Observación','Luz y superficies':'Observación','Audio y señales':'Observación',
+    'Testimonios y documentos':'Empatía','Tiempo y mundos paralelos':'Intuición'
+  }[catalog?.familia]||'Inteligencia';
+  const step=scene+'/'+action.id;
+  return {step,key:'author/'+game+'/'+step,skill};
+}
+function legacyTrial(slot,step){
+  return ['solo','duo'].some(mode=>slot?.[mode]?.estado?.hechas?.includes(step));
 }
 function observation(record,release,engine,modo,papel){
   const estado=record?.estado||engine.iniciar(release.definition,modo);
@@ -73,29 +88,69 @@ export async function authorPlay({id,method,input,params,uid,editorial,billing,w
       (sharedCopy?.estado?{...sharedCopy,modo:'solo',estado:{...sharedCopy.estado,modo:'solo'}}:null);
     const release=saved&&saved.revision!==current.revision?await store.authorRelease(id,saved.revision):current;
     if(!release)fail(409,'No se ha podido recuperar la edición guardada.');
-    const view=record=>({...observation(record,release,engine,modo,papel),pareja:pair?.id||null});
+    const slot=album[id],scoredCase=slot?.scoreCaseId||release.caseId;
+    const view=record=>{
+      const value=observation(record,release,engine,modo,papel);
+      for(const action of value.vista.acciones||[]){
+        if(action.tipo!=='prueba')continue;
+        const trial=trialOf(id,value.vista.escena.id,action);
+        action.score=scoreFor(data,scope,scoredCase,trial.key,{skill:trial.skill,legacySolved:legacyTrial(slot,trial.step)});
+      }
+      if(record?.lastTrialKey&&record.lastTrialRoles?.includes(papel)){
+        value.lastTrialScore=scoreFor(data,scope,scoredCase,record.lastTrialKey);
+      }
+      return {...value,pareja:pair?.id||null};
+    };
     if(method==='GET')return view(saved);
     if(input.paso!==(saved?.paso||0)||input.revision!==release.revision)fail(409,'La partida ha cambiado. Vuelve a abrirla para continuar.');
     if((input.pareja??null)!==(pair?.id||null))fail(409,'La pareja de esta partida ha cambiado.');
     const estado=saved?.estado||engine.iniciar(release.definition,modo);
     const action={escena:input.escena,accion:input.accion,papel,intento:input.intento};
-    const available=engine.vista(release.definition,estado,papel).acciones?.find(a=>a.id===action.accion);
+    const shown=engine.vista(release.definition,estado,papel);
+    const available=action.escena===shown.escena.id?shown.acciones?.find(a=>a.id===action.accion):null;
     const result=engine.ejecutar(release.definition,structuredClone(estado),action);
+    const trial=available?.tipo==='prueba'?trialOf(id,action.escena,available):null;
+    const canonical=trial?globalThis.MotorAventuras.canonizarLectura(available.controles?.[0]?.tipo||'texto',action.intento):null;
+    function scoreAccount(account,accountScope,correct){
+      const byScope=(account.authorAdventures||={})[accountScope]||={};
+      const item=byScope[id]||={};
+      item.scoreCaseId||=release.caseId;
+      return recordAttempt(account,accountScope,item.scoreCaseId,trial.key,canonical,correct,
+        {skill:trial.skill,legacySolved:legacyTrial(item,trial.step)});
+    }
+    let score;
     if(scope==='paid'&&(!pair||partnerScope(pair,pair.ownerId)==='paid'&&partnerScope(pair,pair.guestId)==='paid')&&available?.tipo==='prueba'&&action.escena===engine.vista(release.definition,estado,papel).escena.id){
       await trialEvent(store,{game:'autor/'+id,edition:release.revision,trial:action.escena+'/'+action.accion,participant:pair?'p/'+pair.id:'u/'+uid,solved:result.ok===true});
     }
-    if(!result.ok)return {...view(saved),ok:false,mensaje:result.mensaje};
+    if(!result.ok){
+      if(trial&&canonical!==null){
+        score=scoreAccount(data,scope,false);
+        if(score.changed)await store.saveMemberData(uid,data);
+      }
+      return {...view(saved),ok:false,mensaje:result.mensaje,...(score?{score}:{})};
+    }
     const record={estado:result.estado,paso:(saved?.paso||0)+1,revision:release.revision,modo,at:Date.now(),titulo:release.definition.titulo,completada:result.estado.completada===true};
+    if(trial){
+      record.lastTrialKey=trial.key;
+      record.lastTrialRoles=['A','B'].filter(role=>{
+        const roleView=role===papel?shown:engine.vista(release.definition,estado,role);
+        return roleView.escena.id===action.escena&&roleView.acciones.some(item=>item.id===action.accion);
+      });
+    }
     if(pair)await store.saveAuthorPairRun(pair.id,id,record);
     for(const member of pair?[pair.ownerId,pair.guestId]:[uid]){
       const account=member===uid?data:await store.getMemberData(member);
       const role=pair?partnerScope(pair,member):scope;
+      if(trial){
+        const own=scoreAccount(account,role,true);
+        if(member===uid)score=own;
+      }
       const all=account.authorAdventures||={};
       const slot=((all[role]||={})[id]||={});
       if(pair)slot.duo={...record,pairId:pair.id};
       else slot.solo=record;
       await store.saveMemberData(member,account);
     }
-    return {...view(record),ok:true,mensaje:result.mensaje};
+    return {...view(record),ok:true,mensaje:result.mensaje,...(score?{score}:{})};
   });
 }

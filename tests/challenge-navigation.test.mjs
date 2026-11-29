@@ -15,6 +15,24 @@ const boards=['mapa','expedicion','umbravia','necropolis'];
 const galleryHref=b=>'/#desafios?mundo='+b;
 const room='/#desafios?seccion=sala';
 
+test('el saldo de cada reto y sala usa su temporada y el calendario compartido conserva la suya',async()=>{
+  const ctx=await gallery();
+  ctx.GameAccountBridge={isSignedIn:()=>true};
+  const open=hash=>{ctx.location.hash=hash;return ctx.Colecciones.challenges();};
+  assert.match(open('#desafios'),/<challenge-keyring><\/challenge-keyring>/);
+  for(const [index,board] of boards.entries()){
+    const first=index*12+1;
+    for(const [hash,caseId] of [
+      ['#desafios?mundo='+board,first],
+      ['#desafios?seccion=sala&mundo='+board,first],
+      ['#desafios?mundo='+board+'&reto='+(first+1),first+1],
+      ['#desafios?seccion=calendario&mundo='+board,1]
+    ]){
+      assert.ok(open(hash).includes('class="reto-saldo-breve" data-case-id="'+caseId+'"'),hash);
+    }
+  }
+});
+
 test('el directorio separa cuatro salas fotográficas, 47 retos de aventura y un calendario',async()=>{
   const ctx=await gallery(),html=ctx.Colecciones.challenges();
   assert.match(html,/llaves para pedir pistas/);
@@ -23,7 +41,7 @@ test('el directorio separa cuatro salas fotográficas, 47 retos de aventura y un
   assert.match(html,/<h2 id="extras-rooms">Salas de minijuegos/);
   assert.match(html,/<h2 id="extras-adventures">Retos de aventura/);
   assert.match(html,/47 pruebas secundarias/);
-  assert.match(html,/<h2 id="extras-agenda">Calendario común/);
+  assert.match(html,/<h2 id="extras-agenda">Calendario de retos/);
   assert.doesNotMatch(html,/seccion=reto|<mansion-arcade|data-action="page-section"/);
   for(const [i,season] of ctx.Colecciones.seasons.entries()){
     const info=ctx.Colecciones.sala(season.board);
@@ -120,8 +138,9 @@ test('el mismo calendario se descubre desde cinco entradas y conserva el origen 
     const calendar=ctx.Colecciones.challenges();
     assert.ok(calendar.includes('class="reto-regreso" href="'+start+'"'));
     assert.match(calendar,/<h1>Calendario de retos<\/h1>/);
-    assert.match(calendar,/Las cuatro temporadas comparten este calendario/);
-    assert.match(calendar,/acceso a «El secreto de los dos mundos»/);
+    assert.doesNotMatch(calendar,/Las cuatro temporadas comparten este calendario/);
+    assert.match(calendar,/«El secreto de los dos mundos»/);
+    assert.match(calendar,/pistas en Código Valdemar/);
     assert.match(calendar,/Desafío diario/);
     assert.match(calendar,/Misión semanal/);
     assert.match(calendar,/Ver la suscripción/);
@@ -132,3 +151,4 @@ test('el mismo calendario se descubre desde cinco entradas y conserva el origen 
   ctx.GameAccountBridge={isSignedIn:()=>true};
   assert.doesNotMatch(ctx.Colecciones.challenges({availableCases:[1,13]}),/data-action="auth-login"/);
 });
+

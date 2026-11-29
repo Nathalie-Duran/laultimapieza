@@ -46,8 +46,9 @@
     ['C1 · Patio', [0, 1], 1], ['C2 · Salón', [1, 3], 1], ['C3 · Zaguán', [1, 3], 0]
   ];
 
-  function planos(el, win) {
+  function planos(el, win, miss) {
     const ui = panel(el, 'Han mezclado las nueve piezas del plano de un refugio. Gira una estancia pulsándola. La entrada llega desde el oeste a A1. La salida conduce al este desde C3. El recorrido debe pasar por el taller A3 y la galería B1.');
+    ui.section.className += ' vd-refugio';
     ui.board.style.display = 'grid';
     ui.board.style.gridTemplateColumns = 'repeat(3, minmax(0, 1fr))';
     ui.board.setAttribute('aria-label', 'Plano. Tres filas A, B y C. Tres columnas de oeste a este.');
@@ -55,10 +56,17 @@
     const history = [];
     let solved = false;
     const ports = i => blueprints[i][1].map(d => (d + rotations[i]) % 4).sort();
-    const symbols = { '0,1': '└', '0,2': '│', '0,3': '┘', '1,2': '┌', '1,3': '─', '2,3': '┐' };
+    const surveyed = new Map();
+    function corridor(doors) {
+      const drawing = tag('span', '', 'vd-corridor');
+      drawing.setAttribute('aria-hidden', 'true');
+      doors.forEach(d => drawing.append(tag('i', '', 'vd-door-' + d)));
+      return drawing;
+    }
     const tiles = blueprints.map((room, i) => {
       const tile = action('', () => {
         if (solved) return;
+        surveyed.clear();
         history.push(i);
         rotations[i] = (rotations[i] + 1) % 4;
         redraw();
@@ -69,15 +77,19 @@
     });
     function walk() {
       if (solved) return;
+      surveyed.clear();
       let i = 0, entry = 3;
       const seen = new Set();
       while (!seen.has(i)) {
         const doors = ports(i);
         if (!doors.includes(entry)) {
+          surveyed.set(i, 'Corte');
+          redraw();
           ui.status.textContent = 'El paso se corta en ' + blueprints[i][0] + '. Se llega desde el ' + compass[entry] + ' y ahí falta una puerta.';
           return;
         }
         seen.add(i);
+        surveyed.set(i, 'Paso ' + seen.size);
         const exit = doors.find(d => d !== entry);
         if (i === 8 && exit === 1 && seen.has(2) && seen.has(3)) {
           solved = true;
@@ -88,17 +100,23 @@
         }
         const row = Math.floor(i / 3) + steps[exit][0], col = i % 3 + steps[exit][1];
         if (row < 0 || row > 2 || col < 0 || col > 2) {
+          redraw();
           ui.status.textContent = i === 8 && exit === 1 ? 'Has encontrado la salida, pero falta visitar el taller o la galería.' : 'El recorrido sale del plano por ' + blueprints[i][0] + ', hacia el ' + compass[exit] + '.';
           return;
         }
         i = row * 3 + col;
         entry = (exit + 2) % 4;
       }
+      redraw();
       ui.status.textContent = 'El recorrido vuelve a una estancia anterior. Hay una vuelta cerrada.';
     }
-    const trace = action('Recorrer el plano', walk);
+    const trace = action('Comprobar el recorrido', () => {
+      walk();
+      if(!solved)miss?.(blueprints.map((_,i)=>ports(i).join('-')));
+    });
     const undo = action('Deshacer un giro', () => {
       if (!history.length || solved) return;
+      surveyed.clear();
       const i = history.pop();
       rotations[i] = (rotations[i] + 3) % 4;
       redraw();
@@ -108,8 +126,11 @@
     function redraw() {
       tiles.forEach((tile, i) => {
         const names = ports(i).map(d => compass[d]).join(' y ');
-        tile.replaceChildren(tag('strong', symbols[ports(i).join(',')]), tag('br'), tag('span', blueprints[i][0]), tag('br'), tag('small', names));
-        tile.setAttribute('aria-label', 'Girar ' + blueprints[i][0] + '. Puertas al ' + names);
+        const station = i === 0 ? 'Entrada' : i === 8 ? 'Salida' : i === 2 || i === 3 ? 'Paso obligado' : '';
+        tile.className = 'pieza' + (surveyed.has(i) ? ' vd-surveyed' : '') + (surveyed.get(i) === 'Corte' ? ' vd-cut' : '');
+        tile.replaceChildren(tag('strong', blueprints[i][0]), corridor(ports(i)), tag('small', names));
+        if (station || surveyed.has(i)) tile.append(tag('small', [station,surveyed.get(i)].filter(Boolean).join(' · '), 'vd-route-mark'));
+        tile.setAttribute('aria-label', ['Girar ' + blueprints[i][0], 'Puertas al ' + names, station, surveyed.get(i)].filter(Boolean).join('. '));
         tile.disabled = solved;
       });
       trace.disabled = solved;
@@ -118,17 +139,19 @@
     redraw();
   }
 
-  function sobremesa(el, win) {
+  function sobremesa(el, win, miss) {
     const ui = panel(el, 'En el ensayo del banquete hay seis sillas alrededor de una mesa. Los números crecen en sentido horario. Inés permanece en la silla 1. Pulsa dos sillas para intercambiar a sus ocupantes y cumple los cuatro acuerdos.');
+    ui.section.className += ' vd-banquete';
+    ui.board.append(tag('span', 'Mesa del brindis', 'vd-table-centre'));
     const guests = ['Inés', 'Bruno', 'Vera', 'Darío', 'Lucía', 'Alma'];
     const agreements = [
-      ['Alma quiere la silla inmediatamente posterior a la de Inés, en sentido horario.', () => guests[1] === 'Alma'],
-      ['Inés y Bruno van a brindar frente a frente.', () => guests[3] === 'Bruno'],
-      ['Darío lleva un regalo para quien esté enfrente: Alma.', () => Math.abs(guests.indexOf('Darío') - guests.indexOf('Alma')) === 3],
-      ['Bruno y Lucía compartirán el discurso. Necesitan sillas contiguas.', () => {
+      ['Vera servirá a Inés en cuanto le pase la jarra a la siguiente silla en sentido horario.', () => guests[5] === 'Vera'],
+      ['Alma y Darío alzarán sus copas desde extremos opuestos de un mismo diámetro.', () => Math.abs(guests.indexOf('Darío') - guests.indexOf('Alma')) === 3],
+      ['Lucía leerá con Bruno una sola partitura: necesitan sillas contiguas.', () => {
         const distance = Math.abs(guests.indexOf('Bruno') - guests.indexOf('Lucía'));
         return distance === 1 || distance === 5;
-      }]
+      }],
+      ['Desde Alma, el segundo asiento en sentido horario tiene reservado el discurso de Bruno.', () => (guests.indexOf('Alma') + 2) % 6 === guests.indexOf('Bruno')]
     ];
     legend(ui, 'Los cuatro acuerdos', agreements.map(rule => rule[0]));
     let selected = -1, solved = false;
@@ -154,9 +177,10 @@
       ui.board.append(seat);
       return seat;
     });
-    const listen = action('Escuchar a los invitados', () => {
+    const listen = action('Comprobar los cuatro acuerdos', () => {
       const failed = agreements.filter(([, check]) => !check());
       if (failed.length) {
+        miss?.(guests.slice());
         ui.status.textContent = (4 - failed.length) + ' de 4 acuerdos cumplidos. Te recuerdan uno pendiente: ' + failed[0][0];
       } else if (!solved) {
         solved = true;
@@ -176,7 +200,8 @@
     ui.controls.append(listen, undo);
     function redraw() {
       seats.forEach((seat, i) => {
-        seat.textContent = 'Silla ' + (i + 1) + ' · ' + guests[i] + (i === 0 ? ' (fija)' : '');
+        seat.dataset.seat = String(i + 1);
+        seat.replaceChildren(tag('small', 'Silla ' + (i + 1) + (i === 0 ? ' · fija' : '')), tag('strong', guests[i]));
         seat.setAttribute('aria-pressed', String(i === selected));
         seat.disabled = solved || i === 0;
       });
@@ -192,18 +217,20 @@
       for (let take = 1; take <= Math.min(size, 3); take++) {
         const result = stock.slice();
         result[row] -= take;
-        legal.push({ row, take, mirror: result[0] % 4 === result[1] % 4 });
+        legal.push({row, take, balanced: result.reduce((combined, count) => combined ^ (count % 4), 0) === 0});
       }
     });
-    return legal.find(move => move.mirror) || legal[0];
+    return legal.find(move => move.balanced) || legal[0];
   }
 
-  function faroles(el, win) {
+  function faroles(el, win, miss) {
     const ui = panel(el, 'El farolero te reta a dos rondas. En cada turno, retira de una a tres fichas de una sola fila. Después juega él. Gana quien retire la última ficha de la mesa. Puedes deshacer una ronda de movimientos para ensayar otra respuesta.');
-    const rounds = [[4, 6], [6, 7]];
+    ui.section.className += ' vd-faroles';
+    const rounds = [[4, 6], [3, 5, 7]];
+    const rowNames = ['ámbar', 'azul', 'verde'];
     let level = 0, stock = rounds[0].slice(), history = [], phase = 'play';
     ui.board.setAttribute('aria-label', 'Fichas que quedan sobre la mesa');
-    legend(ui, 'Consejo del club', ['Observa lo que hace el farolero cuando le dejas dos filas iguales.', 'Una fila de cuatro vuelve al mismo punto del ciclo: si te quitan una, puedes quitar tres.']);
+    legend(ui, 'Consejo del club', ['Observa lo que hace el farolero cuando le dejas dos filas iguales.', 'La segunda ronda tiene tres filas. Si quedan cuatro faroles en una fila, pueden apagarse en dos turnos complementarios, por ejemplo uno y tres.']);
     function startLevel() {
       stock = rounds[level].slice();
       history = [];
@@ -216,7 +243,7 @@
       const before = stock.slice();
       history.push(before);
       stock[row] -= take;
-      if (stock[0] + stock[1] === 0) {
+      if (stock.every(n => n === 0)) {
         phase = level === 1 ? 'done' : 'next';
         ui.status.textContent = phase === 'done' ? '¡Dos victorias! El farolero te entrega su llave del club.' : 'Has ganado la primera ronda. El farolero coloca otra partida.';
         draw();
@@ -225,19 +252,29 @@
       }
       const other = respuesta(stock);
       stock[other.row] -= other.take;
-      const reply = 'El farolero retira ' + other.take + ' de la fila ' + (other.row ? 'azul' : 'ámbar') + '. ';
-      phase = stock[0] + stock[1] === 0 ? 'lost' : 'play';
+      const reply = 'Quitas ' + take + ' de la fila ' + rowNames[row] + '. El farolero retira ' + other.take + ' de la fila ' + rowNames[other.row] + '. ';
+      phase = stock.every(n => n === 0) ? 'lost' : 'play';
+      if(phase==='lost')miss?.([level,before,row,take]);
       ui.status.textContent = reply + (phase === 'lost' ? 'Se lleva la última ficha. Puedes deshacer o volver a empezar esta ronda.' : 'Te toca.');
       draw();
     }
     function draw() {
       ui.board.replaceChildren(tag('p', 'Ronda ' + (level + 1) + ' de 2'));
-      stock.forEach((n, i) => ui.board.append(tag('p', (i ? 'Azul' : 'Ámbar') + ' · ' + n + (n === 1 ? ' ficha  ' : ' fichas  ') + '●'.repeat(n))));
+      stock.forEach((n, i) => {
+        const row = tag('div', '', 'vd-lantern-row');
+        row.dataset.hue = rowNames[i];
+        row.append(tag('strong', 'Fila ' + rowNames[i] + ' · ' + n + (n === 1 ? ' ficha' : ' fichas')));
+        const lamps = tag('div', '', 'vd-lamps');
+        lamps.setAttribute('aria-hidden', 'true');
+        for (let k = 0; k < rounds[level][i]; k++) lamps.append(tag('i', '', k < n ? 'vd-lit' : ''));
+        row.append(lamps);
+        ui.board.append(row);
+      });
       const previousFocus = document.activeElement?.dataset?.move;
       ui.controls.replaceChildren();
       if (phase === 'play') stock.forEach((n, row) => {
         for (let take = 1; take <= Math.min(3, n); take++) {
-          const option = action('Quitar ' + take + ' · ' + (row ? 'azul' : 'ámbar'), () => play(row, take));
+          const option = action('Quitar ' + take + ' · ' + rowNames[row], () => play(row, take));
           option.dataset.move = row + '-' + take;
           ui.controls.append(option);
         }
@@ -258,8 +295,8 @@
     startLevel();
   }
 
-  function sellos(el, win) {
-    const ui = panel(el, 'La valija del tranvía parte al acabar el minuto 9. Tramita cinco encargos en el orden que elijas. La prensa empieza con tinta roja. Cada cambio de color consume un minuto adicional. Un encargo puede terminar exactamente en su minuto límite.');
+  function sellos(el, win, miss) {
+    const ui = panel(el, 'La valija del tranvía parte al acabar el minuto 9. Tramita cinco encargos en el orden que elijas. La prensa empieza con tinta roja. Cada cambio de color consume un minuto adicional. En la tira de tiempo, ↻ es un cambio de tinta y los números identifican encargos. Un encargo puede terminar exactamente en su minuto límite.');
     const jobs = [
       { name: 'Partida de nacimiento', color: 'roja', minutes: 1, limit: 3 },
       { name: 'Copia para el padrón', color: 'roja', minutes: 2, limit: 8, after: [0] },
@@ -269,8 +306,12 @@
     ];
     const history = [];
     let time = 0, ink = 'roja', late = false, solved = false;
+    ui.section.className += ' vd-imprenta';
     const clock = tag('p');
+    const tape = tag('ol', '', 'vd-press-tape');
+    tape.setAttribute('aria-label', 'Registro de los nueve minutos hasta la salida del tranvía');
     ui.board.before(clock);
+    ui.board.before(tape);
     const buttons = jobs.map((job, id) => {
       const b = action('', () => {
         if (solved || late || history.some(h => h.id === id) || !(job.after || []).every(n => history.some(h => h.id === n))) return;
@@ -278,6 +319,7 @@
         time += job.minutes + (ink === job.color ? 0 : 1);
         ink = job.color;
         late = time > job.limit;
+        if(late)miss?.(history.map(step=>step.id));
         solved = !late && history.length === jobs.length;
         ui.status.textContent = late ? 'El sello marca el minuto ' + time + '. El encargo vencía en el ' + job.limit + '. Puedes deshacer varios sellos y reorganizar la cola.' : solved ? 'El tranvía se lleva la valija completa. Los cinco documentos llevan un sello a tiempo.' : job.name + ' sellado en el minuto ' + time + '.';
         redraw();
@@ -298,10 +340,27 @@
     ui.controls.append(undo);
     function redraw() {
       clock.textContent = 'Minuto ' + time + ' de 9 · Tinta ' + ink + '.';
+      const log = [];
+      history.forEach(step => {
+        const job = jobs[step.id];
+        if (job.color !== step.ink) log.push({code:'↻', label:'Cambio a tinta ' + job.color, ink:'cambio'});
+        for (let n = 0; n < job.minutes; n++) log.push({code:String(step.id + 1), label:job.name, ink:job.color});
+      });
+      tape.replaceChildren();
+      for (let n = 0; n < Math.max(9, log.length); n++) {
+        const op = log[n];
+        const cell = tag('li', '', 'vd-minute');
+        cell.dataset.ink = op ? op.ink : 'libre';
+        cell.append(tag('small', String(n + 1)), tag('strong', op ? op.code : '·'));
+        cell.setAttribute('aria-label', 'Minuto ' + (n + 1) + ': ' + (op ? op.label : 'libre'));
+        cell.title = op ? op.label : 'Minuto libre';
+        tape.append(cell);
+      }
       const done = history.map(h => h.id);
       buttons.forEach((b, id) => {
         const job = jobs[id];
-        b.replaceChildren(tag('strong', job.name), tag('br'), tag('span', 'Tinta ' + job.color + ' · ' + job.minutes + ' min · límite ' + job.limit));
+        b.dataset.ink = job.color;
+        b.replaceChildren(tag('strong', (id + 1) + '. ' + job.name), tag('br'), tag('span', 'Tinta ' + job.color + ' · ' + job.minutes + ' min · límite ' + job.limit));
         if (job.after) b.append(tag('br'), tag('small', 'Requiere: ' + job.after.map(n => jobs[n].name).join(' + ')));
         if (done.includes(id)) b.append(tag('br'), tag('span', 'Sellado · turno ' + (done.indexOf(id) + 1)));
         b.disabled = solved || late || done.includes(id) || !(job.after || []).every(n => done.includes(n));
@@ -314,7 +373,8 @@
   Object.assign(window.Retos, {
     9: { title: 'El plano giratorio', pitch: 'Antes de comparar los dibujos de las hermanas, puedes practicar con la maqueta de un refugio. Gira sus nueve estancias hasta encontrar un recorrido que pase por el taller y la galería.', mount: planos },
     10: { title: 'El brindis imposible', pitch: 'El jefe de sala ha guardado el plano de mesa del ensayo. Seis invitados pactaron dónde sentarse para el brindis. Intercambia sus sitios hasta cumplir los cuatro acuerdos.', mount: sobremesa },
-    11: { title: 'El duelo de los faroles', pitch: 'En la mesa de prácticas del club, el farolero propone otro juego mientras se revisa la final. Juega dos rondas con las fichas de las dos filas. Gana quien retire la última.', mount: faroles },
+    11: { title: 'El duelo de los faroles', pitch: 'En la mesa de prácticas del club, el farolero propone otro juego mientras se revisa la final. Empieza con dos hileras de faroles. En la revancha entra una tercera. Gana quien retire la última.', mount: faroles },
     12: { title: 'Turno de las dos tintas', pitch: 'En la ventanilla del archivo esperan cinco encargos para la valija del tranvía. La prensa comienza con tinta roja. Organiza los sellos de ambos colores para entregar los documentos a tiempo.', mount: sellos }
   });
 })();
+

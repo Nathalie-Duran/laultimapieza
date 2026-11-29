@@ -1,5 +1,7 @@
 import {ApiError} from './auth-provider.mjs';
 import {createMansionNotebook} from './mansion-notebook.mjs';
+import {mansionGuide} from './mansion-objectives.mjs';
+import {guardianEdition} from './mansion-guardians.mjs';
 import './web/motor-aventuras.js';
 
 const A='A', B='B', both='both';
@@ -20,7 +22,7 @@ export function createMansionRules(edition) {
     throw new ApiError(503,'Esta edición de la mansión todavía no está disponible.','MANSION_EDITION_UNAVAILABLE');
   }
   const {title:episodeTitle,chapters,letterEntry,conclusion,endingEntries,recordings:media,panelAnswers,panelHints,
-    rooms,objects,levels,hints,explanations,sideQuests}=edition;
+    rooms,objects,levels,hints,explanations,sideQuests}=guardianEdition(edition);
   const notebook=createMansionNotebook(rooms,levels);
   const assignments=new Map();
   for(const level of levels.filter(item=>item.contributions)){
@@ -109,7 +111,7 @@ export function createMansionRules(edition) {
     const [id,title]=room;
     const stage=s.completed?null:{number:s.current,chapter:chapters[Math.floor((s.current-1)/3)],title:level.title,
       room:level.room,brief:level.brief,evidence:seenBy(level.evidence,role),controls:controlViews(level,s,role),
-      actions:actionViews(level,s,role),
+      actions:actionViews(level,s,role),guide:mansionGuide(level,role),
       ready:(level.requires || []).every(action=>hasAction(s,action))};
     if (stage && s.current===15) stage.panelStatus={A:s.panels.includes(A),B:s.panels.includes(B)};
     if(stage && level.contributions) {
@@ -145,6 +147,16 @@ export function createMansionRules(edition) {
   }
 
   const unchanged = (message,correct=false) => ({changed:false,correct,message});
+  function rejectedSubmission(message,answers,solution,controls){
+    const keys=Object.keys(solution);
+    const complete=plain(answers)&&Object.keys(answers).length===keys.length&&keys.every(id=>{
+      const value=answers[id],field=controls.find(control=>control.id===id);
+      if(typeof value!=='string'||!value.trim()||value.length>100||!field)return false;
+      if(field.options)return field.options.some(option=>option.value===value);
+      return !field.maxLength||value.trim().length<=field.maxLength;
+    });
+    return {...unchanged(message),...(complete?{adjudicated:true}:{})};
+  }
   function commit(record,s,result) {
     s.revision++;
     record.mansion=s;
@@ -194,7 +206,7 @@ export function createMansionRules(edition) {
     if(hasAction(s,'part-'+world)) return unchanged('Tu parte ya está resuelta y guardada.',true);
     const part=level.contributions[world];
     const expected=Object.fromEntries(part.controlIds.map(id=>[id,level.solution[id]]));
-    if(!matches(input.answers,expected,level)) return unchanged(part.feedback||'Revisa las pistas de tu mecanismo.');
+    if(!matches(input.answers,expected,level)) return rejectedSubmission(part.feedback||'Revisa las pistas de tu mecanismo.',input.answers,expected,level.controls);
     s.flags.push(flagFor(s.current,'part-'+world));
     if(hasAction(s,'part-'+(world===A?B:A))) return finishStage(record,s,level);
     return commit(record,s,{message:part.success||'Tu parte está resuelta. Falta la maniobra de la otra casa.'});
@@ -221,7 +233,8 @@ export function createMansionRules(edition) {
     if (panel!==A && panel!==B) return unchanged('Selecciona el panel que vas a enclavar.');
     if (!permitted(role,panel)) throw new ApiError(403,'Este panel se opera desde la otra casa.');
     if (s.panels.includes(panel)) return unchanged('Este panel ya está enclavado. Falta el de la otra casa.',true);
-    if (!matches(answers,{panel,secuencia:panelAnswers[panel]})) return unchanged('El panel no retiene la señal. Comprueba el orden de las marcas.');
+    const expected={panel,secuencia:panelAnswers[panel]};
+    if (!matches(answers,expected)) return rejectedSubmission('El panel no retiene la señal. Comprueba el orden de las marcas.',answers,expected,levels[14].controls);
     s.panels.push(panel);
     if (s.panels.length===1) return commit(record,s,{message:'La señal queda retenida. Falta enclavar el panel de la otra casa.'});
     s.completed=true;
@@ -244,7 +257,7 @@ export function createMansionRules(edition) {
       if (s.current<mission.min) throw new ApiError(409,'El lugar de la misión todavía está cerrado.');
       if (input.op!=='solve') throw new ApiError(400,'Esta misión requiere una respuesta.');
       if (s.missions.includes(mission.id)) return unchanged('La misión ya figura en el álbum.',true);
-      if (!matches(input.answers,mission.solution)) return unchanged('Las dos pistas todavía no encajan con esa respuesta.');
+      if (!matches(input.answers,mission.solution)) return rejectedSubmission('Las dos pistas todavía no encajan con esa respuesta.',input.answers,mission.solution,mission.controls);
       s.missions.push(mission.id);
       return commit(record,s,{message:mission.album.text,mission:mission.id,missionReward:MANSION_MISSION_REWARDS[mission.id]});
     }
@@ -270,7 +283,7 @@ export function createMansionRules(edition) {
     if (s.current===15) return finishPanel(record,s,role,input.answers);
     if (!(level.requires || []).every(key=>hasAction(s,key))) return unchanged('Aún hay una interacción pendiente en la sala.');
     if(level.contributions) return submitContribution(record,s,level,role,input);
-    if (!matches(input.answers || {},level.solution,level)) return unchanged('El mecanismo no responde. Contrasta otra vez las pistas de las dos casas.');
+    if (!matches(input.answers || {},level.solution,level)) return rejectedSubmission('El mecanismo no responde. Contrasta otra vez las pistas de las dos casas.',input.answers,level.solution,level.controls);
     return finishStage(record,s,level);
   }
   return {inspectMansion,applyMansion,mansionHint};

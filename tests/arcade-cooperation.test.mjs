@@ -54,12 +54,21 @@ test('las dos fichas son complementarias; la preparación, la recompensa y la va
     assert.equal(b.phase,'prepare');assert.notDeepEqual(a.card,b.card);assert.equal(a.card.answer,undefined);
     const answers=crossCards(a.card,b.card);
     assert.equal((await send('ana','prepare',round,'wrong')).correct,false);
+    const wrongChoice=a.card.options.find(option=>option.id!==answers[0]).id;
+    assert.equal((await send('ana','prepare',round,wrongChoice)).score.available,8);
+    assert.equal((await send('ana','prepare',round,wrongChoice)).score.changed,false);
     assert.equal((await send('ana','prepare',round,answers[0])).correct,true);
     await assert.rejects(send('ana','solve',round,null,attempt),{status:409});
     assert.equal((await send('bea','prepare',round,answers[1])).coop.stations[id].phase,'play');
     assert.equal((await send('bea','solve',round,null,[])).correct,false);
+    const [sharedMiss,anotherMiss]=season===1?[[18,18,18],[12,18,18]]:layouts(rooms.find(r=>r.id===season).games[0]).filter(a=>!validaEstacion(season,id,a));
+    assert.equal((await send('bea','solve',round,null,sharedMiss)).score.available,8);
+    assert.equal((await send('bea','solve',round,null,sharedMiss)).score.changed,false);
+    assert.equal((await send('bea','solve',round,null,anotherMiss)).score.available,6);
+    assert.equal((await h.request('ana')).games.find(game=>game.id===id).score.available,8);
     const wins=await Promise.all([send('ana','solve',round,null,attempt),send('bea','solve',round,null,attempt)]);
     assert.deepEqual(wins.map(w=>w.awarded).sort(),[0,1]);
+    assert.deepEqual(wins.map(w=>w.score.awarded),[8,6]);
     for(const member of Object.values(h.accounts)){
       const receipts=member.valdemarSeasonOne.paid.entries;
       assert.equal(receipts.length,1);assert.equal(receipts[0].cooperative,true);assert.equal(receipts[0].amount,1);

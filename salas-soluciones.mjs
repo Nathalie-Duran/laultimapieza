@@ -1,4 +1,5 @@
 import './web/motor-aventuras.js';
+import './web/salas-mundos-catalogo.js';
 import {createHash} from 'node:crypto';
 
 function estacion(huecos, huella, sinOrden = false) {
@@ -36,15 +37,21 @@ export function estacionesDeSala(temporada) {
   return Number.isInteger(temporada) && Object.hasOwn(salas, temporada) ? Object.keys(salas[temporada]) : [];
 }
 
-export function validaEstacion(temporada, id, intento) {
+export function piezasEstacion(temporada, id, intento) {
   if (!Number.isInteger(temporada) || !Object.hasOwn(salas, temporada) ||
-      typeof id !== 'string' || !Object.hasOwn(salas[temporada], id)) return false;
+      typeof id !== 'string' || !Object.hasOwn(salas[temporada], id)) return null;
   const regla = salas[temporada][id];
   const valores=globalThis.MotorAventuras.canonizarPiezas(regla.sinOrden?'conjunto':'secuencia',intento,regla.huecos);
-  if (!valores) return false;
-  for (const valor of valores) {
-    if (typeof valor !== 'string' || !/^[a-zA-Z0-9-]{1,32}$/.test(valor)) return false;
-  }
+  if (!valores) return null;
+  const juego=globalThis.SalasMundosCatalogo[temporada].games.find(game=>game.id===id);
+  if(juego.kind==='align')return valores.every(value=>['N','E','S','O'].includes(value))?valores:null;
+  if(new Set(valores).size!==valores.length)return null;
+  return valores.every(valor=>juego.pieces.some(piece=>piece.id===valor))?valores:null;
+}
+export function validaEstacion(temporada, id, intento) {
+  const valores=piezasEstacion(temporada,id,intento);
+  if(!valores)return false;
+  const regla=salas[temporada][id];
   const huella = createHash('sha256').update(JSON.stringify([temporada, id, valores])).digest('hex');
   return globalThis.MotorAventuras.evaluarPrueba({tipo:'seleccion',respuesta:regla.huella},huella);
 }

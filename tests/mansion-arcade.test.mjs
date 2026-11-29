@@ -27,7 +27,8 @@ test('el catálogo muestra solo información de juego y los premios del ámbito 
   const {games}=await db.request('GET');
   assert.deepEqual(games.map(g=>g.id),ids);
   assert.deepEqual(games.map(g=>g.prize),[1,1,1,2,1,2]);
-  assert.ok(games.every(g=>Object.keys(g).sort().join(',')==='description,id,prize,solved,title'));
+  assert.ok(games.every(g=>Object.keys(g).sort().join(',')==='description,id,prize,score,solved,title'));
+  assert.equal(games.find(g=>g.id==='cartas').score.legacy,true);
   assert.deepEqual(games.filter(g=>g.solved).map(g=>g.id),['cartas']);
   const editorial=await db.request('GET',null,true);
   assert.deepEqual(editorial.games.filter(g=>g.solved).map(g=>g.id),['archivo']);
@@ -42,7 +43,9 @@ test('los intentos vacíos, adulterados y de otro tablero no acreditan premios',
   };
   for(const id of ids){
     for(const attempt of [null,true,{},invalid[id]]) {
-      assert.deepEqual(await db.request('POST',{id,attempt,solved:true,reward:999}),{correct:false,awarded:0});
+      const result=await db.request('POST',{id,attempt,solved:true,reward:999});
+      assert.equal(result.correct,false);assert.equal(result.awarded,0);
+      if(result.score)assert.equal(result.score.available,8);
     }
   }
   assert.equal(db.data.valdemarSeasonOne,undefined);
@@ -81,6 +84,13 @@ test('los controles de las seis salas respetan la confirmación del servidor y r
   for(const id of ids){
     click('open',id);
     assert.match(element.innerHTML,/Volver a la aventura/);
+    if(id!=='jardin'){
+      const previous=posts.length;
+      await element.check();assert.equal(posts.length,previous);
+      assert.match(control.textContent,/Completa tu propuesta/);
+    }
+    const complete={archivo:{words:['TIRA','SELLO']},relojero:{teeth:[12,12,12]},museo:{items:[0,1,2]},cartas:{order:['h','b','z','l'],message:'NOTA'},espejo:{items:[0,1,2]}};
+    Object.assign(element.states[id],complete[id]);
     await element.check();
     assert.equal(posts.at(-1).id,id);
     assert.ok(Object.hasOwn(posts.at(-1),'attempt'));

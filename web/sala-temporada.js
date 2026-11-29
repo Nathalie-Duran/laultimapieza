@@ -49,7 +49,7 @@
     connectedCallback(){
       this.number=rooms[this.getAttribute('mundo')];this.room=window.SalasMundosCatalogo?.[this.number];
       if(!this.room){this.textContent='Esta sala no está disponible.';return;}
-      this.drafts=new Map();this.won=new Set();this.pending=new Set();this.current=null;this.player=null;
+      this.drafts=new Map();this.scores=new Map();this.won=new Set();this.pending=new Set();this.current=null;this.player=null;
       this.clickHandler=event=>this.handleClick(event);
       this.changeHandler=event=>{if(event.target.matches('select[data-room-slot]'))this.assign(Number(event.target.dataset.roomSlot),event.target.value);};
       this.addEventListener('click',this.clickHandler);this.addEventListener('change',this.changeHandler);
@@ -66,6 +66,8 @@
       const generation=this.generation=(this.generation||0)+1;
       this.signed=window.GameAccountBridge?.isSignedIn()===true;
       this.allowed=false;this.accessError=false;this.current=null;
+      this.player=null;this.coop=null;this.coopControl=null;this.finished=null;
+      this.drafts.clear();this.scores.clear();this.won.clear();this.pending.clear();
       if(!this.signed){this.lobby();return;}
       this.innerHTML='<p role="status">Abriendo las estaciones…</p>';
       try{
@@ -75,6 +77,7 @@
         if(!this.room.games.every(game=>games.has(game.id)))throw Error('Catálogo incompleto');
         this.allowed=true;this.coop=result.coop??null;this.player=window.GameAccountBridge.playerId?.();
         this.won=new Set(result.games.filter(game=>game.solved).map(game=>game.id));
+        this.scores=new Map(result.games.map(game=>[game.id,game.score]));
       }catch(error){
         if(this.generation!==generation)return;
         this.accessError=![401,402,403].includes(error.status);
@@ -83,6 +86,13 @@
       this.lobby();
     }
     draftKey(game){return this.player?'lup.sala.v1.'+encodeURIComponent(this.player)+'.'+this.number+'.'+game.id:null;}
+    setScore(id,score){
+      if(!score)return;
+      this.scores.set(id,score);
+      if(this.current!==id)return;
+      const card=window.MesaDeJuego?.trialScore?.(score);
+      if(card)this.querySelector('[data-room-trial-score]')?.replaceChildren(card);
+    }
     draft(game){
       if(this.drafts.has(game.id))return this.drafts.get(game.id);
       let stored;const key=this.draftKey(game);
@@ -108,7 +118,7 @@
       const progress=this.allowed?'<div class="ma87-progress"><strong>'+this.won.size+' de '+room.games.length+' estaciones resueltas</strong><progress aria-label="Estaciones resueltas" value="'+this.won.size+'" max="'+room.games.length+'"></progress><span>'+keys(earned)+' de '+total+'</span>'+back+'</div>':'';
       const trouble=this.accessError?'<div class="sala-aviso" role="status">No se ha podido consultar tu acceso. <button type="button" data-room-retry>Volver a comprobar</button></div>':'';
       this.innerHTML='<section class="ma87-lobby"><header class="ma87-hero">'+photo(room.photo,'ma87-scene')+'<div class="ma87-intro"><p>'+esc(seasons[this.number])+'</p><h1>'+esc(room.title)+'</h1><p>'+esc(room.intro||room.description||'Seis estaciones independientes para investigar con los objetos de esta sala.')+'</p></div></header><div data-ma-mesa></div>'+progress+trouble+
-        '<section class="ma87-section"><h2 tabindex="-1" data-room-list>Las seis estaciones</h2><p>Consigue hasta '+keys(total)+' para pedir pistas en tus juegos. Cada mesa entrega su premio la primera vez que la resuelves.</p><div class="ma87-stations">'+tiles+'</div></section></section>';
+        '<section class="ma87-section"><h2 tabindex="-1" data-room-list>Las seis estaciones</h2><p>Consigue hasta '+keys(total)+' para pedir pistas en '+esc(seasons[this.number])+'. Cada mesa entrega su premio la primera vez que la resuelves.</p><div class="ma87-stations">'+tiles+'</div></section></section>';
       this.mesa=window.MesaDeJuego.mount(this.querySelector('[data-ma-mesa]'),{
         family:'sala',title:room.title,next:{label:'Explorar las estaciones',run:()=>this.querySelector('[data-room-list]')?.focus()},
         help:{context:'sala',text:'Puedes jugar en '+room.title+' con acceso al primer juego de '+seasons[this.number]+'.',
@@ -139,13 +149,14 @@
       this.querySelector('dialog[open]')?.close();
       const values=this.draft(game),evidence=game.evidence.map(proof=>'<div><dt>'+esc(proof.label)+'</dt><dd>'+esc(proof.text)+'</dd></div>').join('');
       this.innerHTML='<section class="ma-panel ma87-panel sala-estacion"><header class="reto-cabecera">'+photo(game.photo,'reto-foto')+'<div class="reto-cabecera-copy"><p class="reto-procedencia">'+esc(this.room.title)+' · '+esc(game.mechanic)+'</p><h1 tabindex="-1">'+esc(game.title)+'</h1></div></header><div data-ma-mesa></div>'+
-        '<section class="sala-material"><h2>Pruebas de la mesa</h2><dl>'+evidence+'</dl></section><section class="sala-operacion"><h2>'+esc(game.mechanic)+'</h2><p>'+esc(instructions[game.kind])+'</p>'+workbench(game,values)+'</section>'+
+        '<div data-room-trial-score></div><section class="sala-material"><h2>Pruebas de la mesa</h2><dl>'+evidence+'</dl></section><section class="sala-operacion"><h2>'+esc(game.mechanic)+'</h2><p>'+esc(instructions[game.kind])+'</p>'+workbench(game,values)+'</section>'+
         '<div class="ma87-actions"><button type="button" class="ma-check" data-room-check>Comprobar mi solución</button><span data-room-count></span></div><p data-room-feedback role="status" aria-live="polite"></p></section>';
       this.mesa=window.MesaDeJuego.mount(this.querySelector('[data-ma-mesa]'),{family:'sala',title:game.title,progress:this.won.has(id)?'Premio del reto recibido':keys(game.prize)+' al resolver por primera vez',objective:game.prompt,help:{context:'sala',text:game.hint,steps:['Lee las pruebas de la mesa.',instructions[game.kind],'Cuando termines, comprueba tu solución.']},tools:[{id:'stations',label:'Volver a las estaciones',run:()=>this.lobby(id)}]});
+      this.setScore(id,this.scores.get(id));
       if(window.EstacionCompartida){
         const slot=document.createElement('div');this.querySelector('.sala-material').before(slot);
-        window.EstacionCompartida.mount(slot,{room:this,id,endpoint:this.endpoint,
-          onSolved:()=>{this.won.add(id);this.finished=id;this.save(game,true);this.sync();this.mesa.update({progress:'Estación resuelta en pareja'});this.notice('Habéis resuelto la estación. El premio de cada persona queda registrado en su cuenta.');this.dispatchEvent(new CustomEvent('season-room-reward',{bubbles:true,detail:{awarded:0}}));},
+        window.EstacionCompartida.mount(slot,{room:this,id,endpoint:this.endpoint,score:this.scores.get(id),onScore:score=>this.setScore(id,score),
+          onSolved:()=>{this.won.add(id);this.finished=id;this.save(game,true);this.sync();this.mesa.update({progress:'Estación resuelta en pareja'});this.notice('Habéis resuelto la estación. Cada participante recibe sus llaves en '+seasons[this.number]+' la primera vez que la resuelve.');this.dispatchEvent(new CustomEvent('season-room-reward',{bubbles:true,detail:{awarded:0}}));},
           onReplay:()=>{this.finished=null;this.drafts.delete(id);this.play(id);}
         });
       }
@@ -193,13 +204,16 @@
       try{
         const result=await (this.coopControl?this.coopControl.solve(attempt):window.GameAccountBridge.request(this.endpoint,{id:game.id,attempt},'POST'));
         if(this.generation!==generation)return;
-        if(!result.correct){if(this.current===game.id)this.notice(game.feedback||'Revisa las pruebas de la mesa y vuelve a intentarlo.');return;}
+        this.setScore(game.id,result.score);
+        const receipt=this.coopControl?.mine?'':window.MesaDeJuego?.trialFeedback?.(result.score,result.correct);
+        if(!result.correct){if(this.current===game.id)this.notice([game.feedback||'Revisa las pruebas de la mesa y vuelve a intentarlo.',receipt].filter(Boolean).join(' '));return;}
         this.won.add(game.id);this.save(game,true);
         if(result.awarded>0)this.dispatchEvent(new CustomEvent('season-room-reward',{bubbles:true,detail:{awarded:result.awarded}}));
         if(this.current===game.id){
           this.finished=game.id;
           this.mesa.update({progress:'Premio del reto recibido'});
-          this.notice((game.success?game.success+' ':'')+(result.awarded?'Has ganado '+keys(result.awarded)+'.':'Ya recibiste las llaves de esta estación.'));
+          const reward=result.awarded?'Has ganado '+keys(result.awarded)+' de '+seasons[this.number]+'.':'Ya recibiste las llaves de esta estación.';
+          this.notice([game.success,reward,receipt].filter(Boolean).join(' '));
         }else{
           this.drafts.delete(game.id);
           if(!this.current)this.lobby();
@@ -275,3 +289,4 @@
     const visit=document.createElement('visita-sala');visit.trigger=link;visit.setAttribute('mundo',board);frame.append(visit);
   });
 })();
+

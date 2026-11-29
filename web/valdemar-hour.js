@@ -464,6 +464,13 @@
       choices,plate,overlay,note);paint();
   }
   function decision(stage,index,controller,refresh) {
+    const form=decisionControls(stage,index,controller,refresh);
+    if(controller.side||!stage.score)return form;
+    form.updateScore=score=>window.MesaDeJuego?.showTrial?.(form,score);
+    form.updateScore(stage.score);
+    return form;
+  }
+  function decisionControls(stage,index,controller,refresh) {
     if(controller.caseId===2 && controller.hotelShift && window.HotelGuardia)
       return window.HotelGuardia({stage,index,controller,refresh});
     const form=el('form',null,'vhour-task');
@@ -601,8 +608,15 @@
           : controller.submit(index,choice));
         if(reply.correct)refresh(reply.hour,reply.feedback);
         else if(reply.hour?.current!==index && reply.hour)refresh(reply.hour,reply.feedback);
-        else status.textContent=reply.feedback||'Revisa las pruebas e inténtalo de nuevo.';
+        else{
+          if(reply.trialScore)form.updateScore?.(reply.trialScore);
+          status.textContent=[reply.feedback||'Revisa las pruebas e inténtalo de nuevo.',window.MesaDeJuego?.trialFeedback?.(reply.trialScore,false)].filter(Boolean).join(' ');
+        }
       } catch(e) {
+        if(e.trialScore){
+          form.updateScore?.(e.trialScore);
+          status.textContent=[e.message,window.MesaDeJuego?.trialFeedback?.(e.trialScore,false)].filter(Boolean).join(' ');return;
+        }
         if(e?.status===409 && controller.reload){
           try{
             const restored=await controller.reload();
@@ -627,19 +641,24 @@
     const pane=el('div',null,'vhour-location');
     const locations=hotel.locations||[],objects=hotel.objects||[],witnesses=hotel.witnesses||[];
     let current=locations[0];
-    let held=new Set(initial?.objects), learnt=new Set(initial?.witnesses), pending=false;
+    let held=new Set(initial?.hotel?.objects), learnt=new Set(initial?.hotel?.witnesses), pending=false;
+    let witnessScores=initial?.witnessScores||{};
     function update(snapshot){
-      if(!snapshot)return;
-      held=new Set(snapshot.objects);learnt=new Set(snapshot.witnesses);
+      if(!snapshot?.hotel)return;
+      held=new Set(snapshot.hotel.objects);learnt=new Set(snapshot.hotel.witnesses);
+      witnessScores=snapshot.witnessScores||witnessScores;
       display();
     }
     async function act(input,message){
       if(pending)return;
       pending=true;stopVoice(state);display();
       try {
-        await save(input);
-        record.textContent=message;
-      } catch(error) { record.textContent=error.message || 'No se ha podido guardar la prueba.'; }
+        const reply=await save(input);
+        record.textContent=[message,window.MesaDeJuego?.trialFeedback?.(reply?.trialScore,true)].filter(Boolean).join(' ');
+      } catch(error) {
+        if(input.witness&&error.trialScore)witnessScores[input.witness]=error.trialScore;
+        record.textContent=[error.message||'No se ha podido guardar la prueba.',window.MesaDeJuego?.trialFeedback?.(error.trialScore,false)].filter(Boolean).join(' ');
+      }
       finally {pending=false;display();}
     }
     const pins=[];
@@ -670,6 +689,7 @@
       for(const [i,w] of witnesses.entries()){
         if(located(w,i)!==current.id)continue;
         const talk=el('div',null,'vhour-witness');talk.append(el('h5',w.name),el('p',w.first,'vhour-quote'),voiceCard(w.first,state,true));
+        const score=window.MesaDeJuego?.trialScore?.(witnessScores[w.id]);if(score)talk.append(score);
         if(learnt.has(w.id)){
           talk.append(el('h6','Después de ver la prueba'),el('p',w.again,'vhour-quote'),voiceCard(w.again,state,true));
         } else if(!held.size) {
@@ -720,11 +740,12 @@
       return shelf;
     }
     const refreshHotelBag=initial.hotel&&inventory?window.HotelCuaderno?.bag({node:inventory.node,hotel:initial.hotel,read:()=>hour.inventory?.hotel,visit:controller.visitHotel}):null;
-    if(initial.hotel)hotel=hotelMap(initial.hotel,state,initial.inventory?.hotel,async input=>{
-      const {inventory:snapshot}=await controller.inventory(input);
+    if(initial.hotel)hotel=hotelMap(initial.hotel,state,initial.inventory,async input=>{
+      const result=await controller.inventory(input),snapshot=result.inventory;
       if(snapshot.revision>=(hour.inventory?.revision||0)){
-        hour.inventory=snapshot;currentTask?.refreshShift?.(snapshot);hotel.update(snapshot.hotel);inventory?.update(snapshot,hour.current);refreshHotelBag?.();
+        hour.inventory=snapshot;currentTask?.refreshShift?.(snapshot);hotel.update(snapshot);inventory?.update(snapshot,hour.current);refreshHotelBag?.();
       }
+      return result;
     });
     node.classList.add('vhour');
     if(!screens)node.append(main);
@@ -732,7 +753,7 @@
     function render(data,feedback='',focus=false) {
       stopVoice(state);
       hour=data;
-      hotel?.update(hour.inventory?.hotel);
+      hotel?.update(hour.inventory);
       refreshHotelBag?.();
       main.replaceChildren();
       const stages=hour.stages||[],index=hour.current,stage=hour.stage;
@@ -779,7 +800,7 @@
             shelf.append(drawer);
           } else if(tool)shelf.append(tool);
         }
-        const task=decision(stage,index,controller,(next,note)=>{controller.change(next);render(next,note,true);});
+        const task=decision({...stage,score:hour.score},index,controller,(next,note)=>{controller.change(next);render(next,note,true);});
         currentShelf=shelf;currentTask=task;
         if(controller.station){
           const cards=()=>Array.from(shelf.querySelectorAll('.vhour-material')).filter(card=>!card.hidden);
@@ -811,7 +832,8 @@
           for(const card of shelf.querySelectorAll('.vhour-material'))card.setAttribute('name',group);
           const first=[...shelf.querySelectorAll('.vhour-material')].find(card=>!card.hidden);
           if(first)first.open=true;
-          const evidenceNodes=[head('h2',stage.title),el('p',stage.task,controller.screens?'case-consigna':'hotel-consigna'),shelf];
+          const evidenceGuide=el('p','En Evidencias puedes volver a consultar todas las pistas que has reunido para esta prueba. Compara sus detalles antes de responder.');
+          const evidenceNodes=[head('h2',stage.title),evidenceGuide,el('p',stage.task,controller.screens?'case-consigna':'hotel-consigna'),shelf];
           if(controller.screens&&stage.brief&&stage.brief!==stage.task)evidenceNodes.push(fold('Leer el encargo',el('p',stage.brief)));
           if(initial.hotel&&index===3&&controller.visitHotel)evidenceNodes.push(control('Volver a entrevistar a los testigos',controller.visitHotel,'vd-link'));
           if(feedback){const message=live();message.className='vhour-status vhour-solved';message.textContent=feedback;evidenceNodes.push(message);}
@@ -872,7 +894,11 @@
     }
     return {
       update:next=>render(next),
-      updateInventory:value=>{hour.inventory=value;currentTask?.refreshShift?.(value);hotel?.update(value.hotel);inventory?.update(value,hour.current);refreshHotelBag?.();},
+      updateScore(score){
+        if(!score||hour.score?.key!==score.key||hour.score.errors>score.errors)return;
+        hour.score=score;currentTask?.updateScore?.(score);
+      },
+      updateInventory:value=>{hour.inventory=value;currentTask?.refreshShift?.(value);hotel?.update(value);inventory?.update(value,hour.current);refreshHotelBag?.();},
       pause:()=>stopVoice(state),
       focusStage,
       open(kind,id){

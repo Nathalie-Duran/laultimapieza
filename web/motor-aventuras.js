@@ -523,6 +523,15 @@
     }
     return typeof input === 'string' && input.trim() ? input.trim() : null;
   }
+  function canonizarLectura(control,input) {
+    if(!withinBudget(input))return null;
+    const normalized=lectura(control,input);
+    if(Array.isArray(normalized)){
+      if(!normalized.length||normalized.some(x=>x===''))return null;
+      return normalized.map(x=>typeof x==='string'?norm(x):x);
+    }
+    return typeof normalized==='string'?norm(normalized):normalized;
+  }
   function equalReading(actual, expected) {
     if (Array.isArray(expected)) return Array.isArray(actual) && actual.length === expected.length && expected.every((v, i) => equalReading(actual[i], v));
     if (typeof expected === 'number') return !Array.isArray(actual) && actual !== '' && Number.isFinite(Number(actual)) && Math.abs(Number(actual) - expected) < 1e-7;
@@ -871,5 +880,5 @@
     if(value&&typeof value==='object'&&!Object.isFrozen(value)){for(const child of Object.values(value))freeze(child);Object.freeze(value);}
     return value;
   }
-  root.MotorAventuras=Object.freeze({catalogo:freeze(catalogo),validar,iniciar,ejecutar,vista,plantilla,plantillaPrueba,montarMaterial,comprobar,evaluarPrueba,reproducirPrueba,canonizarPiezas,intentoValido});
+  root.MotorAventuras=Object.freeze({catalogo:freeze(catalogo),validar,iniciar,ejecutar,vista,plantilla,plantillaPrueba,montarMaterial,comprobar,evaluarPrueba,reproducirPrueba,canonizarPiezas,intentoValido,canonizarLectura});
 })(globalThis);

@@ -15,7 +15,7 @@
     status.tabIndex = -1;
     node.append(summary, body, status);
     let model, current, selectedRoom, busy = false;
-    let picks = [], folder='all';
+    let picks = [], folder='all', targetTrial='';
 
     function element(tag, label) {
       const item = document.createElement(tag);
@@ -33,6 +33,7 @@
     function selectRoom(index) {
       selectedRoom = index;
       picks = [];
+      targetTrial='';
       status.textContent = '';
       render();
     }
@@ -50,12 +51,18 @@
           model = result.inventory;
           remember(model);
         }
-        if (payload.operation === 'combine') picks = [];
+        const score=result.trialScore;
+        if (payload.operation === 'combine' && (!score || score.solved)) picks = [];
         const note = model.rooms.find(room => room.index === index)?.fieldNote;
         discovered = !previousFinding && Boolean(note?.finding);
-        status.textContent = discovered ? '' : message;
+        const response=window.MesaDeJuego?.trialFeedback?.(score,score?.solved);
+        status.textContent=[score&&!score.solved?'La combinación no resuelve el objetivo elegido.':discovered?'':message,response].filter(Boolean).join(' ');
       } catch (error) {
-        status.textContent = error.message || 'No se ha podido guardar. Vuelve a intentarlo.';
+        const currentRoom=model.rooms.find(row=>row.index===index);
+        if(payload.trial==='field' && currentRoom?.fieldNote && error.trialScore)currentRoom.fieldNote.score=error.trialScore;
+        if(payload.trial==='assignment' && currentRoom?.assignment && error.trialScore)currentRoom.assignment.score=error.trialScore;
+        status.textContent=[error.message || 'No se ha podido guardar. Vuelve a intentarlo.',
+          window.MesaDeJuego?.trialFeedback?.(error.trialScore,false)].filter(Boolean).join(' ');
       } finally {
         busy = false;
         render();
@@ -126,21 +133,31 @@
           text.tabIndex = -1;
         }
         note.append(text);
+        if(room.fieldNote.finding)appendScore(note,room.fieldNote.score);
         body.append(note);
       }
       if(room.instrument && window.FieldInstruments) {
         window.FieldInstruments.render(body,room.instrument,room.instrumentSolved,async answer=>{
-          const result=await send({operation:'instrument',index:room.index,answer});
-          if (!node.isConnected) return true;
+          let result;
+          try{result=await send({operation:'instrument',index:room.index,answer});}
+          catch(error){
+            if(error.trialScore){
+              const currentRoom=model.rooms.find(row=>row.index===room.index);
+              if(currentRoom)currentRoom.instrumentScore=error.trialScore;
+            }
+            throw error;
+          }
+          if (!node.isConnected) return result;
           if(result.inventory.revision >= model.revision){
             model=result.inventory;
             remember(model);
             render();
           }
-          status.textContent='Instrumento resuelto. Consulta la anotación recuperada.';
+          status.textContent=['Instrumento resuelto. Consulta la anotación recuperada.',
+            window.MesaDeJuego?.trialFeedback?.(result.trialScore,true)].filter(Boolean).join(' ');
           status.focus({preventScroll:true});
-          return true;
-        });
+          return {correct:true,trialScore:result.trialScore};
+        },room.instrumentScore);
         const title = body.querySelector('.vd-taller h4');
         if (title) title.tabIndex = -1;
         if(room.recovered) {
@@ -156,6 +173,7 @@
         mission.append(element('h4','Misión de archivo · ' + amount));
         if (complete) {
           mission.append(element('p','Ficha de archivo verificada. Recompensa registrada.'));
+          appendScore(mission,room.assignment.score);
         } else {
           mission.append(element('p','Localiza el origen de los fragmentos y reúne sus dos pruebas en una ficha de contraste.'));
           if (paired) mission.append(element('p','Cada persona debe aportar su prueba desde su papel. Intercambiad lo que habéis leído.'));
@@ -194,7 +212,11 @@
       const collection=element('div','');
       collection.className='inventario-objetos';
       field.append(collection);
-      const combine = button('Crear ficha de contraste', () => act({operation:'combine', items:picks.slice()}, 'Ficha de contraste guardada.'));
+      const trials=[];
+      if(room.fieldNote?.score && !room.fieldNote.finding)trials.push({id:'field',label:'Hallazgo de campo',score:room.fieldNote.score});
+      if(room.assignment?.score && !room.assignment.complete)trials.push({id:'assignment',label:'Misión de archivo',score:room.assignment.score});
+      if(!trials.some(t=>t.id===targetTrial))targetTrial=trials[0]?.id||'';
+      const combine = button('Crear ficha de contraste', () => act({operation:'combine', items:picks.slice(),...(targetTrial?{trial:targetTrial}:{})}, 'Ficha de contraste guardada.'));
       function ready() { combine.disabled = busy || picks.length !== 2; }
       for (const item of held) {
         const line = document.createElement('section');
@@ -230,7 +252,23 @@
       body.append(field);
       if (held.length >= 2) {
         ready();
-        body.append(element('p','Selecciona dos pruebas para compararlas en una ficha.'),combine);
+        body.append(element('p','Selecciona dos pruebas para compararlas en una ficha.'));
+        if(trials.length){
+          const line=element('div','');
+          const refreshScore=()=>{line.replaceChildren();appendScore(line,trials.find(t=>t.id===targetTrial)?.score);};
+          if(trials.length>1){
+            const label=element('label','Objetivo de la ficha ');
+            const selector=document.createElement('select');selector.disabled=busy;
+            selector.dataset.focusKey='trial';
+            for(const trial of trials){
+              const option=element('option',trial.label);option.value=trial.id;option.selected=trial.id===targetTrial;selector.append(option);
+            }
+            selector.addEventListener('change',()=>{targetTrial=selector.value;refreshScore();});
+            label.append(selector);body.append(label,element('p','Un error resta puntos del objetivo elegido. Si los objetos resuelven otro objetivo de este lugar, también se reconoce.'));
+          }else body.append(element('strong',trials[0].label));
+          refreshScore();body.append(line);
+        }
+        body.append(combine);
       }
       for (const ids of room.links) {
         const sources = ids.map(id => held.find(item => item.id === id));
@@ -244,11 +282,17 @@
       }
     }
 
+    function appendScore(container,score){
+      const card=window.MesaDeJuego?.trialScore?.(score);
+      if(card)container.append(card);
+    }
+
     function update(value, index) {
       if(!model||model.role!==value.role)folder=value.role==='A'||value.role==='B'?value.role:'all';
       if (current !== index || !value.rooms.some(room => room.index === selectedRoom)) {
         selectedRoom = Math.min(index, value.rooms.length - 1);
         picks = [];
+        targetTrial='';
       }
       current = index;
       model = value;

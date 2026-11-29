@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {verifyValdemarVictory} from '../valdemar-replay.mjs';
+import {verifyValdemarVictory,inspectValdemarAttempt} from '../valdemar-replay.mjs';
 
 test('el recorrido admite soluciones alternativas pero termina en el primer estado resuelto', () => {
   const replay=pasos=>{
@@ -51,6 +51,21 @@ test('Every season board opens with no reward and rejects unknown controls', () 
     assert.equal(verifyValdemarVictory(id,[79]),false);
     assert.equal(verifyValdemarVictory(id,[0]),false);
   }
+});
+
+test('las maniobras no restan y confirmar el mismo tablero dos veces registra un solo fallo',()=>{
+  const moves=inspectValdemarAttempt(1,[0,1]);
+  assert.ok(moves.valid);
+  assert.equal(moves.errors.length,0);
+  const check=inspectValdemarAttempt(1,[5,5]);
+  assert.ok(check.valid&&check.lastWrong);
+  assert.equal(check.errors.length,1);
+  const rotate=inspectValdemarAttempt(9,[0]);
+  assert.equal(rotate.errors.length,0);
+  const walk=inspectValdemarAttempt(9,[0,9,9]);
+  assert.ok(walk.valid&&walk.lastWrong);
+  assert.equal(walk.errors.length,1);
+  assert.deepEqual(inspectValdemarAttempt(9,[0,9,79]),{valid:false,won:false,errors:[],lastWrong:false});
 });
 
 test('The proof must be bounded and describe only legal controls and options', () => {

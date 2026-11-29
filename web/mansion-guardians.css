@@ -1,97 +1,78 @@
-/* The first mechanism is a single bronze lock with four settings. */
+/* The numbered positions and the pieces are separate controls on the same bronze lock. */
 .mansion-game .mansion-puzzle[data-kind="escudos"]:has(.guardian-form) {
-  position:relative;container-type:inline-size;isolation:isolate;overflow:hidden;padding:0;
-  border:1px solid #6c5d43;border-radius:.45rem;color:#f6e9cf;
-  background:#171913;box-shadow:0 .65rem 2.3rem #05070350;
+  container-type:inline-size;min-width:0;overflow:hidden;padding:0;
+  border:1px solid #79684a;border-radius:.45rem;background:#20231d;color:#f7edda;
 }
 .mansion-game .mansion-puzzle:has(.guardian-form) > .mansion-puzzle-title {
-  position:absolute;z-index:1;inset:0 0 auto;margin:0;padding:clamp(.65rem,2.5cqi,1.5rem) 5.5%;
-  pointer-events:none;font:400 clamp(1.25rem,4cqi,2.3rem)/1.1 Georgia,serif;color:#fff0d4;
-  background:linear-gradient(#0d0c09e0,transparent);text-shadow:0 1px 4px #151008;
+  position:static;margin:0;padding:.9rem 1rem .25rem;color:#fff0d4;
+  font:500 clamp(1.35rem,3.5cqi,2rem)/1.2 var(--house-serif,Georgia,serif);
 }
-.mansion-game .guardian-form {display:block;margin:0;background:linear-gradient(118deg,#24251d,#181c16 55%,#24251e)}
+.mansion-game .mansion-puzzle:has(.guardian-form) > .mj-trial-score {margin:.8rem 1rem .2rem}
+.mansion-game .guardian-form {display:block;min-width:0;margin:0;font-family:var(--sans,system-ui,sans-serif)}
+.mansion-game .guardian-instructions,.mansion-game .guardian-next-house,.mansion-game .guardian-confirmed {
+  margin:0;padding:.45rem 1rem .85rem;max-width:74ch;color:#e8dfcb;line-height:1.45;font-size:.96rem;
+}
+.mansion-game .guardian-instructions strong {color:#fff1d3}
 .mansion-game .guardian-arch {
-  position:relative;aspect-ratio:2/1;width:100%;isolation:isolate;
-  background:#322b23 url('/mansion-guardian-arch.webp') center / 100% 100% no-repeat;
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.35rem,1.4cqi,.8rem);
+  padding:clamp(.6rem,2.4cqi,1.3rem);
+  background:linear-gradient(#211b1480,#171712ba),#342b20 url('/mansion-guardian-arch.webp') center / cover;
 }
-.guardian-sockets {position:absolute;inset:24% 10% 23%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.guardian-house {
+  min-width:0;padding:clamp(.32rem,1.35cqi,.85rem);border:1px solid #8b816d;border-radius:.3rem;
+  background:#22251ff2;color:#dcd9cc;text-align:center;
+}
+.guardian-house[data-own="true"] {border-color:#ddbd7e;background:#343122f5;color:#fff0d1}
+.mansion-game .guardian-house-name {margin:0;color:inherit;font:600 clamp(.94rem,2.4cqi,1.26rem)/1.15 var(--house-serif,Georgia,serif)}
+.mansion-game .guardian-house-owner {margin:.25rem 0 .55rem;color:inherit;font-size:.78rem;line-height:1.25}
+.guardian-sockets {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.2rem,1cqi,.65rem)}
 .mansion-game .guardian-slot {
-  position:relative;display:block;min-width:0;min-height:0;width:100%;height:100%;padding:0;border:0;
-  background:transparent;box-shadow:none;text-align:center;color:#f1d39c;overflow:visible;
+  display:grid;justify-items:center;align-content:start;gap:.28rem;min-width:0;min-height:44px;
+  padding:.4rem .12rem;border:1px solid #646554;border-radius:.25rem;background:#262922;color:#d8d9ca;
+  box-shadow:none;line-height:1.2;text-align:center;
 }
-.mansion-game .guardian-slot:hover,.mansion-game .guardian-slot[aria-pressed="true"] {background:transparent}
-.guardian-bezel {
-  position:absolute;top:50%;left:50%;width:74%;aspect-ratio:1;transform:translate(-50%,-50%);
-  display:block;border-radius:50%;padding:5%;
-  background:conic-gradient(from -28deg,#594124,#d2ac69 12%,#64472c 22%,#1d1911 38%,#6d5330 53%,#ba955e 69%,#292016 85%,#7d633e);
-  box-shadow:0 0 0 1px #32251a,0 2px 4px 2px #100e0bac,inset 0 1px 1px #e0be79;
+.mansion-game button.guardian-slot {background:#3d3828;color:#fff0cc;border-color:#a28d5b;cursor:pointer}
+.mansion-game button.guardian-slot[aria-pressed="true"] {
+  border-color:#ffda8e;outline:2px solid #ffda8e;outline-offset:-2px;background:#4e4129;
 }
+.mansion-game .guardian-numeral {color:inherit;font:600 clamp(1.05rem,3.3cqi,1.8rem)/1 var(--house-serif,Georgia,serif)}
 .guardian-face {
-  position:relative;display:block;width:100%;height:100%;overflow:hidden;border-radius:50%;
-  background:radial-gradient(ellipse at 53% 71%,#534736 0,#2b271f 42%,#181813 72%);
-  box-shadow:inset 0 2px 7px 2px #090a08,0 1px #bea06c;
+  display:block;width:clamp(1.7rem,8cqi,4rem);max-width:100%;aspect-ratio:1;border-radius:50%;
+  border:1px solid #7d725a;background:radial-gradient(circle at 50% 70%,#4a4130,#24221a 75%);
+  box-shadow:inset 0 2px 3px #12130f;
 }
-.guardian-slot[data-movable="false"] .guardian-face {
-  background:repeating-linear-gradient(125deg,transparent 0 3px,#251f1770 4px 5px),radial-gradient(ellipse at 28% 25%,#61533f,#292923 75%);
-  box-shadow:inset 0 1px 3px #9c8864,inset 0 -3px 5px #13140f;
-}
-.guardian-numeral {
-  position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
-  font:500 clamp(.88rem,4.4cqi,2.9rem)/1 Georgia,serif;text-shadow:0 1px 2px #060604;color:#b5a17d;
-}
-.guardian-slot[data-filled="true"] .guardian-numeral {display:none}
-.guardian-setting {
-  position:absolute;top:88%;left:50%;transform:translateX(-50%);z-index:1;white-space:nowrap;
-  padding:.07rem .32rem;background:#19170fd9;color:#e8ddca;font:600 clamp(.71rem,1.65cqi,.9rem)/1.25 system-ui,sans-serif;
-  border-radius:.15rem;text-transform:capitalize;
-}
-.guardian-slot[aria-pressed="true"] .guardian-bezel {
-  outline:2px solid #ffe5a4;outline-offset:3px;box-shadow:0 0 .7rem #e6be6d85,inset 0 1px 1px #f9e6aa;
-}
-.guardian-slot[aria-pressed="true"] .guardian-numeral {color:#ffdda0}
-.guardian-slot:focus-visible {outline:0}
-.guardian-slot:focus-visible .guardian-bezel {outline:3px solid #fff7cb;outline-offset:4px}
-.guardian-slot[data-fixed="true"] .guardian-face {box-shadow:inset 0 0 0 2px #ad9d73,inset 0 0 0 4px #42392c;background:radial-gradient(at 38% 28%,#77735b,#34382b)}
-.guardian-sides {
-  position:absolute;inset:auto 10% 2.6%;display:grid;grid-template-columns:1fr 1fr;text-align:center;gap:2px;
-}
-.guardian-side {
-  justify-self:center;padding:.17rem .45rem;color:#e2d7c4;background:#13130fe8;
-  font:500 clamp(.72rem,1.8cqi,.92rem)/1.2 system-ui,sans-serif;
-}
-.guardian-side[data-own="true"] {box-shadow:inset 0 -2px 0 #e0b766;color:#ffdf9e}
-.mansion-game .guardian-bench {min-width:0;margin:0;padding:.25rem 5.5% .5rem;border:0}
-.mansion-game .guardian-legend {
-  float:left;width:100%;padding:.75rem 0 .55rem;color:#f1dec0;
-  font:500 clamp(.94rem,2.7cqi,1.24rem)/1.3 Georgia,serif;
-}
-.guardian-tray {clear:both;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;gap:clamp(.1rem,1.15cqi,.8rem)}
+.guardian-slot[data-movable="false"] .guardian-face {border-style:dashed;background:#2c3027;box-shadow:none}
+.guardian-slot[data-fixed="true"] .guardian-face {border-style:solid;box-shadow:inset 0 0 0 2px #929479}
+.guardian-setting {font-size:clamp(.74rem,1.8cqi,.92rem);overflow-wrap:anywhere}
+.mansion-game .guardian-bench {min-width:0;margin:.9rem 0 0;padding:0 1rem .8rem;border:0}
+.mansion-game .guardian-legend {padding:0 0 .55rem;font:600 clamp(1rem,2.6cqi,1.25rem)/1.25 var(--house-serif,Georgia,serif);color:#fff0d4}
+.guardian-tray {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(.25rem,1cqi,.65rem)}
 .mansion-game button.guardian-medal {
-  display:flex;flex-direction:column;align-items:center;gap:.27rem;min-width:0;min-height:44px;padding:.3rem .14rem;
-  border:1px solid transparent;border-radius:.22rem;background:transparent;color:#e7d9be;box-shadow:none;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.35rem;min-width:0;min-height:44px;
+  padding:.4rem .12rem;border:1px solid #817656;border-radius:.3rem;background:#2d3026;color:#f5ead2;
 }
 .guardian-relief {display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
-.guardian-medal .guardian-relief {
-  width:min(72%,5.2rem);height:auto;aspect-ratio:1;
-  box-shadow:0 3px 4px #080906bf,0 0 0 1px #726243;transition:transform .18s ease-out;
+.guardian-medal .guardian-relief {width:min(78%,5.7rem);height:auto;aspect-ratio:1;box-shadow:0 2px 4px #12130f}
+.guardian-animal {font:600 clamp(.8rem,2cqi,1rem)/1.2 var(--sans,system-ui,sans-serif);text-transform:capitalize}
+.mansion-game .guardian-medal[aria-pressed="true"] {border-color:#ffda8e;outline:2px solid #ffda8e;outline-offset:-2px;background:#4e4129}
+.mansion-game .guardian-footer {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.55rem;padding:.65rem 1rem;border-top:1px solid #655d49}
+.guardian-count {color:#eee0c6;font-size:.9rem}
+.mansion-game button.guardian-latch {min-height:44px;padding:.55rem .9rem;border:1px solid #e2bf7e;border-radius:.25rem;background:#efcd94;color:#272016;font:650 .92rem/1.25 var(--sans,system-ui,sans-serif)}
+.mansion-game button.guardian-latch:disabled {opacity:1;background:#34372d;color:#c8c6b3;border-color:#706f58}
+.mansion-game .guardian-next-house,.mansion-game .guardian-confirmed {padding-top:.45rem}
+.mansion-game .guardian-announcement {margin:0;padding:0 1rem .65rem;color:#f4deaf;font-size:.92rem;line-height:1.4}
+.mansion-game .guardian-announcement:empty {margin:0;padding:0}
+.mansion-game .guardian-form button:focus-visible {outline:3px solid #fff;outline-offset:2px}
+@container (max-width:24rem) {
+  .mansion-game .guardian-bench {padding-inline:.65rem}
+  .mansion-game .guardian-footer {padding-inline:.65rem}
 }
-.guardian-animal {font:500 clamp(.72rem,2.1cqi,.94rem)/1.3 system-ui,sans-serif;text-transform:capitalize}
-.mansion-game .guardian-medal[aria-pressed="true"] {border-color:#a18b56;background:#d3ab5c12;color:#ffe2a5}
-@media (hover:hover) {.mansion-game .guardian-medal:hover .guardian-relief {transform:translateY(-2px)}}
-.mansion-game .guardian-footer {
-  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.55rem;padding:.65rem 5.5% .85rem;border-top:1px solid #77694764;
+@container (max-width:20rem) {
+  .mansion-game .guardian-house-name {min-height:2.3em}
+  .mansion-game .guardian-house-owner {min-height:2.5em}
 }
-.guardian-count {color:#ded1b7;font:400 .88rem/1.35 system-ui,sans-serif}
-.mansion-game button.guardian-latch {
-  min-height:44px;padding:.55rem 1.05rem;border:1px solid #d0ad6b;border-radius:.25rem;
-  background:#e3c185;color:#251e13;font:650 .92rem/1.2 system-ui,sans-serif;
-}
-.mansion-game button.guardian-latch:disabled {opacity:1;background:#37372c;color:#c6bfab;border-color:#655f4e}
-.mansion-game .guardian-confirmed {margin:0;padding:.85rem 5.5%;color:#f3e4c4}
-.guardian-announcement {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-@media (prefers-reduced-motion:reduce) {.guardian-medal .guardian-relief {transition:none}}
 @media (forced-colors:active) {
-  .guardian-slot[aria-pressed="true"] .guardian-bezel,.guardian-medal[aria-pressed="true"] {outline:2px solid Highlight}
-  .guardian-slot:focus-visible .guardian-bezel {outline:3px solid Highlight}
-  .guardian-bezel,.guardian-face {border:1px solid ButtonText}
+  .guardian-house,.guardian-face {border-color:CanvasText}
+  .mansion-game .guardian-form button[aria-pressed="true"] {outline:3px solid Highlight;outline-offset:-3px}
+  .mansion-game .guardian-form button:focus-visible {outline:2px dashed CanvasText;outline-offset:2px}
 }

@@ -152,24 +152,49 @@ test('new stories do not expose solutions, premature endings or paid content in 
     await assert.rejects(api.call('cases/36/'+action,payload,true),{code});
   }
 });
-test('parallel puzzles share the keyring; ordered and unordered choices validate privately and reward once',async()=>{
+test('parallel puzzles fund their own board; ordered and unordered choices validate privately and reward once',async()=>{
   const api=service(complete(memberAt(9),numbers(1,24)));const act=(id,op,input={},editorial=false)=>api.call('cases/'+id+'/'+op,input,editorial);
   for(const invalid of [['x','y'],['y','y'],['u','v'],[],null,['x'],['y','x','z']])await assert.rejects(act(13,'reward',{proof:{choice:invalid}}),{status:422});
   const proof={proof:{choice:['y','x']}};
   const wins=await Promise.all([act(13,'reward',proof),act(13,'reward',proof)]);
+  assert.deepEqual(wins.map(result=>result.score.awarded),[8,8]);
+  assert.equal((await api.call('cases/13')).sideScore.errors,1);
   assert.equal(wins[0].wallet.history.filter(row=>row.kind==='adventureEnding').length,24);
-  assert.equal(wins[0].wallet.balance,26);assert.equal(wins[1].wallet.balance,26);assert.equal(wins[1].feedback,'PREMIO PRIVADO');
+  assert.equal(wins[0].wallet.balance,13);assert.deepEqual(wins[1].wallet.balances,[13,13,0,0]);assert.equal(wins[1].feedback,'PREMIO PRIVADO');
   assert.equal(wins[0].keyChallenge.room,'expedicion');
   assert.equal(wins[0].keyChallenge.href,'/#desafios?seccion=sala&mundo=expedicion');
-  assert.equal((await act(25,'reward',{proof:{choice:['x','y']}})).wallet.balance,27);
+  for(const choice of [['x','z'],['z','x'],['x']]){
+    await assert.rejects(act(25,'reward',{proof:{choice}}),error=>error.status===422&&error.trialScore.available>=6);
+  }
+  const unordered=await act(25,'reward',{proof:{choice:['x','y']}});
+  assert.equal(unordered.wallet.balance,1);assert.equal(unordered.score.awarded,6);
+  await assert.rejects(act(25,'second',{quotedCost:2}),{code:'NOT_ENOUGH_KEYS'});
+  await act(33,'reward',proof);
   await act(25,'open',{quotedCost:1});await assert.rejects(act(25,'second'),{code:'HINT_PRICE_CHANGED'});await act(25,'second',{quotedCost:2});assert.deepEqual((await api.call('cases/25')).hints,['AYUDA PRIVADA','SEGUNDA AYUDA']);
-  assert.equal((await api.call('wallet')).wallet.balance,24);assert.equal((await api.call('seasons',undefined,true)).wallet.balance,1);
+  assert.deepEqual((await api.call('wallet')).wallet.balances,[13,13,0,0]);assert.equal((await api.call('seasons',undefined,true)).wallet.balance,1);
   for(const index of numbers(0,4)){const result=await act(36,'stage',{index,choice:['x','z']});assert.equal(result.hour.current,index+1);}
   assert.equal((await act(36,'deduce',{hypothesis:'h'})).progress.deduction,'RESOLUCION PRIVADA');
   assert.equal((await act(36,'ending',{choice:'c'})).progress.outcome,'FIN PRIVADO');
   await act(36,'ending',{choice:'c'});
-  assert.equal((await api.call('wallet')).wallet.balance,25);
+  assert.deepEqual((await api.call('wallet')).wallet.balances,[13,13,1,0]);
   assert.deepEqual((await api.call('seasons')).completed,[...numbers(1,24),36]);assert.deepEqual((await api.call('wallet')).completed,numbers(1,12));
+});
+
+test('el reto de Valdemar confirma los fallos mediante la posición del tablero y mantiene el resultado tras reabrir',async()=>{
+  const api=service(memberAt(1)),submit=moves=>api.call('cases/2/reward',{proof:{moves},checkOnly:true});
+  const layout=[[0,4],[1,2],[2,3],[3,1],[4,5],[5,6]];
+  const neutral=await submit(layout);
+  assert.equal(neutral.score.errors,0);
+  const missed=await submit([...layout,6]);
+  assert.equal(missed.score.available,8);assert.equal(missed.score.solved,false);
+  assert.equal((await submit([...layout,6,6])).score.errors,1);
+  const pending=await api.call('cases/2');
+  assert.equal(pending.sideScore.available,8);assert.ok(!pending.wallet.won.includes(2));
+  await assert.rejects(submit([...layout,99]),{status:422});
+  const earned=await api.call('cases/2/reward',{proof:{moves:[...layout,6,[0,2],6]}});
+  assert.equal(earned.score.awarded,8);assert.equal(earned.score.solved,true);assert.ok(earned.wallet.won.includes(2));
+  const replay=await api.call('cases/2/reward',{proof:{moves:[...layout,6,[0,2],6]}});
+  assert.equal(replay.score.changed,false);
 });
 test('all twelve prior paid endings are required for every new operation, across all three season boundaries',async()=>{
   for(const [missing,target] of [[2,13],[15,25],[5,36],[36,37],[27,48],[3,37]]){
@@ -191,12 +216,11 @@ test('el llavero recomienda actividades disponibles y conserva la procedencia si
     data.valdemarSeasonOne={paid:{won:[13],opened:[],second:[],welcomes:[],entries}};
     return service(data);
   }
-  const calendar=(await fixture().call('cases/13')).keyChallenge;
-  assert.equal(calendar.calendar,true);
-  assert.equal(calendar.href,'/#desafios?seccion=calendario&mundo=expedicion');
+  const suggestion=(await fixture().call('cases/13')).keyChallenge;
+  assert.equal(suggestion.id,14);
   const next=(await fixture([1]).call('cases/13')).keyChallenge;
-  assert.equal(next.id,5);
-  assert.match(next.href,/id=5&seccion=reto&desde=13&volver=pistas$/);
+  assert.equal(next.id,14);
+  assert.match(next.href,/id=14&seccion=reto&desde=13&volver=pistas$/);
 });
 test('all 48 paid games require a real partner for duo and preserve personal checkpoints, endings and keys',async()=>{
   const user=complete(memberAt(12),numbers(1,36));
@@ -305,7 +329,7 @@ test('a personal reset clears the paid and authorized editorial progress, keys a
   const api=service(d);
   for(const scope of [false,true]){
     const initial=await api.call('seasons',undefined,scope);assert.deepEqual(initial.completed,[]);
-    assert.deepEqual(initial.wallet,{gift:0,balance:0,won:[],opened:[],second:[],solution:[],legacyEnvelopes:[],history:[]});
+    assert.deepEqual(initial.wallet,{gift:0,season:1,balances:[0,0,0,0],balance:0,won:[],opened:[],second:[],solution:[],legacyEnvelopes:[],history:[]});
     assert.deepEqual((await api.call('partidas',undefined,scope)).games,[]);
     const read=await api.call('cases/1',undefined,scope);assert.equal(read.mode,null);assert.equal(read.hour.current,0);assert.deepEqual(read.hints,[]);assert.equal(read.progress.choice,null);
     assert.equal((await api.call('seasons',undefined,scope)).wallet.balance,0);
@@ -318,7 +342,7 @@ test('a personal reset clears the paid and authorized editorial progress, keys a
   const retried=await api.call('cases/36/reward',{proof:{choice:['y','x']}},true);assert.equal(retried.wallet.balance,2);
   assert.equal((await api.call('seasons')).wallet.balance,0);
   const recovered=complete(structuredClone(api.data),numbers(1,12));
-  assert.equal((await service(recovered).call('cases/13/reward',{proof:{choice:['y','x']}})).wallet.balance,13);
+  assert.equal((await service(recovered).call('cases/13/reward',{proof:{choice:['y','x']}})).wallet.balance,1);
   const next=structuredClone(api.data);next.subscription='new-pass';
   next.cycles.push({id:'another-invoice',subscription:'new-pass',start:now-day,end:now+20*day,worldBlock:4});
   const future=service(next);assert.equal((await future.call('seasons')).wallet.gift,1);assert.equal((await future.call('seasons')).wallet.gift,1);
@@ -331,7 +355,7 @@ test('después de la baja se conservan los finales ganados y solo se abre el mun
   const api=service(d);const initial=await api.call('seasons');
   assert.deepEqual(initial.availableCases,numbers(1,24));assert.equal(initial.wallet.gift,1);assert(initial.seasons[1].finishAccess);
   assert.equal(initial.nextPurchase,null);await api.call('cases/13');await api.call('cases/13/reward',{proof:{choice:['y','x']}});
-  assert.equal((await api.call('seasons')).wallet.balance,14);
+  assert.deepEqual((await api.call('seasons')).wallet.balances,[13,1,0,0]);
   const done=complete(structuredClone(d),numbers(13,24));
   assert.deepEqual(worldSeasonAccess(done).nextPurchase,{number:3,blocks:[1,2,3],remainingCycles:3});
   done.cycles[4].revoked=true;

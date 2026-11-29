@@ -80,12 +80,22 @@
     try {
       result=await c.bridge.request('/api/valdemar/cases/'+c.id+(action?'/'+action:''),body);
     } catch(error) {
+      if(sessionLive(c)&&action==='inventory'&&error.trialScore)c.hourView?.updateScore?.(error.trialScore);
       if(tracking&&valid(c))tracking.written(false);
       if(error.code==='PAIR_CHANGED')reopen(c);
       else if(action==='pair-state' && sessionLive(c) && [401,402,403].includes(error.status))showFailure(c,error);
       throw error;
     }
     if(!sessionLive(c)) throw new Error('La partida ya no está abierta.');
+    if(action==='stage'||action==='deduce'){
+      if(result.deductionScore)c.data.deductionScore=result.deductionScore;
+      if(action==='deduce'&&result.trialScore)c.data.deductionScore=result.trialScore;
+      if(action==='stage'&&result.trialScore&&!result.trialScore.solved)c.hourView?.updateScore?.(result.trialScore);
+      if(payload?.mechanism&&result.trialScore&&!result.opened){
+        result.feedback=[result.feedback,window.MesaDeJuego?.trialFeedback?.(result.trialScore,false)].filter(Boolean).join(' ');
+      }
+      if(result.trialScore?.solved)window.MesaDeJuego?.trialReceipt?.(c.frame,result.trialScore);
+    }
     if(tracking)tracking.written(result?.correct===false?null:true);
     return result;
   }
@@ -227,6 +237,7 @@
       const hourNode=element('div');c.desk.append(hourNode);
       c.hourView=window.ValdemarHour.mount(hourNode,c.data.hour,{
         caseId:c.id,hotelNode:c.hotel,role:c.data.partner?.role,station:c.id===1,
+        shareMechanism:(index,mechanism)=>request(c,'stage',{index,mechanism}),
         present:c.id>1&&c.scene?table=>c.scene.present(table):null,
         onScene:(hour,main)=>{c.scene?.update(hour);if(c.view==='desk')c.scene?.returnFrom(main);},
         sceneRoute:Boolean(c.scene),sceneBack:c.scene?target=>c.scene.returnFrom(target):null,
@@ -249,9 +260,10 @@
   }
   function updateWallet(c,data) {
     window.Keyring.update(c.data,data);
+    if(data.sideScore)c.showSideScore?.(data.sideScore);
     const wallet=c.data.wallet;
-    c.balance.textContent=wallet.balance===1?'1 llave':wallet.balance+' llaves';
-    const prize=wallet.won.includes(c.id)?'Premio del reto recibido':c.data.parallelPrize+(c.data.parallelPrize===1?' llave':' llaves')+' al resolverlo por primera vez';
+    c.balance.textContent=wallet.balance+(wallet.balance===1?' llave':' llaves')+' · Código Valdemar';
+    const prize=wallet.won.includes(c.id)?'Premio del reto recibido':c.data.parallelPrize+(c.data.parallelPrize===1?' llave':' llaves')+' de Código Valdemar al resolverlo por primera vez';
     if(c.legacyExtra)c.legacyExtra.update({progress:prize});
     else if(!c.scene||!window.MesaDeJuego)c.rewardStatus.textContent=prize;
     else if(c.view==='game')c.scene.returnFrom(c.gamePanel);
@@ -291,25 +303,44 @@
   }
   function mountGame(c) {
     const board=element('div',null,'vd-board');
-    const session={moves:[],overflow:false,finished:false};
+    const session={moves:[],overflow:false,finished:false,misses:new Set(),pending:Promise.resolve()};
     c.board.replaceChildren(board);c.retryReward.hidden=true;c.restart.hidden=true;
     c.play=session;c.gameMounted=true;
     trackGame(c,board,session);
     c.game.mount(board,()=>{
       session.finished=true;
       if(!valid(c)||c.play!==session || session.overflow)return;
-      if(c.data.wallet.won.includes(c.id)){c.rewardStatus.textContent='Reto resuelto de nuevo. El premio ya está en tu historial.';c.restart.hidden=false;return;}
       earn(c,session);
+    },answer=>{
+      if(!valid(c)||session.overflow||c.data.wallet.won.includes(c.id))return;
+      const key=JSON.stringify(answer);
+      if(session.misses.has(key)||session.misses.size>=5)return;
+      session.misses.add(key);
+      const moves=session.moves.slice();
+      session.pending=session.pending.then(async()=>{
+        if(!valid(c))return;
+        const result=await request(c,'reward',{proof:{moves},checkOnly:true});
+        if(c.play===session&&!session.finished)c.showSideScore?.(result.score,false);
+      }).catch(error=>{
+        session.misses.delete(key);
+        if(valid(c)&&c.play===session&&!session.finished)c.rewardStatus.textContent=errorMessage(error);
+      });
     });
   }
   function earn(c,session) {
     run(c,'reward',async()=>{
       c.retryReward.hidden=true;c.rewardStatus.textContent='Comprobando tu victoria…';
+      await session.pending;
+      if(!valid(c)||c.play!==session)return;
       const result=await request(c,'reward',{proof:{moves:session.moves}});
+      const replay=c.data.wallet.won.includes(c.id);
       updateWallet(c,result);
-      c.rewardStatus.textContent='Victoria registrada. Has ganado '+c.data.parallelPrize+(c.data.parallelPrize===1?' llave.':' llaves.');c.restart.hidden=false;
+      const prize=replay?'Reto resuelto de nuevo. El premio ya está en tu historial.':'Victoria registrada. Has ganado '+c.data.parallelPrize+(c.data.parallelPrize===1?' llave':' llaves')+' de Código Valdemar.';
+      const note=c.showSideScore?.(result.score,true);
+      c.rewardStatus.textContent=[prize,note].filter(Boolean).join(' ');c.restart.hidden=false;
     },e=>{
-      c.rewardStatus.textContent=errorMessage(e);
+      const note=c.showSideScore?.(e.trialScore,false);
+      c.rewardStatus.textContent=[errorMessage(e),note].filter(Boolean).join(' ');
       if(e?.status===422)c.restart.hidden=false;
       else c.retryReward.hidden=false;
     });
@@ -318,6 +349,17 @@
     c.gamePanel=element('section',null,'vd-panel vd-game');c.gamePanel.tabIndex=-1;
     c.board=element('div');
     c.rewardStatus=announcement();
+    const scoreSlot=element('div');
+    c.showSideScore=(score,correct)=>{
+      if(!score)return '';
+      c.data.sideScore=score;
+      const card=window.MesaDeJuego?.trialScore?.(score);
+      if(card)scoreSlot.replaceChildren(card);
+      const feedback=typeof correct==='boolean'?window.MesaDeJuego?.trialFeedback?.(score,correct)||'':'';
+      if(feedback)c.rewardStatus.textContent=feedback;
+      return feedback;
+    };
+    c.showSideScore(c.data.sideScore);
     c.retryReward=button('Volver a comprobar la victoria',()=>earn(c,c.play));c.retryReward.hidden=true;
     c.restart=button('Reiniciar el reto',()=>mountGame(c));c.restart.hidden=true;
     const title=c.game.title,meta=c.id>1?window.RetosTemporada?.ficha(c.id):null;
@@ -336,7 +378,7 @@
     }
     if(!c.legacyExtra)c.gamePanel.append(element('p',c.game.pitch,'vd-note'));
     if(c.id===1)c.gamePanel.append(element('p','Cada persona ve las vías de su época. Acordad una dirección en voz alta y pulsadla en las dos pantallas. Si os equivocáis, deshaced el movimiento en ambas.','vd-station-duo'));
-    c.gamePanel.append(c.board,c.rewardStatus,c.retryReward,c.restart);
+    c.gamePanel.append(scoreSlot,c.board,c.rewardStatus,c.retryReward,c.restart);
     if(!c.navigation)c.gamePanel.append(button('Consultar mi sobre',()=>selectView(c,'help',true),'vd-link'));
   }
   function decisionButtons(items,legend,submitLabel,submit,primary=true) {
@@ -373,14 +415,18 @@
     if(progress?.deduced||progress?.choice) {
       if(progress.deduction)section.append(element('p',progress.deduction,'vd-clue'));
     } else {
-      section.append(decisionButtons(story.hypotheses,story.challengePrompt || '¿Qué deducción explica las pruebas?','Contrastar mi hipótesis',(hypothesis,send,status)=>run(c,'deduction',async()=>{
+      const form=decisionButtons(story.hypotheses,story.challengePrompt || '¿Qué deducción explica las pruebas?','Contrastar mi hipótesis',(hypothesis,send,status)=>run(c,'deduction',async()=>{
         send.disabled=true;
         const result=await request(c,'deduce',{hypothesis});
         if(result.progress)c.data.progress=result.progress;
         if(result.correct){ renderEnding(c);c.ending.focus({preventScroll:true}); }
-        else{send.disabled=false;status.textContent='La hipótesis deja pruebas sin explicar. Revisa las dos carpetas y los documentos compartidos.';}
-      },e=>{send.disabled=false;status.textContent=errorMessage(e);})),
-        button('Revisar el expediente',()=>selectView(c,'desk',true),'vd-link'));
+        else{
+          send.disabled=false;window.MesaDeJuego?.showTrial?.(form,result.trialScore);
+          status.textContent=['La hipótesis deja pruebas sin explicar. Revisa las dos carpetas y los documentos compartidos.',window.MesaDeJuego?.trialFeedback?.(result.trialScore,false)].filter(Boolean).join(' ');
+        }
+      },e=>{send.disabled=false;status.textContent=errorMessage(e);}));
+      window.MesaDeJuego?.showTrial?.(form,c.data.deductionScore);
+      section.append(form,button('Revisar el expediente',()=>selectView(c,'desk',true),'vd-link'));
       return;
     }
     if(progress.choice) {
@@ -406,7 +452,8 @@
     const block=Math.ceil(c.id/4);
     const entry=element('header',null,'vd-block-entry'),nav=element('nav',null,'vd-block-links');
     nav.setAttribute('aria-label','Navegación del juego');
-    nav.append(link('Volver a la ficha','/valdemar/'+number+'/'),link('Ver en el plano','/#mapa?mes='+block+'&lugar='+c.id));
+    nav.append(link('Volver a la ficha','/valdemar/'+number+'/'),link('Mapa de temporada','/#mapa?mes='+block+'&lugar='+c.id));
+    nav.append(window.AventuraEscena.roomEntry(c.id));
     if(c.balance)nav.append(c.balance);
     const content=element('div',null,'vd-block-cover'),copy=element('div',null,'vd-block-copy');
     const photoNode=element('img',null,'vd-block-photo');
@@ -426,6 +473,9 @@
         const selecting=setup.contains(document.activeElement);
         setup.open=current==='pending';
         summary.textContent=current==='pending'?'Cómo quieres jugar':'Modalidad · '+(current==='duo'?'En pareja':'En solitario');
+        if(current==='duo'&&c.id===1&&c.episode?.edition==='mansion'&&c.data.partner){
+          summary.textContent+=' · Tu casa: '+(c.data.partner.role==='B'?'abandonada':'habitada');
+        }
         description.hidden=current!=='pending';entry.dataset.state=current==='pending'?'entry':'playing';
         if(previous==='pending'&&current!=='pending'&&selecting)heading.focus({preventScroll:true});
         previous=current;
@@ -460,7 +510,7 @@
   function enablePanelKeys(nav){
     nav.addEventListener('keydown',event=>{
       if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)||event.altKey||event.ctrlKey||event.metaKey)return;
-      const buttons=[...nav.querySelectorAll('button')].filter(button=>!button.hidden&&!button.disabled);
+      const buttons=[...nav.querySelectorAll('button')].filter(button=>!button.hidden&&!button.disabled&&!button.dataset.gameFinding);
       const index=buttons.indexOf(event.target);
       if(index<0)return;
       const count=buttons.length;
@@ -498,11 +548,25 @@
       'Recoge las tres declaraciones y contrasta el croquis con el recorte del rellano.',
       'Reconstruye el recado, devuelve los objetos a su casillero y llama a Candela.'
     ];
+    const operations=[
+      ['Escucha la llamada y configura la centralita según los timbres y el piloto.','Usa el aviso de Recepción para repartir los tres objetos del carro de lencería.'],
+      ['Lee los albaranes y coloca cada resguardo en la casilla correspondiente.','Alinea las referencias del calco en la mesa de luz y marca el paso que quedó abierto.'],
+      ['Localiza en el positivo un detalle personal y un adorno del rellano.','Acota la exposición con las marcas de la ronda y coteja el intervalo con el registro de visitas.'],
+      ['Visita a los tres testigos con sus objetos y guarda el croquis que recuerda Simón.','Después de las entrevistas, contrasta el croquis con el recorte para identificar el adorno y la persona tras la cámara.'],
+      ['Reconstruye el mensaje y prepara la línea privada para devolver la llamada.','Contrasta la procedencia de los objetos y devuélvelos a sus casillas.']
+    ];
     let hour=c.data.hour,active=null,saved=c.resume?'Partida recuperada':'',pending=0,failed=false;
     function update(){
       const stage=hour.stage,index=hour.current,shift=hour.inventory?.shift;
       const paired=c.frame.dataset.playMode==='duo',role=hour.inventory?.role||c.data.partner?.role;
       const a=shift?.done?.[index+'A'],b=shift?.done?.[index+'B'];
+      const mode=c.frame.dataset.playMode;
+      const activePosts=stage&&shift&&operations[index]&&['duo','solo'].includes(mode);
+      const duties=activePosts?window.AventuraEscena.dutyLabels(mode,c.data,c.bridge.playerName?.(),['Recepción','Turno de noche']).map((label,i)=>({
+        label,task:(i===0?a:b)?'Operación guardada.':operations[index][i]
+      })):[];
+      const joint=activePosts&&!(a&&b)?(paired?'Describid lo que indica cada puesto y completad las dos operaciones.':
+        'En solitario te encargas de ambos puestos. En Escenario puedes alternar entre Recepción y Turno de noche.'):'';
       let target=stage?'resolver':'desenlace',objective=stage?(shift?goals[index]:stage.task||stage.brief):'Abre el desenlace para cerrar el caso.';
       if(stage&&shift){
         if(!shift.opensAt)objective=role==='B'?'Abre el puesto de guardia para iniciar el turno.':'Descuelga el teléfono de recepción para iniciar el turno.';
@@ -517,7 +581,7 @@
       explore.hidden=active!=='resolver';
       extra.hidden=active!=='pistas';
       mesa.update({progress:(stage?index:hour.stages.length)+'/'+hour.stages.length+' pruebas resueltas'+(stage?' · '+stage.title:''),
-        objective,saved,help:false,tools:[],tutorial:'',next:null});
+        objective,duties,joint,saved,help:false,tools:[],tutorial:'',next:null});
     }
     const observer=new MutationObserver(update);
     observer.observe(c.frame,{attributes:true,attributeFilter:['data-play-mode','data-play-paper']});
@@ -629,7 +693,7 @@
       role=next;controller.role=next;baseFiles(next);c.hourView?.update(c.data.hour);
     };
     c.hourView=window.ValdemarHour.mount(element('div'),c.data.hour,controller);
-    if(hotel)c.legacyExplorer=window.AventuraEscena.mountExplorer(c.hotel,c.frame,c.id);
+    if(hotel)c.legacyExplorer=window.AventuraEscena.mountExplorer(panelTabs,c.frame,c.id);
     renderEnding(c);updateWallet(c,c.data);c.modeControl.mount();
     c.routeSection=query.get('seccion');
     selectView(c,initialView(c,c.routeSection),Boolean(c.routeSection&&c.data.mode),c.routeSection?'replace':'none');
@@ -666,7 +730,7 @@
     still.append(cover);
     if(catalogItem?.place)still.append(element('figcaption',catalogItem.place));
     const headlinks=element('div',null,'vd-headlinks');
-    headlinks.append(link('Ver en el plano','#mapa?lugar='+c.id,'vd-link'),link('Todas las historias',c.catalog,'vd-link'),c.balance);
+    headlinks.append(link('Mapa de temporada','#mapa?lugar='+c.id,'vd-link'),link('Todas las historias',c.catalog,'vd-link'),c.balance);
     description.prepend(headlinks,element('p','Código Valdemar · Historia '+number,'vd-eyebrow'),element('h1',story.title));
     description.append(element('p',story.question,'vd-question'));
     if(story.intro)description.append(element('p',story.intro,'vd-narrative'));
@@ -690,10 +754,6 @@
         }});
     }else {
       head.append(description,still);
-      if(c.id===1){
-        c.legacyExplorer=window.AventuraEscena.mountExplorer(description,c.frame,1);
-        description.insertAdjacentHTML('beforeend',window.RetosTemporada?.puertaSala('mapa')||'');
-      }
     }
     const nav=element('nav',null,'vd-tabs');nav.setAttribute('aria-label','Mesa de juego');
     c.viewButtons=new Map();
@@ -707,13 +767,14 @@
     c.frame.replaceChildren(head,nav,c.pair,c.help,c.ending);
     c.scene?.attach();
     const legacyTabs=c.frame.querySelector('.vd-block-tools');
+    c.legacyExplorer=window.AventuraEscena.mountExplorer(legacyTabs||nav,c.frame,1);
     if(legacyTabs)enablePanelKeys(legacyTabs);
     if(common){
       const legacy=c.id===1&&c.episode?.legacy;
       c.frame.prepend(blockEntry(c,{title:story.title,question:legacy?story.question:undefined,
         photo:legacy?'/tren-detenido.jpg':undefined,alt:legacy?'El andén de la estación':undefined,mode:c.modeControl}));
     }
-    if(c.id===1&&c.scene)head.insertAdjacentHTML('afterend',window.RetosTemporada?.puertaSala('mapa')||'');
+    if(!common)headlinks.append(window.AventuraEscena.roomEntry(c.id));
     const roomReward=async()=>{
       try{const value=await request(c);if(valid(c)){updateWallet(c,value);if(c.view==='help')renderHelp(c);}}catch{}
     };
@@ -735,16 +796,16 @@
     }
   }
   function buildMansion(c) {
-    const data=c.data,arcadeHost=element('div',null,'vd-room-entry');
+    const data=c.data;
     c.frame.dataset.vdCase='01';
     function showBalance(amount){
       if(!Number.isInteger(amount))return;
-      c.balance.textContent=amount===1?'1 llave':amount+' llaves';
+      c.balance.textContent=amount+(amount===1?' llave':' llaves')+' · Código Valdemar';
     }
     c.balance=element('span','','vd-balance');c.balance.setAttribute('aria-live','polite');
     showBalance(data.mansion?.balance??data.wallet?.balance);
     const game=element('section');
-    let paper=c.data.partner?.role || (data.editorialPreview && data.mode==='duo'?'A':'solo');
+    let paper=data.partner?.role || data.mansion?.role || 'solo';
     async function act(input){
       try {
         const result=await request(c,'mansion',{...input,paper});
@@ -760,9 +821,11 @@
     }
     function mountGame(state){
       c.mansionView?.destroy();
-      c.mansionView=window.MansionGame.mount(game,{state,role:paper,names:data.names,act,arcadeHost,blockEntry:true,
+      c.mansionView=window.MansionGame.mount(game,{state,role:paper,names:data.names,act,blockEntry:true,
+        openRoom:()=>c.frame.querySelector('.ae-room-trigger')?.click(),
+        playerName:c.bridge.playerName?.(),editorialRolePreview:Boolean(data.editorialPreview&&!data.partner&&data.mode==='duo'),
         resumed:c.resume||Boolean(data.mode&&!c.freshMode)||state.current>1||Boolean(state.ending),playerId:c.bridge.playerId?.(),
-        explore:roomId=>act({op:'inspect',roomId}),onSection:section=>saveSection(c,section)});
+        onSection:section=>saveSection(c,section)});
       c.routeSection=new URLSearchParams(location.hash.split('?')[1]).get('seccion');
       if(c.routeSection)queueMicrotask(()=>{if(valid(c))c.mansionView.openSection(c.routeSection,true);});
     }
@@ -778,11 +841,12 @@
       paper=nextPaper;
       act({op:'inspect'}).then(result=>{if(sessionLive(c)&&paper===nextPaper)mountGame(result.mansion);}).catch(error=>c.bridge.toast?.(errorMessage(error)));
     },{
-      caseId:1,partner:data.partner,data,partners:(path,body)=>c.bridge.request(path,body),
+      caseId:1,partner:data.partner,data,reopenWhileWaiting:true,partners:(path,body)=>c.bridge.request(path,body),
       readState:()=>request(c,'pair-state'),readDossier:()=>request(c,'mansion'),
       onState:latest=>{
         if(latest.edition!==data.edition){reopen(c);return true;}
-        if(latest.mansionRevision<=data.mansionRevision)return false;
+        if(latest.mansionRevision<data.mansionRevision)return false;
+        if(latest.mansionRevision===data.mansionRevision&&!(latest.mansion?.stage?.score?.errors>(data.mansion?.stage?.score?.errors??-1)))return false;
         data.mansionRevision=latest.mansionRevision;data.mansion=latest.mansion;
         showBalance(latest.mansion?.balance??latest.wallet?.balance);
         c.mansionView?.update(latest.mansion);return true;
@@ -793,12 +857,21 @@
       if(!window.MansionGame?.mount)throw Error('La mansión no se ha cargado. Vuelve a abrir la partida.');
       mountGame(data.mansion);
     }
-    if(!arcadeHost.firstElementChild)arcadeHost.innerHTML=window.RetosTemporada?.puertaSala('mapa')||'';
     const header=blockEntry(c,{
       title:'El secreto de los dos mundos',mode:c.modeControl,
-      modeHelp:'A solas, cambia de casa para comparar lo que encuentres. En pareja, cada persona explora su propia versión de la mansión desde su cuenta. Contad qué veis y usad las pistas del otro para mover vuestro mecanismo.'
+      modeHelp:'Empieza en el mapa y pulsa la estancia marcada. En pareja, cada persona entra en su casa asignada. A solas, investiga las dos casas. Al completar la prueba, el mapa te indica dónde continuar.'
     });
-    c.frame.replaceChildren(header,game,arcadeHost);
+    c.frame.replaceChildren(header,game);
+    let rewardRead=0;
+    c.frame.addEventListener('mansion-arcade-reward',async()=>{
+      const read=++rewardRead;
+      try{
+        const latest=await request(c,'mansion');
+        if(!valid(c)||read!==rewardRead||latest.mansionRevision<data.mansionRevision)return;
+        const amount=latest.mansion?.balance??latest.wallet?.balance;
+        showBalance(amount);c.mansionView?.setBalance(amount);
+      }catch{/* The next dossier read also reconciles the personal balance. */}
+    });
     c.modeControl.mount();
     if(data.mansion&&!c.routeSection&&(c.resume||c.freshMode))header.querySelector('h1').focus({preventScroll:true});
   }
@@ -858,12 +931,12 @@
           c.episode=await request(c,'mansion');
           c.data=c.episode;
           // La ficha abre la mansión. Al retomar se respeta la historia guardada.
-          if(c.episode.edition==='choose'||(!c.resume&&c.episode.edition==='legacy')){
+          if(!c.episode.waitingForPartner&&(c.episode.edition==='choose'||(!c.resume&&c.episode.edition==='legacy'))){
             const op=c.resume?'legacy':'start';
             c.episode=await request(c,'mansion',{op});
             c.data=c.episode;
           }
-          if(c.episode.edition!=='legacy'){
+          if(c.episode.edition!=='legacy'||c.episode.waitingForPartner){
             if(sessionLive(c))buildMansion(c);
             return;
           }
