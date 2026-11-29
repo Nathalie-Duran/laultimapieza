@@ -258,7 +258,7 @@
   function calendarLink(season) {
     const origin=season?'&amp;mundo='+season.board:'';
     return '<a class="extras-calendar" href="/#desafios?seccion=calendario'+origin+'"><img src="/prueba-documento.webp" alt="" width="96" height="96">'+
-      '<span><strong>Abrir el calendario <span aria-hidden="true">→</span></strong><small>Reto diario y misión semanal de las cuatro temporadas</small></span></a>';
+      '<span><strong>Abrir el calendario de retos <span aria-hidden="true">→</span></strong><small>Reto diario y misión semanal de las cuatro temporadas</small></span></a>';
   }
   function challenges(access) {
     const games=[...window.ValdemarCatalog.items,...window.MundosCatalogo];
@@ -296,9 +296,9 @@
     }).join('');
     return '<section class="colecciones-atlas adventure-challenges extras-hall"><header class="extras-home-head"><div><h1>Retos extra</h1><p class="extras-intro">Al resolver estas actividades opcionales ganas llaves para pedir pistas en los <a href="/#casos">juegos de temporada</a>.</p></div>'+
       '<div class="reto-acciones extras-actions">'+(signed?'<a href="/#archivo">Volver a mis partidas</a>':'<a href="/#planes">Ver la suscripción</a><button type="button" data-action="auth-login">Entrar</button>')+'</div></header>'+
+      '<section class="extras-group extras-calendar-group" aria-labelledby="extras-agenda"><h2 id="extras-agenda">Calendario de retos</h2>'+calendarLink()+'</section>'+
       '<section class="extras-group" aria-labelledby="extras-rooms"><h2 id="extras-rooms">Salas de minijuegos</h2><p>Entra en una sala y elige qué minijuego resolver primero.</p><ul class="extras-seasons">'+seasons.map(season=>roomDoor(season,available)).join('')+'</ul></section>'+
       '<section class="extras-group" aria-labelledby="extras-adventures"><h2 id="extras-adventures">Retos de aventura</h2><p>47 pruebas secundarias. Elige una temporada para ver qué reto se abre con cada aventura.</p><ul class="extras-directories">'+boards+'</ul></section>'+
-      '<section class="extras-group extras-calendar-group" aria-labelledby="extras-agenda"><h2 id="extras-agenda">Calendario común</h2>'+calendarLink()+'</section>'+
       '<challenge-keyring></challenge-keyring></section>';
   }
   function seals(access,editorial=false) {
