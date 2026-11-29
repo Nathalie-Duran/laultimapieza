@@ -119,8 +119,30 @@
 .mansion-letter-paper p {color:inherit;margin:0 0 1rem;font:normal clamp(1.08rem,2vw,1.32rem)/1.65 Georgia,serif;overflow-wrap:anywhere;white-space:pre-line}
 .mansion-letter-paper .mansion-letter-signature {margin:.6rem 0 0;text-align:right;font:italic 2rem/1.15 Georgia,serif}
 .mansion-letter-photo {margin:0;background:#f1e9d4;color:#373021;padding:.55rem .55rem .85rem;transform:rotate(2deg);box-shadow:0 .3rem .7rem rgb(0 0 0 / .35)}
-.mansion-letter-photo img {display:block;width:100%;height:auto}
-.mansion-letter-photo figcaption {color:inherit;margin:.55rem .2rem 0;font:italic 1rem/1.45 Georgia,serif}
+.mansion-letter-viewer button.mansion-letter-flip {
+  display:grid;width:100%;min-width:0;min-height:44px;gap:.6rem;padding:0;
+  background:transparent;color:#33291a;border:0;border-radius:.1rem;box-shadow:none;cursor:pointer;
+}
+.mansion-letter-viewer button.mansion-letter-flip:hover {background:transparent;color:#33291a}
+.mansion-letter-viewer button.mansion-letter-flip:focus-visible {outline:3px solid #234d78;outline-offset:3px}
+.mansion-letter-face {
+  position:relative;display:grid;place-items:stretch;aspect-ratio:718/537;
+  width:100%;min-width:0;background:#e8dcc0;border:1px solid #a89b7c;box-sizing:border-box;
+}
+.mansion-letter-face img {display:block;width:100%;height:100%;object-fit:cover}
+.mansion-letter-inscription {
+  display:grid;align-content:center;box-sizing:border-box;padding:clamp(.75rem,6%,1.8rem);
+  background:linear-gradient(125deg,#e4d3ae,#f8efd8 43%,#efe2c3);color:#214878;
+  font:italic 600 clamp(1.13rem,2.3vw,1.62rem)/1.45 Georgia,serif;text-align:center;overflow-wrap:break-word;
+}
+.mansion-letter-flip-label {
+  justify-self:center;padding:.36rem .7rem;background:#fcf5e5;border:1px solid #8b7957;
+  border-radius:.22rem;font:600 .91rem/1.35 system-ui,sans-serif;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .mansion-letter-photo[data-face] .mansion-letter-face > * {animation:mansion-letter-turn-in .2s ease-out}
+  @keyframes mansion-letter-turn-in {from {transform:perspective(28rem) rotateY(-12deg)} to {transform:none}}
+}
 .mansion-letter-playback {display:flex;align-items:center;flex-wrap:wrap;gap:.6rem 1rem;padding:1rem 1.2rem;color:#fff0d3}
 .mansion-letter-playback audio {width:min(100%,22rem);max-width:100%}
 @media(max-width:38rem){.mansion-letter-desk {grid-template-columns:minmax(0,1fr)}.mansion-letter-photo {width:min(100%,21rem);box-sizing:border-box;justify-self:center;transform:none}}

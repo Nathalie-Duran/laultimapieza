@@ -16,14 +16,17 @@ test('el relato enlaza las quince pruebas sin alterar objetos, respuestas, orden
   const source=route(originalOrder);
   const episode=mansionStory(source);
   assert.match(episode.story.premise,/fotografía/);
-  assert.match(episode.story.aim,/primera pieza/);
+  assert.match(episode.story.aim,/tormenta/);
+  assert.doesNotMatch(episode.story.aim+' '+episode.story.premise,/cámara de resonancia|reverso|primera pieza/i);
   assert.equal(source.story,undefined);
   for(const [index,level] of episode.levels.entries()){
     assert.equal(source.levels[index].story,undefined);
     assert.deepEqual(level.solution,source.levels[index].solution);
     assert.equal(level.evidence,source.levels[index].evidence);
     assert.equal(level.room,source.levels[index].room);
-    for(const field of ['lead','finding','question'])assert.ok(level.story[field].length>20);
+    for(const field of ['lead','finding'])assert.ok(level.story[field].length>20);
+    if(index)assert.ok(level.story.question.length>20);
+    else assert.equal(level.story.question,undefined);
   }
   assert.equal(new Set(episode.levels.map(level=>level.story.question)).size,15);
   const stories=episode.levels.map(level=>level.story);

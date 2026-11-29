@@ -218,3 +218,73 @@
   .mansion-primary-actions>.mansion-tabs {flex-basis:100%}
   .mansion-primary-actions>.ae-finding-trigger {margin-inline:.35rem}
 }
+
+/* The two-worlds case uses one consistent header on the map and in each room. */
+#valdemar-player .mansion-case-entry {overflow:visible}
+#valdemar-player .mansion-case-entry .vd-block-cover {overflow:hidden;border-radius:.6rem .6rem 0 0}
+#valdemar-player .mansion-case-entry[data-state=playing] .vd-block-copy {
+  display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:clamp(1rem,3vw,2.5rem);
+  align-items:center;padding:1rem clamp(1rem,2.3vw,2rem);
+}
+#valdemar-player .mansion-case-entry[data-state=playing] .vd-block-label {grid-column:1;margin:0 0 .25rem}
+#valdemar-player .mansion-case-entry[data-state=playing] h1 {grid-column:1;overflow-wrap:break-word}
+#valdemar-player .mansion-case-entry[data-state=playing] .vd-block-mode {
+  grid-column:2;grid-row:1/3;border:0;max-inline-size:100%;margin:0;
+}
+#valdemar-player .mansion-case-entry[data-state=playing] .vd-block-mode[open] {grid-column:1/-1;grid-row:auto;margin-block-start:.5rem}
+#valdemar-player .mansion-case-entry .vd-block-mode>summary {
+  box-sizing:border-box;padding:.65rem .9rem;min-height:44px;border:1px solid #708278;
+  border-radius:.3rem;background:#203730;color:#fff0ce;line-height:1.3;
+}
+#valdemar-player .mansion-case-entry .vd-block-links {
+  display:flex;flex-wrap:wrap;gap:.2rem 1.3rem;align-items:center;padding:.25rem clamp(1rem,2.3vw,2rem);
+  border:0;border-block-start:1px solid #56685d;border-radius:0 0 .6rem .6rem;
+}
+#valdemar-player .mansion-case-entry .vd-block-links a {font-size:.91rem;text-underline-offset:.2em}
+#valdemar-player .mansion-case-entry .vd-balance {min-height:0;padding:.35rem .75rem;color:#f5dfb0;border-color:#897b5e;white-space:nowrap}
+#valdemar-player .mansion-primary-actions {
+  display:flex;align-items:center;flex-wrap:wrap;gap:.6rem 1.25rem;
+  padding:.65rem clamp(.75rem,2vw,1.5rem);border-block-end:1px solid var(--house-stroke);background:var(--house-black);
+}
+#valdemar-player .mansion-primary-actions .mansion-tabs {
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));flex:1 1 27rem;
+  min-width:0;margin:0;padding:.2rem;gap:.2rem;border:1px solid var(--house-stroke);border-radius:.4rem;
+}
+#valdemar-player .mansion-primary-actions .mansion-tab {
+  min-width:0;min-height:44px;margin:0;padding:.45rem .4rem;white-space:normal;line-height:1.25;
+}
+#valdemar-player .mansion-primary-actions .mansion-tab[aria-selected=true] {
+  color:#19231f;background:#f1d399;border-color:#f1d399;
+}
+#valdemar-player .mansion-extra-actions {display:flex;justify-content:flex-end;align-items:stretch;flex-wrap:wrap;gap:.4rem}
+#valdemar-player .mansion-extra-actions:has(>.ae-finding-trigger[hidden]:only-child) {display:none}
+#valdemar-player .mansion-extra-actions :is(.ae-finding-trigger,.mansion-ada-door) {
+  display:inline-flex;align-items:center;justify-content:center;align-self:stretch;
+  min-height:44px;margin:0;padding:.52rem .8rem;line-height:1.25;font-size:.94rem;
+}
+#valdemar-player .mansion-game-area .mansion-header {
+  display:flex;align-items:center;flex-wrap:wrap;gap:.35rem 1rem;padding:.55rem clamp(.75rem,2vw,1.5rem);
+}
+#valdemar-player .mansion-header .mansion-heading-group {flex:1 1 16rem}
+#valdemar-player .mansion-header .mansion-eyebrow {margin:0;color:var(--house-ink);line-height:1.45}
+#valdemar-player .mansion-header .mansion-worlds {display:flex;max-width:100%;flex-wrap:wrap;gap:.25rem}
+#valdemar-player .mansion-header .mj-mansion-host {max-width:100%}
+#valdemar-player .mansion-header .mansion-world-name {color:var(--house-ink);font-weight:650}
+@media(max-width:50rem){
+  #valdemar-player .mansion-primary-actions .mansion-tabs {flex-basis:100%}
+  #valdemar-player .mansion-extra-actions {justify-content:flex-start}
+}
+@media(max-width:38rem){
+  #valdemar-player .mansion-case-entry[data-state=playing] .vd-block-copy {display:block;padding:.85rem}
+  #valdemar-player .mansion-case-entry[data-state=playing] .vd-block-mode {margin-top:.55rem}
+  #valdemar-player .mansion-case-entry .vd-block-links {padding-inline:.75rem;gap:0 .8rem}
+  #valdemar-player .mansion-header .mansion-heading-group {flex-basis:100%}
+}
+@media(max-width:26rem){
+  #valdemar-player .mansion-primary-actions .mansion-tabs {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #valdemar-player .mansion-extra-actions {width:100%}
+  #valdemar-player .mansion-extra-actions :is(.ae-finding-trigger,.mansion-ada-door) {flex:1 1 auto}
+}
+@media(forced-colors:active){
+  #valdemar-player .mansion-primary-actions .mansion-tab[aria-selected=true] {border:2px solid Highlight}
+}

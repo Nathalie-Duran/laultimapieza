@@ -163,7 +163,7 @@
     const paired=role==='A'||role==='B';
     let world=paired?role:'A',tab='scene',onMap=true,disposed=false,busy=false,requestId=0,activeDevice=false,selectedEvidence=null;
     let encounterSpoken=false;
-    let mapArrival=state?.current===1&&!options.resumed?state.journal?.premise:'';
+    let mapArrival='';
     let openMission=null,missionSource=null,roomId=state?.explore?.id||state?.stage?.room||rooms[0],notice='',noticeError=false,saveText=options.resumed?'Partida recuperada':'';
     let explore=state?.explore?.id===roomId?state.explore:null;
     const perspectiveKey=options.playerId&&!paired?'lup.mansion.perspectiva.'+encodeURIComponent(options.playerId):null;
@@ -190,7 +190,11 @@
     const dock=el('aside','mj-objective-dock');dock.hidden=true;dock.setAttribute('aria-label','Objetivo de la aventura');
     const toolbar=el('div','mansion-primary-actions');
     toolbar.append(tabs);
-    if(options.blockEntry){tabs.classList.add('vd-block-tools');root.append(dock,toolbar,header,panel);}
+    const extras=options.blockEntry?el('div','mansion-extra-actions'):toolbar;
+    if(options.blockEntry){
+      extras.setAttribute('role','group');extras.setAttribute('aria-label','Actividades de la aventura');toolbar.append(extras);
+    }
+    if(options.blockEntry){tabs.classList.add('vd-block-tools');root.append(toolbar,header,dock,panel);}
     else root.append(header,dock,toolbar,panel);
     host.replaceChildren(root);shared?.dockObjective?.(dock);
     const stageGuide=el('section','mansion-stage-guide');
@@ -204,8 +208,8 @@
       if(tab==='scene'&&activeDevice&&state?.stage?.room===roomId)return 'resolver';
       return sections[tab];
     }
-    const finding=window.AventuraEscena?.mountExplorer?.(toolbar,null,1);
-    if(options.roomEntry)toolbar.append(options.roomEntry);
+    const finding=window.AventuraEscena?.mountExplorer?.(extras,null,1);
+    if(options.roomEntry)extras.append(options.roomEntry);
     function setBalance(amount){
       if(disposed||!Number.isInteger(amount)||amount===state.balance)return;
       state.balance=amount;
@@ -250,7 +254,7 @@
       state=presentationState(next);
       if(advanced){
         stopAudio();onMap=true;tab='scene';roomId=state.stage?.room||roomId;
-        mapArrival=state.rooms.find(room=>room.id===state.stage?.room)?.entry||state.journal?.current?.lead||'';
+        mapArrival=state.rooms.find(room=>room.id===state.stage?.room)?.entry||state.journal?.findings?.at(-1)?.text||'';
         activeDevice=false;selectedEvidence=null;openMission=null;missionSource=null;pendingHint=null;
       }
       if(next.explore?.id===roomId)explore=next.explore;
@@ -269,7 +273,9 @@
         const stageChanged=state.current!==stageAtStart||Boolean(state.ending)!==endingAtStart;
         const failed=result?.correct===false;
         saveText=failed?'Respuesta comprobada':'Progreso guardado';
-        say([result?.message||result?.feedback,window.MesaDeJuego?.trialFeedback?.(result?.trialScore,!failed)].filter(Boolean).join(' '),failed);
+        const feedback=result?.message||result?.feedback;
+        if(stageChanged&&mapArrival===feedback)mapArrival='';
+        say([feedback,window.MesaDeJuego?.trialFeedback?.(result?.trialScore,!failed)].filter(Boolean).join(' '),failed);
         if(!failed&&!stageChanged)after?.(result);
         draw();
         if(stageChanged)focusArrival();
@@ -378,9 +384,9 @@
             steps:tab==='scene'?(onMap?['Elige la estancia marcada para abrir la prueba en tu casa.']:['Examina los detalles de la sala y consulta tus anotaciones en Evidencias.','Vuelve al plano para visitar otra estancia abierta.']):[]},
           next:stage&&tab==='scene'&&!onMap&&stage.room!==roomId?{label:'Ir al objetivo',run:()=>travel(stage.room,!state.rooms.some(room=>room.id===stage.room&&room.wing))}:null});
       }else header.append(el('p','mansion-progress',completed+'/15 pruebas resueltas'));
-      const worlds=el('div','mansion-worlds');worlds.setAttribute('aria-label','Realidad de la mansión');
+      const worlds=el('div','mansion-worlds');worlds.setAttribute('role','group');worlds.setAttribute('aria-label','Época de la mansión');
       const names=options.names||state.names;
-      if(paired){if(!names?.[world]&&(tab!=='scene'||activeDevice))worlds.append(el('span','mansion-world-name',labels[world]));}
+      if(paired){if(options.blockEntry||(!names?.[world]&&(tab!=='scene'||activeDevice)))worlds.append(el('span','mansion-world-name',labels[world]));}
       else for(const id of ['A','B']){
         const control=button(labels[id],()=>{
           if(world===id||busy)return;
@@ -454,7 +460,20 @@
         const figure=el('figure','mansion-letter-photo'),photo=el('img');
         photo.src='/mansion-photo.webp';photo.width=718;photo.height=537;
         photo.alt='Dos niños se dan la mano ante la verja de Valdemar. Una mano adulta descansa en el hombro del niño.';
-        figure.append(photo,el('figcaption',null,'En el reverso, con tinta azul: «Antes de que se separara la casa».'));
+        const face=el('span','mansion-letter-face'),action=el('span','mansion-letter-flip-label','Dar la vuelta a la fotografía');
+        const ink=el('span','mansion-letter-inscription','Antes de que se separara la casa');
+        photo.id='mansion-letter-photo-front';ink.id='mansion-letter-photo-back';
+        action.id='mansion-letter-flip-label';
+        const turn=button('',()=>{
+          const reverse=figure.dataset.face!=='back';
+          figure.dataset.face=reverse?'back':'front';
+          face.replaceChildren(reverse?ink:photo);
+          action.textContent=reverse?'Volver al anverso':'Dar la vuelta a la fotografía';
+          turn.setAttribute('aria-describedby',reverse?ink.id:photo.id);
+        },'mansion-letter-flip');
+        turn.setAttribute('aria-labelledby',action.id);turn.setAttribute('aria-describedby',photo.id);
+        face.setAttribute('aria-live','polite');face.setAttribute('aria-atomic','true');
+        face.append(photo);turn.append(face,action);figure.append(turn);
         const playback=el('div','mansion-letter-playback'),nativeAudio=el('audio');
         const src=recording?.audio||recording?.src;
         nativeAudio.src=typeof src==='string'&&/^\/[^/]/.test(src)?src:'/mansion-ada-letter.wav';
@@ -612,27 +631,21 @@
       window.MesaDeJuego?.showTrial?.(bench,stage.score);
       return bench;
     }
-    function storyPanel(showClosing=false){
-      const journal=state.journal,box=el('section','mansion-story');
-      if(showClosing&&journal.closing)box.append(el('p','mansion-story-lead',journal.closing));
+    function appendStory(parent,showClosing=false){
+      const journal=state.journal;
+      if(!journal?.findings?.length&&!journal?.closing)return;
+      const box=el('section','mansion-story');
       const notes=el('details','mansion-story-notes');
       notes.append(el('summary',null,'La historia hasta aquí'));
-      notes.append(el('p','mansion-story-premise',journal.premise),el('p','mansion-story-aim',journal.aim));
-      if(journal.findings.length){
-        const trail=el('ol','mansion-story-trail');
-        for(const finding of journal.findings){
-          const entry=el('li');
-          entry.append(el('strong',null,finding.title),el('span',null,finding.text));
-          trail.append(entry);
-        }
-        notes.append(trail);
+      const trail=el('ol','mansion-story-trail');
+      for(const finding of journal.findings||[]){
+        const entry=el('li');
+        entry.append(el('strong',null,finding.title),el('span',null,finding.text));
+        trail.append(entry);
       }
-      if(journal.current){
-        notes.append(el('h3','mansion-story-question',journal.current.question),
-          el('p','mansion-story-lead',journal.current.lead));
-      }
-      if(journal.closing&&!showClosing)notes.append(el('p','mansion-story-lead',journal.closing));
-      box.append(notes);return box;
+      if(trail.childElementCount)notes.append(trail);
+      if(journal.closing)(showClosing?box:notes).append(el('p','mansion-story-lead',journal.closing));
+      box.append(notes);parent.append(box);
     }
 
     function areaAtlas(map,heading,route,target){
@@ -679,7 +692,7 @@
       }
       plate.append(engraving,pins);key.append(list);spread.append(plate,key);
       map.append(heading,route,spread);
-      if(state.journal)map.append(storyPanel());
+      appendStory(map);
       return map;
     }
 
@@ -696,7 +709,11 @@
       const player=paired&&!options.editorialRolePreview?names[world]:!paired?options.playerName:'';
       const route=el('p','mansion-map-route');
       route.append(el('strong',null,(typeof player==='string'&&player.trim()?player.trim()+' · ':'')+labels[world]+'. '));
-      if(target)route.append(el('span',null,'Entra en '+target.title+' para jugar la prueba '+stage.number+' de '+(state.total||15)+' · '+stage.title+'.'));
+      if(target){
+        const firstVestibule=target.id==='vestibulo'&&stage.number===1&&state.journal;
+        route.append(el('span',null,firstVestibule?'Entra en el vestíbulo y examina el llavero de la pared.':
+          'Entra en '+target.title+' para jugar la prueba '+stage.number+' de '+(state.total||15)+' · '+stage.title+'.'));
+      }
       if(target&&mapArrival)route.append(el('span','mansion-route-cause',' '+mapArrival));
       if(state.rooms.some(room=>room.wing))return areaAtlas(map,heading,route,target);
       const spread=el('div','mansion-map-spread'),plate=el('div','mansion-map-plate');
@@ -733,7 +750,7 @@
       }
       plate.append(places);key.append(list);spread.append(plate,key);
       map.append(heading,route,spread);
-      if(state.journal)map.append(storyPanel());
+      appendStory(map);
       return map;
     }
     function drawScene(){
@@ -743,7 +760,7 @@
         reveal.alt=state.ending.imageAlt||'La fotografía completa';reveal.style.cssText='width:100%;display:block;max-height:26rem;object-fit:cover';
         const title=el('h3',null,state.ending.title);title.tabIndex=-1;
         end.append(reveal,title,el('p',null,state.ending.text));
-        if(state.journal)end.append(storyPanel(true));
+        appendStory(end,true);
         if(state.ending.recording)end.append(recording(state.ending.recording));
         const rewards=el('aventura-resumen');rewards.dataset.case='1';end.append(rewards);
         panel.append(end);return;
@@ -944,8 +961,8 @@
         }else tools.append(inspection);
       }
       if(stage){
-        if(shared)tools.append(mesaHost);
-        else if(!stage.guide) {
+        if(shared&&!options.blockEntry)tools.append(mesaHost);
+        else if(!shared&&!stage.guide) {
           const objective=el('section','mansion-objective');
           objective.append(el('p','mansion-eyebrow','Objetivo actual'),el('h3',null,stage.title),el('p',null,stage.brief));
           if(!localStage)objective.append(button('Ir al objetivo',()=>travel(stage.room,!state.rooms.some(room=>room.id===stage.room&&room.wing)),'mansion-primary'));
@@ -1088,7 +1105,7 @@
       if(state.missions?.length)panel.append(missions());
     }
     function drawEvidence(){
-      if(state.journal)panel.append(storyPanel(false));
+      appendStory(panel);
       const notebook=el('section','mansion-notebook'),heading=el('header','mansion-notebook-heading');
       const layout=el('div','mansion-notebook-layout'),pages=el('section','mansion-notebook-pages'),album=el('section','mansion-notebook-archive');
       const places=state.rooms||[],grouped=new Map(),unique=new Set(),heard=new Set();
@@ -1244,14 +1261,17 @@
       const mapPage=onMap&&tab==='scene'&&!state.ending;
       // Keep the route to the next room ahead of the detailed objectives in keyboard order.
       if(mapPage&&root.lastElementChild!==dock)root.append(dock);
-      else if(!mapPage&&dock.nextElementSibling!==toolbar)root.insertBefore(dock,toolbar);
+      else if(!mapPage){
+        const afterDock=options.blockEntry?panel:toolbar;
+        if(dock.nextElementSibling!==afterDock)root.insertBefore(dock,afterDock);
+      }
       drawHeader();
       for(const [key,node] of builtTabs){node.setAttribute('aria-selected',String(tab===key));node.tabIndex=tab===key?0:-1;}
       panel.setAttribute('aria-labelledby','mansion-tab-'+tab);
       panel.replaceChildren();
       if(tab!=='scene'||!activeDevice||state.stage?.room!==roomId)panel.append(message);
       if(tab==='scene')drawScene();else if(tab==='bag')drawBag();else if(tab==='evidence')drawEvidence();else drawHints();
-      if(shared&&(tab!=='scene'||!state.stage||mapPage))header.append(mesaHost);
+      if(shared&&(options.blockEntry||tab!=='scene'||!state.stage||mapPage))header.append(mesaHost);
       message.textContent=notice;message.dataset.error=String(noticeError);
       const section=currentSection();
       if(lastSection&&section!==lastSection&&!restoringSection)options.onSection?.(section);

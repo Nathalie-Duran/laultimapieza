@@ -802,6 +802,9 @@
       title:'El secreto de los dos mundos',mode:c.modeControl,
       modeHelp:'A solas, cambia de casa para comparar lo que encuentres. En pareja, cada persona explora su propia versión de la mansión desde su cuenta. Contad qué veis y usad las pistas del otro para mover vuestro mecanismo.'
     });
+    header.classList.add('mansion-case-entry');
+    // The title and mode introduce the game before its return links and key balance.
+    header.append(header.querySelector('.vd-block-links'));
     if(!data.mansion)header.querySelector('.vd-block-links').append(roomEntry);
     c.frame.replaceChildren(header,game);
     let rewardRead=0;

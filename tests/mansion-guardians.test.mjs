@@ -37,7 +37,7 @@ test('El llavero conserva las dos confirmaciones antiguas y deja la llave del sa
     assert.equal(submit(resumed,role,firstWorld).changed,false);
     const done=submit(resumed,role==='solo'?role:nextWorld,nextWorld);
     assert.equal(done.stageCompleted,1);
-    assert.match(done.message,/llave.+cerradura del salón/);
+    assert.match(done.message,/llave del salón.+Abres la puerta con ella/);
     const salon=game.inspectMansion(resumed,role);
     assert.match(salon.journal.current.lead,/Elías/);
     assert.equal(salon.journal.findings[0].text,done.message);

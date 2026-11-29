@@ -1,19 +1,18 @@
 // Shared story beats contain no answers or observations reserved for one house.
 // A finding belongs in the journal only after that trial has been resolved.
 const episodeStory = {
-  premise:'En el sobre hay una carta firmada «A.» y una fotografía. Dos niños se dan la mano ante la verja de Valdemar. Una tercera mano apenas entra en el encuadre. En el reverso se lee «Antes de que se separara la casa». Al levantar la vista, las ventanas están encendidas en una Valdemar y tapiadas en la otra. Las separan treinta años.',
-  aim:'Seguir el rastro de Ada hasta la cámara de resonancia, reunir las dos Valdemar y recuperar la primera pieza.',
+  premise:'Una carta y una fotografía te han traído hasta la mansión de Valdemar.',
+  aim:'Descubrir qué ocurrió en la casa la noche de la tormenta.',
   closing:'Al encajar los dos paneles, la casa vuelve a ocupar un solo lugar. Por primera vez se puede mirar entera la fotografía que puso en marcha la búsqueda.'
 };
 
 const beats = {
   arco:{
-    lead:'La carta advierte que lo de aquella noche no fue un accidente. Ya en el vestíbulo, se oye pasar una página detrás de una puerta cerrada. A su lado, el llavero de pared tiene cuatro huecos vacíos y un cajetín rotulado «Salón».',
-    question:'¿Cómo se abre el cajetín para averiguar quién lee al otro lado de la puerta?',
-    finding:'Al encajar el cuarto medallón se abre el cajetín. La llave cae en la bandeja. Gira en la cerradura del salón y alguien deja de pasar páginas.'
+    lead:'La puerta del salón está cerrada. A su lado hay un llavero de pared con cuatro huecos y un cajetín rotulado «Salón». Detrás de la puerta se oye el roce de una página.',
+    finding:'Al encajar los cuatro medallones, la llave del salón cae en la bandeja. Abres la puerta con ella y oyes el roce de una página.'
   },
   album:{
-    lead:'El lector es Elías. Al ver la puerta del salón abierta, levanta el álbum y señala cuatro esquinas vacías. Allí iba la foto de una tarde con su hermana Ada. Treinta años después, la fotografía sigue suelta sobre esa misma mesa.',
+    lead:'En el salón, Elías levanta el álbum y señala cuatro esquinas vacías. Allí iba la foto de una tarde con su hermana Ada. Treinta años después, la fotografía sigue suelta sobre esa misma mesa.',
     question:'¿Puede Elías reconocer aquella tarde si le devuelven el detalle que falta?',
     finding:'El lugar que recuerda Elías y el dibujo de Ada pertenecen a la misma tarde. Al cerrar el álbum, Elías golpea suavemente el brazo del sillón. Así sonaba el cubo al rozar la piedra del pozo.'
   },
@@ -126,7 +125,7 @@ export function mansionStory(edition) {
     if (!beat) return level;
     const lead = beat.after?.[previous] ?? beat.lead;
     previous = id;
-    return {...level,story:{lead,question:beat.question,finding:beat.finding}};
+    return {...level,story:{lead,...(beat.question?{question:beat.question}:{}),finding:beat.finding}};
   });
   return {...edition,story:{...episodeStory},levels};
 }

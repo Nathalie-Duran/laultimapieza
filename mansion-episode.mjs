@@ -245,7 +245,7 @@ function compileMansion(edition,modern){
     if (s.completed) recordings.final=media.final;
     const journal=story?{
       premise:story.premise,aim:story.aim,
-      current:stage&&level.story?{lead:level.story.lead,question:level.story.question}:null,
+      current:stage&&level.story?{lead:level.story.lead,...(level.story.question?{question:level.story.question}:{})}:null,
       findings:levels.slice(0,s.completed?levels.length:s.current-1)
         .filter(entry=>entry.story).map(entry=>({title:entry.title,text:entry.story.finding})),
       ...(s.completed?{closing:story.closing}:{})

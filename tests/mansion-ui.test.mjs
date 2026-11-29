@@ -224,10 +224,24 @@ test('la carta de Ada se abre en el vestíbulo y en Evidencias con la fotografí
       assert.equal(sheet.textContent.split('Única transcripción de ensayo.').length-1,1);
       assert.equal(sheet.querySelector('.mansion-letter-signature').textContent,'A.');
       assert.equal((sheet.textContent.match(/A\./g)||[]).length,1);
-      assert.equal(sheet.querySelector('.mansion-letter-photo').querySelector('img').src,'/mansion-photo.webp');
+      const figure=sheet.querySelector('.mansion-letter-photo'),portrait=figure.querySelector('img');
+      const flip=figure.querySelector('.mansion-letter-flip'),words='Antes de que se separara la casa';
+      assert.equal(portrait.src,'/mansion-photo.webp');
+      assert.equal(figure.textContent.includes(words),false);
+      assert.equal(flip.tag,'button');assert.equal(flip.attrs['aria-describedby'],portrait.id);
       const audio=sheet.querySelectorAll('audio');assert.equal(audio.length,1);
       assert.equal(audio[0].src,'/mansion-ada-letter.wav');assert.equal(audio[0].controls,true);assert.equal(audio[0].preload,'metadata');
       let paused=false;audio[0].pause=()=>{paused=true;};
+      audio[0].currentTime=13;flip.focus();flip.events.click();
+      const ink=figure.querySelector('.mansion-letter-inscription');
+      assert.equal(ink.textContent,words);assert.equal(flip.attrs['aria-describedby'],ink.id);
+      assert.equal(figure.querySelector('img'),undefined);
+      assert.equal(figure.querySelector('.mansion-letter-flip-label').textContent,'Volver al anverso');
+      assert.equal(ui.document.activeElement,flip);
+      flip.events.click();
+      assert.equal(figure.querySelector('img'),portrait);assert.equal(figure.textContent.includes(words),false);
+      assert.equal(flip.attrs['aria-describedby'],portrait.id);
+      assert.equal(sheet.querySelector('audio'),audio[0]);assert.equal(audio[0].currentTime,13);assert.equal(paused,false);
       await ui.click('Cerrar la carta');
       assert.equal(paused,true);assert.equal(ui.document.activeElement,trigger);
       assert.equal(ui.host.querySelector('.mansion-letter-viewer'),undefined);
@@ -570,19 +584,31 @@ test('las quince llegadas separan el plano, la guía del puesto y el relato cons
       const guide=ui.host.querySelector('.mansion-stage-guide'),journal=ui.host.querySelector('.mansion-story-notes');
       assert.equal(guide.hidden,true);
       assert.equal(guide.childElementCount,0);
-      assert.ok(ui.host.querySelector('.mansion-map-route').textContent.includes(room.title));
-      assert.ok(!journal.open);
-      assert.ok(journal.textContent.includes(state.journal.current.lead));
-      assert.ok(journal.textContent.includes(state.journal.premise));
-      const lead=n===1?state.journal.premise:room.entry||state.journal.current.lead;
-      assert.ok(ui.host.querySelector('.mansion-route-cause').textContent.includes(lead));
+      const route=ui.host.querySelector('.mansion-map-route');
+      if(n===1){
+        assert.match(route.textContent,/Entra en el vestíbulo y examina el llavero de la pared/);
+        assert.equal(journal,undefined);
+        assert.equal(ui.host.querySelector('.mansion-route-cause'),undefined);
+      }else{
+        assert.ok(route.textContent.includes(room.title));
+        assert.ok(!journal.open);
+        assert.equal(journal.querySelectorAll('li').length,n-1);
+        assert.ok(journal.textContent.includes(state.journal.findings.at(-1).text));
+        assert.ok(!journal.textContent.includes(state.journal.current.lead));
+        assert.ok(!journal.textContent.includes(state.journal.premise));
+        const arrival=room.entry||state.journal.findings.at(-1).text;
+        assert.ok(ui.host.querySelector('.mansion-route-cause').textContent.includes(arrival));
+      }
       await ui.enter();
       assert.equal(guide.hidden,false);
       assert.equal(guide.querySelector('.mansion-guide-title').textContent,state.stage.guide.goal);
       assert.equal(ui.host.querySelector('.mansion-story'),undefined);
       await ui.click('Evidencias');
       assert.equal(guide.hidden,true);
-      assert.ok(ui.host.querySelector('.mansion-story-notes').textContent.includes(state.journal.current.question));
+      const notes=ui.host.querySelector('.mansion-story-notes');
+      if(n===1)assert.equal(notes,undefined);
+      else assert.deepEqual(notes.querySelectorAll('li').map(item=>item.textContent),
+        state.journal.findings.map(finding=>finding.title+finding.text));
       await ui.click('Inventario');
       assert.equal(guide.hidden,true);
       await ui.click('Escenario');
@@ -591,7 +617,12 @@ test('las quince llegadas separan el plano, la guía del puesto y el relato cons
       const resumed=await view(n,role,episode,{resumed:true});
       assert.equal(resumed.host.querySelector('.mansion-route-cause'),undefined);
       assert.equal(resumed.host.querySelector('.mansion-stage-guide').hidden,true);
-      assert.ok(!resumed.host.querySelector('.mansion-story-notes').open);
+      const savedNotes=resumed.host.querySelector('.mansion-story-notes');
+      if(n===1)assert.equal(savedNotes,undefined);
+      else{
+        assert.ok(!savedNotes.open);
+        assert.equal(savedNotes.querySelectorAll('li').length,n-1);
+      }
       resumed.handle.destroy();
     }
     ui.handle.destroy();

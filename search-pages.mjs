@@ -63,7 +63,7 @@ export function renderCatalogue(items){
   ]};
   const card=item=>{
     const href=casePath(item);
-    const question=item.id===1?'En el reverso de una foto de dos niños se lee «Antes de que se separara la casa». ¿Qué ocurrió aquella noche en Valdemar?':item.question;
+    const question=item.id===1?'Reconocéis vuestras caras en la foto que os envía Ada. Ninguno recuerda haber estado en esa casa. ¿Quién más estaba allí?':item.question;
     return `<article class="caso"><a class="caso-enlace" href="${href}" aria-labelledby="caso-${item.id}"><span class="caso-foto"><img src="${esc(item.image)}" width="764" height="508" loading="lazy" decoding="async" alt="${esc(item.coverAlt)}"></span>
       <div class="caso-texto"><h4 id="caso-${item.id}">${esc(item.title)}</h4><p>${esc(question)}</p><small>${esc(item.duration)} estimados</small></div></a></article>`;
   };

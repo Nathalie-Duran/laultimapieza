@@ -10,6 +10,8 @@ test('el diario reconstruye una partida anterior y revela cada consecuencia solo
   const start=game.inspectMansion(record,'solo');
   assert.deepEqual(start.journal.findings,[]);
   assert.match(start.journal.premise,/fotografía/i);
+  assert.doesNotMatch(start.journal.premise+' '+start.journal.aim,/resonancia|reverso|primera pieza/i);
+  assert.equal(start.journal.current.question,undefined);
   assert.equal(start.journal.closing,undefined);
   startMansion(record).current=11;
   for(const role of ['solo','A','B']){

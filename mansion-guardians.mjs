@@ -46,7 +46,7 @@ export function guardianEdition(edition){
   const contributions=Object.fromEntries(['A','B'].map(world=>[world,{...partsByHouse[world],...parts[world],solutionHint:solution(world)+' Esas dos posiciones liberan uno de los pestillos del cajetín.'}]));
   const revised={...level,title:'El llavero del vestíbulo',
     brief:'El llavero de la pared tiene un cajetín rotulado «Salón» y cuatro huecos para medallones. Los dos primeros se mueven en la casa abandonada y los otros dos en la habitada. Cada casa conserva una pista sobre la otra mitad.',
-    arrival:'El cajetín se abre y deja caer la llave del salón. Al girarla en la puerta, se oye pasar una página.',
+    arrival:'El cajetín se abre y deja caer la llave. Ya puedes abrir la puerta del salón.',
     controls:level.controls.map(field=>{
       const place=['I','II','III','IV'][Number(field.id.slice(-1))-1];
       return place?{...field,label:'Medallón '+place}:field;
@@ -62,5 +62,5 @@ export function guardianEdition(edition){
       'Observa primero el indicio de tu casa. Identifica dos rasgos distintos y anota cuál va primero. Esa información corresponde al mecanismo de la otra casa.',
       'El bordado se lee desde el comienzo del hilo y ocupa I y II. La placa lleva las cifras III y IV. Asocia cada motivo con un único medallón antes de colocarlo.'
     ],...edition.hints.slice(1)],
-    explanations:[solution('B')+' '+solution('A')+' Al encajar los cuatro medallones, los pestillos liberan el cajetín de la llave del salón.',...edition.explanations.slice(1)]};
+    explanations:[solution('B')+' '+solution('A')+' Los cuatro medallones abren el cajetín. Dentro está la llave de la puerta del salón.',...edition.explanations.slice(1)]};
 }

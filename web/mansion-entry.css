@@ -18,3 +18,34 @@
 .mansion-threshold{padding:clamp(1.25rem,4vw,3rem)}.mansion-threshold h3{font:normal 2rem Georgia,serif;color:#f4e6cb;margin:0}.mansion-threshold figure{margin:1rem 0}.mansion-threshold figcaption{display:block;padding:.7rem 0;color:#e5dbbf}.mansion-threshold img{max-height:28rem;object-fit:cover;object-position:center}.mansion-threshold small{display:block;margin-top:1rem;color:#c9cec0}
 .mansion-era-controls{display:flex;flex-wrap:wrap;gap:.6rem}.mansion-era-controls button{min-height:44px;padding:.6rem .95rem;background:#1a2827;color:#f6ebd4;border:1px solid #777c6d;border-radius:3px;cursor:pointer}.mansion-era-controls button[aria-pressed=true]{border-color:#ecd29a;box-shadow:inset 0 -3px #ecd29a}.mansion-public :focus-visible{outline:3px solid #f7c85c;outline-offset:3px}
 @media(max-width:680px){.mansion-entry-cover{min-height:32rem}.mansion-entry-cover::after{background:linear-gradient(0deg,#0d1718 3%,rgba(13,23,24,.89) 36%,rgba(13,23,24,.12) 77%)}.mansion-entry-cover .mansion-entry-art img{object-position:58% 30%}.mansion-entry-cover .mansion-entry-copy{padding:1.4rem}.mansion-letter-inside{grid-template-columns:1fr}.mansion-postcard{max-width:27rem;transform:none}.mansion-entry-cover .mansion-entry-copy h1{font-size:clamp(2rem,10vw,3.25rem)!important}}
+.mansion-postcard > summary {
+  display: block;
+  cursor: pointer;
+  list-style: none;
+}
+.mansion-postcard > summary::-webkit-details-marker { display: none; }
+.mansion-postcard > summary:focus-visible { outline: 3px solid #235587; outline-offset: 3px; }
+.mansion-postcard .mansion-postcard-back,
+.mansion-postcard .mansion-postcard-return,
+.mansion-postcard[open] img,
+.mansion-postcard[open] .mansion-postcard-turn { display: none; }
+.mansion-postcard[open] .mansion-postcard-back {
+  display: grid;
+  place-content: center;
+  aspect-ratio: 4/3;
+  box-sizing: border-box;
+  padding: 1.5rem;
+  background: #efe4c9;
+  color: #193f78;
+  text-align: center;
+  font: italic clamp(1.25rem, 2.5vw, 2rem)/1.45 Georgia, serif;
+}
+.mansion-postcard .mansion-postcard-turn,
+.mansion-postcard[open] .mansion-postcard-return {
+  display: block;
+  padding: .7rem .35rem 0;
+  font-weight: 650;
+  color: #2c4038;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
