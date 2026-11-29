@@ -6,6 +6,13 @@
   "clave_operacion": "rasgos",
   "operacion_normalizada": "Reconocer un motivo por rasgos visibles",
   "tipo_especifico": "Lectura de marcas y colocación cruzada de medallones",
+  "entrada": "El plano inicial indica el vestíbulo como destino.",
+  "carta": "En cualquiera de las dos casas se puede abrir el sobre de Ada, leer o escuchar la carta y ver la fotografía.",
+  "fotografia": {
+    "anverso": "Dos niños se dan la mano ante la verja.",
+    "accion": "Girar la fotografía",
+    "hallazgo_al_girar": "En el reverso se lee en tinta azul «Antes de que se separara la casa»."
+  },
   "intercambio": "La casa habitada describe el bordado de I y II. La abandonada comunica las marcas del bronce de III y IV. Cada puesto coloca los medallones que le describe el otro.",
   "consecuencia": "El cajetín entrega la llave del salón de Elías.",
   "llaves_de_pista": 0
