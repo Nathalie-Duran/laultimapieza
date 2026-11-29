@@ -66,6 +66,23 @@
 [data-vd-case="12"] .of-source>summary {display:list-item;min-height:44px;padding:.6rem .75rem;color:inherit;cursor:pointer}
 [data-vd-case="12"] .of-source>:not(summary) {margin:.45rem .75rem .75rem}
 [data-vd-case="12"] .ve-content audio {width:min(100%,26rem);margin:.5rem 0}
+[data-vd-case="12"] .ve-desk .vhour-recording :is(.vhour-muted,.vhour-status) {color:#f2e7cf}
+[data-vd-case="12"] .ve-desk .vhour-recording .vhour-fold {
+  background:#f1e8d5;color:#292e29;border:1px solid #9b8a6b;border-radius:.28rem;padding:0 .75rem;
+}
+[data-vd-case="12"] .ve-desk .vhour-recording .vhour-fold>summary,
+[data-vd-case="12"] .ve-desk .of-source>summary {
+  display:list-item;min-height:44px;color:#302d22;cursor:pointer;text-decoration:underline;text-underline-offset:.14em;
+}
+[data-vd-case="12"] .ve-desk .vhour-recording .vhour-fold>summary {padding:.65rem 0}
+[data-vd-case="12"] .ve-desk .vhour-recording .vhour-fold :is(.vhour-prose,.ve-tip),
+[data-vd-case="12"] .ve-desk .of-source :is(p,.vhour-status) {color:#292e29}
+[data-vd-case="12"] .ve-desk :is(.vhour-fold,.of-source)>summary:hover,
+[data-vd-case="12"] .ve-desk :is(.vhour-fold,.of-source) a {color:#5b421d}
+[data-vd-case="12"] .ve-desk :is(.vhour-fold,.of-source) :is(summary,button,input,a):focus-visible {
+  outline:3px solid #75501c;outline-offset:1px;
+}
+[data-vd-case="12"] .ve-desk .vhour-fold .ve-citations {padding-bottom:.55rem}
 @media(max-width:46rem){
   [data-vd-case="12"] .ve-desk[data-case="12"] {grid-template-columns:1fr;gap:.6rem}
   [data-vd-case="12"] .ve-desk[data-case="12"] .ve-cover {grid-template-columns:4.5rem minmax(0,1fr);align-items:center;gap:.65rem}
