@@ -495,7 +495,7 @@ export async function valdemarRequest({path,method,input,uid,editorial,withStore
     if(explorer){
       const story=releasedStory(await loadRelease(store),id);
       return explorerCase({store,uid,scope,data,story,record,role:partner?.role||(editorial&&mode==='duo'?'A':null),
-        mode,waiting:waitingForPartner,pairId:pair?.id,input,method});
+        mode,waiting:waitingForPartner,pair,input,method});
     }
     if(action==='mansion')return mansionSession({store,data,uid,scope,editorial,pair,mode,partner,waitingForPartner,input,method,access,loadRelease});
     if (action==='mode') {

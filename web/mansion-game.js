@@ -116,8 +116,10 @@
     const mesaHost=el('div','mansion-objective mj-mansion-host');
     const shared=window.MesaDeJuego?.mount(mesaHost,{family:'mansion',title:state?.title||'El secreto de los dos mundos'});
     const dock=el('aside','mj-objective-dock');dock.hidden=true;dock.setAttribute('aria-label','Objetivo de la aventura');
-    if(options.blockEntry){tabs.classList.add('vd-block-tools');root.append(dock,tabs,header,panel);}
-    else root.append(header,dock,tabs,panel);
+    const toolbar=el('div','mansion-primary-actions');
+    toolbar.append(tabs);
+    if(options.blockEntry){tabs.classList.add('vd-block-tools');root.append(dock,toolbar,header,panel);}
+    else root.append(header,dock,toolbar,panel);
     host.replaceChildren(root);shared?.dockObjective?.(dock);
     const stageGuide=el('section','mansion-stage-guide');
     const expandedClues=new Set();
@@ -138,7 +140,7 @@
     arcade.append(summary);
     if(options.arcadeHost)options.arcadeHost.replaceChildren(arcade);
     else root.append(arcade);
-    const explorer=el('lup-explorador');explorer.setAttribute('case-id','1');
+    const finding=window.AventuraEscena?.mountExplorer?.(toolbar,null,1);
     arcade.addEventListener('toggle',()=>{
       if(arcade.open&&!arcade.querySelector('mansion-arcade')){
         const games=el('mansion-arcade');games.setAttribute('embedded','');arcade.append(games);
@@ -577,7 +579,6 @@
       const sounds=el('div','mansion-soundtrack');
       if(state.current===1&&state.recordings?.carta)sounds.append(recording(state.recordings.carta));
       sounds.append(recording(storm));panel.append(sounds);
-      panel.append(explorer);
     }
     const inventoryObjects={
       iman:[3,'El hierro forma una herradura. Los dos extremos están pulidos por el uso.'],
@@ -855,7 +856,7 @@
       if(!next||next.revision===state?.revision&&next.current===state?.current&&next.explore?.id===state?.explore?.id)return;
       apply(value,true);draw();
     }
-    function destroy(){disposed=true;requestId++;stopAudio();shared?.destroy();root.remove();}
+    function destroy(){disposed=true;requestId++;stopAudio();finding?.destroy();shared?.destroy();root.remove();}
     if(state)draw();
     return {update,destroy,openSection,openHints(){switchTab('hints');builtTabs.get('hints').focus();}};
   }

@@ -61,6 +61,9 @@ async function view(number=1,role='solo',episode=simulatedEpisode(number,role),o
     removeAttribute(name){delete this.attrs[name];}
     addEventListener(name,fn){this.events[name]=fn;}
     focus(){document.activeElement=this;}
+    showModal(){this.open=true;}
+    close(){this.open=false;this.events.close?.();}
+    get isConnected(){return this===document.body||Boolean(this.parent?.isConnected);}
     remove(){if(this.parent){this.parent.children=this.parent.children.filter(item=>item!==this);this.parent=null;}}
     get childElementCount(){return this.children.length;}
     nodes(){return [this,...this.children.flatMap(child=>child.nodes())];}
@@ -71,10 +74,12 @@ async function view(number=1,role='solo',episode=simulatedEpisode(number,role),o
     querySelector(token){return this.querySelectorAll(token)[0];}
   }
   document.createElement=tag=>new Node(tag);
+  document.body=new Node('body');
   const window={MotorAventuras:globalThis.MotorAventuras};
-  for(const file of [...(options.blockEntry?['mesa-de-juego.js']:[]),'mansion-puzzles.js','mansion-game.js'])
+  for(const file of [...(options.blockEntry?['mesa-de-juego.js']:[]),'aventura-escena.js','mansion-puzzles.js','mansion-game.js'])
     runInNewContext(await readFile(new URL('../web/'+file,import.meta.url),'utf8'),{window,document,sessionStorage:options.storage});
   const calls=[],sections=[],host=new Node('div');
+  document.body.append(host);
   const handle=window.MansionGame.mount(host,{...options,state:episode.state(),role,onSection:key=>sections.push(key),act:async input=>{
     calls.push(input);
     return episode.act(input);
@@ -97,6 +102,25 @@ test('El escenario abre con su foto, ocho salas y navegación de teclado entre l
   assert.equal(host.nodes().filter(x=>x.className==='mansion-card').length,4);
   find('button','Inventario').events.keydown({key:'End',preventDefault(){}});
   assert.equal(document.activeElement.textContent,'Pistas');
+});
+
+test('la mansión deja el Hallazgo junto a las pestañas, también mientras se trabaja en un mecanismo',async()=>{
+  const {host,document,calls,open,click}=await view(4,'solo',undefined,{blockEntry:true});
+  const toolbar=host.querySelector('.mansion-primary-actions'),trigger=toolbar.querySelector('.ae-finding-trigger');
+  const before=host.nodes();
+  assert.ok(before.indexOf(toolbar)<before.indexOf(host.querySelector('.mansion-panel')));
+  assert.equal(trigger.textContent,'Hallazgo');assert.equal(trigger.parent,toolbar);
+  await open();
+  const desk=host.querySelector('.mansion-puzzle'),slider=desk.nodes().find(node=>node.type==='range');
+  slider.value='2';const previousCalls=calls.length;
+  await click('Hallazgo');
+  const sheet=document.body.querySelector('.ae-finding-dialog');assert.equal(sheet.open,true);
+  assert.equal(host.querySelectorAll('.ae-finding-trigger').length,1);
+  assert.equal(sheet.querySelector('lup-explorador').attrs['case-id'],'1');
+  sheet.querySelector('.ae-finding-back').events.click();
+  assert.equal(document.activeElement,trigger);assert.equal(document.body.querySelector('.ae-finding-dialog'),undefined);
+  assert.equal(host.querySelector('.mansion-puzzle'),desk);assert.equal(slider.value,'2');
+  assert.equal(calls.length,previousCalls);
 });
 
 test('restaurar una sección de la mansión conserva las cuatro pestañas, el foco y las llaves',async()=>{

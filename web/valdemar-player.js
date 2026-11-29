@@ -463,7 +463,7 @@
   function enablePanelKeys(nav){
     nav.addEventListener('keydown',event=>{
       if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)||event.altKey||event.ctrlKey||event.metaKey)return;
-      const buttons=[...nav.querySelectorAll('button')].filter(button=>!button.hidden&&!button.disabled);
+      const buttons=[...nav.querySelectorAll('button')].filter(button=>!button.hidden&&!button.disabled&&!button.dataset.gameFinding);
       const index=buttons.indexOf(event.target);
       if(index<0)return;
       const count=buttons.length;
@@ -646,7 +646,7 @@
       role=next;controller.role=next;baseFiles(next);c.hourView?.update(c.data.hour);
     };
     c.hourView=window.ValdemarHour.mount(element('div'),c.data.hour,controller);
-    if(hotel)c.legacyExplorer=window.AventuraEscena.mountExplorer(c.hotel,c.frame,c.id);
+    if(hotel)c.legacyExplorer=window.AventuraEscena.mountExplorer(panelTabs,c.frame,c.id);
     renderEnding(c);updateWallet(c,c.data);c.modeControl.mount();
     c.routeSection=query.get('seccion');
     selectView(c,initialView(c,c.routeSection),Boolean(c.routeSection&&c.data.mode),c.routeSection?'replace':'none');
@@ -708,7 +708,6 @@
     }else {
       head.append(description,still);
       if(c.id===1){
-        c.legacyExplorer=window.AventuraEscena.mountExplorer(description,c.frame,1);
         description.insertAdjacentHTML('beforeend',window.RetosTemporada?.puertaSala('mapa')||'');
       }
     }
@@ -724,6 +723,7 @@
     c.frame.replaceChildren(head,nav,c.pair,c.help,c.ending);
     c.scene?.attach();
     const legacyTabs=c.frame.querySelector('.vd-block-tools');
+    c.legacyExplorer=window.AventuraEscena.mountExplorer(legacyTabs||nav,c.frame,1);
     if(legacyTabs)enablePanelKeys(legacyTabs);
     if(common){
       const legacy=c.id===1&&c.episode?.legacy;
