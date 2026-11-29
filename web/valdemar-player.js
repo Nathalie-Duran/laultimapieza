@@ -744,7 +744,9 @@
     c.frame.dataset.vdCase='01';
     function showBalance(amount){
       if(!Number.isInteger(amount))return;
-      c.balance.textContent=amount===1?'1 llave':amount+' llaves';
+      c.balance.textContent=String(amount);
+      c.balance.setAttribute('aria-label',amount+(amount===1?' llave disponible':' llaves disponibles'));
+      c.balance.title=c.balance.getAttribute('aria-label');
     }
     c.balance=element('span','','vd-balance');c.balance.setAttribute('aria-live','polite');
     showBalance(data.mansion?.balance??data.wallet?.balance);

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" role="img" aria-labelledby="title desc">
+<title id="title">Una hoja del cuaderno del guarda</title>
+<desc id="desc">Dos anotaciones de campo, una a las once y diez de la noche y otra a las seis y cuarto de la mañana, con una dedicatoria de Ada al margen.</desc>
+<defs>
+  <linearGradient id="page" x2=".9" y2="1"><stop stop-color="#f2e5bf"/><stop offset=".6" stop-color="#ede1c3"/><stop offset="1" stop-color="#dccda9"/></linearGradient>
+  <pattern id="lines" width="900" height="32" patternUnits="userSpaceOnUse"><path d="M0 31h900" stroke="#849081" stroke-opacity=".28"/></pattern>
+</defs>
+<rect width="960" height="560" fill="#464235"/><rect x="15" y="12" width="930" height="534" rx="4" fill="url(#page)"/>
+<path d="M42 30v498 M49 30v498" stroke="#b98574" stroke-opacity=".65"/>
+<path fill="url(#lines)" d="M52 104h861v376H52z"/>
+<g fill="#393d32"><text x="75" y="78" font-family="Georgia,serif" font-size="43">Cuaderno del guarda</text>
+<text x="887" y="77" text-anchor="end" font-family="serif" font-size="22">Folio 17</text></g>
+<path d="M74 98h815" stroke="#575b49" stroke-width="2"/>
+<g fill="#303b32" font-family="Georgia,serif" font-size="27">
+<text x="76" y="148" font-weight="bold">23:10 · Bajo el alero</text>
+<text x="97" y="192">Un «uh-ú» me hizo levantar el farol. Dos ojos</text>
+<text x="97" y="225">redondos en la viga. Desplegó las alas y cruzó</text>
+<text x="97" y="258">el patio sin que se oyera un solo aleteo.</text>
+<text x="76" y="317" font-weight="bold">06:15 · Junto al portón</text>
+<text x="97" y="359">Huellas de pezuña partida en el barro. Del zarzal</text>
+<text x="97" y="392">saqué una cuerna de cinco puntas. La dejé en el</text>
+<text x="97" y="425">alféizar para que los niños la vieran al despertar.</text></g>
+<g fill="#683e30" font-family="Georgia,serif" font-style="italic" font-size="24"><text x="77" y="486">Para nuestro llavero: en III, el visitante de la noche.</text><text x="77" y="517">En IV, el del alba. — Ada</text></g>
+</svg>

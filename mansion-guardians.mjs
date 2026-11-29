@@ -1,27 +1,27 @@
 const evidence={
   A:{
-    title:'El bordado del vestíbulo',
-    text:'En la tela hay dos figuras unidas por un hilo dorado. A la izquierda, junto a un cabo suelto, cuatro almohadillas con marcas de uña rodean otra mayor. A la derecha, junto a un nudo, hay una pluma negra de cañón largo.',
+    title:'La funda bordada de Ada',
+    text:'La funda de lino está vacía. Ada guardaba aquí los dos primeros medallones para que el metal no rayara la madera. En la solapa cosió una huella con uñas junto al cabo suelto y una pluma negra junto al nudo. Alguien escribió un recuerdo al dorso de la copia que acompaña la carta.',
     image:'/mansion-bordado-ada.webp',
-    imageAlt:'Bordado de dos figuras. A la izquierda, cabo suelto y huella de cuatro dedos con uñas. A la derecha, pluma negra y nudo.'
+    imageAlt:'En la izquierda de la tela, una huella de cuatro dedos con uñas junto al cabo suelto. En la derecha, una pluma negra junto al nudo.'
   },
   B:{
-    title:'La placa de bronce',
-    text:'En las zonas gastadas del bronce aún se distingue dónde apoyaban los medallones. Bajo el III han quedado dos cercos redondos de frente, con una marca corta y curva entre ellos. Bajo el IV nacen dos surcos separados que se abren en varias puntas. ¿Qué relieve pudo dejar cada rastro?',
-    image:'/mansion-indicio-bronce-fotografia.webp',
-    imageAlt:'En la placa, la marca III tiene dos círculos frontales y una forma de pico corto. La IV muestra dos surcos separados y ramificados.'
+    title:'El cuaderno del guarda',
+    text:'Del hueco que hay detrás del cajetín sobresale un folio doblado. A las 23:10 el guarda oyó un «uh-ú» bajo el alero. Vio dos ojos redondos y unas alas que se alejaron sin ruido. A las 06:15 siguió unas huellas de pezuña partida y recogió una cuerna de cinco puntas. Ada añadió al pie: «Para nuestro llavero: en III, el visitante de la noche. En IV, el del alba».',
+    image:'/mansion-parte-guarda.svg',
+    imageAlt:'Folio 17 del cuaderno del guarda. Hay dos observaciones, a las 23:10 y a las 06:15. La nota de Ada al pie asigna la visita nocturna a III y la del alba a IV.'
   }
 };
 const reverseClue={
   role:'both',kind:'letter-back',sharedDiscovery:true,title:'La anotación de Ada en la fotografía',
-  text:'Antes de que se separara la casa. Mamá me hacía cerrar los ojos y buscar el nudo con la yema del dedo. Desde allí contábamos las figuras del bordado. Ada'
+  text:'Elías, ¿te acuerdas de cómo vaciábamos la funda? Cerrabas los ojos y yo te ponía el nudo bajo el pulgar. La figura que tocabas allí iba en el primer hueco. Luego seguías el hilo hasta la otra para llenar el segundo. — Ada'
 };
 const parts={
-  A:{objective:'Coloca los medallones de III y IV según las marcas que se conservan en la otra casa.',
-    feedback:'Revisa qué marca corresponde al III y cuál al IV. Compara cada descripción con el relieve del medallón.',
+  A:{objective:'Lee las dos visitas del cuaderno del guarda y coloca sus animales en III y IV.',
+    feedback:'Relee las horas y la nota de Ada. ¿Cuál volaba sin ruido y cuál dejó una cuerna?',
     success:'Los medallones III y IV encajan. Cede el pestillo derecho del cajetín.'},
-  B:{objective:'Para colocar I y II, reúne lo que muestra el bordado y lo que Ada escribió detrás de la foto.',
-    feedback:'Las dos figuras pueden leerse en ambos sentidos. Gira la foto de la carta y contrasta la anotación de Ada con los extremos del hilo.',
+  B:{objective:'Usa la funda y el recuerdo del reverso de la foto para ordenar I y II.',
+    feedback:'El bordado identifica las dos piezas. El recuerdo manuscrito de la foto dice por qué extremo empezaba Elías.',
     success:'Los medallones I y II encajan. Cede el pestillo izquierdo del cajetín.'}
 };
 
@@ -61,12 +61,12 @@ export function guardianEdition(edition){
   return {...edition,levels:[revised,...edition.levels.slice(1)],
     rooms:edition.rooms.map(room=>room[0]===level.room?[
       ...room.slice(0,3),
-      'A la derecha de la puerta del salón hay un llavero de pared. Bajo las cuatro posiciones se lee «Salón». Junto al llavero cuelga una tela bordada.',
-      'En la pared del vestíbulo quedan el llavero y su cajetín. Una placa de bronce conserva dos marcas que han desaparecido de la madera.',
+      'A la derecha de la puerta del salón hay un llavero de pared. Bajo las cuatro posiciones se lee «Salón». De uno de los tiradores cuelga la funda de lino en la que Ada guardaba dos medallones.',
+      'En la pared del vestíbulo quedan el llavero y su cajetín. Por la rendija que hay detrás de la madera asoma una hoja doblada del cuaderno del guarda.',
       ...room.slice(5)]:room),
     hints:[[
-      'Compara los extremos del hilo. En la fotografía que acompañaba la carta hay algo más que el retrato. Para la otra mitad, busca dos rastros diferentes en la placa de bronce.',
-      'Gira la foto de la carta. El recuerdo de Ada permite elegir desde qué extremo leer el bordado para I y II. Para III y IV, compara las huellas del metal con el relieve de los medallones.'
+      'Compara los extremos del hilo. En la fotografía que acompañaba la carta hay algo más que el retrato. Para la otra mitad, lee las dos visitas del cuaderno del guarda y la nota que Ada añadió al pie.',
+      'Gira la foto de la carta. El recuerdo de Ada permite elegir desde qué extremo leer el bordado para I y II. Para III y IV, identifica al visitante que salió volando y al que dejó una cuerna. La nota al pie te dice cuál buscaba Ada en cada hueco.'
     ],...edition.hints.slice(1)],
     explanations:[solution('B')+' '+solution('A')+' Los cuatro medallones abren el cajetín. Dentro está la llave de la puerta del salón.',...edition.explanations.slice(1)]};
 }

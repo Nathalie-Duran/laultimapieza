@@ -327,3 +327,8 @@
   #valdemar-player .mansion-case-utilities .ae-finding-trigger::before,
   #valdemar-player .mansion-case-utilities .ae-room-trigger::before {forced-color-adjust:none;color:ButtonText}
 }
+
+#valdemar-player .mansion-case-utilities .vd-balance {display:inline-flex;align-items:center;gap:.38rem;min-width:3rem;justify-content:center;font-variant-numeric:tabular-nums}
+#valdemar-player .mansion-case-utilities .vd-balance::before {content:"";width:1.35rem;height:1.35rem;background:url('/juegos-de-misterio/llave.svg') center/contain no-repeat}
+.mansion-game .mansion-device-preview[data-old-rack=true] .mansion-preview-image {background:#40372e url('/mansion-vestibulo-B.webp') 80.71% 16.54% / 230.93% auto no-repeat;aspect-ratio:388/244;}
+.mansion-game .mansion-device-preview[data-old-rack=true] .mansion-preview-image img {visibility:hidden}

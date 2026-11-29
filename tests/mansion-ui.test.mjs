@@ -53,13 +53,14 @@ function simulatedEpisode(number,role){
 async function view(number=1,role='solo',episode=simulatedEpisode(number,role),options={}){
   const document={};
   class Node{
-    constructor(tag){this.tag=tag;this.children=[];this.dataset={};this.events={};this.attrs={};this.style={setProperty(){},removeProperty(){}};this.classList={add(){},toggle(){}};}
+    constructor(tag){this.tag=tag;this.disabled=false;this.children=[];this.dataset={};this.events={};this.attrs={};this.style={setProperty(){},removeProperty(){}};this.classList={add(){},toggle(){}};}
     set textContent(value){this.text=value;this.children=[];}
     get textContent(){return (this.text||'')+this.children.map(child=>child.textContent).join('');}
     append(...items){for(const item of items)this.insertBefore(item,null);}
     insertBefore(item,before){item.remove();this.children.splice(before?this.children.indexOf(before):this.children.length,0,item);item.parent=this;}
     replaceChildren(...items){for(const item of [...this.children])item.remove();this.text='';this.append(...items);}
     setAttribute(name,x){this.attrs[name]=String(x);}
+    getAttribute(name){return this.attrs[name]??null;}
     removeAttribute(name){delete this.attrs[name];}
     addEventListener(name,fn){this.events[name]=fn;}
     focus(){document.activeElement=this;}
@@ -456,6 +457,8 @@ test('el vestíbulo conserva sus dos indicios en solitario y mantiene privada la
   const ui=await view(1,'solo',solo);
   await ui.enterScene('vestibulo');
   async function inspect(label,art){
+    const side=ui.host.querySelector('.mansion-scene-tools');
+    assert.deepEqual(side.children.slice(0,3).map(node=>node.className),['mansion-room-locator','mansion-room-description','mansion-tools-heading']);
     const source=ui.host.querySelector('.mansion-examine').querySelector('button');
     assert.match(source.textContent,label);
     assert.equal(source.querySelector('img').src,art);
@@ -464,13 +467,16 @@ test('el vestíbulo conserva sus dos indicios en solitario y mantiene privada la
     await source.events.click();
     assert.match(ui.host.querySelector('.mansion-inspection').textContent,label);
     const zoom=ui.host.querySelector('.mansion-clue-closeup');
-    assert.equal(zoom.querySelector('summary').textContent,'Examinar el detalle');
-    assert.deepEqual(zoom.querySelectorAll('img').map(img=>img.src),[art,art]);
+    if(art.endsWith('.svg'))assert.equal(zoom,undefined);
+    else {
+      assert.equal(zoom.querySelector('summary').textContent,'Examinar el detalle');
+      assert.deepEqual(zoom.querySelectorAll('img').map(img=>img.src),[art,art]);
+    }
     await ui.click('Volver al escenario');
   }
   await inspect(/Para I y II en la casa abandonada/,'/mansion-bordado-ada.webp');
   await ui.click('Casa abandonada');
-  await inspect(/Para III y IV en la casa habitada/,'/mansion-indicio-bronce-fotografia.webp');
+  await inspect(/Para III y IV en la casa habitada/,'/mansion-parte-guarda.svg');
   await ui.click('Evidencias');
   const page=ui.host.querySelector('.mansion-notebook-room');
   assert.match(page.querySelector('summary').textContent,/2 indicios/);
@@ -574,25 +580,19 @@ test('el plano lateral recorre salas abiertas y anexos sin resolver el caso ni a
       assert.equal(locator.tag,'details');
       assert.ok(locator.querySelector('summary'));
       locator.open=true;
-      const select=locator.querySelector('.mansion-locator-select'),go=locator.querySelector('.mansion-locator-go');
-      assert.equal(select.tag,'select');
-      assert.equal(go.tag,'button');
-      assert.equal(go.type,'button');
-      return {locator,select,go};
+      return locator;
     }
     async function pick(id){
-      const {select,go}=map();
-      select.focus();
-      select.value=id;
-      await select.events.change?.();
-      if(!go.disabled)await go.events.click();
+      const door=map().querySelectorAll('.mansion-locator-pin').find(node=>node.dataset.room===id);
+      assert.ok(door);
+      await door.events.click();
       await new Promise(resolve=>setImmediate(resolve));
     }
-    const {locator,select}=map(),options=select.querySelectorAll('option');
+    const locator=map();
     for(const room of state.rooms){
-      const option=options.find(item=>item.value===room.id);
-      assert.ok(option,room.id);
-      assert.equal(Boolean(option.disabled),!room.unlocked);
+      const door=locator.querySelectorAll('.mansion-locator-pin').find(item=>item.dataset.room===room.id);
+      assert.equal(door.querySelector('.mansion-door-title').textContent,room.title);
+      assert.equal(door.dataset.roomState==='locked',!room.unlocked);
     }
     const pins=locator.querySelectorAll('.mansion-locator-pin');
     assert.equal(pins.length,state.rooms.length);
@@ -615,7 +615,7 @@ test('el plano lateral recorre salas abiertas y anexos sin resolver el caso ni a
       const current=ui.host.querySelector('.mansion-room-title');
       assert.equal(current.textContent,title);
       assert.equal(ui.document.activeElement,current);
-      assert.ok(map().locator.querySelector('.mansion-locator-current').textContent.includes(title));
+      assert.ok(map().querySelector('.mansion-locator-current').textContent.includes(title));
       assert.equal(ui.host.querySelector('.mansion-puzzle'),undefined);
     }
     assert.deepEqual(ui.calls.map(input=>input.op),Array(ui.calls.length).fill('inspect'));
@@ -760,7 +760,12 @@ test('el itinerario conserva el cuaderno y abre cada destino en el escenario cor
   const pins=ui.host.querySelectorAll('.mansion-wing-pin');
   assert.equal(pins.length,15);
   assert.equal(new Set(pins.map(pin=>pin.textContent)).size,15);
-  assert.equal(ui.host.querySelectorAll('.mansion-route-wing').length,0);
+  assert.deepEqual(pins.map(pin=>pin.querySelector('.mansion-door-number').textContent),route.map((_,i)=>String(i+1).padStart(2,'0')));
+  assert.deepEqual(pins.map(pin=>pin.querySelector('.mansion-door-title').textContent),route.map(room=>room.title));
+  const wing=ui.host.querySelectorAll('.mansion-wing-zone').find(zone=>zone.dataset.wing==='laboratorio');
+  wing.events.click();
+  assert.deepEqual(pins.filter(pin=>!pin.parent.hidden).map(pin=>pin.dataset.room),route.filter(room=>room.wing==='laboratorio').map(room=>room.id));
+  ui.host.querySelector('.mansion-filter-reset').events.click();assert.ok(pins.every(pin=>!pin.parent.hidden));
   const closed=pins.find(pin=>pin.dataset.room==='archivo-actas'),calls=ui.calls.length;
   await closed.events.click();
   assert.match(ui.host.querySelector('.mansion-map-message').textContent,/Archivo de actas.*prueba 13/);

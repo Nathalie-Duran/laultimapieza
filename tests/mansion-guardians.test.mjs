@@ -45,7 +45,7 @@ test('El llavero conserva las dos confirmaciones antiguas y deja la llave del sa
   }
 });
 
-test('la tela identifica los extremos, solo el reverso indica desde dónde contar y el bronce conserva su lectura propia',()=>{
+test('la tela identifica los extremos, solo el reverso indica desde dónde contar y el cuaderno relaciona las horas con los huecos',()=>{
   const game=createMansionRules(rackEdition());
   const a=game.inspectMansion({},'A'),b=game.inspectMansion({},'B');
   const cloth=a.stage.evidence.find(entry=>entry.role==='A'),plate=b.stage.evidence.find(entry=>entry.role==='B');
@@ -58,13 +58,13 @@ test('la tela identifica los extremos, solo el reverso indica desde dónde conta
   assert.equal(reverse.kind,'letter-back');
   assert.equal(reverse.roomId,a.stage.room);
   assert.equal(reverse.text,a.stage.evidence.find(entry=>entry.kind==='letter-back').text);
-  assert.match(cloth.text,/izquierda.+cabo suelto.+derecha.+nudo.+pluma/i);
-  assert.match(reverse.text,/buscar el nudo.+Desde allí contábamos/i);
+  assert.match(cloth.text,/funda.+huella.+cabo suelto.+pluma.+nudo/i);
+  assert.match(reverse.text,/nudo bajo el pulgar.+primer hueco.+hilo.+segundo/i);
   assert.doesNotMatch(reverse.text,/pluma|huella|cuervo|lobo|derecha|izquierda/);
-  assert.doesNotMatch(cloth.text+' '+cloth.imageAlt,/primero|después|inicio|comienzo|empieza|desde el nudo|de izquierda a derecha/i);
+  assert.doesNotMatch(cloth.text+' '+cloth.imageAlt,/pluma.{0,8}primera|huella.{0,8}segunda|desde el nudo|empieza por/i);
   assert.equal(cloth.image,'/mansion-bordado-ada.webp');
-  assert.equal(plate.image,'/mansion-indicio-bronce-fotografia.webp');
-  assert.match(plate.text,/III.+cercos.+IV.+surcos/);
+  assert.equal(plate.image,'/mansion-parte-guarda.svg');
+  assert.match(plate.text,/23:10.+alas.+06:15.+cuerna.+III.+noche.+IV.+alba/);
   assert.doesNotMatch(plate.text+' '+plate.imageAlt,/búho|ciervo|nudo|bordado/i);
   assert.equal(a.stage.evidence.some(entry=>entry.id===plate.id),false);
   assert.equal(b.stage.evidence.some(entry=>entry.id===cloth.id),false);

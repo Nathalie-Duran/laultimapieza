@@ -1,4 +1,4 @@
-/* The house plan and its paper index share one set of native destination buttons. */
+/* House plan, room directory and pocket map. */
 .mansion-game .mansion-map.mansion-atlas {
   --map-ink:#302519;
   --map-muted:#63513b;
@@ -32,87 +32,7 @@
 .mansion-atlas[open] .mansion-map-heading::before {transform:translateY(-2px) rotate(135deg)}
 .mansion-atlas .mansion-map-heading-title {font:500 1.17rem/1.25 Georgia,serif}
 .mansion-atlas .mansion-map-count {margin-left:auto;font:500 .86rem/1.3 system-ui,sans-serif;color:#ddd0ad}
-.mansion-atlas .mansion-map-spread {
-  display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);
-  color:var(--map-ink);background:var(--map-paper);
-}
-.mansion-atlas .mansion-map-plate {
-  position:relative;align-self:center;min-width:0;background:#dfc99b;
-}
-.mansion-atlas .mansion-map-engraving {
-  display:block;aspect-ratio:3/2;width:100%;height:auto;max-width:none;object-fit:fill;
-}
-.mansion-atlas .mansion-map-pins {position:absolute;inset:0;pointer-events:none}
-.mansion-game .mansion-map-pins .mansion-room {
-  position:absolute;left:var(--px);top:var(--py);transform:translate(-50%,-50%);
-  display:grid;place-items:center;min-width:44px;min-height:44px;
-  width:44px;height:44px;padding:0;isolation:isolate;pointer-events:auto;
-  background:transparent;color:#fff4ca;border:0;border-radius:50%;
-  opacity:1;box-shadow:none;text-shadow:none;
-  font:600 .92rem/1 Georgia,serif;font-variant-numeric:tabular-nums;
-}
-.mansion-game .mansion-map-pins .mansion-room::before {
-  content:"";position:absolute;z-index:-1;inset:5px;border-radius:50%;
-  background:#304d42;border:1px solid #fcf0c8;
-  box-shadow:0 0 0 1.5px #362e20,0 2px 3px #392b1e85;
-}
-.mansion-game .mansion-map-pins .mansion-room:disabled {background:transparent;color:#302515;opacity:1}
-.mansion-game .mansion-map-pins .mansion-room:disabled::before {
-  inset:8px;background:#e1cc98;border:1px solid #4d402e;box-shadow:0 1px 2px #40372588;
-}
-.mansion-game .mansion-map-pins .mansion-room[aria-current="location"] {background:transparent;color:#fff3d3}
-.mansion-game .mansion-map-pins .mansion-room[aria-current="location"]::before {
-  inset:1px;background:#422f1e;border:2px solid #4d3221;box-shadow:inset 0 0 0 2px #f5d388,0 0 0 2px #faedc5,0 2px 7px #231a13b3;
-}
-.mansion-game .mansion-map-pins .mansion-room:enabled:hover::before {background:#5c452b}
-.mansion-game .mansion-atlas :is(summary,button):focus-visible {
-  outline:3px solid #ffc75d;outline-offset:1px;box-shadow:0 0 0 5px #302219;
-}
-.mansion-atlas .mansion-map-index {
-  align-self:stretch;display:flex;flex-direction:column;justify-content:center;
-  min-width:0;padding:clamp(.85rem,2.2vw,2.4rem) clamp(1rem,2.4vw,2.5rem);
-  border-left:1px solid var(--map-line);
-  background:linear-gradient(90deg,#c3aa7e99 0,transparent 8%),linear-gradient(122deg,#eadcbb,#f3e8cf 62%,#e7d5af);
-}
-.mansion-game .mansion-atlas .mansion-map-index-heading {
-  margin:0 0 .35rem;font:500 clamp(1.4rem,2vw,1.85rem)/1.2 Georgia,serif;color:var(--map-ink);
-}
-.mansion-game .mansion-atlas .mansion-map-index-list {list-style:none;margin:0;padding:0;color:var(--map-ink)}
-.mansion-atlas .mansion-map-index-list > li {list-style:none;margin:0;padding:0;border-bottom:1px solid var(--map-line)}
-.mansion-atlas .mansion-map-entry {
-  display:grid;grid-template-columns:1.5rem minmax(0,1fr) auto;align-items:center;
-  column-gap:.45rem;min-height:44px;padding:.25rem 0;line-height:1.2;
-}
-.mansion-atlas .mansion-map-entry-number {font:500 .86rem/1.2 Georgia,serif;color:#625233;font-variant-numeric:tabular-nums}
-.mansion-atlas .mansion-map-entry-title {font:500 1rem/1.2 Georgia,serif;color:var(--map-ink)}
-.mansion-atlas .mansion-map-entry-status {font:500 .78rem/1.3 system-ui,sans-serif;color:var(--map-muted);white-space:nowrap}
-.mansion-atlas .mansion-map-entry:not([data-room-state="locked"]) {cursor:pointer}
-.mansion-atlas .mansion-map-entry:not([data-room-state="locked"]):hover .mansion-map-entry-title {text-decoration:underline;text-underline-offset:.2em}
-.mansion-atlas .mansion-map-entry[data-room-state="current"] .mansion-map-entry-status {color:#20352a;font-weight:700}
-.mansion-atlas .mansion-map-entry[data-room-state="current"] .mansion-map-entry-title {font-weight:700}
-@container (max-width:44rem) {
-  .mansion-atlas .mansion-map-spread {display:block}
-  .mansion-atlas .mansion-map-index {
-    padding:.9rem 1rem 1.1rem;border-left:0;border-top:1px solid var(--map-line);
-    background:linear-gradient(180deg,#ddcba7,#f2e6ca 14%,#e6d4ac);
-  }
-  .mansion-atlas .mansion-map-index-list {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:1.25rem}
-  .mansion-atlas .mansion-map-entry {grid-template-columns:1.5rem minmax(0,1fr);padding-block:.45rem}
-  .mansion-atlas .mansion-map-entry-status {grid-column:2}
-}
-@container (max-width:24rem) {
-  .mansion-game .mansion-atlas > .mansion-map-heading {padding:.6rem .7rem;gap:.25rem .5rem}
-  .mansion-atlas .mansion-map-count {flex-basis:100%;padding-left:1.15rem}
-  .mansion-atlas .mansion-map-index {padding:.75rem .7rem}
-  .mansion-atlas .mansion-map-index-list {column-gap:.6rem}
-  .mansion-atlas .mansion-map-entry {grid-template-columns:1.05rem minmax(0,1fr);column-gap:.3rem}
-}
-@media (forced-colors:active) {
-  .mansion-game .mansion-map-pins .mansion-room::before {background:ButtonFace!important;border:2px solid ButtonText!important}
-  .mansion-game .mansion-map-pins .mansion-room[aria-current]::before {outline:2px solid Highlight}
-}
-
-/* The itinerary is the opening screen. Pins and index rows describe the same rooms. */
+/* Full route at the entrance to the mansion. */
 .mansion-game .mansion-map-home {
   grid-column:1/-1;
   min-inline-size:0;
@@ -133,33 +53,6 @@
 }
 .mansion-map-home .mansion-map-route strong {color:#edda9f}
 .mansion-map-home .mansion-map-plate {border-block:1px solid #9b845f}
-.mansion-map-home .mansion-map-index {padding:clamp(.85rem,2vw,1.65rem)}
-.mansion-map-home .mansion-map-entry {
-  min-inline-size:0;min-block-size:2.9rem;
-  padding:.4rem .45rem;column-gap:.4rem;border-inline-start:3px solid transparent;
-}
-.mansion-map-home .mansion-map-entry-title {overflow-wrap:anywhere}
-.mansion-map-home .mansion-map-entry-status {white-space:normal}
-.mansion-map-home .mansion-map-entry[data-room-state="next"] {
-  border-inline-start-color:#225c4f;border-radius:.2rem;
-  background:#d1dfbf;
-}
-.mansion-map-home .mansion-map-entry[data-room-state="next"] :is(.mansion-map-entry-status,.mansion-map-entry-title) {
-  color:#133c32;font-weight:700;
-}
-.mansion-game .mansion-map-home .mansion-map-pins .mansion-room[data-room-state="next"]::before {
-  inset:2px;background:#154f43;border:2px solid #fff4d5;
-  box-shadow:0 0 0 2px #26473a,0 3px 7px #221a15aa;
-}
-.mansion-game .mansion-map-home .mansion-map-pins .mansion-room[data-room-state="next"]::after {
-  content:"Entrar";position:absolute;bottom:calc(100% + 1px);left:50%;transform:translateX(-50%);
-  padding:.2rem .48rem;border:1px solid #ffedbd;border-radius:.22rem;
-  background:#143d34;color:#fff6df;font:700 .76rem/1.2 system-ui,sans-serif;
-  box-shadow:0 1px 4px #1e241aa6;pointer-events:none;
-}
-.mansion-game .mansion-map-home .mansion-map-pins .mansion-room:disabled::before {
-  border-radius:.28rem;border:1.5px dashed #4e4131;background:#dfd2b6;
-}
 .mansion-game .mansion-map-return {
   display:inline-flex;align-items:center;justify-self:start;justify-content:center;min-block-size:44px;
   padding:.48rem .8rem;border:1px solid var(--house-stroke,#685b45);border-radius:.3rem;
@@ -167,21 +60,6 @@
   font:600 .9rem/1.3 system-ui,sans-serif;cursor:pointer;
 }
 .mansion-game .mansion-map-return:focus-visible {outline:3px solid var(--house-metal,#edc78a);outline-offset:2px}
-@container (max-width:44rem) {
-  .mansion-map-home .mansion-map-plate {border-block-end:0}
-  .mansion-map-home .mansion-map-index-list {gap:0 .55rem}
-}
-@container (max-width:31rem) {
-  .mansion-map-home .mansion-map-index-list {grid-template-columns:minmax(0,1fr)}
-  .mansion-map-home .mansion-map-entry {grid-template-columns:1.45rem minmax(0,1fr) auto}
-  .mansion-map-home .mansion-map-entry-status {grid-column:auto}
-  .mansion-map-home .mansion-map-count {flex-basis:100%;margin:0;padding:0}
-}
-@media (forced-colors:active) {
-  .mansion-map-home .mansion-map-entry[data-room-state="next"] {border-inline-start-color:Highlight}
-  .mansion-map-home .mansion-room[data-room-state="next"] {outline:2px solid Highlight}
-}
-
 /* Keep the room photograph beside the mechanism, with its objects underneath. */
 .mansion-game-area .mansion-game[data-location="room"][data-device="true"] .mansion-scene-tools > .mansion-stage {
   display:block;margin:0 0 .75rem;
@@ -221,69 +99,37 @@
 .mansion-locator-heading::after {content:'▾';grid-column:2;grid-row:1/3}
 .mansion-room-locator[open] .mansion-locator-heading::after {transform:rotate(180deg)}
 .mansion-game .mansion-locator-current {grid-column:1;font:.84rem/1.35 system-ui,sans-serif;color:#f3e5c5}
-.mansion-game .mansion-locator-plate {display:block;position:relative;margin:.5rem .5rem 0}
-.mansion-game .mansion-locator-art {display:block;width:100%;height:auto;aspect-ratio:3/2}
-.mansion-game .mansion-locator-pin {
-  position:absolute;left:var(--px);top:var(--py);transform:translate(-50%,-50%);
-  display:grid;place-items:center;width:clamp(1.6rem,2.7vw,2.1rem);height:clamp(1.6rem,2.7vw,2.1rem);
-  min-width:0;min-height:0;margin:0;padding:0;border:2px solid #f6edce;border-radius:50%;
-  background:#385449;color:#fff9e9;box-shadow:0 0 0 1px #312b21;
-  font:700 .86rem/1 system-ui,sans-serif;cursor:pointer;text-align:center;
-}
-.mansion-game .mansion-locator-pin:disabled {opacity:1;border:1.5px dashed #625137;border-radius:.3rem;background:#e4d2ad;color:#473c2a;cursor:default}
-.mansion-game .mansion-locator-pin[aria-current=location] {border:3px double #fff0b4;background:#563715;color:#fff9de}
-.mansion-game .mansion-locator-pin[aria-pressed=true] {outline:2px solid #322414;outline-offset:2px}
-.mansion-game .mansion-room-locator .mansion-locator-key {
-  display:flex;align-items:center;flex-wrap:wrap;gap:.3rem .7rem;margin:.55rem .65rem;
-  color:#493b2c;font:.77rem/1.35 system-ui,sans-serif;
-}
-.mansion-locator-key span {display:inline-flex;align-items:center;gap:.26rem}
-.mansion-locator-key span::before {content:'';width:.7rem;height:.7rem;border-radius:50%;background:#385449;border:1px solid #385449}
-.mansion-locator-key [data-status=current]::before {background:#563715;border:3px double #f8df96}
-.mansion-locator-key [data-status=locked]::before {border-radius:.15rem;background:#e4d2ad;border:1px dashed #625137}
-.mansion-game .mansion-locator-controls {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;gap:.25rem .35rem;margin:.6rem}
-.mansion-game .mansion-locator-label {grid-column:1/-1;color:#453725;font:.8rem/1.35 system-ui,sans-serif}
-.mansion-game .mansion-locator-select,.mansion-game .mansion-locator-go {
-  box-sizing:border-box;width:100%;min-width:0;max-width:100%;min-height:44px;margin:0;padding:.3rem .45rem;
-  border:1px solid #8a7651;border-radius:.25rem;background:#fff8e7;color:#30281d;font:600 .88rem/1.25 system-ui,sans-serif;
-}
-.mansion-game .mansion-locator-go {background:#24473a;color:#fff6df;border-color:#24473a}
-.mansion-game .mansion-locator-go:disabled {opacity:1;background:#dfd4bf;color:#574e40;border-color:#a89a82}
-.mansion-game .mansion-room-locator :is(button,select,summary):focus-visible {outline:3px solid #b0640c;outline-offset:-3px}
-@media(max-width:879px){
-  .mansion-game .mansion-panel > details.mansion-room-locator {margin:0}
-  .mansion-game .mansion-locator-plate {max-width:27rem;margin-inline:auto}
-}
-@media(forced-colors:active){
-  .mansion-game .mansion-locator-pin[aria-current=location] {border:3px double Highlight}
-  .mansion-game .mansion-locator-pin:disabled {border:1px dashed GrayText}
-}
 
-.mansion-map-illustration {min-width:0;align-self:center}
-.mansion-map-home .mansion-map-plate,.mansion-room-locator .mansion-locator-plate {container-type:inline-size}
-.mansion-game .mansion-map-home .mansion-map-pins .mansion-wing-pin,
-.mansion-game .mansion-room-locator .mansion-locator-pin {
-  box-sizing:border-box;display:grid;place-content:center;min-width:0;min-height:0;
-  width:clamp(24px,8cqw,44px);height:clamp(24px,8cqw,44px);padding:0;white-space:nowrap;
-  font:700 clamp(.72rem,3.55cqw,1rem)/1 system-ui,sans-serif;font-variant-numeric:tabular-nums;
-  border:2px solid #f8edc9;border-radius:50%;background:#205344;color:#fff8e6;cursor:pointer;
-  box-shadow:0 0 0 1px #30281c;
+.mansion-route-sheet {padding:clamp(.75rem,2vw,1.6rem);background:#ede1c7;color:#292b22}
+.mansion-architect-plan {margin:0 0 1rem;padding:.1rem .85rem;border:1px solid #bba882;border-radius:.25rem;background:#f7efde}
+.mansion-architect-plan summary {min-height:44px;align-content:center;cursor:pointer;font:600 1rem/1.3 Georgia,serif;color:#243f35}
+.mansion-floor-drawing {position:relative;max-width:54rem;margin:.25rem auto .8rem}
+.mansion-floor-drawing img {display:block;width:100%;height:auto}
+.mansion-game .mansion-floor-drawing button {position:absolute;left:var(--wing-x);top:var(--wing-y);transform:translate(-50%,-50%);max-width:23%;min-width:0;min-height:32px;padding:.25rem .35rem;background:#193f35;color:#fff5dc;border:1px solid #f1ddb1;border-radius:.25rem;font:600 clamp(.7rem,1.6vw,.95rem)/1.15 system-ui;box-shadow:0 1px 4px #292519}
+.mansion-game .mansion-floor-drawing button[aria-pressed=true]{background:#634324;outline:2px solid #fff2c0}
+.mansion-game .mansion-filter-reset {margin:0 0 .8rem;padding:.45rem .7rem;border:1px solid #68684f;border-radius:.2rem;background:#faf4e3;color:#233c31;min-height:42px}
+.mansion-game .mansion-named-route,.mansion-game .mansion-pocket-route {display:grid;align-items:stretch;grid-template-columns:repeat(auto-fit,minmax(min(100%,15.5rem),1fr));gap:.65rem;margin:0;padding:0;list-style:none}
+.mansion-game .mansion-pocket-route {grid-template-columns:1fr;gap:0;padding:.2rem .65rem}
+.mansion-game :is(.mansion-named-route,.mansion-pocket-route) > li {list-style:none;min-width:0;margin:0;padding:0}
+.mansion-game :is(.mansion-named-route,.mansion-pocket-route) > li[hidden],.mansion-game .mansion-filter-reset[hidden] {display:none}
+.mansion-game .mansion-route-sheet .mansion-door,.mansion-game .mansion-room-locator .mansion-pocket-route .mansion-door {
+  position:relative;inset:auto;transform:none;display:grid;grid-template-columns:2.1rem 1fr;align-content:end;align-items:center;
+  width:100%;height:100%;box-sizing:border-box;min-width:0;min-height:7rem;padding:.7rem;gap:.15rem .55rem;overflow:hidden;
+  border:1px solid #8d836a;border-radius:.32rem;background:#3c3931;color:#fff9e8;text-align:left;cursor:pointer;
+  box-shadow:none;white-space:normal;text-shadow:none
 }
-.mansion-game .mansion-map-home .mansion-map-pins .mansion-wing-pin[data-room-state=locked],
-.mansion-game .mansion-room-locator .mansion-locator-pin[data-room-state=locked] {
-  border:1.5px dashed #594b34;border-radius:.3rem;outline:0;background:#e3d1ad;color:#463925;
-}
-.mansion-game .mansion-map-home .mansion-wing-pin[aria-current=step],
-.mansion-game .mansion-room-locator .mansion-locator-pin[aria-current] {
-  outline:2px solid #573917;outline-offset:1px;background:#65441f;color:#fff7dd;border:2px solid #ffe5a3;
-}
-.mansion-game .mansion-map-home .mansion-map-pins .mansion-wing-pin:focus-visible,
-.mansion-game .mansion-room-locator .mansion-locator-pin:focus-visible {outline:3px solid #fff;outline-offset:1px;box-shadow:0 0 0 5px #25190e}
-.mansion-game .mansion-map-home .mansion-locator-key {display:flex;gap:.5rem 1rem;flex-wrap:wrap;margin:.5rem .75rem;color:#493b2c;font:.85rem/1.3 system-ui,sans-serif}
-.mansion-locator-key [data-status=next]::before {background:#65441f;border:2px solid #f7dea0}
-.mansion-game .mansion-map-message {margin:.45rem .6rem;padding:.5rem .65rem;background:#fff5dc;color:#45341f;border-left:3px solid #806537;font:.9rem/1.4 system-ui,sans-serif}
-.mansion-game .mansion-map-message[hidden] {display:none}
-@media(forced-colors:active){
-  .mansion-game .mansion-wing-pin[data-room-state=locked],.mansion-game .mansion-locator-pin[data-room-state=locked] {border:2px dashed ButtonText}
-  .mansion-game :is(.mansion-wing-pin,.mansion-locator-pin)[aria-current] {outline:2px solid Highlight}
-}
+.mansion-door-portrait {position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center 42%}
+.mansion-game .mansion-named-route .mansion-door::before {content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,transparent,#101714bf 47%,#111713 100%);pointer-events:none}
+.mansion-door-number,.mansion-door-title,.mansion-door-state {position:relative;z-index:2}
+.mansion-door-number {grid-column:1;grid-row:1/3;display:grid;place-items:center;width:2.1rem;aspect-ratio:1;border:1px solid #ccb994;border-radius:50%;color:#fff3d3;background:#39362c;font:700 .9rem/1 system-ui;font-variant-numeric:tabular-nums}
+.mansion-door-title {grid-column:2;align-self:end;overflow-wrap:anywhere;font:600 1.11rem/1.15 Georgia,serif}
+.mansion-door-state {grid-column:2;color:#ede4d2;font:500 .8rem/1.2 system-ui}
+.mansion-game .mansion-door:is([data-room-state=next],[data-room-state=current],[data-room-state=open]) .mansion-door-number {background:#174c40;border-color:#edd59b}
+.mansion-game .mansion-named-route .mansion-door:is([data-room-state=next],[data-room-state=current]) {outline:2px solid #306047;outline-offset:1px}
+.mansion-game .mansion-room-locator .mansion-pocket-route .mansion-door {grid-template-columns:2.1rem 1fr;min-height:3.3rem;gap:.08rem .55rem;padding:.4rem .25rem;border:0;border-radius:0;border-bottom:1px solid #cbbda0;background:transparent;color:#2c2b23}
+.mansion-pocket-route .mansion-door-state {color:#5a503d}
+.mansion-game .mansion-door:focus-visible,.mansion-architect-plan button:focus-visible {outline:3px solid #aa5105;outline-offset:-3px}
+.mansion-game .mansion-map-message {margin:.28rem 0;padding:.55rem .65rem;background:#fff5dc;color:#45341f;border-left:3px solid #806537;font:.95rem/1.4 system-ui}
+@media(forced-colors:active){.mansion-game .mansion-door {border:1px solid ButtonText}.mansion-game .mansion-door[aria-current] {outline:2px solid Highlight}}
+
+@container (min-width:58rem){.mansion-route-sheet:has(.mansion-architect-plan[open]) {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:1rem;align-items:start}.mansion-route-sheet .mansion-named-route {grid-template-columns:repeat(2,minmax(0,1fr))}}

@@ -9,7 +9,7 @@ const episodeStory = {
 const beats = {
   arco:{
     lead:'La puerta del salón está cerrada. A su lado hay un llavero de pared con cuatro huecos y un cajetín rotulado «Salón». Detrás de la puerta se oye el roce de una página.',
-    finding:'La costumbre que Ada anotó en la foto daba el orden del bordado. Al encajar los cuatro medallones, la llave del salón cae en la bandeja. Abres la puerta con ella y oyes el roce de una página.'
+    finding:'Elías reconocía al tacto la primera figura de la funda. Para las otras dos, Ada había escogido los visitantes que describió el guarda. Al encajar los cuatro medallones, la llave del salón cae en la bandeja. Abres la puerta con ella y oyes el roce de una página.'
   },
   album:{
     lead:'En el salón, Elías levanta el álbum y señala cuatro esquinas vacías. Allí iba la foto de una tarde con su hermana Ada. Treinta años después, la fotografía sigue suelta sobre esa misma mesa.',

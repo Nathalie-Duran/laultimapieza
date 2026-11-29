@@ -14,22 +14,22 @@
 }
 .mansion-game .guardian-instructions strong {color:#fff1d3}
 .mansion-game .guardian-arch {
-  position:relative;container-type:inline-size;aspect-ratio:640/392;width:100%;
-  background:#684126 url('/mansion-llavero-fondo.webp') center / 100% 100% no-repeat;
+  position:relative;container-type:inline-size;aspect-ratio:388/244;width:100%;
+  background:#40372e url('/mansion-vestibulo-B.webp') 80.71% 16.54% / 230.93% auto no-repeat;
 }
 .mansion-game .guardian-room-plate {
-  position:absolute;left:50.5%;top:25%;transform:translate(-50%,-50%);
+  position:absolute;left:50%;top:23%;transform:translate(-50%,-50%);
   color:#25180d;font:700 clamp(.59rem,3.4cqi,1.6rem)/1 Georgia,serif;
 }
 .mansion-game .guardian-slot {
-  position:absolute;top:51%;left:var(--socket-x);transform:translate(-50%,-50%);
+  position:absolute;top:50%;left:var(--socket-x);transform:translate(-50%,-50%);
   display:grid;place-items:center;box-sizing:border-box;min-width:0;min-height:0;
   width:clamp(24px,17cqi,max(44px,10.4cqi));height:max(44px,10.4cqi);
   padding:0;border:0;border-radius:50%;background:transparent;color:#fff5d8;box-shadow:none;
 }
-.guardian-slot[data-field="escudo1"] {--socket-x:24.3%}
-.guardian-slot[data-field="escudo2"] {--socket-x:42.3%}
-.guardian-slot[data-field="escudo3"] {--socket-x:60.4%}
+.guardian-slot[data-field="escudo1"] {--socket-x:23.4%}
+.guardian-slot[data-field="escudo2"] {--socket-x:41.8%}
+.guardian-slot[data-field="escudo3"] {--socket-x:60.3%}
 .guardian-slot[data-field="escudo4"] {--socket-x:77.7%}
 .mansion-game .guardian-slot .guardian-face {
   display:block;box-sizing:border-box;width:10.3cqi;aspect-ratio:1;border-radius:50%;
