@@ -200,7 +200,7 @@
     const finished=(opts.seasonAccess?.completed??opts.completed??[]).includes(item.id);
     const mainAction=unlocked
       ? playLink(item,finished,opts.games,'vd-cta')
-      : `<a class="vd-cta" href="${opts.canPlay?'/#suscripcion':'/#planes'}">${opts.canPlay?'Ver mi suscripción':'Ver la suscripción'}</a>`;
+      : `<a class="vd-cta" href="${opts.canPlay?'/#suscripcion':'/suscripcion/'}">${opts.canPlay?'Ver mi suscripción':'Ver la suscripción'}</a>`;
     const demo=unlocked?'':`<a class="vd-textlink" href="/cinta-87.html?caso=${number(item.id)}">Probar la demo gratuita</a>`;
     const extra=window.RetosTemporada?.acceso(item.id,unlocked)||'';
     const sample=casePrologues[item.id]?.()||'';

@@ -48,6 +48,36 @@ function clubCover(m) {
     <span class="front-demo-label" data-home-demo-label>${demoAction()}</span></span></a></section>`;
 }
 
+function visitorCover(){
+ const access=root.ClubAccess;
+ const open=access?.salesState==='open';
+ const offer=open?access.offerAction?.href||'/#alta-club':'/suscripcion/';
+ const price=access?.price||'29,95 €';
+ const discount=access?.salesState==='unknown'||access?.partnerDiscountAvailable!==false;
+ const savedNotice=access?.salesState==='waitlist'&&access.offerAction?.label==='Ver mi aviso de apertura';
+ return `<section class="front-casefile" aria-labelledby="front-case-title">
+   <div class="front-case-copy">
+     <p class="front-case-genre">Escape room online · A solas o en pareja</p>
+     <h1 id="front-case-title">Sales en la foto. ¿Por qué no recuerdas esa casa?</h1>
+     <p class="front-case-story">Ada te envía una foto de tu infancia. La mansión retratada tiene dos versiones. A solas investigas ambas. En pareja, cada persona ve pistas que la otra necesita.</p>
+     <p class="front-case-offer"><strong>Cuatro juegos de misterio al mes</strong><span>${esc(price)} por persona al mes · IVA incluido</span></p>
+     <div class="front-case-actions"><a class="front-case-join" href="${esc(offer)}">${open?'Suscribirme':'Ver el pase'}</a><a class="front-case-demo" href="/cinta-87.html" data-action="preview-open" data-home-demo><img src="/cinta87-mesa.webp" width="55" height="42" alt=""><span><strong data-home-demo-label>${demoAction()}</strong><small>La cinta 87 · 10–15 min · Sin cuenta</small></span></a></div>
+     ${discount?'<details class="front-case-partner"><summary>En pareja · 50 % desde la siguiente renovación</summary><p>La primera cuota es individual y completa. Cuando ambas suscripciones estén activas y os elijáis mutuamente en vuestros perfiles, cada persona tendrá un 50 % de descuento en sus renovaciones mientras se mantengan esas condiciones.</p></details>':''}
+     ${savedNotice?'<a class="front-case-notice" href="/#alta-club">Ver mi aviso de apertura</a>':''}
+   </div>
+   <figure class="front-case-photo"><img src="/mansion-photo.webp" alt="Una fotografía antigua muestra a dos personas delante de la mansión de Ada." width="768" height="576" fetchpriority="high"><figcaption>La fotografía de Ada <a href="/valdemar/01/?carta=1">Abrir su carta</a></figcaption></figure>
+ </section>`;
+}
+function firstCaseFiles(){
+ const catalog=root.ValdemarCatalog;
+ if(!catalog)return '';
+ const hooks=['¿Por qué salís en una casa que no recordáis?','Tres llaves distintas abren la suite de Candela.','El pasajero de enfrente reconoce la letra de tu carta.','Una llamada reúne a un padre y a su hija en años distintos.'];
+ const cards=catalog.items.slice(0,4).map((item,index)=>
+   `<li><a href="${esc(catalog.path(item.id))}"><img src="${esc(item.image)}" width="764" height="508" alt="" loading="lazy"><div><h3>${esc(item.title)}</h3><p>${hooks[index]}</p><small>${esc(item.duration)} estimados</small></div></a></li>`
+ ).join('');
+ return `<section class="front-cases" aria-labelledby="front-cases-title"><header><h2 id="front-cases-title">Los cuatro misterios de tu primera cuota</h2><a href="/juegos-de-misterio/">Ver los 12 juegos de Código Valdemar</a></header><ul>${cards}</ul></section>`;
+}
+
 function demoAction(){
  if(root.CasePreview?.isComplete?.())return 'Revisar mi desenlace';
  return root.CasePreview?.hasProgress?.()?'Continuar la demo':'Jugar la demo gratis';
@@ -176,8 +206,14 @@ if(root.customElements&&!root.customElements.get('home-resume')){
 function home(m){
  const latest=m.userId?classicReturn(m):null;
  const returning=m.userId&&m.canPlay?`<home-resume data-classic-time="${latest?.time||0}">${returnCard(latest)}</home-resume>`:'';
- const map=root.Colecciones.illustratedMap({primary:Boolean(m.userId),home:true,letter:!m.canPlay});
- return m.userId?map+returning+clubCover(m):clubCover(m)+map;
+ const access=m.membership||root.ClubAccess?.state;
+ const priorPlay=m.userId&&(m.sessions||[]).some(game=>game.ownerId===m.userId||game.members?.some(person=>person.userId===m.userId));
+ const freeAccount=m.userId&&access?.canPlay===false&&!m.canPlay&&!access.ownAccess&&!access.hasCustomer&&access.role!=='admin'&&
+   !access.seasonAccess?.availableCases?.length&&!access.seasonAccess?.completed?.length&&!access.calendar?.unlockedCaseIds?.length&&!priorPlay;
+ const useMemberHome=Boolean(m.userId)&&!freeAccount;
+ const map=root.Colecciones.illustratedMap({primary:useMemberHome,home:true,letter:useMemberHome&&!m.canPlay});
+ if(useMemberHome)return map+returning+clubCover(m);
+ return m.canPlay?clubCover(m)+map:visitorCover()+firstCaseFiles()+map;
 }
 function classicPlate(stories,m){
  return stories.map(s=>{

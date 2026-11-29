@@ -39,7 +39,7 @@ test('El plano reserva sus revelaciones y el epílogo exige decisión persistida
  for(const story of c.STORIES.filter(s=>s.season===1))assert.match(c.InvestigationUI.render({caseId:story.id,status:'finished'},story.puzzle),/id="puzzle-form"/);
 });
 test('La integración de pago verifica factura y termina la temporada con un calendario de tres meses',async()=>{
- const env={BILLING_ENABLED:'true',STRIPE_SECRET_KEY:'sk_test_fake',STRIPE_WEBHOOK_SECRET:'whsec_fake',STRIPE_PRICE_ID:'price_test',STRIPE_PORTAL_CONFIGURATION:'pc_test',BILLING_TERMS_URL:'https://example.test/terms',BILLING_PRIVACY_URL:'https://example.test/privacy'};
+ const env={BILLING_ENABLED:'true',STRIPE_SECRET_KEY:'sk_test_fake',STRIPE_WEBHOOK_SECRET:'whsec_fake',STRIPE_PRICE_ID:'price_test',STRIPE_PORTAL_CONFIGURATION:'pc_test',BILLING_TERMS_URL:'https://example.org/terms',BILLING_PRIVACY_URL:'https://example.org/privacy'};
  let state={customer:'cus_test'},scheduleSet;
  const store={async getMemberData(){return structuredClone(state);},async saveMemberData(uid,data){state=structuredClone(data);}};
  const start=Math.floor(Date.now()/1000)-5;

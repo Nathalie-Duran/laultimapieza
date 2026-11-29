@@ -344,7 +344,7 @@ test('separate opt-in checkout uses only the chosen season, reuses an open check
   let state=structuredClone(d),order,created=0,expired=0,providerActive=false;
   const user={userId:'owner',email:'fixture@example.invalid'};
   const store={getMemberData:async()=>structuredClone(state),saveMemberData:async(_,v)=>{state=structuredClone(v);}};
-  const env={BILLING_ENABLED:'true',STRIPE_SECRET_KEY:randomBytes(32).toString('hex'),STRIPE_WEBHOOK_SECRET:randomBytes(32).toString('hex'),STRIPE_PRICE_ID:'price',STRIPE_PORTAL_CONFIGURATION:'mock',BILLING_TERMS_URL:'mock',BILLING_PRIVACY_URL:'mock'};
+  const env={BILLING_ENABLED:'true',STRIPE_SECRET_KEY:randomBytes(32).toString('hex'),STRIPE_WEBHOOK_SECRET:randomBytes(32).toString('hex'),STRIPE_PRICE_ID:'price',STRIPE_PORTAL_CONFIGURATION:'mock',BILLING_TERMS_URL:'https://example.org/terms',BILLING_PRIVACY_URL:'https://example.org/privacy'};
   const billing=createBilling(env,async(url,opts)=>{
     const path=new URL(url).pathname;
     if(path==='/v1/subscriptions')return Response.json({data:providerActive?[{id:'pending',status:'incomplete',metadata:{lup_uid:user.userId},items:{data:[{price:{id:'price'}}]}}]:[]});
@@ -399,7 +399,7 @@ test('el pase continuo conserva los meses abonados mientras el jugador termina e
     return {id:'paid-'+i,billing_reason:i===1?'subscription_create':'subscription_cycle',amount_paid:2995,currency:'eur',lines:{data:[{price:{id:'price'},period:{start,end:start+month}}]}};
   });
   const store={async getMemberData(){return structuredClone(state);},async saveMemberData(_,data){Object.assign(state,data);}};
-  const config={BILLING_ENABLED:'true',STRIPE_SECRET_KEY:'test',STRIPE_WEBHOOK_SECRET:'test',STRIPE_PRICE_ID:'price',STRIPE_PORTAL_CONFIGURATION:'mock',BILLING_TERMS_URL:'mock',BILLING_PRIVACY_URL:'mock'};
+  const config={BILLING_ENABLED:'true',STRIPE_SECRET_KEY:'test',STRIPE_WEBHOOK_SECRET:'test',STRIPE_PRICE_ID:'price',STRIPE_PORTAL_CONFIGURATION:'mock',BILLING_TERMS_URL:'https://example.org/terms',BILLING_PRIVACY_URL:'https://example.org/privacy'};
   const billing=createBilling(config,async(url,options)=>{
     const path=new URL(url).pathname;
     if(path==='/v1/subscriptions')return Response.json({data:[subscription]});
@@ -451,7 +451,7 @@ test('payment reconciliation pins opted-in receipts to their season, schedules f
     const start=Math.floor((now-2*day)/1000);
     let state=structuredClone(old),invoices=[],scheduled=0,cyclesScheduled;
     const uid='owner';const store={getMemberData:async()=>structuredClone(state),saveMemberData:async(_,v)=>{state=structuredClone(v);},findCustomer:async()=>uid};
-    const env={BILLING_ENABLED:'true',STRIPE_SECRET_KEY:randomBytes(32).toString('hex'),STRIPE_WEBHOOK_SECRET:randomBytes(32).toString('hex'),STRIPE_PRICE_ID:'price',STRIPE_PORTAL_CONFIGURATION:'dummy',BILLING_TERMS_URL:'dummy',BILLING_PRIVACY_URL:'dummy'};
+    const env={BILLING_ENABLED:'true',STRIPE_SECRET_KEY:randomBytes(32).toString('hex'),STRIPE_WEBHOOK_SECRET:randomBytes(32).toString('hex'),STRIPE_PRICE_ID:'price',STRIPE_PORTAL_CONFIGURATION:'dummy',BILLING_TERMS_URL:'https://example.org/terms',BILLING_PRIVACY_URL:'https://example.org/privacy'};
     const subscription={id:newId,status:'active',metadata:{lup_uid:uid,lup_season:String(season),lup_blocks:blocks},items:{data:[{price:{id:'price'}}]}};
     const billing=createBilling(env,async(url,opts)=>{
       const path=new URL(url).pathname;
@@ -546,7 +546,7 @@ test('Una revocación en curso se confirma antes de decidir si se puede leer el 
 test('Consultar el índice con Stripe activo no provisiona calendarios, saldos, correos ni partidas',async()=>{
   const seed=memberAt(1);seed.customer='fixture-customer';seed.valdemarCaseProgress={paid:{1:{mode:'solo'}}};
   const env={BILLING_ENABLED:'true',STRIPE_SECRET_KEY:'fixture',STRIPE_WEBHOOK_SECRET:'fixture',
-    STRIPE_PRICE_ID:'price',STRIPE_PORTAL_CONFIGURATION:'fixture',BILLING_TERMS_URL:'fixture',BILLING_PRIVACY_URL:'fixture'};
+    STRIPE_PRICE_ID:'price',STRIPE_PORTAL_CONFIGURATION:'fixture',BILLING_TERMS_URL:'https://example.org/terms',BILLING_PRIVACY_URL:'https://example.org/privacy'};
   const calls=[];
   const billing=createBilling(env,async(url,options)=>{
     assert.equal(options.method,'GET');

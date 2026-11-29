@@ -14,7 +14,7 @@ test('Cada ficha pública de Valdemar enlaza la demo con el caso de procedencia'
     assert.doesNotMatch(page,/data-action="preview-open"/);
   }
 });
-for(const file of ['stories.js','season.js','engine.js','colecciones.js','experience-ui.js'])runInContext(await readFile(new URL('../public/'+file,import.meta.url),'utf8'),ctx);
+for(const file of ['stories.js','season.js','engine.js','colecciones.js','valdemar-catalog.js','experience-ui.js'])runInContext(await readFile(new URL('../public/'+file,import.meta.url),'utf8'),ctx);
 test('La ruta coincide con todas las ramas reales de las trece historias y termina sin decisiones pendientes',()=>{
  for(const c of ctx.STORIES){
   const total=c.decisionCount||4;
@@ -76,8 +76,9 @@ test('La portada lleva al mapa de cada territorio y ofrece una sola entrada a la
  }
  assert.equal(front.split('data-action="preview-open"').length-1,1);
  assert.equal(front.split('El secreto de los dos mundos').length-1,1);
- assert.equal(front.split('href="/#planes"').length-1,1);
- assert.doesNotMatch(front,/Hotel Medianoche|Frecuencia 23:17/);
+ assert.equal(front.split('href="/suscripcion/"').length-1,1);
+ assert.equal(front.split('href="/valdemar/01/?carta=1"').length-1,1);
+ assert.match(front,/Hotel Medianoche/);assert.match(front,/Frecuencia 23:17/);
 });
 
 test('la portada, la guía y Juegos comparten la oferta vigente y respetan un aviso ya enviado',async()=>{
@@ -96,12 +97,14 @@ test('la portada, la guía y Juegos comparten la oferta vigente y respetan un av
  }
  try{
    const closed=await offer(false);
-   for(const html of closed()){
-     assert.match(html,/href="\/#alta-club">Avisarme de la apertura/);
+   assert.match(closed()[0],/href="\/suscripcion\/">Ver el pase/);
+   assert.match(closed()[0],/31,95 €/);
+   for(const html of closed().slice(1)){
+     assert.match(html,/href="\/#alta-club">Ver la suscripción/);
      assert.match(html,/31,95 €/);
    }
    let html=closed()[0];
-   assert.match(html,/<h1[^>]*>Cuatro juegos de misterio al mes<\/h1>/);
+   assert.match(html,/<h1[^>]*>Sales en la foto/);
    ctx.ClubAccess.set({waitlist:true});
    for(const page of closed())assert.match(page,/href="\/#alta-club">Ver mi aviso de apertura/);
    const open=await offer(true);
@@ -113,6 +116,7 @@ test('la portada, la guía y Juegos comparten la oferta vigente y respetan un av
    assert.match(html,/href="\/#casos">Elegir un juego/);
    assert.doesNotMatch(html,/Avisarme de la apertura|Suscribirme/);
    const unknown=await offer(undefined);
-   for(const page of unknown())assert.match(page,/href="\/#planes">Ver la suscripción/);
+   assert.match(unknown()[0],/href="\/suscripcion\/">Ver el pase/);
+   for(const page of unknown().slice(1))assert.match(page,/href="(?:\/#planes|\/suscripcion\/)">Ver (?:la suscripción|el pase)/);
  }finally{delete ctx.ClubAccess;delete ctx.CasePreview;}
 });

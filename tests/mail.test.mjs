@@ -18,7 +18,7 @@ test('Mail retries use the same provider idempotency key and mark success only a
  available=true;await mailer.process(fn=>fn(store));assert.deepEqual(keys,[job.id,job.id]);assert.deepEqual(finished,[[job.id,'provider_1']]);
 });
 test('Subscription email is queued only for a qualifying paid cycle and deduplicated by invoice',async()=>{
- const env={BILLING_ENABLED:'true',STRIPE_SECRET_KEY:'fake',STRIPE_WEBHOOK_SECRET:'fake',STRIPE_PRICE_ID:'price_test',STRIPE_PORTAL_CONFIGURATION:'pc_test',BILLING_TERMS_URL:'https://example.test/terms',BILLING_PRIVACY_URL:'https://example.test/privacy'};
+ const env={BILLING_ENABLED:'true',STRIPE_SECRET_KEY:'fake',STRIPE_WEBHOOK_SECRET:'fake',STRIPE_PRICE_ID:'price_test',STRIPE_PORTAL_CONFIGURATION:'pc_test',BILLING_TERMS_URL:'https://example.org/terms',BILLING_PRIVACY_URL:'https://example.org/privacy'};
  let state={customer:'cus_test',subscription:'sub_test',scheduleConfigured:true},paid=0;const jobs=new Map(),start=Math.floor(Date.now()/1000)-5;
  const store={async getMemberData(){return structuredClone(state);},async saveMemberData(uid,v){state=structuredClone(v);},async enqueueMail(id,...data){if(!jobs.has(id))jobs.set(id,data);}};
  const billing=createBilling(env,async url=>new URL(url).pathname==='/v1/subscriptions'?Response.json({data:[{id:'sub_test',metadata:{lup_uid:'alice'},status:'active',items:{data:[{price:{id:'price_test'}}]}}]}):Response.json({data:[{id:'in_test',customer_email:'recipient@example.test',currency:'eur',amount_paid:paid,billing_reason:'subscription_create',lines:{data:[{pricing:{price_details:{price:'price_test'}},period:{start,end:start+30*86400}}]}}]}));

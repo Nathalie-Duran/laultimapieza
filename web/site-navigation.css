@@ -269,3 +269,13 @@ details.archive-memories[open],
   }
   .postal-visitor .mobile-nav [aria-hidden="true"] { display: none; }
 }
+
+/* En la portada, el acceso a la cuenta queda separado del pase de pago. */
+body.postal-visitor:has(.front-casefile) .sidebar .postal-login,
+body.postal-visitor:has(.front-casefile) .sidebar nav :is([data-nav="tableros"],[data-nav="desafios"]) {display:none!important}
+@media(max-width:760px){
+ body.postal-visitor:has(.front-casefile) .sidebar .site-how-link {display:none}
+ body.postal-visitor:has(.front-casefile) .sidebar .brand > span:not(.brand-icon) {display:block}
+ body.postal-visitor:has(.front-casefile) .mobile-nav :is([data-nav="tableros"],[data-nav="desafios"]){display:none!important}
+ body.postal-visitor:has(.front-casefile) .mobile-nav {grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}

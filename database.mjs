@@ -6,8 +6,10 @@ import {noticesSchema,publicationNoticeSchema,noticeStore} from './play-notices.
 import {mailKey} from './mail-service.mjs';
 import {partnerOfferSchema,partnerOfferStore} from './partner-offer-store.mjs';
 import {authorSchema,authorStore} from './aventuras-autor-store.mjs';
+import {withdrawalSchema,withdrawalStore} from './withdrawals.mjs';
 
 const schema = [
+  withdrawalSchema,
   challengeSchema,
   stageMetricsSchema,
   noticesSchema,
@@ -88,11 +90,12 @@ export function createDatabase(env=process.env) {
       if (!initialized) initialized = (async()=>{
         for(const sql of schema) await connection.query(sql);
         const began=new Date().toISOString();
-        await query('INSERT IGNORE INTO lup_reporting_since(id,started_at) VALUES(1,?),(2,?)',[began,began]);
+        await query('INSERT IGNORE INTO lup_reporting_since(id,started_at) VALUES(1,?),(2,?),(3,?)',[began,began,began]);
       })().catch(error=>{initialized=null;throw error;});
       await initialized;
       await connection.beginTransaction();
       const store = {
+        ...withdrawalStore(query),
         ...authorStore(query),
         ...challengeStore(query),
         ...noticeStore(query),

@@ -12,7 +12,10 @@
       let url;
       try { url=new URL(value,location.origin); } catch { continue; }
       if(url.protocol!=='https:'||url.username||url.password)continue;
-      if(url.hostname.replace(/^www\./,'')===location.hostname.replace(/^www\./,'')&&url.pathname===location.pathname)continue;
+      if(url.hostname.replace(/^www\./,'')===location.hostname.replace(/^www\./,'')){
+        const existing=Array.from(document.querySelectorAll('a[href]')).some(link=>link.origin===location.origin&&link.pathname===url.pathname);
+        if(url.pathname===location.pathname||existing)continue;
+      }
       entry.querySelector('a').href=url.href;
       entry.hidden=false;
     }

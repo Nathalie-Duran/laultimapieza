@@ -26,7 +26,7 @@ test('las doce fichas comparten la portada, los modos y los accesos sin mezclar 
     assert.ok(hero.includes(item.question)&&hero.includes(item.coverAlt));
     assert.equal(item.duration,id===1?'75–90 min':'60 min');
     assert.ok(hero.includes(item.duration+' estimados')&&hero.includes('A solas o en pareja'));
-    assert.ok(hero.includes('class="vd-cta" href="/#planes">Ver la suscripción</a>'));
+    assert.ok(hero.includes('class="vd-cta" href="/suscripcion/">Ver la suscripción</a>'));
     assert.ok(hero.includes('/cinta-87.html?caso='+code));
     assert.ok(html.includes('href="/#casos?mes='+month+'">Volver al bloque '+month+'</a>'));
     assert.ok(html.includes('href="/#mapa?mes='+month+'&amp;lugar='+id+'"'));

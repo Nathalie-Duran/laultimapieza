@@ -10,8 +10,16 @@ const page=Object.freeze({
   image:'/mansion-room-1.webp'
 });
 
-export const searchPages=Object.freeze([page]);
 export const homeDiscoveryLink=()=>`<a href="${page.path}">Escape room online en pareja</a>`;
+export const subscriptionPage=Object.freeze({
+  path:'/suscripcion/', title:'Suscripción a juegos de misterio online · La Última Pieza',
+  description:'Descubre qué incluye la suscripción de La Última Pieza, los cuatro primeros juegos, el precio por persona y las condiciones para jugar en pareja.'
+});
+const catalogue=Object.freeze({
+  path:'/juegos-de-misterio/', title:'Juegos de misterio online en español · Código Valdemar · La Última Pieza',
+  description:'Explora los doce juegos de misterio de Código Valdemar. Descubre qué investigarás a solas o en pareja y los cuatro casos que abre cada cuota.'
+});
+export const searchPages=Object.freeze([page,catalogue]);
 
 const escapes={'&':'&amp;','"':'&quot;',"'":'&#39;','<':'&lt;','>':'&gt;'};
 const esc=s=>String(s).replace(/[&"'<>]/g,c=>escapes[c]);
@@ -27,10 +35,6 @@ const schema={
   ]
 };
 
-const stories=[
-  {path:'/valdemar/07/',title:'El negativo número 13',image:'/valdemar-art-07.webp',alt:'Tira de negativos bajo la luz roja del laboratorio.',question:'El periódico publicó la foto de un rescate. ¿Qué ocurrió fuera del encuadre?',a:'En el laboratorio, busca detalles que cambian de un fotograma al siguiente para ordenar los negativos.',b:'Desde la playa, averigua qué parte del rescate podía ver cada testigo.'},
-  {path:'/valdemar/10/',title:'El banquete de las sillas vacías',image:'/valdemar-art-10.webp',alt:'Dos sillas vacías y dos sobres en la mesa de una boda.',question:'Dos abuelos llevan treinta años sin hablarse. En la boda aparecen dos invitaciones antiguas en sobres nuevos. ¿Quién las escribió?',a:'Examina las firmas y busca los gestos que se repiten al cerrar una letra.',b:'Con la lupa, describe qué trazos sobreviven en las dos cartas sin firmar.'}
-];
 function storyCard(story){
   return `<article class="caso">
     <a class="caso-foto" href="${story.path}" aria-label="Abrir la ficha de ${esc(story.title)}"><img src="${story.image}" alt="${esc(story.alt)}" width="764" height="508" loading="lazy" decoding="async"></a>
@@ -39,7 +43,35 @@ function storyCard(story){
   </article>`;
 }
 
-export function renderSearchPage(){
+function publicHeader(){
+  return '<header><div class="barra"><a class="marca" href="/" aria-label="La Última Pieza, inicio"><img src="/brand-logo.png" width="44" height="44" alt=""><span>La Última Pieza</span></a><nav aria-label="Principal"><a href="/juegos-de-misterio/">Juegos</a><a href="/suscripcion/">Suscripción</a></nav></div></header>';
+}
+function publicFooter(){
+  return '<footer><div class="barra"><a href="/">La Última Pieza</a><nav aria-label="Ayuda e información legal"><a href="/ayuda.html">Ayuda y contacto</a><a href="/aviso-legal.html">Aviso legal</a><a href="/condiciones.html">Condiciones</a><a href="/desistimiento.html">Desistir del contrato aquí</a><a href="/privacidad.html">Privacidad y datos</a><a href="/#accesibilidad">Accesibilidad</a><a href="https://www.instagram.com/ultimapiez/" rel="me">Instagram</a></nav></div></footer>';
+}
+export function renderCatalogue(items){
+  const url=origin+catalogue.path;
+  const card=item=>{
+    const url='/valdemar/'+String(item.id).padStart(2,'0')+'/';
+    return `<article class="caso"><a class="caso-foto" href="${url}" aria-label="Ver la ficha de ${esc(item.title)}"><img src="${esc(item.image)}" width="764" height="508" loading="lazy" decoding="async" alt="${esc(item.coverAlt)}"></a>
+      <div class="caso-texto"><h3><a href="${url}">${esc(item.title)}</a></h3><p>${esc(item.question)}</p><small>${esc(item.duration)} estimados · A solas o en pareja</small></div></article>`;
+  };
+  const blocks=[1,2,3].map(month=>`<section class="coleccion" aria-labelledby="mes-${month}"><h2 id="mes-${month}">${['Primera cuota','Segunda cuota','Tercera cuota'][month-1]}</h2><div class="rejilla">${items.filter(item=>item.month===month).map(card).join('')}</div></section>`).join('');
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>${esc(catalogue.title)}</title><meta name="description" content="${esc(catalogue.description)}"><link rel="canonical" href="${url}">
+    <meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="La Última Pieza"><meta property="og:title" content="${esc(catalogue.title)}"><meta property="og:description" content="${esc(catalogue.description)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${origin+items[0].image}"><meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="/brand-logo.png"><link rel="stylesheet" href="${page.path}pareja.css"><script defer src="/marketing-medicion.js?v=5cdb0f235e97"></script></head>
+    <body><a class="saltar" href="#contenido">Saltar al contenido</a>${publicHeader()}<main id="contenido" tabindex="-1">
+    <section class="catalogo-intro"><h1>Juegos de misterio online</h1><p>En Código Valdemar investigas doce casos en español. Cada cuota abre cuatro. Elige un expediente para ver el escenario y las pistas que recibiría cada jugador.</p>
+    <div class="acciones"><a class="primaria" href="/suscripcion/">Ver precio y suscripción</a><a href="/cinta-87.html">Probar la demo gratis</a></div></section>
+    ${blocks}<section class="lectura oferta"><h2>¿Queréis investigar juntos?</h2><div><p>Descubrid cómo se reparten las pruebas entre dos personas.</p><a href="${page.path}">Cómo jugar un escape room online en pareja</a></div></section>
+    </main>${publicFooter()}</body></html>`;
+}
+export function renderSearchPage(items){
+  const stories=[1,3].map(id=>{
+    const {title,image,coverAlt,question,roleA,roleB}=items.find(item=>item.id===id);
+    return {path:'/valdemar/'+String(id).padStart(2,'0')+'/',title,image,alt:coverAlt,question,a:roleA,b:roleB};
+  });
   return `<!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(page.title)}</title><meta name="description" content="${esc(page.description)}"><link rel="canonical" href="${canonical}">
@@ -47,26 +79,28 @@ export function renderSearchPage(){
 <meta property="og:title" content="${esc(page.title)}"><meta property="og:description" content="${esc(page.description)}"><meta property="og:url" content="${canonical}"><meta property="og:image" content="${origin+page.image}"><meta property="og:image:alt" content="La verja y la fachada de la mansión de Valdemar.">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(page.title)}"><meta name="twitter:description" content="${esc(page.description)}"><meta name="twitter:image" content="${origin+page.image}">
 <link rel="icon" href="/brand-logo.png" type="image/png"><link rel="stylesheet" href="${page.path}pareja.css">
-<script type="application/ld+json">${json(schema)}</script></head>
+<script type="application/ld+json">${json(schema)}</script><script defer src="/marketing-medicion.js?v=5cdb0f235e97"></script></head>
 <body>
 <a class="saltar" href="#contenido">Saltar al contenido</a>
-<header><div class="barra"><a class="marca" href="/" aria-label="La Última Pieza, inicio"><img src="/brand-logo.png" width="44" height="44" alt=""><span>La Última Pieza</span></a><nav aria-label="Principal"><a href="/#casos">Juegos</a><a href="/#como-se-juega">Cómo se juega</a></nav></div></header>
+${publicHeader()}
 <main id="contenido" tabindex="-1">
   <section class="portada" aria-labelledby="pagina"><div class="portadilla">
     <h1 id="pagina">Escape room online <em>en pareja</em></h1>
     <p>Una persona examina la escena. La otra tiene la pista que le da sentido. Elegid un misterio de La Última Pieza y reconstruid lo ocurrido entre los dos.</p>
-    <div class="acciones"><a class="primaria" href="/cinta-87.html">Probar la demo de La cinta 87</a><a href="/#casos">Ver el catálogo <span aria-hidden="true">↗</span></a></div>
+    <div class="acciones"><a class="primaria" href="/cinta-87.html">Probar la demo de La cinta 87</a><a href="/suscripcion/">Ver el precio por persona</a></div>
   </div>
   <figure class="portafoto"><img src="${page.image}" alt="La verja y la fachada de piedra de Valdemar bajo la tormenta." width="762" height="506" fetchpriority="high"><figcaption><span>Código Valdemar</span><a href="/valdemar/01/">El secreto de los dos mundos <span aria-hidden="true">↗</span></a></figcaption></figure></section>
   <section class="lectura" aria-labelledby="como"><h2 id="como">¿Cómo se juega en pareja?</h2><div><p>Abrid la misma aventura y elegid <strong>En pareja</strong>. Cada persona recibe un papel y consulta sus evidencias. Al volver a la escena, contadle a vuestro compañero el detalle que habéis encontrado y decidid qué comprobar después.</p>
   <p>En <em>El secreto de los dos mundos</em>, por ejemplo, uno explora la mansión habitada y el otro recorre su versión abandonada. Una marca que sobrevive en la casa vacía puede orientar a quien tiene delante el mecanismo de Ada.</p></div></section>
-  <section class="coleccion" aria-labelledby="casos"><h2 id="casos">Dos misterios para investigar a dos</h2><div class="rejilla">${stories.map(storyCard).join('\n')}</div></section>
+  <section class="coleccion" aria-labelledby="casos"><h2 id="casos">Dos misterios incluidos en la primera cuota</h2><div class="rejilla">${stories.map(storyCard).join('\n')}</div></section>
   <section class="preguntas" aria-labelledby="antes"><h2 id="antes">Antes de empezar</h2><div>
-    <details open><summary>¿Cuánto dura una partida?</summary><p>La ficha de cada juego indica su duración orientativa. Tanto <em>El negativo número 13</em> como <em>El banquete de las sillas vacías</em> están diseñados para unos 60 minutos.</p></details>
+    <details open><summary>¿Cuánto dura una partida?</summary><p>Calculad entre 75 y 90 minutos para <em>El secreto de los dos mundos</em> y unos 60 minutos para <em>Cita en otra vida</em>. Podéis retomar la partida.</p></details>
     <details><summary>¿Puedo investigar en solitario?</summary><p>Sí. En modalidad <strong>En solitario</strong> puedes consultar las pistas de ambos papeles y cotejarlas a tu ritmo.</p></details>
+    <details><summary>¿Necesitamos dos cuentas?</summary><p>En la demo os turnáis en un mismo dispositivo sin registraros. En los juegos del pase, cada persona tiene su propia suscripción. Añadíos mutuamente en el perfil y elegid «En pareja» al entrar en el mismo caso.</p></details>
     <details><summary>¿Por dónde empezamos si queremos probar un juego?</summary><p>Podéis abrir la <a href="/cinta-87.html">demo de La cinta 87</a> desde el navegador. En el catálogo, cada ficha presenta el misterio y los papeles de la aventura.</p></details>
   </div></section>
-</main><footer><div class="barra"><a href="/">La Última Pieza</a><nav aria-label="Ayuda"><a href="/ayuda.html">Ayuda y contacto</a><a href="/privacidad.html">Privacidad y datos</a><a href="/#accesibilidad">Accesibilidad</a><a href="https://www.instagram.com/ultimapiez/" rel="me">Instagram de La Última Pieza</a></nav></div></footer></body></html>`;
+  <section class="lectura oferta"><h2>Vuestra primera noche de misterio</h2><div><p>La primera cuota abre cuatro juegos de Código Valdemar. Si ambos tenéis suscripción activa y os añadís mutuamente, podéis ahorrar un 50 % desde la siguiente cuota. Consultad el precio por persona y las condiciones.</p><div class="acciones"><a class="primaria" href="/suscripcion/">Ver precio y suscripción</a></div></div></section>
+</main>${publicFooter()}</body></html>`;
 }
 
 const css=`
@@ -103,6 +137,9 @@ h2{font-size:clamp(1.85rem,3.1vw,2.9rem);line-height:1.12;letter-spacing:-.025em
 .lectura,.preguntas{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:clamp(1rem,4vw,4rem);padding:clamp(1.15rem,3.2vw,2.55rem);border:1px solid var(--linea);border-radius:.4rem;background:var(--panel)}
 .lectura p,.preguntas p{margin:0 0 .7rem}.lectura p:last-child,.preguntas p:last-child{margin-bottom:0}
 .coleccion{padding-block:clamp(2.4rem,6vw,5rem)}
+.catalogo-intro{padding-block:clamp(2rem,6vw,4rem) 1rem;max-width:58rem}
+.catalogo-intro p{max-width:46rem;font-size:1.15rem}
+.oferta{margin-top:1.8rem}.oferta .acciones{margin-top:.85rem}
 .rejilla{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.9rem,2.5vw,1.8rem);margin-top:1.35rem}
 .caso{overflow:hidden;border:1px solid #9c8c70;border-radius:.4rem;background:#f0e7d2;color:#302b22}
 .caso-foto{display:block}.caso-foto:focus-visible{outline-offset:-4px}
@@ -121,11 +158,14 @@ footer{border-block:1px solid var(--linea)}footer a{font-size:.95rem}
 @media(max-width:37rem){.rejilla{grid-template-columns:1fr}.portafoto img{aspect-ratio:1.5}.acciones{align-items:flex-start}.barra{gap:.15rem}.barra nav{gap:.3rem 1rem}.caso-foto img{aspect-ratio:1.9}}
 `.trim();
 
-export async function writeSearchPages(publicDir){
+export async function writeSearchPages(publicDir,items){
   const root=publicDir instanceof URL?fileURLToPath(publicDir):publicDir;
   const target=join(root,page.path.slice(1));
   await mkdir(target,{recursive:true});
-  await writeFile(join(target,'index.html'),renderSearchPage(),'utf8');
+  await writeFile(join(target,'index.html'),renderSearchPage(items),'utf8');
   await writeFile(join(target,'pareja.css'),css,'utf8');
+  const listTarget=join(root,catalogue.path.slice(1));
+  await mkdir(listTarget,{recursive:true});
+  await writeFile(join(listTarget,'index.html'),renderCatalogue(items),'utf8');
   return searchPages.map(({path})=>path);
 }

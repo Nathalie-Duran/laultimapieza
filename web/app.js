@@ -334,6 +334,7 @@ function renderPendingAccount(route) {
   if(route==='accesibilidad') return displaySettings();
   const publicModel = { stories: window.STORIES || [], canPlay: false, sessions: [] };
   if (route === 'inicio') return window.ExperienceUI.home(publicModel);
+  if (route === 'planes') return window.ClubAccess.plans();
   if (route === 'valdemar') return valdemarDetail({});
   if (route === 'desafios') return window.Colecciones.challenges();
   if (route === 'tableros') return window.Colecciones.boards();
@@ -361,7 +362,7 @@ function updateSiteNavigation(route,personal,management){
   }
 }
 function updatePageTitle(route){
-  const fixed={aventura:'Aventura de autor',inicio:'Escape rooms online a solas o en pareja','como-se-juega':'Cómo se juega',casos:'Juegos',tableros:'Mapa de temporadas',perfil:'Mi cuenta',equipo:'Mi equipo',archivo:'Mis partidas',partida:'Mi partida',gestion:'Gestión'};
+  const fixed={planes:'Suscripción a juegos de misterio online',aventura:'Aventura de autor',inicio:'Escape rooms online a solas o en pareja','como-se-juega':'Cómo se juega',casos:'Juegos',tableros:'Mapa de temporadas',perfil:'Mi cuenta',equipo:'Mi equipo',archivo:'Mis partidas',partida:'Mi partida',gestion:'Gestión'};
   let label=fixed[route];
   if(route==='perfil'&&online){
     const section=new URLSearchParams(location.hash.split('?')[1]).get('seccion');
@@ -400,7 +401,7 @@ function canonicalPage(){
     history.replaceState(null,'','/#archivo?seccion=piezas');
   }
 }
-function render(){canonicalPage();window.CartasWorkspace?.capture();window.EscenaClasica?.clearMesa?.();const route=(location.hash.slice(1)||(document.body.dataset.valdemarCase?'valdemar':'inicio')).split('?')[0];if(route!=='valdemar-jugar')window.ValdemarPlayer?.clear();if(route!=='mundos-jugar')window.Mundos?.clear();const management=!accountLoading&&online&&window.ClubAccess.state?.canManage===true;document.body.classList.toggle('management-owner',management);document.querySelector('.management-nav').hidden=!management;if(route!=='gestion'||!management)window.ManagementUI?.clear();$('#membership-dock').hidden=true;updateSiteNavigation(route,!accountLoading&&(online||Boolean(me())),management);
+function render(){canonicalPage();window.CartasWorkspace?.capture();window.EscenaClasica?.clearMesa?.();const route=(location.hash.slice(1)||(document.body.dataset.publicPage||(document.body.dataset.valdemarCase?'valdemar':'inicio'))).split('?')[0];if(route!=='valdemar-jugar')window.ValdemarPlayer?.clear();if(route!=='mundos-jugar')window.Mundos?.clear();const management=!accountLoading&&online&&window.ClubAccess.state?.canManage===true;document.body.classList.toggle('management-owner',management);document.querySelector('.management-nav').hidden=!management;if(route!=='gestion'||!management)window.ManagementUI?.clear();$('#membership-dock').hidden=true;updateSiteNavigation(route,!accountLoading&&(online||Boolean(me())),management);
 const mapCrumb=window.Colecciones?.breadcrumb?.(route,seasonId());
 if(mapCrumb)$('#breadcrumb').innerHTML=mapCrumb;
 else $('#breadcrumb').textContent=({'como-se-juega':'Guía de juego',desafios:'Actividades opcionales',inicio:'Inicio',casos:'Catálogo',tableros:'Mapas y progreso',aventura:'MESA DE JUEGO','mundos-jugar':'LA PARTIDA',equipo:'TU EQUIPO',perfil:'MI CUADERNO',gestion:'GESTIÓN DE LA WEB',partida:'DENTRO DE LA HISTORIA',planes:'SUSCRIPCIÓN AL CLUB','alta-club':'SUSCRIBIRME AL CLUB',valdemar:'Código Valdemar','valdemar-jugar':'MESA DE JUEGO','edicion-valdemar':'Edición de Código Valdemar',archivo:'VUESTRO ARCHIVO',suscripcion:'MI SUSCRIPCIÓN'})[route]||'VUESTRO ESPACIO';
@@ -562,7 +563,7 @@ window.GameAccountBridge={
     const seasonAccess={availableCases,completed,seasons,nextPurchase,billingPlan};
     if(JSON.stringify(window.ClubAccess.state.seasonAccess)===JSON.stringify(seasonAccess))return seasonAccess;
     window.ClubAccess.set({...window.ClubAccess.state,seasonAccess});
-    if(seasonAccountPages.has(location.hash.split('?')[0]))render();
+    if(seasonAccountPages.has(location.hash.split('?')[0]||'#'+document.body.dataset.publicPage))render();
     return seasonAccess;
   },
   async load(){const state=await api('/api/bootstrap');window.ClubAccess.set(state.membership);journeyState=state.journey||null;data={profiles:[state.profile],activeId:state.profile.userId,sessions:state.sessions};activeSessionId=state.sessions.some(s=>s.id===state.activeSessionId)?state.activeSessionId:null;online=true;},

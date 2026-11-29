@@ -58,7 +58,7 @@ test('el menú de escritorio y el móvil ofrecen los mismos destinos y adaptan l
 });
 
 test('el mapa ilustrado conserva los cuatro destinos durante el acceso, al cambiar de cuenta y en la ruta permanente',async()=>{
-  const app=await appHarness();
+  const app=await appHarness({fullAccess:true});
   const verify=(html)=>{
     assert.equal(html.split('/atlas-cuatro-mundos.webp').length-1,1);
     const section=html.match(/<nav class="universe-chart"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
@@ -75,7 +75,8 @@ test('el mapa ilustrado conserva los cuatro destinos durante el acceso, al cambi
     await app.bridge.load();
     const home=app.visit('#inicio');
     verify(home);
-    assert.ok(home.startsWith('<section class="universe-front"'));
+    if(canPlay)assert.ok(home.startsWith('<section class="universe-front"'));
+    else assert.ok(home.startsWith('<section class="front-casefile"'));
     assert.match(home,/href="\/#tableros">Ver el recorrido/);
     verify(app.visit('#tableros?mundo=expedicion'));
     app.bridge.reset();
@@ -179,8 +180,8 @@ test('el directorio de Mi cuenta enlaza cada tarea a su panel y conserva el acce
   const home=app.visit('#inicio');
   assert.match(home,/Cuatro juegos de misterio al mes/);
   assert.match(home,/demo gratis/i);
-  assert.match(home,/habilidades de tu personaje/);
-  assert.match(home,/retos extra te dan llaves/i);
+  assert.match(home,/Los cuatro misterios de tu primera cuota/);
+  assert.ok(home.indexOf('class="front-cases"')<home.indexOf('class="universe-front"'));
   assert.doesNotMatch(app.visit('#perfil'),/data-personal-menu/);
   app.setFetch(async()=>Response.json({profile:{userId:'jugadora',name:'Ada'},sessions:[],membership:{canPlay:false}}));
   await app.bridge.load();

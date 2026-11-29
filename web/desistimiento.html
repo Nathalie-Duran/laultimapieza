@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Ejerce el derecho de desistimiento de tu suscripción a La Última Pieza y recibe un justificante.">
+  <link rel="canonical" href="https://www.laultimapieza.es/desistimiento.html">
+  <title>Desistir del contrato · La Última Pieza</title>
+  <link rel="stylesheet" href="/privacidad.css?v=9f2739289e6a"><link rel="stylesheet" href="/desistimiento.css?v=f9b54c4eed88">
+  <script defer src="/desistimiento.js?v=0408d3d9a528"></script>
+</head><body>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+  <header class="mast"><div class="wrap mast-inner"><a class="brand" href="/"><img src="/brand-logo.png?v=eye-1" width="38" height="38" alt="">La Última Pieza</a><nav aria-label="Principal"><a href="/ayuda.html">Ayuda y contacto</a></nav></div></header>
+  <main id="contenido" tabindex="-1">
+    <div class="intro"><div class="wrap"><h1>Desistir del contrato aquí</h1><p>Comunica tu decisión de desistir de la suscripción. Puedes hacerlo sin iniciar sesión.</p></div></div>
+    <div class="wrap withdrawal">
+      <form id="withdraw-form" hidden>
+        <p>Identifica el contrato y elige dónde recibir el justificante.</p>
+        <label>Nombre y apellidos<input name="name" autocomplete="name" required maxlength="120"></label>
+        <label>Contrato del que quieres desistir<input name="contractRef" required maxlength="180" aria-describedby="contract-hint"></label>
+        <p id="contract-hint">Puedes usar la referencia que figura en tu factura o el correo de la cuenta y la fecha aproximada de contratación.</p>
+        <label>Correo para recibir el justificante<input name="email" type="email" autocomplete="email" required maxlength="254"></label>
+        <button type="submit">Revisar mi declaración</button>
+      </form>
+      <section id="review" hidden><h2 tabindex="-1">Revisa tu declaración</h2>
+        <p id="declaration">Comunico mi decisión de desistir del contrato de suscripción de La Última Pieza identificado en esta declaración.</p>
+        <dl><dt>Nombre y apellidos</dt><dd data-field="name"></dd><dt>Contrato</dt><dd data-field="contractRef"></dd><dt>Correo para el justificante</dt><dd data-field="email"></dd></dl>
+        <div class="withdraw-actions"><button type="button" id="confirm">Confirmar desistimiento</button><button type="button" class="secondary" id="edit">Modificar mis datos</button></div>
+      </section>
+      <section id="receipt" hidden><h2 tabindex="-1">Desistimiento recibido</h2><p>Guarda el justificante de tu comunicación. Hemos registrado tu declaración y preparado el acuse para su envío al correo indicado.</p><pre id="receipt-copy"></pre><button type="button" id="download">Descargar justificante</button></section>
+      <p id="withdraw-status" role="status" aria-live="polite"></p>
+      <p>Puedes comunicar también tu decisión en <a href="mailto:info@laultimapieza.es">info@laultimapieza.es</a>.</p>
+      <p>Para detener las próximas renovaciones del pase, visita <a href="/#suscripcion">Mi suscripción</a>.</p>
+      <p><a href="/privacidad.html">Privacidad y datos</a></p>
+    </div>
+  </main>
+</body></html>

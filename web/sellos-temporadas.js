@@ -220,6 +220,7 @@
         const story=n===1?window.ValdemarCatalog?.get(nextCase):window.Mundos?.story(nextCase);
         if(!story)throw Error();
         const url='#'+(n===1?'valdemar-jugar':'mundos-jugar')+'?id='+nextCase;
+        if(id===1&&nextCase===2&&story.question)info.append(element('p',story.question));
         actions.append(link('Jugar a «'+story.title+'»',url,'ss-next-case'),sealLink(false));
         info.append(actions,planSession(story,url));
       } else {

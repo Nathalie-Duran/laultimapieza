@@ -77,10 +77,24 @@
         ${area('resumen','<div data-mg-overview></div>')}
         ${area('partidas','<div data-mg-games></div>'+(root.Colecciones?.seals(root.ClubAccess.state.seasonAccess,true)||''))}
         ${area('edicion','<author-workshop></author-workshop><div data-mg-reviews></div>'+(root.EditorialChallenges?.adminView()||'')+'<section class="mg-panel mg-block"><h2>Publicación de Código Valdemar</h2><p><a class="mg-return" href="#edicion-valdemar">Abrir el editor de publicación</a></p></section>')}
-        ${area('cuentas',accountLookupPanel())}
+        ${area('cuentas',accountLookupPanel()+'<section class="mg-panel mg-block"><h2>Desistimientos de contratos</h2><p>Comprueba el contrato, tramita las actuaciones que correspondan y responde al consumidor. Marca después la solicitud como tramitada.</p><button type="button" class="mg-refresh" data-withdraw-load>Consultar pendientes</button><div data-withdraw-queue aria-live="polite"></div></section>')}
       </div></section>`;
   }
   function isAnalysis(){return currentSection==='resumen'||currentSection==='partidas';}
+  async function withdrawals(el,button){
+    const output=el.querySelector('[data-withdraw-queue]');
+    button.disabled=true;
+    try{
+      if(button.dataset.withdrawComplete)await root.GameAccountBridge.request('/api/admin/withdrawals',{receipt:button.dataset.withdrawComplete},'PUT');
+      const {requests,more}=await root.GameAccountBridge.request('/api/admin/withdrawals');
+      if(!permitted()||host()!==el||!output.isConnected)return;
+      output.innerHTML=requests.length?'<ul>'+requests.map(row=>'<li><strong>'+escape(row.name)+'</strong> · '+escape(dateText(row.submittedAt,updatedFormat))+
+        '<p>Contrato: '+escape(row.contractRef)+'<br>Correo: '+escape(row.email)+'<br>Justificante: '+escape(row.receipt)+'</p>'+
+        '<button type="button" data-withdraw-complete="'+escape(row.receipt)+'">Marcar como tramitado</button></li>').join('')+'</ul>'+
+        (more?'<p>Hay más solicitudes. Las más antiguas aparecen primero.</p>':''):'<p>No hay solicitudes pendientes.</p>';
+    }catch{if(permitted()&&host()===el)output.textContent='No se pudo actualizar la bandeja. Vuelve a consultar los pendientes.';}
+    finally{button.disabled=false;}
+  }
   function sectionNavigation() {
     return '<div class="mg-sections" role="tablist" aria-label="Áreas de administración">'+sections.map(([id,label])=>
       `<button type="button" role="tab" data-mg-section="${id}" id="mg-tab-${id}" aria-controls="mg-area-${id}" aria-selected="${id===currentSection}" tabindex="${id===currentSection?0:-1}">${label}</button>`).join('')+'</div>';
@@ -529,6 +543,24 @@
     const mail=data.mail,pairs=data.pairs;
     return '<details class="mg-details mg-panel"><summary>Parejas, comunicaciones e historial de publicación</summary><h3>Parejas</h3><dl class="mg-rows">'+metricRow('Vínculos recíprocos registrados',format(pairs.linked))+metricRow('Ambos miembros con periodo abonado vigente',format(pairs.bothPaid))+'</dl><h3>Comunicaciones automáticas</h3><dl class="mg-rows">'+metricRow('Pendientes de entrega',format(mail.pending||0))+metricRow('Enviadas al proveedor',format(mail.sent||0))+metricRow('Requieren revisión',format(mail.review||0))+'</dl><h3>Últimas publicaciones de aventuras</h3>'+(data.releases.length?'<ol>'+data.releases.map(r=>'<li>'+escape(r.title)+' · edición '+format(r.revision)+' · '+dateText(r.at)+'</li>').join('')+'</ol>':'<p>Todavía no se han publicado aventuras desde el taller.</p>')+'</details>';
   }
+  function acquisitionPanel(data) {
+    if(!data)return '';
+    const names={google:'Google',instagram:'Instagram',youtube:'YouTube',invitacion:'Invitación',desconocido:'Origen desconocido',
+      directa:'Sin demo observada',demo:'Con demo',desconocida:'Recorrido desconocido'};
+    const cols={llegada:'Llegadas observadas',inicia_demo:'Inicios de demo',oferta:'Clics en la oferta',aviso:'Clics en el aviso',planes:'Visitas al pase',
+      checkout:'Pagos iniciados',firstPaid:'Primeros cobros',renewals:'Renovaciones cobradas'};
+    function table(title,groups){
+      const headings=Object.values(cols).map(label=>'<th scope="col">'+label+'</th>').join('');
+      const rows=Object.entries(groups).map(([id,values])=>'<tr><th scope="row">'+names[id]+'</th>'+
+        Object.keys(cols).map(key=>'<td>'+format(values[key])+'</td>').join('')+'</tr>').join('');
+      return '<div class="mg-table-wrap" tabindex="0" role="region" aria-label="'+title+'"><table><caption>'+title+'</caption><thead><tr><th scope="col">Grupo</th>'+headings+'</tr></thead><tbody>'+rows+'</tbody></table></div>';
+    }
+    const a=data.activation;
+    return '<section class="mg-panel"><h2>Del primer contacto al primer cobro</h2><p>Las acciones de navegación son opcionales y se cuentan una vez por recorrido y pestaña. Un pago iniciado es una sesión de cobro creada. Los cobros proceden de facturas confirmadas y excluyen las revocadas. Los cobros anteriores a la medición aparecen con origen desconocido.</p>'+
+      '<p>Inicio de los nuevos contadores: '+(data.since?dateText(data.since):'pendiente de histórico')+'.</p>'+
+      table('Por canal de llegada',data.byChannel)+table('Por recorrido',data.byRoute)+
+      '<h3>Primer juego en los siete días siguientes al pago</h3><p>'+format(a.played)+' de '+format(a.eligible)+' cuentas con una primera cuota y siete días completos de seguimiento comenzaron un juego. '+format(a.unknown)+' cuentas con historial incompleto.</p></section>';
+  }
   function details(data) {
     const t = data.totals, o = data.optional, since = data.noticeSince ? dateText(data.noticeSince) : '';
     const notes = [];
@@ -537,14 +569,14 @@
     if (data.coverage?.undatedSessions > 0) notes.push('Partidas sin fecha de inicio, excluidas del análisis del periodo: ' + format(data.coverage.undatedSessions) + '.');
     return `<div class="mg-columns mg-block"><section class="mg-panel"><h2>Avisos de apertura</h2><dl class="mg-rows">${metricRow('Solicitudes recibidas', format(t.noticeAdds))}${metricRow('Solicitudes retiradas', format(t.noticeRemoves))}</dl><p class="mg-note">Estos movimientos proceden del formulario público. El total de avisos vigentes incluye también las solicitudes de cuentas verificadas y cuenta cada correo una vez.</p></section>
       <section class="mg-panel"><h2>Motivos de baja</h2><dl class="mg-rows">${metricRow('Cancelación voluntaria', format(t.voluntaryEnds))}${metricRow('Fin de temporada', format(t.seasonEnds))}${metricRow('Otro motivo o sin clasificar', format(t.otherEnds))}</dl></section></div>
-      <section class="mg-panel mg-block"><h2>Demo e invitaciones</h2><p class="mg-note">Recuentos de eventos con permiso para el análisis. Una persona puede generar varios eventos. El total de visitantes únicos de la web se desconoce.</p><div class="mg-columns"><dl class="mg-rows">${metricRow('Inicios de demo', format(o.demo_start))}${metricRow('Copias identificadas en recepción', format(o.demo_receipt))}${metricRow('Primer expediente abierto', format(o.demo_solved))}${metricRow('Aperturas del pase desde la demo', format(o.plans_view))}${metricRow('Demos completadas', format(o.demo_complete))}${metricRow('Pistas consultadas en la demo', format(o.demo_hint))}</dl><dl class="mg-rows">${metricRow('Llegadas por invitación', format(o.ref_visit))}${metricRow('Inicios de demo por invitación', format(o.ref_demo))}${metricRow('Avisos solicitados por invitación', format(o.ref_notice))}</dl></div></section>
+      <section class="mg-panel mg-block"><h2>Demo e invitaciones</h2><p class="mg-note">Recuentos de eventos con permiso para el análisis. Una persona puede generar varios eventos. El total de visitantes únicos de la web se desconoce.</p><div class="mg-columns"><dl class="mg-rows">${metricRow('Inicios de demo', format(o.demo_start))}${metricRow('Primera comparación completada en la demo', format(o.demo_receipt))}${metricRow('Primera deducción resuelta en la demo', format(o.demo_solved))}${metricRow('Clics en el pase desde la demo', format(o.plans_view))}${metricRow('Demos completadas', format(o.demo_complete))}${metricRow('Pistas consultadas en la demo', format(o.demo_hint))}</dl><dl class="mg-rows">${metricRow('Llegadas por invitación', format(o.ref_visit))}${metricRow('Inicios de demo por invitación', format(o.ref_demo))}${metricRow('Avisos solicitados por invitación', format(o.ref_notice))}</dl></div></section>
       <aside class="mg-method"><h2>Cómo leer los datos</h2><p>La evolución se agrupa en días UTC. La actividad editorial identificada se excluye de los perfiles y las partidas. Una raya indica que el dato no está disponible o que falta una base para calcular el porcentaje.</p>${notes.map(note => `<p>${escape(note)}</p>`).join('')}</aside>`;
   }
   function show(data) {
     const el = host();
     if (!el || !permitted()) return;
     saveGoalField(el);
-    el.querySelector('[data-mg-overview]').innerHTML=summary(data)+chart(data)+monthlyGoal(data)
+    el.querySelector('[data-mg-overview]').innerHTML=summary(data)+chart(data)+monthlyGoal(data)+acquisitionPanel(data.acquisition)
       +'<details class="mg-details mg-more"><summary>Comparaciones, renovaciones y detalle de medición</summary>'
       +comparison(data)+'<div class="mg-columns mg-block">'+activation(data)+renewals(data)+'</div>'+details(data)+'</details>';
     el.querySelector('[data-mg-games]').innerHTML=boardReport(data)+trialReport(data.trials)+rewardReport(data.rewards)+activity(data);
@@ -618,7 +650,8 @@
         if (!permitted()) { clear(); return; }
         const button = event.target.closest('button');
         if (!button) return;
-        if(button.matches('[data-mg-section]'))selectSection(el,button.dataset.mgSection);
+        if(button.matches('[data-withdraw-load],[data-withdraw-complete]'))withdrawals(el,button);
+        else if(button.matches('[data-mg-section]'))selectSection(el,button.dataset.mgSection);
         else if (button.matches('[data-mg-days]')) {
           const next = Number(button.dataset.mgDays);
           if (!ranges.includes(next) || days === next) return;

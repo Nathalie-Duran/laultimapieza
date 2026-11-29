@@ -10,14 +10,14 @@ const emailKey=email=>createHash('sha256').update(email).digest('hex');
 const coupon='lup-companero-50-v1';
 const priceId='price-fixture';
 const env={BILLING_ENABLED:'true',STRIPE_SECRET_KEY:'fixture',STRIPE_WEBHOOK_SECRET:'fixture',
-  STRIPE_PRICE_ID:priceId,STRIPE_PORTAL_CONFIGURATION:'fixture',BILLING_TERMS_URL:'https://example.test/terms',
-  BILLING_PRIVACY_URL:'https://example.test/privacy'};
+  STRIPE_PRICE_ID:priceId,STRIPE_PORTAL_CONFIGURATION:'fixture',BILLING_TERMS_URL:'https://example.org/terms',
+  BILLING_PRIVACY_URL:'https://example.org/privacy'};
 const user={userId:uid,email:uid+'@example.test',emailVerified:true};
 const now=Math.floor(Date.now()/1000);
 const price={id:priceId,unit_amount:2995,currency:'eur',recurring:{interval:'month',interval_count:1},tax_behavior:'inclusive'};
 const promotion={id:coupon,percent_off:50,duration:'forever',valid:true};
 
-function fixture(){
+function fixture(config=env){
   const members=new Map([[uid,{customer:'cus-holder'}]]),purchases=new Map(),preferences=new Map(),messages=new Map();
   const sessions=new Map(),requests=[];
   const stripe={subs:[],invoices:[],drafts:[],peer:null,price:{...price},schedule:{
@@ -40,7 +40,7 @@ function fixture(){
     async recordOfferPurchase(id,key,activeUntil){purchases.set(id,{key,activeUntil});},
     async enqueueMail(key,...value){if(!messages.has(key))messages.set(key,value);}
   };
-  const billing=createBilling(env,async(url,options)=>{
+  const billing=createBilling(config,async(url,options)=>{
     const path=new URL(url).pathname.replace('/v1/',''),method=options.method;
     const body=new URLSearchParams(options.body);
     requests.push({path,method,body,key:options.headers['Idempotency-Key']});
@@ -91,6 +91,76 @@ function fixture(){
 
 const sessionsCreated=f=>f.requests.filter(r=>r.path==='checkout/sessions'&&r.method==='POST');
 const discountIncluded=body=>[...body].some(([key,value])=>key.includes('discounts')&&value===coupon);
+
+function ownLegalConfig(){
+  return {...env,BILLING_TERMS_URL:'https://www.laultimapieza.es/condiciones.html',
+    LEGAL_OPERATOR_NAME:'Operador <de prueba>',LEGAL_TAX_ID:'ID-DE-PRUEBA',
+    LEGAL_BUSINESS_ADDRESS:'Domicilio ficticio',LEGAL_CONTACT_PHONE:'Teléfono ficticio'};
+}
+
+test('la primera factura entrega el contrato presentado al pagar, con titular, precio y derecho de desistimiento',async()=>{
+  const config=ownLegalConfig(),f=fixture(config);
+  await f.checkout();
+  const termsKey=sessionsCreated(f)[0].body.get('subscription_data[metadata][lup_terms]');
+  assert.match(termsKey,/^[a-f0-9]{64}$/);
+  assert.equal(f.messages.size,0);
+  config.LEGAL_OPERATOR_NAME='Otro titular de prueba';
+  f.subscribe();
+  f.stripe.subs[0].metadata.lup_terms=termsKey;
+  const receipt=invoice(2995);
+  Object.assign(receipt,{billing_reason:'subscription_create',customer_email:null,discounts:[],total_discount_amounts:[],number:'FACTURA-PRUEBA'});
+  receipt.lines.data[0].discount_amounts=[];
+  f.stripe.invoices=[receipt];
+  await f.membership();
+  await f.membership();
+  assert.equal(f.messages.size,1);
+  const [[to,type,queued]]=[...f.messages.values()];
+  assert.equal(to,user.email);
+  const {text,html}=messageTemplate(type,queued);
+  for(const phrase of ['FACTURA-PRUEBA','Fecha de contratación','29,95','Termina','Operador <de prueba>','ID-DE-PRUEBA',
+    'Domicilio ficticio','Teléfono ficticio','14 días naturales','Modelo para comunicar el desistimiento',
+    'https://www.laultimapieza.es/desistimiento.html','Edición de estas condiciones']){
+    assert.ok(text.toLowerCase().includes(phrase.toLowerCase()),phrase);
+  }
+  assert.ok(!text.includes(config.LEGAL_OPERATOR_NAME));
+  assert.ok(html.includes('Operador &lt;de prueba&gt;'));
+  assert.ok(!html.includes('Operador <de prueba>'));
+  assert.ok(!messageTemplate(type,{...queued,renewal:true}).text.includes('ID-DE-PRUEBA'));
+});
+
+test('un cambio en la titularidad reemplaza el checkout abierto y conserva la versión anterior',async()=>{
+  const config=ownLegalConfig(),f=fixture(config);
+  await f.checkout();
+  await f.checkout();
+  assert.equal(sessionsCreated(f).length,1);
+  config.LEGAL_BUSINESS_ADDRESS='Segundo domicilio ficticio';
+  await f.checkout();
+  const keys=sessionsCreated(f).map(request=>request.body.get('subscription_data[metadata][lup_terms]'));
+  assert.equal(new Set(keys).size,2);
+  assert.deepEqual([...f.sessions.values()].map(session=>session.status),['expired','open']);
+  const {purchaseTerms}=await f.store.getMemberData(uid);
+  assert.ok(purchaseTerms[keys[0]].includes('Domicilio profesional: Domicilio ficticio'));
+  assert.ok(purchaseTerms[keys[1]].includes('Domicilio profesional: Segundo domicilio ficticio'));
+});
+
+test('un pago reutilizado cuenta una sola apertura y la fuente solo sigue a su propio pase',async()=>{
+  const f=fixture(),events=[];
+  f.store.metric=async key=>events.push(key);
+  await f.checkout({measurement:{consent:true,channel:'youtube',route:'demo'}});
+  await f.checkout();
+  assert.deepEqual(events,['mkt.checkout.youtube.demo']);
+  const body=sessionsCreated(f)[0].body;
+  const key=body.get('subscription_data[metadata][lup_order]');
+  assert.ok(key&&!body.toString().includes('youtube'));
+  f.subscribe();
+  await f.membership();
+  assert.equal((await f.store.getMemberData(uid)).acquisitionSources,undefined);
+  f.stripe.subs[0].metadata.lup_order=key;
+  await f.membership();
+  const data=await f.store.getMemberData(uid);
+  assert.deepEqual(data.acquisitionSources['sub-holder'],{consent:true,channel:'youtube',route:'demo'});
+  assert.equal(data.orderSources[key],undefined);
+});
 
 test('La primera cuota se contrata a precio completo aun con pareja recíproca de pago, y un reintento reutiliza Checkout',async()=>{
   const f=fixture();

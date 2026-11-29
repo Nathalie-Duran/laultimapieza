@@ -95,3 +95,74 @@ main:has(.universe-front) .v87-cover .v87-cover-art img{max-height:22rem;object-
   .universe-pin-1,.universe-pin-3{left:25%}
   .universe-pin-2,.universe-pin-4{left:75%}
 }
+
+/* Portada pública: la fotografía de la primera aventura y los cuatro casos del pase. */
+.front-casefile {display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);align-items:center;gap:clamp(1.5rem,4vw,4.75rem);padding:clamp(1.3rem,3.1vw,3.4rem);margin:.5rem 0 clamp(1.8rem,4vw,3.7rem);border-block:1px solid #625c49;background:linear-gradient(118deg,#192b27,#121d1b 70%,#26251c);color:#f4e9d4;}
+.front-casefile .front-case-genre {margin:0;color:#e8c480;font:700 .76rem/1.4 system-ui,sans-serif;letter-spacing:.09em;text-transform:uppercase;}
+.front-casefile .front-case-copy h1 {margin:.65rem 0 .95rem;max-width:17ch;color:#fff2d7;font:400 clamp(2.6rem,4.55vw,4.8rem)/1.01 Georgia,serif!important;letter-spacing:-.044em;text-wrap:balance;}
+.front-casefile .front-case-story {margin:0;max-width:48ch;color:#e8e6db;font-size:clamp(1rem,1.2vw,1.15rem);line-height:1.5;}
+.front-case-offer {display:grid;gap:.14rem;margin:1.25rem 0 .85rem;padding-left:.8rem;border-left:2px solid #d8b479;color:#ece2d2;line-height:1.4;}
+.front-case-offer strong {color:#fff2d9;font-weight:700;}
+.front-case-offer span {font-size:.96rem;}
+.front-case-actions {display:flex;align-items:center;flex-wrap:wrap;gap:.5rem 1.15rem;}
+.front-casefile .front-case-join {display:inline-flex;min-height:48px;align-items:center;justify-content:center;padding:.5rem 1.35rem;border:1px solid #ffdaa2;border-radius:.3rem;background:#edc384;color:#211b14;font:700 1rem/1.25 system-ui,sans-serif;text-decoration:none;}
+.front-casefile .front-case-join:hover {background:#ffe0a8;}
+.front-casefile .front-case-demo {display:inline-flex;gap:.6rem;align-items:center;min-height:48px;color:#f4d5a0;text-decoration:none;}
+.front-case-demo img {width:3.1rem;height:2.4rem;object-fit:cover;border:1px solid #8e7754;border-radius:.18rem;}
+.front-case-demo span {display:grid;gap:.08rem;}
+.front-case-demo strong {text-decoration:underline;text-underline-offset:.2em;}
+.front-case-demo small {font:500 .79rem/1.4 system-ui,sans-serif;color:#e6dfd0;}
+.front-case-partner {max-width:52ch;margin:.55rem 0 0;color:#e7d8bc;}
+.front-case-partner summary {width:fit-content;min-height:44px;align-content:center;cursor:pointer;font-size:.88rem;line-height:1.4;}
+.front-case-partner p {margin:0 0 .4rem;line-height:1.5;}
+.front-case-photo {justify-self:center;min-width:0;width:min(100%,34rem);box-sizing:border-box;margin:0;padding:clamp(.5rem,1vw,.9rem);background:#eaddbd;color:#352d23;box-shadow:0 .8rem 1.8rem #060b088c;}
+.front-case-photo img {display:block;width:100%;height:auto;max-height:25rem;aspect-ratio:4/3;object-fit:contain;background:#443e32;}
+.front-case-photo figcaption {display:flex;gap:.25rem .75rem;flex-wrap:wrap;justify-content:space-between;align-items:center;padding:.05rem .35rem 0;font:italic 1.13rem/1.3 Georgia,serif;}
+.front-case-photo figcaption a {display:inline-flex;align-items:center;min-height:44px;color:#44301b;text-underline-offset:.2em;font:600 .81rem/1.3 system-ui,sans-serif;}
+.front-cases {margin:0 0 clamp(1.9rem,4vw,3.5rem);}
+.front-cases header {display:flex;justify-content:space-between;align-items:baseline;gap:.25rem 1rem;flex-wrap:wrap;margin-bottom:.8rem;}
+.front-cases h2 {margin:0;color:#fff0d2;font:400 clamp(1.8rem,2.8vw,3rem)/1.1 Georgia,serif!important;letter-spacing:-.035em;}
+.front-cases header>a {display:inline-flex;align-items:center;min-height:44px;color:#eace99;text-underline-offset:.2em;}
+.front-cases ul {list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(.65rem,1.2vw,1.15rem);padding:0;margin:0;}
+.front-cases li {min-width:0;}
+.front-cases li>a {box-sizing:border-box;display:flex;flex-direction:column;height:100%;border:1px solid #655f4c;border-radius:.35rem;overflow:hidden;color:#f4e8d0;background:#16241f;text-decoration:none;}
+.front-cases li>a:hover {border-color:#dfbd83;background:#1c2e27;}
+.front-cases li>a>img {width:100%;aspect-ratio:1.85;object-fit:cover;display:block;height:auto;}
+.front-cases li>a>div {display:flex;flex:1;flex-direction:column;gap:.35rem;min-width:0;padding:.85rem .95rem;}
+.front-cases h3 {margin:0;color:#fff0d7;font:500 clamp(1.15rem,1.7vw,1.58rem)/1.15 Georgia,serif;letter-spacing:-.02em;}
+.front-cases li p {margin:0;line-height:1.4;color:#e2e0d3;}
+.front-cases li small {margin-top:auto;padding-top:.24rem;color:#e6c88f;font:600 .79rem/1.4 system-ui,sans-serif;}
+:is(.front-casefile,.front-cases) :is(a,summary):focus-visible {outline:3px solid #a9deea;outline-offset:3px;}
+@media(max-width:56rem){.front-casefile{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:1.5rem}.front-cases ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:44rem){
+ .front-casefile{grid-template-columns:minmax(0,1fr);gap:1.1rem;padding:1.15rem;margin:.4rem 0 1.8rem;}
+ .front-casefile .front-case-copy h1{font-size:clamp(2.08rem,8.2vw,3.1rem)!important;margin:.5rem 0 .75rem;}
+ .front-case-offer{margin:.9rem 0 .65rem;}
+ .front-case-actions{gap:.45rem 1rem;}
+ .front-case-photo{max-width:24rem;}
+ .front-case-photo img{max-height:12rem;}
+ .front-case-partner{margin-top:.25rem;}
+}
+@media(max-width:34rem){
+ .front-cases header{display:block}
+ .front-cases ul{grid-template-columns:minmax(0,1fr)}
+ .front-cases li>a{display:grid;grid-template-columns:clamp(5.4rem,23vw,7.4rem) minmax(0,1fr);}
+ .front-cases li>a>img{height:100%;min-height:5.2rem;max-height:100%;aspect-ratio:auto;}
+ .front-cases li>a>div{padding:.65rem .72rem;}
+ .front-cases li p{font-size:.9rem}
+}
+@media(max-width:44rem){
+ .front-casefile {display:flex;flex-direction:column;align-items:stretch;gap:0;}
+ .front-casefile .front-case-copy {display:contents;}
+ .front-case-genre {order:0}
+ .front-case-copy h1 {order:1}
+ .front-case-photo {order:2;display:grid;grid-template-columns:minmax(6.5rem,.8fr) minmax(0,1fr);align-items:center;gap:.7rem;max-width:23rem;margin:0 0 .85rem;padding:.4rem .65rem .4rem .4rem;}
+ .front-case-photo img {width:100%;height:clamp(5.15rem,15vw,6.3rem);aspect-ratio:auto;object-fit:contain;}
+ .front-case-photo figcaption {display:grid;justify-content:start;gap:0;padding:0;font-size:1rem;line-height:1.25;}
+ .front-case-photo figcaption a {font-size:.78rem;}
+ .front-case-story {order:3}
+ .front-case-offer {order:4}
+ .front-case-actions {order:5}
+ .front-case-partner {order:6}
+ .front-case-notice {order:7}
+}

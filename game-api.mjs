@@ -5,10 +5,12 @@ import { checkPuzzle } from './progression.mjs';
 import { adminMembership, canManageSite } from './admin-access.mjs';
 import { worldSeasonAccess } from './valdemar-wallet.mjs';
 import { cancellationSummary } from './subscription-cancellation.mjs';
+import {withdrawalInput,acceptWithdrawal,newWithdrawalLimiter} from './withdrawals.mjs';
 import { mailKey } from './mail-service.mjs';
 import {noticePreferences,validateNoticePrefs} from './play-notices.mjs';
 import {checkRetiredSession, resetPersonalProgress} from './progress-reset.mjs';
 import {partnerRequest} from './partner-api.mjs';
+import {browserSteps,metricKey,withdrawSource} from './acquisition.mjs';
 
 const COLORS=['#b1846b','#a7b6a0','#dca6a1','#a2b2c9'];
 const hash=code=>createHash('sha256').update(code).digest('hex');
@@ -45,6 +47,7 @@ async function body(request,limit=16384) {
 // No browser field, profile edit or local import can grant paid access.
 export function createGameApi({config,storageReady=true,verify,withStore,engine,stories,origins=[],authorizePlay=async()=>false,billing=null,isAdministrator=()=>false,loadValdemarRelease}) {
   const rates=new Map();
+  const checkNewWithdrawal=newWithdrawalLimiter();
   const noticeWindow={end:0,count:0};
   async function requireSubscription(store,uid,user,caseId){
     if(uid===user?.userId&&isAdministrator(user))return;
@@ -62,10 +65,17 @@ export function createGameApi({config,storageReady=true,verify,withStore,engine,
       if(!['GET','POST','PUT'].includes(method)) fail(405,'Método no permitido.');
       if(path==='/api/metrics'&&method==='POST'){
         const metric=await body(request);
-        if(!['demo_start','demo_receipt','demo_solved','demo_complete','demo_hint','plans_view','ref_visit','ref_demo'].includes(metric.event))fail(400,'Evento no válido.');
+        const funnel=browserSteps.includes(metric.event);
+        if(!funnel&&!['demo_start','demo_receipt','demo_solved','demo_complete','demo_hint','plans_view','ref_visit','ref_demo'].includes(metric.event))fail(400,'Evento no válido.');
         // Explicit opt-in in the demo. Only aggregate counters: no email, IP or answer stored.
         if(metric.consent!==true)return json({recorded:false});
-        await withStore(store=>store.metric(metric.event));return json({recorded:true});
+        await withStore(store=>store.metric(funnel?metricKey(metric.event,metric):metric.event));return json({recorded:true});
+      }
+      if(path==='/api/withdrawals'&&method==='POST'){
+        if(!origin||!origins.includes(origin))fail(403,'Abre el formulario desde La Última Pieza.');
+        const submission=withdrawalInput(await body(request,4096));
+        const receipt=await withStore(store=>acceptWithdrawal(store,submission,()=>checkNewWithdrawal(submission.email),'info@laultimapieza.es'));
+        return json({receipt},200);
       }
       if(path==='/api/opening-notice' && (method==='POST'||method==='PUT')){
         if(!origin || !origins.includes(origin))fail(403,'Abre el formulario desde La última pieza.');
@@ -103,6 +113,17 @@ export function createGameApi({config,storageReady=true,verify,withStore,engine,
         if(author[1])return json(await withStore(store=>authorAdmin(store,author[2],method,input,engine)));
         return json(await authorPlay({id:author[2],method,input,params:url.searchParams,uid,editorial:isAdministrator(user),billing,withStore,engine}));
       }
+      if(path==='/api/admin/withdrawals'){
+        if(!canManageSite(user))fail(403,'Acceso reservado a la gestión de La Última Pieza.');
+        if(method==='GET'){
+          const rows=await withStore(store=>store.pendingWithdrawals());
+          return json({requests:rows.slice(0,50),more:rows.length>50});
+        }
+        if(method!=='PUT')fail(405,'Método no permitido.');
+        if(!origin||!origins.includes(origin))fail(403,'Abre la gestión desde la web.');
+        await withStore(store=>store.completeWithdrawal(input.receipt));
+        return json({reviewed:true});
+      }
       if(path==='/api/billing/cancellation'&&billing){
         if(!['GET','POST'].includes(method))fail(405,'Método no permitido.');
         if(method==='POST'){
@@ -110,6 +131,16 @@ export function createGameApi({config,storageReady=true,verify,withStore,engine,
           if(input?.confirm!==true||typeof input.confirmation!=='string'||input.confirmation.length>120)fail(400,'Revisa la fecha y confirma la baja.');
         }
         return json(await withStore(store=>billing.cancellation(store,uid,method==='POST'?input.confirmation:undefined,user.emailVerified===true?user.email:undefined)));
+      }
+      if(path==='/api/me/remove-payment-source'){
+        if(method!=='POST')fail(405,'Método no permitido.');
+        if(!origin||!origins.includes(origin))fail(403,'Abre la opción desde tu cuenta.');
+        return json(await withStore(async store=>{
+          const member=await store.getMemberData(uid);
+          withdrawSource(member,Date.now());
+          await store.saveMemberData(uid,member);
+          return {removed:true};
+        }));
       }
       if(path==='/api/me/play-notices'){
         if(user.emailVerified!==true)fail(403,'Confirma tu correo para gestionar estos avisos.');

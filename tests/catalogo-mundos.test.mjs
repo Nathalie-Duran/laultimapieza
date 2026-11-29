@@ -21,7 +21,7 @@ test('la ficha 12 ofrece la copia al carbón al visitante y permite a un jugador
   for(const html of [guest,resumed]){
     assert.match(html,/<details class="vd-office-slip"><summary>[\s\S]*?Levantar la copia al carbón[\s\S]*?<\/summary><blockquote>/);
   }
-  assert.match(guest,/class="vd-cta" href="\/#planes"/);
+  assert.match(guest,/class="vd-cta" href="\/suscripcion\/"/);
   assert.match(resumed,/href="\/#valdemar-jugar\?id=12&amp;retomar=1"[^>]*>Continuar<\/a>/);
   assert.doesNotMatch(ValdemarCatalog.detail(11),/vd-office-slip/);
 });

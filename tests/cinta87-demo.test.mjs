@@ -6,9 +6,10 @@ import '../web/motor-aventuras.js';
 
 const file = name => new URL('../web/'+name,import.meta.url);
 const source = await readFile(file('cinta87-demo.js'),'utf8');
+const catalogSource = await readFile(file('valdemar-catalog.js'),'utf8');
 const key = 'lup.cinta87.demo.v1';
 
-function browser({storage=new Map(),blocked=false,options={},transcripts=false,withTools=false,motor=globalThis.MotorAventuras}={}) {
+function browser({storage=new Map(),blocked=false,options={},transcripts=false,withTools=false,club,motor=globalThis.MotorAventuras}={}) {
   const listeners=new Map(),windowListeners=new Map(),events=[],destinations=[];
   let deskTools=[];
   const localStorage={
@@ -25,13 +26,14 @@ function browser({storage=new Map(),blocked=false,options={},transcripts=false,w
     removeEventListener:name=>listeners.delete(name),
     replaceChildren(){this.innerHTML='';}
   };
-  const window={localStorage,MotorAventuras:motor,GamePreferences:{transcripts},location:{assign:path=>destinations.push(path)},
+  const window={localStorage,ClubAccess:club,MotorAventuras:motor,GamePreferences:{transcripts},location:{assign:path=>destinations.push(path)},
     addEventListener:(name,fn)=>windowListeners.set(name,fn),
     removeEventListener:name=>windowListeners.delete(name)};
   if(withTools)window.MesaDeJuego={mount(_host,model){
     deskTools=model.tools;
     return {destroy(){deskTools=[];}};
   }};
+  runInNewContext(catalogSource,{window});
   runInNewContext(source,{window});
   const demo=window.Cinta87Demo;
   const mounting={onEvent:e=>events.push(e),...options};
@@ -85,6 +87,29 @@ function gather(h,mode,listen=false){
 
 const overlap={first:'hoja',second:'acetato',side:'izquierda'};
 const original={box:'c2',mark:'triangulo'};
+
+test('al terminar, cada portada enlaza a su ficha y la acción principal respeta la apertura y el acceso',()=>{
+  const game=browser();
+  gather(game,'solo');
+  game.submit('combine',overlap);game.click('next');game.submit('deduce',original);game.click('ending','emitir');
+  const offerAction={href:'/#alta-club',label:'Avisarme de la apertura'};
+  for(const [club,label,href] of [
+    [{offerAction,price:'29,95 €'},'Avisarme de la apertura','/#alta-club'],
+    [{offerAction:{href:'/#alta-club',label:'Suscribirme'},price:'29,95 €'},'Suscribirme','/#alta-club'],
+    [{canPlay:true,state:{seasonAccess:{availableCases:[1,2,3,4]}}},'Entrar en la mansión','/#valdemar-jugar?id=1&amp;retomar=1'],
+    [{canPlay:true,state:{seasonAccess:{availableCases:[]}}},'Abrir mis juegos','/#casos']
+  ]){
+    const h=browser({club,storage:game.storage});
+    const cases=['El secreto de los dos mundos','Hotel Medianoche','Cita en otra vida','Frecuencia 23:17'];
+    for(const [i,name] of cases.entries()){
+      assert.match(h.html,new RegExp('href="/valdemar/0'+(i+1)+'/"><img[^>]+><span>'+name+'</span>'));
+    }
+    assert.match(h.html,/¿Por qué aparecéis en la foto de Ada/);
+    assert.ok(h.html.includes('data-offer-kind="'+(club.canPlay?'play':'subscription')+'" href="'+href+'">'+label+'</a>'));
+    assert.ok(h.html.includes('<div class="c87-next-offer"'+(club.canPlay?' hidden':'')+'>'));
+    if(!club.canPlay)assert.match(h.html,/29,95 € por persona, IVA incluido/);
+  }
+});
 
 test('cada intento de la demo llega desde los dos controles al evaluador compartido',()=>{
   const calls=[];

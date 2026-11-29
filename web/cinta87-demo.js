@@ -130,10 +130,10 @@
     function feedback(){return '<p class="c87-status" role="status" aria-live="polite" tabindex="-1" data-c87-status>'+safe(notice)+'</p>';}
     function prologue(){
       return '<section class="c87-opening"><div class="c87-poster"><img src="/cinta87-mesa.webp" alt="Una cinta de casete y material del archivo de radio sobre una mesa."></div>'+
-        '<div class="c87-opening-copy"><p class="c87-kicker">Archivo de Radio Valdemar · Demo gratuita</p>'+
+        '<div class="c87-opening-copy"><p class="c87-kicker">Demo gratuita de escape room online</p>'+
         '<h1 tabindex="-1" data-c87-heading>La cinta 87</h1><p class="c87-lead">Una casete conserva el arranque de la última emisión de la estación. La bobina original está en una de tres cajas del archivo.</p>'+
         '<p>Escucha o lee la señal en la cabina, contrasta los precintos en el depósito y decide si la grabación vuelve a las ondas.</p>'+
-        '<p class="c87-meta">10-15 min aprox. · Un dispositivo · '+(storageBlocked?'Guardado durante esta visita':'Guardado local')+'</p><div class="c87-actions">'+
+        '<p class="c87-meta">10–15 min · Sin cuenta · Un dispositivo</p><div class="c87-actions">'+
         control('start','Jugar en solitario','solo',true)+control('start','Jugar en pareja','duo')+'<gameplay-help context="demo"></gameplay-help></div>'+
         '<p class="c87-small">En solitario consultas ambas carpetas. En pareja os turnáis con el dispositivo. Las pistas son gratuitas y el recuerdo final se guarda en este navegador.</p>'+
         '<div class="c87-links">'+control('exit',exitLabel)+'</div></div></section>';
@@ -273,16 +273,40 @@
         '<footer class="c87-foot"><span>'+savedMessage()+'</span><div class="c87-links">'+control('exit',exitLabel)+control('reset','Reiniciar demo')+'</div></footer>';
     }
     function savedMessage(){return storageBlocked?'Guardado temporal en esta página.':'Progreso guardado en este navegador.';}
+    function nextAction(){
+      const club=window.ClubAccess;
+      if(club?.canPlay){
+        const catalog=window.ValdemarCatalog;
+        if(catalog?.access(catalog.get(1),club.state||{}))return {kind:'play',href:'/#valdemar-jugar?id=1&retomar=1',label:'Entrar en la mansión'};
+        return {kind:'play',href:'/#casos',label:'Abrir mis juegos'};
+      }
+      const offer=club?.offerAction||{href:'/#planes',label:'Ver la suscripción'};
+      return {...offer,kind:'subscription'};
+    }
+    function firstMonth(){
+      const catalog=window.ValdemarCatalog;
+      const games=catalog?.items?.filter(item=>item.month===1)||[];
+      if(!games.length)return '';
+      return '<ul class="c87-case-shelf" aria-label="Cuatro casos del primer mes">'+games.map(item=>
+        '<li><a href="'+safe(catalog.path(item.id))+'"><img src="'+safe(item.image)+'" alt="" loading="lazy" decoding="async" width="160" height="96"><span>'+safe(item.title)+'</span></a></li>'
+      ).join('')+'</ul>';
+    }
+    function followup(){
+      const offer=nextAction(),member=offer.kind==='play',price=window.ClubAccess?.price;
+      return '<section class="c87-followup"><p class="c87-kicker">Código Valdemar · Primer mes</p><h3>¿Por qué aparecéis en la foto de Ada?</h3>'+
+        '<p>La foto es de vuestra infancia. Los dos reconocéis vuestras caras. Ninguno recuerda esa casa.</p>'+firstMonth()+
+        '<div class="c87-next-step"><div class="c87-next-offer"'+(member?' hidden':'')+'><strong>Cuatro juegos al mes'+
+          '<span data-c87-offer-price>'+safe(price?' · '+price+' por persona, IVA incluido':'')+'</span></strong>'+
+          '<span>Añade a tu pareja y ahorra un 50 % desde tu siguiente cuota. Ambos debéis elegiros en Mi cuenta y mantener vuestros pases activos.</span></div>'+
+          '<div class="c87-next-links"><a class="c87-offer-link" data-c87-offer data-offer-kind="'+offer.kind+'" href="'+safe(offer.href)+'">'+safe(offer.label)+'</a>'+
+          '<a class="c87-member-link" href="/#casos"'+(member?' hidden':'')+'>Ya tengo un pase</a></div></div></section>';
+    }
     function endingPage(){
       const key=alternate?(state.ending==='emitir'?'custodiar':'emitir'):state.ending,ending=endings[key];
-      const member=window.ClubAccess?.canPlay===true;
-      const offer=member?{label:'Elegir un juego',href:'/#casos'}:window.ClubAccess?.offerAction||{href:'/#planes',label:'Ver la suscripción'};
-      const price=window.ClubAccess?.price;
       return '<section class="c87-ending"><figure class="c87-final-photo"><img src="/c87-caja-bobina.webp" width="640" height="640" alt="La bobina de la última emisión, recuperada en su caja de archivo."></figure><div class="c87-ending-copy"><p class="c87-kicker">'+(alternate?'Lectura alternativa':'Desenlace guardado')+'</p>'+heading(ending.title)+'<p class="c87-lead">'+ending.text+'</p>'+
         (alternate?'<p class="c87-small">Tu elección guardada sigue siendo «'+endings[state.ending].label+'».</p>':
           '<div class="c87-souvenir"><strong>Ficha de oyente · Cinta 87</strong><p>Recuerdo de muestra '+(storageBlocked?'disponible durante esta visita.':'guardado en este navegador.')+' No añade llaves al pase de temporada.</p></div>')+
-        '<div class="c87-followup"><h3>La siguiente pista está en una casa de Valdemar</h3><p>En <em>El secreto de los dos mundos</em>, una fotografía de infancia os lleva hasta la casa de Ada. '+(member?'':'La suscripción abre cuatro juegos al mes. <span data-c87-offer-price>'+safe(price?price+' por persona al mes.':'')+'</span>')+'</p><a class="c87-offer-link" data-c87-offer href="'+safe(offer.href)+'">'+safe(offer.label)+'</a></div>'+
-        '<div class="c87-actions">'+control('exit',exitLabel)+control('alternate',alternate?'Volver a mi desenlace':'Leer el otro desenlace')+'</div>'+
+        '</div>'+followup()+'<div class="c87-end-options"><div class="c87-actions">'+control('exit',exitLabel)+control('alternate',alternate?'Volver a mi desenlace':'Leer el otro desenlace')+'</div>'+
         '<div class="c87-links">'+control('reset','Volver a jugar desde el principio')+'<a class="c87-control" href="https://www.instagram.com/ultimapiez/" rel="me">Seguir a La Última Pieza en Instagram</a></div></div></section>';
     }
     function resetPage(){
@@ -398,11 +422,15 @@
     }
     host.addEventListener('click',click);host.addEventListener('change',previewSlot);host.addEventListener('submit',submit);host.addEventListener('ended',audioEnded,true);
     function offerReady(){
-      const link=host.querySelector('[data-c87-offer]'),offer=window.ClubAccess?.offerAction;
-      if(!link||!offer||window.ClubAccess?.canPlay)return;
-      link.href=offer.href;link.textContent=offer.label;
+      if(!state?.ending)return;
+      const link=host.querySelector('[data-c87-offer]');
+      if(!link)return;
+      const offer=nextAction(),member=offer.kind==='play';
+      link.href=offer.href;link.textContent=offer.label;link.dataset.offerKind=offer.kind;
+      host.querySelector('.c87-next-offer').hidden=member;
+      host.querySelector('.c87-member-link').hidden=member;
       const price=host.querySelector('[data-c87-offer-price]');
-      if(price&&window.ClubAccess.price)price.textContent=window.ClubAccess.price+' por persona al mes.';
+      price.textContent=window.ClubAccess?.price?' · '+window.ClubAccess.price+' por persona, IVA incluido':'';
     }
     window.addEventListener('storage',storage);window.addEventListener('club-offer-ready',offerReady);
     host.ownerDocument?.addEventListener('game-preferences-change',updatePilotText);

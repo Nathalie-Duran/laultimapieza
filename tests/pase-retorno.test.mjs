@@ -9,8 +9,8 @@ const scripts=await Promise.all(['membership-flow','experience-actions'].map(fil
 const offerPolicy={percentOff:50,regularAmountCents:2995,amountCents:null,currency:'eur'};
 const catalogs=await Promise.all(['valdemar-catalog','mundos-catalogo'].map(name=>readFile(new URL('../web/'+name+'.js',import.meta.url),'utf8')));
 
-async function storefront(salesOpen=true,partnerOffer=offerPolicy){
-  let signedIn=false, opened=0;
+async function storefront(salesOpen=true,partnerOffer=offerPolicy,links={}){
+  let signedIn=false, opened=[];
   const clickHandlers=[], requests=[];
   const location={hash:'#planes',search:'',assign(url){this.destination=url;}};
   const bridge={
@@ -18,15 +18,15 @@ async function storefront(salesOpen=true,partnerOffer=offerPolicy){
     async request(path,payload){requests.push({path,...payload});return {url:'https://checkout.stripe.com/pay/test'};}
   };
   const page=createContext({location,URL,URLSearchParams,GameAccountBridge:bridge,
-    history:{replaceState(_state,_title,url){location.hash=url;}},
+    history:{replaceState(_state,_title,url){location.hash=new URL(url,'https://ejemplo.test/suscripcion/').hash;}},
     document:{body:{dataset:{}},addEventListener(type,handler){if(type==='click')clickHandlers.push(handler);}},
-    AccountUI:{open(){opened++;}},ValdemarCatalog:{items:[]},addEventListener(){},
-    fetch:async()=>({ok:true,json:async()=>({checkoutAvailable:salesOpen,partnerOffer})})});
+    AccountUI:{open(mode){opened.push(mode);}},ValdemarCatalog:{items:[]},addEventListener(){},
+    fetch:async()=>({ok:true,json:async()=>({checkoutAvailable:salesOpen,partnerOffer,...links})})});
   page.window=page;
   for(const script of [...catalogs,...scripts])runInContext(script,page);
   await new Promise(resolve=>setImmediate(resolve));
   return {
-    page,location,requests,opened:()=>opened,
+    page,location,requests,opened:()=>opened.length,openedMode:()=>opened.at(-1),
     login(nextSeason,personalOffer){
       signedIn=true;
       page.ClubAccess.set({partnerOffer:personalOffer,seasonAccess:{seasons:[],nextPurchase:{number:nextSeason,remainingCycles:3}}});
@@ -43,7 +43,10 @@ test('Entrar desde el pase recupera su resumen y espera a la confirmación para 
   const shop=await storefront();
   await shop.click(1);
   assert.equal(shop.opened(),1);
+  assert.equal(shop.openedMode(),'register');
   assert.equal(shop.location.hash,'#planes?revisar=1');
+  assert.match(shop.page.ClubAccess.plans(),/data-action="auth-login">Entrar para revisar mi suscripción/);
+  assert.doesNotMatch(shop.page.ClubAccess.plans(),/data-action="billing-checkout"/);
   shop.login(1);
   assert.match(shop.page.ClubAccess.plans(),/Revisa tu suscripción/);
   assert.equal(shop.requests.length,0);
@@ -52,6 +55,37 @@ test('Entrar desde el pase recupera su resumen y espera a la confirmación para 
   assert.deepEqual(shop.requests,[{path:'/api/billing/checkout',season:1,plan:'four-boards-v1'}]);
   assert.equal(shop.location.destination,'https://checkout.stripe.com/pay/test');
 });
+test('El alta por correo mantiene la revisión del pase y el acceso normal conserva su formulario',async()=>{
+  const source=await readFile(new URL('../web/account-ui.js',import.meta.url),'utf8');
+  const handlers=new Map(),location={hash:'#planes?revisar=1'};
+  let modal='',notify,focused=false;
+  const auth={ready:Promise.resolve(true),returnRoute:()=>location.hash,subscribe(fn){notify=fn;},
+    async register(){this.user={uid:'persona',email:'prueba@example.test',emailVerified:false};}};
+  const page=createContext({location,AccountAccess:auth,addEventListener(){},
+    FormData:class {get(key){return {name:'Ada',email:'prueba@example.test',password:'solo-para-un-test'}[key];}},
+    document:{addEventListener(key,fn){handlers.set(key,fn);},querySelector:()=>null,
+      getElementById(){return {focus(){focused=true;}};}}});
+  page.window=page;
+  runInContext(source,page);
+  await page.AccountUI.start({cloud(){},loading(){},reset(){},render(){},async load(){},close(){},toast(){},modal(html){modal=html;}});
+  page.AccountUI.open('register');
+  assert.match(modal,/Crea tu cuenta para suscribirte/);
+  assert.match(modal,/Crear mi cuenta y continuar/);
+  assert.match(modal,/Ya tengo cuenta/);
+  const submit={disabled:false};
+  await handlers.get('submit')({preventDefault(){},target:{id:'account-form',dataset:{mode:'register'},querySelector:()=>submit}});
+  assert.match(modal,/Confirma tu correo/);
+  assert.match(modal,/revisar tu suscripción antes del pago/);
+  location.hash='#perfil';
+  auth.user.emailVerified=true;
+  await notify(auth.user);
+  assert.equal(location.hash,'#planes?revisar=1');
+  assert.equal(focused,true);
+  location.hash='#perfil';
+  page.AccountUI.open();
+  assert.match(modal,/Vuelve a tu historia/);
+});
+
 test('El enlace de revisión respeta tanto la temporada elegible como la preapertura',async()=>{
   const active=await storefront();
   await active.click(1);
@@ -66,6 +100,20 @@ test('El enlace de revisión respeta tanto la temporada elegible como la preaper
   assert.match(waiting.page.ClubAccess.plans(),/Avisarme de la apertura/);
   assert.doesNotMatch(waiting.page.ClubAccess.plans(),/data-action="billing-checkout"/);
   assert.equal(waiting.requests.length,0);
+});
+
+test('Las condiciones, privacidad y desistimiento acompañan la oferta aunque esté cerrada o cargando',async()=>{
+  for(const availability of [false,true,null]){
+    const shop=await storefront(availability);
+    for(const hash of ['#planes','#alta-club']){
+      shop.location.hash=hash;
+      const html=shop.page.ClubAccess.plans();
+      for(const url of ['/condiciones.html','/privacidad.html','/desistimiento.html'])assert.ok(html.includes('href="'+url+'"'));
+    }
+  }
+  const shop=await storefront(true,offerPolicy,{termsUrl:'https://ejemplo.test/terminos',privacyUrl:'javascript:alert(1)'});
+  assert.match(shop.page.ClubAccess.plans(),/href="https:\/\/ejemplo\.test\/terminos"/);
+  assert.match(shop.page.ClubAccess.plans(),/href="\/privacidad\.html"/);
 });
 
 test('La ayuda y la retirada del aviso están disponibles sin contratar',async()=>{
@@ -150,7 +198,7 @@ test('El primer cobro y la recontratación siempre muestran el precio íntegro',
   assert.doesNotMatch(waiting.page.ClubAccess.plans(),/data-action="billing-checkout"/);
 });
 
-test('La vuelta de Stripe lleva al perfil y espera confirmación individual antes de anunciar el acceso',async()=>{
+test('La vuelta de Stripe abre el siguiente juego disponible solo cuando el pago está confirmado',async()=>{
   const shop=await storefront();
   shop.login(1);
   shop.location.hash='#planes?checkout=complete';
@@ -160,7 +208,31 @@ test('La vuelta de Stripe lleva al perfil y espera confirmación individual ante
   assert.doesNotMatch(pending,/Tu pase está activo/);
   shop.page.ClubAccess.set({ownAccess:true,canPlay:true});
   assert.match(shop.page.ClubAccess.plans(),/Tu pase está activo/);
+  assert.match(shop.page.ClubAccess.plans(),/href="\/#casos">Ver mis juegos/);
+  shop.page.ClubAccess.set({ownAccess:true,seasonAccess:{availableCases:[1,2,3,4],completed:[]}});
+  assert.match(shop.page.ClubAccess.plans(),/href="\/#valdemar-jugar\?id=1">Empezar El secreto de los dos mundos/);
+  shop.page.ClubAccess.set({ownAccess:true,seasonAccess:{availableCases:[1,2,3,4,5],completed:[1,2,3,4]}});
+  assert.match(shop.page.ClubAccess.plans(),/href="\/#valdemar-jugar\?id=5">Abrir El Consejo de la Isla/);
+  shop.page.ClubAccess.set({ownAccess:true,seasonAccess:{availableCases:[12,13],completed:[12]}});
+  assert.match(shop.page.ClubAccess.plans(),/href="\/#mundos-jugar\?id=13"/);
+  shop.page.ClubAccess.set({ownAccess:true,seasonAccess:{availableCases:[1,2],completed:[1,2]}});
+  assert.match(shop.page.ClubAccess.plans(),/href="\/#casos">Ver mis juegos/);
   assert.deepEqual(shop.requests,[]);
+});
+
+test('La renovación muestra títulos confirmados del próximo bloque en Mi suscripción',async()=>{
+  const shop=await storefront();
+  shop.login(1);
+  shop.location.hash='#suscripcion';
+  const at=Date.UTC(2090,0,10,23,30);
+  const member={ownAccess:true,renewal:{status:'active'},seasonAccess:{seasons:[]},nextRenewalAt:at};
+  const current=nextUnlock=>{shop.page.ClubAccess.set({...member,nextUnlock});return shop.page.ClubAccess.plans();};
+  assert.match(current({at,caseIds:[5,6,7,8]}),/11 de enero de 2090/);
+  for(const id of [5,6,7,8])assert.ok(current({at,caseIds:[5,6,7,8]}).includes(shop.page.ValdemarCatalog.get(id).title));
+  assert.match(current({at,caseIds:[13,14,15,16]}),/Las tres bocas del estuario/);
+  for(const unlock of [null,{at,caseIds:[101]},{at:at+1,caseIds:[5,6,7,8]}])assert.doesNotMatch(current(unlock),/Juegos de la próxima cuota/);
+  shop.page.ClubAccess.set({...member,renewal:{status:'scheduled'},nextUnlock:{at,caseIds:[5,6,7,8]}});
+  assert.doesNotMatch(shop.page.ClubAccess.plans(),/Juegos de la próxima cuota/);
 });
 
 test('La ayuda separa la elección mutua del papel y de la renovación',async()=>{
@@ -180,7 +252,8 @@ test('La ayuda separa la elección mutua del papel y de la renovación',async()=
   assert.match(html,/href="\/#perfil\?seccion=pareja">Gestionar mi compañero/);
   assert.doesNotMatch(html,/correo.*otro para ese caso|elegir una pareja distinta|acepta desde su perfil/);
   shop.location.hash='#planes';
-  assert.match(shop.page.ClubAccess.plans(),/href="\/#perfil\?seccion=pareja">Elegir a mi compañero/);
+  assert.match(shop.page.ClubAccess.plans(),/59,90 € entre ambos/);
+  assert.doesNotMatch(shop.page.ClubAccess.plans(),/href="\/#perfil\?seccion=pareja">Elegir a mi compañero/);
   shop.login(1);
   assert.match(shop.page.ClubAccess.plans(),/href="\/#perfil\?seccion=pareja">Ver mi compañero de juego/);
   shop.page.Colecciones={menu:()=>''};

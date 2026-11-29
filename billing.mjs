@@ -6,6 +6,9 @@ import {creditValdemarWelcome,worldSeasonAccess} from './valdemar-wallet.mjs';
 import {accountOffer,emailKey,indexPurchase,paidPassInvoice,publicPartnerOffer,regularAmountCents} from './partner-offer.mjs';
 import {subscriptionCancellation,cancellationSummary} from './subscription-cancellation.mjs';
 import {PARTNER_COUPON,applyRenewalOffer} from './partner-stripe.mjs';
+import {operatorReady,usesOwnTerms} from './legal-operator.mjs';
+import {purchaseContract} from './purchase-contract.mjs';
+import {attribution,metricKey} from './acquisition.mjs';
 
 function publicDocumentUrl(value) {
   if (typeof value !== 'string' || !/^https:\/\//i.test(value.trim())) return null;
@@ -79,7 +82,9 @@ export function validSignature(raw,header,secret,now=Date.now()){
 }
 export function createBilling(env=process.env,fetcher=fetch){
   const serviceConfigured=Boolean(env.STRIPE_SECRET_KEY&&env.STRIPE_WEBHOOK_SECRET&&env.STRIPE_PRICE_ID);
-  const configured=!!(serviceConfigured&&env.STRIPE_PORTAL_CONFIGURATION&&env.BILLING_TERMS_URL&&env.BILLING_PRIVACY_URL&&env.BILLING_ENABLED==='true');
+  const termsUrl=publicDocumentUrl(env.BILLING_TERMS_URL), privacyUrl=publicDocumentUrl(env.BILLING_PRIVACY_URL);
+  const configured=!!(serviceConfigured&&env.STRIPE_PORTAL_CONFIGURATION&&termsUrl&&privacyUrl&&
+    (!usesOwnTerms(termsUrl)||operatorReady(env))&&env.BILLING_ENABLED==='true');
   const portalConfigured=Boolean(env.STRIPE_SECRET_KEY?.trim() && env.STRIPE_PORTAL_CONFIGURATION?.trim());
   const origin='https://laultimapieza.es';
   async function stripe(path,values,idem,{allowMissing=false,serviceExisting=false}={}){
@@ -158,6 +163,14 @@ export function createBilling(env=process.env,fetcher=fetch){
     data.billingPlan=sub.metadata?.lup_plan===journeyPlan?journeyPlan:'season';
     const revoked=new Set([...(data.revokedInvoices||[]),...(data.cycles||[]).filter(c=>c.revoked).map(c=>c.id)]);
     const previous=data.cycles||[];
+    for(const item of candidates){
+      const key=item.metadata?.lup_order;
+      if(key && Object.hasOwn(data.orderSources||{},key)){
+        data.acquisitionSources ||= {};
+        data.acquisitionSources[item.id]=data.orderSources[key].source;
+        delete data.orderSources[key];
+      }
+    }
     const reconciled=orderedCycles([...previous,...cycles].map(c=>({...c,revoked:revoked.has(c.id)})));
     let ownCycles=reconciled.filter(c=>c.subscription===sub.id);
     if(data.billingPlan===journeyPlan){
@@ -206,13 +219,17 @@ export function createBilling(env=process.env,fetcher=fetch){
     if(readOnly)return {data,active,purchaseHeld,subscription:sub};
     data.billingVerifiedAt=now;
     creditValdemarWelcome(data);
-    if(active&&store.enqueueMail){
+    if(store.enqueueMail){
       for(const invoice of invoices.data||[]){
         const cycle=data.cycles.find(c=>c.id===invoice.id&&!c.revoked);
-        if(cycle && cycle.start<=now && cycle.end>now && invoice.customer_email){
-          await store.enqueueMail(mailKey('subscription',invoice.id),invoice.customer_email,'subscription',{
+        if(!cycle || cycle.start>now)continue;
+        const termsKey=sub.metadata?.lup_terms;
+        const contractCopy=!cycle.renewal && /^[a-f0-9]{64}$/.test(termsKey) && data.purchaseTerms?.[termsKey];
+        if(contractCopy || (active && cycle.end>now && invoice.customer_email)){
+          await queueBillingNotice(store,'subscription',invoice.id,data.customer,invoice.customer_email,{
             periodEnd:cycle.end,amountPaid:cycle.amountPaid,renewal:cycle.renewal,
-            billingPlan:data.billingPlan
+            billingPlan:data.billingPlan,
+            ...(contractCopy?{contractCopy,invoiceRef:invoice.number||invoice.id,contractDate:cycle.paidAt||cycle.start}:{})
           });
         }
       }
@@ -221,11 +238,12 @@ export function createBilling(env=process.env,fetcher=fetch){
     await indexPurchase(store,uid,data);
     return {data,active,purchaseHeld,subscription:sub};
   }
-  async function invalidateCheckout(store,uid,data,eligible,requestedPlan){
+  async function invalidateCheckout(store,uid,data,eligible,requestedPlan,termsKey){
     const pending=data.pendingSeasonCheckout;
     if(!pending?.id || pending.expiresAt<=Date.now())return;
     const planChanged=requestedPlan && (pending.plan||'season')!==requestedPlan;
-    if(!planChanged && (pending.partnerDiscount===true)===eligible)return;
+    const termsChanged=termsKey!==undefined && (pending.termsKey||null)!==termsKey;
+    if(!planChanged && !termsChanged && (pending.partnerDiscount===true)===eligible)return;
     const path='checkout/sessions/'+encodeURIComponent(pending.id);
     let old=await stripe(path);
     if(old.status==='open'){
@@ -298,7 +316,7 @@ export function createBilling(env=process.env,fetcher=fetch){
   let processingOffers=false;
   return {
     configured,
-    publicConfig(){return {checkoutAvailable:configured,journeyPlan,termsUrl:publicDocumentUrl(env.BILLING_TERMS_URL),privacyUrl:publicDocumentUrl(env.BILLING_PRIVACY_URL),partnerOffer:publicPartnerOffer};},
+    publicConfig(){return {checkoutAvailable:configured,journeyPlan,termsUrl,privacyUrl,partnerOffer:publicPartnerOffer};},
     partnerOffer:accountOffer,
     async updatePartnerPreference(store,uid,beforeEmail,afterEmail,editorial=false){
       if(store.recordOfferPreference)await store.recordOfferPreference(uid,editorial?null:emailKey(afterEmail));
@@ -380,7 +398,11 @@ export function createBilling(env=process.env,fetcher=fetch){
         : purchase.blocks.map(n=>(purchase.number-1)*3+n);
       const ordinals=blocks.join(',');
       if(input.expectPartnerOffer===true)throw new ApiError(409,'La primera cuota cuesta 29,95 €. El descuento en pareja se aplica a las renovaciones.','PARTNER_OFFER_CHANGED');
-      await invalidateCheckout(store,user.userId,data,false,journey?journeyPlan:'season');
+      const seasonName=SEASON_NAMES[purchase.number-1];
+      const duration=journey?' Pase para los cuatro tableros, hasta completar los bloques pendientes. Termina tras '+blocks.length+(blocks.length===1?' cuota.':' cuotas.')+' Cada tablero requiere los 12 desenlaces del anterior.':' Este pase termina tras '+blocks.length+(blocks.length===1?' cuota.':' cuotas.')+' La siguiente temporada se contrata por separado.';
+      const description=seasonName+'. Primera cuota personal: 29,95 € con IVA. Renovación mensual: 29,95 €. Cada cuota abona cuatro casos. El 50 % se aplica desde la próxima factura si ambos tenéis un pase activo y os habéis elegido en el perfil.'+duration+' Puedes cancelar antes de renovar.';
+      const contract=usesOwnTerms(termsUrl)?purchaseContract(env,termsUrl,description):null;
+      await invalidateCheckout(store,user.userId,data,false,journey?journeyPlan:'season',contract?.key||null);
       // Reuse an open payment page across devices, even after the retry key's time window.
       if(data.pendingSeasonCheckout?.expiresAt>Date.now()){
         const pending=data.pendingSeasonCheckout;
@@ -394,15 +416,29 @@ export function createBilling(env=process.env,fetcher=fetch){
       if(price.unit_amount!==regularAmountCents||price.currency!=='eur'||price.recurring?.interval!=='month'||price.recurring?.interval_count!==1||price.tax_behavior!=='inclusive')throw new ApiError(503,'El precio está pendiente de configuración.','BILLING_UNAVAILABLE');
       if(!data.customer){const customer=await stripe('customers',{email:user.email,'metadata[lup_uid]':user.userId},'lup-customer-'+user.userId);data.customer=customer.id;await store.saveMemberData(user.userId,data);}
       const minute=Math.floor(Date.now()/1800000);
-      const seasonName=SEASON_NAMES[purchase.number-1];
-      const duration=journey?' Pase para los cuatro tableros, hasta completar los bloques pendientes. Termina tras '+blocks.length+(blocks.length===1?' cuota.':' cuotas.')+' Cada tablero requiere los 12 desenlaces del anterior.':' Este pase termina tras '+blocks.length+(blocks.length===1?' cuota.':' cuotas.')+' La siguiente temporada se contrata por separado.';
-      const description=seasonName+'. Primera cuota personal: 29,95 € con IVA. Renovación mensual: 29,95 €. Cada cuota abona cuatro casos. El 50 % se aplica desde la próxima factura si ambos tenéis un pase activo y os habéis elegido en el perfil.'+duration+' Puedes cancelar antes de renovar.';
+      if(contract&&!data.purchaseTerms?.[contract.key]){
+        data.purchaseTerms ||= {};
+        data.purchaseTerms[contract.key]=contract.copy;
+        await store.saveMemberData(user.userId,data);
+      }
       const previous=data.pendingSeasonCheckout?.id||'new';
-      const attempt=mailKey('season-checkout',[user.userId,ordinals,journey?journeyPlan:'season','full-first',minute,previous].join('/'));
+      const attempt=mailKey('season-checkout',[user.userId,ordinals,journey?journeyPlan:'season','full-first',minute,previous,...(contract?[contract.key]:[])].join('/'));
       const result=await stripe('checkout/sessions',{mode:'subscription',customer:data.customer,'line_items[0][price]':env.STRIPE_PRICE_ID,'line_items[0][quantity]':'1',
+        'subscription_data[metadata][lup_order]':attempt,
+        ...(contract?{'subscription_data[metadata][lup_terms]':contract.key}:{}),
         ...(journey?{'subscription_data[metadata][lup_plan]':journeyPlan}:{}),'subscription_data[metadata][lup_uid]':user.userId,'subscription_data[metadata][lup_season]':String(purchase.number),'subscription_data[metadata][lup_blocks]':ordinals,client_reference_id:user.userId,success_url:origin+'/#planes?checkout=complete',cancel_url:origin+'/#planes',locale:'es','custom_text[submit][message]':description},'lup-checkout-'+attempt);
       if(result.id && result.expires_at){
-        data.pendingSeasonCheckout={id:result.id,blocks:ordinals,plan:journey?journeyPlan:'season',expiresAt:result.expires_at*1000,partnerDiscount:false};
+        if(data.orderSources){
+          for(const [key,record] of Object.entries(data.orderSources)){
+            if(record.expiresAt<Date.now())delete data.orderSources[key];
+          }
+        }
+        if(input.measurement?.consent===true){
+          data.orderSources ||= {};
+          data.orderSources[attempt]={source:{consent:true,...attribution(input.measurement)},expiresAt:result.expires_at*1000+30*86400000};
+        }
+        if(result.id!==data.pendingSeasonCheckout?.id)await store.metric?.(metricKey('checkout',input.measurement));
+        data.pendingSeasonCheckout={id:result.id,blocks:ordinals,plan:journey?journeyPlan:'season',expiresAt:result.expires_at*1000,partnerDiscount:false,...(contract?{termsKey:contract.key}:{})};
         await store.saveMemberData(user.userId,data);
       }
       return {url:result.url};

@@ -22,6 +22,16 @@ function invitationMessage({caseId, inviterName, caseTitle}) {
   };
 }
 export function messageTemplate(type,data){
+  if(type==='withdrawal_receipt'||type==='withdrawal_operator'){
+    const customer=type==='withdrawal_receipt';
+    const subject=customer?'Justificante de tu desistimiento · La Última Pieza':'Desistimiento recibido · La Última Pieza';
+    const date=new Date(data.submittedAt).toLocaleString('es-ES',{timeZone:'Europe/Madrid',dateStyle:'long',timeStyle:'long'});
+    const lines=customer?[data.declaration,'Nombre: '+data.name,'Contrato: '+data.contractRef,'Correo para el acuse: '+data.email]:
+      ['Hay un desistimiento pendiente de tramitación. Abre Gestión, entra en Cuentas y consulta los desistimientos recibidos. Comprueba el contrato y las actuaciones necesarias antes de marcarlo como tramitado.'];
+    lines.push('Número de justificante: '+data.receipt,'Recibido el '+date+' (hora de Madrid).');
+    if(!customer)lines.push('https://www.laultimapieza.es/#gestion?seccion=cuentas');
+    return {subject,text:[subject,...lines].join('\n\n'),html:'<!doctype html><html lang="es"><body><h1>'+esc(subject)+'</h1>'+lines.map(line=>'<p>'+esc(line)+'</p>').join('')+'</body></html>'};
+  }
   if (type === 'case_invitation') return invitationMessage(data);
   if(type==='payment_failed'||type==='subscription_cancelled'){
     const failed=type==='payment_failed';
@@ -75,6 +85,11 @@ export function messageTemplate(type,data){
     `Tu periodo pagado termina el ${date}. Puedes continuar y repetir los casos elegidos durante ese periodo.`,
     'Puedes consultar los bloques abonados y gestionar la cancelación antes de la próxima renovación desde Mi cuenta.'
   ];
+  if(type==='subscription' && !data.renewal && Array.isArray(data.contractCopy)){
+    lines.push('Copia de tu contrato', 'Referencia de la factura: '+data.invoiceRef,
+      'Fecha de contratación: '+new Date(data.contractDate).toLocaleDateString('es-ES',{timeZone:'Europe/Madrid'}),
+      ...data.contractCopy);
+  }
   const url='https://laultimapieza.es/'+(welcome?'#inicio':'#perfil');
   return {subject,text:subject+'\n\n'+lines.join('\n\n')+'\n\nEntrar: '+url+'\n\nLa última pieza · Mensaje sobre tu cuenta, sin publicidad.',html:`<!doctype html><html lang="es"><body style="margin:0;background:#0b1320;color:#e9eff5;font-family:Arial,sans-serif"><div style="max-width:600px;margin:auto;padding:32px"><p style="color:#efc17b;letter-spacing:3px">LA ÚLTIMA PIEZA</p><h1 style="font-size:28px;line-height:1.3">${esc(subject)}</h1>${lines.map(l=>`<p style="font-size:16px;line-height:1.7">${esc(l)}</p>`).join('')}<p style="margin:30px 0"><a href="${url}" style="display:inline-block;padding:14px 22px;border-radius:8px;background:#efc17b;color:#101820;text-decoration:none;font-weight:bold">Entrar en mi cuenta</a></p><p style="font-size:12px;color:#aebccc">Mensaje sobre tu cuenta, sin publicidad. No respondas con contraseñas ni datos de pago.</p></div></body></html>`};
 }

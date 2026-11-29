@@ -163,6 +163,10 @@ test('el cuaderno solo sugiere aventuras disponibles y muestra el papel de las p
   assert.equal(notes.caseRecap(2,{career,access},entries),'');
   const recap=notes.caseRecap(1,{career,access},entries);
   assert.match(recap,/300 XP/);assert.match(recap,/Continuar con Caso 2/);assert.doesNotMatch(recap,/Llaves ganadas en este caso/);
+  assert.match(recap,/<p>Prueba<\/p>/);
+  assert.equal((recap.match(/href="#valdemar-jugar\?id=2"/g)||[]).length,1);
+  const closedHotel=notes.caseRecap(1,{career,access:{completed:[1],availableCases:[]}},entries);
+  assert.doesNotMatch(closedHotel,/Continuar con Caso 2|<p>Prueba<\/p>/);
   const inline=notes.caseRecap(1,{career,access},entries,{inArchive:true});
   assert.match(inline,/300 XP/);assert.doesNotMatch(inline,/<h2>Aventura completada/);
   const inPlayer=notes.caseRecap(1,{career,access},entries,{sealNavigation:true});

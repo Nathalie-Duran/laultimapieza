@@ -44,7 +44,8 @@ test('la demo pública evita descargar el reproductor anterior y una visita guar
   const html=await read('cinta-87.html');
   const template=html.match(/<template id="c87-saved-scripts">[\s\S]*?<\/template>/)[0];
   const dependencies=[...template.matchAll(/src="([^"]+)"/g)].map(m=>m[1]);
-  assert.equal(dependencies.length,4);
+  assert.equal(dependencies.length,3);
+  assert.ok(html.indexOf('defer src="/valdemar-catalog.js') < html.indexOf('defer src="/cinta87-demo.js'));
   assert.match(dependencies.at(-1),/preview-investigation\.js/);
   const publicHTML=html.replace(template,'');
   for(const dep of dependencies)assert.equal(publicHTML.includes(dep),false);

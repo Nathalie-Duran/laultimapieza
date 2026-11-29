@@ -352,6 +352,9 @@
     const pieces=report.career.pieces[seasonIndex], title=adventure(id,game)?.title || game.title || 'Caso '+id;
     const skills=result.skills.map(s=>'<li><span>'+escape(s.name)+'</span> <strong>+'+s.points+'</strong></li>').join('');
     const next=nextAdventure(games,report.access,id),team=teamLabel(game);
+    const hotel=id===1&&!inArchive&&!sealNavigation&&report.access?.availableCases?.includes(2)&&!report.access?.completed?.includes(2)
+      ? adventure(2) : null;
+    const suggested=hotel||next;
     const metric=(value,label)=>'<div><dt>'+escape(label)+'</dt><dd>'+escape(value)+'</dd></div>';
     const keys=Number.isInteger(result.earnedKeys)?metric(result.earnedKeys,'Llaves ganadas en este caso'):'';
     const heading=inArchive?'':'<p class="pn-kicker">'+escape(season.name)+'</p><h2>Aventura completada</h2><p>'+escape(title)+'</p>'+
@@ -360,7 +363,8 @@
       '<dl class="pn-recap-numbers">'+metric(result.xp+' XP','Experiencia de este caso')+metric(pieces+' de 12','Piezas del tablero')+keys+'</dl>'+
       '<p>El primer desenlace aporta '+result.completionXp+' XP, una llave y una pieza de '+escape(season.seal)+'.</p>'+
       (skills?'<details><summary>Habilidades ganadas en esta aventura</summary><ul class="pn-skill-gains">'+skills+'</ul></details>':'')+
-      '<div class="pn-actions">'+(!sealNavigation&&next?link(next.route,'Continuar con '+next.title):'')+
+      (hotel?.question?'<p>'+escape(hotel.question)+'</p>':'')+
+      '<div class="pn-actions">'+(!sealNavigation&&suggested?link(suggested.route,'Continuar con '+suggested.title):'')+
       (sealNavigation?'':link(season.board+'?seccion=sello',pieces===12?'Abrir el sello completo':'Ver mi sello',!next))+
       link('perfil?seccion=trayectoria','Ver mi trayectoria',false)+'</div></section>';
   }

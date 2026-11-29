@@ -1,14 +1,15 @@
 import { createServer } from 'node:http';
 import { createReadStream } from 'node:fs';
-import { stat } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 import { resolve, sep, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { firebaseAuthProxy } from './firebase-proxy.mjs';
+import { publicOperatorDetails } from './legal-operator.mjs';
 
 const root = fileURLToPath(new URL('./public/', import.meta.url));
 const types = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.css':'text/css; charset=utf-8', '.json':'application/json; charset=utf-8', '.png':'image/png', '.svg':'image/svg+xml', '.jpg':'image/jpeg', '.webp':'image/webp', '.wav':'audio/wav', '.mp3':'audio/mpeg', '.webm':'video/webm', '.mp4':'video/mp4', '.vtt':'text/vtt; charset=utf-8', '.pdf':'application/pdf', '.ico':'image/x-icon', '.xml':'application/xml; charset=utf-8', '.txt':'text/plain; charset=utf-8' };
 
-export function createApp({api,authProxy=firebaseAuthProxy} = {}) {
+export function createApp({api,authProxy=firebaseAuthProxy,env=process.env} = {}) {
   return createServer(async (req, res) => {
     const reply = (status, message) => { res.writeHead(status, {'Content-Type':'text/plain; charset=utf-8'}); res.end(req.method === 'HEAD' ? undefined : message); };
     res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -49,6 +50,14 @@ export function createApp({api,authProxy=firebaseAuthProxy} = {}) {
       res.setHeader('X-Robots-Tag', 'noindex');
     }
     if (route === '/health') return reply(200, 'ok');
+    if (route === '/aviso-legal.html') {
+      try {
+        const template = await readFile(resolve(root, 'aviso-legal.html'), 'utf8');
+        const html = template.replace('<!-- PUBLIC_OPERATOR -->', () => publicOperatorDetails(env));
+        res.writeHead(200, {'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache','Content-Length':Buffer.byteLength(html)});
+        return res.end(req.method === 'HEAD' ? undefined : html);
+      } catch { return reply(503, 'No se pudo cargar el aviso legal.'); }
+    }
     if (route.includes('\0') || route.includes('\\') || route.split('/').some(p => p.startsWith('.'))) return reply(404, 'No encontrado');
     let file = resolve(root, '.' + route);
     if (file !== resolve(root) && !file.startsWith(resolve(root) + sep)) return reply(404, 'No encontrado');

@@ -2,6 +2,7 @@
 // owner before invoking this function and supply a consistent transaction snapshot.
 import {summarizeSeasonActivity} from './season-activity.mjs';
 import {seasonCareer} from './season-career.mjs';
+import {acquisitionReport} from './acquisition.mjs';
 const DAY = 86400000;
 const OPTIONAL = ['demo_start', 'demo_receipt', 'demo_solved', 'demo_complete', 'demo_hint', 'plans_view', 'ref_visit', 'ref_demo', 'ref_notice'];
 const FINANCIAL = ['subscriptionStarts', 'subscriptionEnds', 'paidCents'];
@@ -358,7 +359,9 @@ export async function readAnalytics(query, {days, billingEnabled, stories}) {
   }
   const games = await readProgress(query, start, after, stories, selectedDays);
   const [seasonCoverage] = await query('SELECT started_at FROM lup_reporting_since WHERE id=2');
+  const [acquisitionCoverage] = await query('SELECT started_at FROM lup_reporting_since WHERE id=3');
   const seasonRows = await query(`SELECT JSON_EXTRACT(m.data_json,'$.valdemarCaseProgress.paid') AS progress,
+    JSON_EXTRACT(m.data_json,'$.acquisitionSources') AS acquisition_sources,
     JSON_EXTRACT(m.data_json,'$.valdemarSeasonOne.paid.won') AS won,
     JSON_EXTRACT(m.data_json,'$.valdemarSeasonOne.paid.opened') AS opened,
     JSON_EXTRACT(m.data_json,'$.valdemarSeasonOne.paid.second') AS second_hints,
@@ -371,6 +374,11 @@ export async function readAnalytics(query, {days, billingEnabled, stories}) {
       OR JSON_LENGTH(JSON_EXTRACT(m.data_json,'$.cycles')) > 0)
       AND NOT EXISTS (SELECT 1 FROM lup_editorial_users e WHERE e.user_id=m.user_id)`);
   const standards=seasonCareer({},'paid');
+  const acquisition=acquisitionReport(metrics.filter(row=>selectedDays.has(row.day_key)),seasonRows.map(row=>({
+    cycles:jsonValue(row.cycles,[]),sources:jsonValue(row.acquisition_sources,{}),
+    progress:jsonValue(row.progress,{}),resetAt:timestamp(row.reset_at)
+  })),{first,now,since:timestamp(seasonCoverage?.started_at)});
+  acquisition.since=timestamp(acquisitionCoverage?.started_at);
   const skills=Object.fromEntries(standards.skills.map(s=>[s.name,0]));
   const medals=Object.fromEntries(standards.achievements.map(a=>[a.name,0]));
   const extraWins=new Map();
@@ -413,7 +421,7 @@ export async function readAnalytics(query, {days, billingEnabled, stories}) {
   const activation = await activationCohort(query, matureEnd - days * DAY, matureEnd, billing.available);
   return {
     days, from: dayOf(first), to: dayOf(today), generatedAt: new Date(now).toISOString(),
-    billingEnabled: !!billingEnabled, noticeSince,
+    billingEnabled: !!billingEnabled, noticeSince, acquisition,
     stock: {accounts, notices, activeSubscriptions: billing.activeSubscriptions,
       scheduledCancellations: billing.scheduledCancellations},
     totals, daily, cases: games.cases, seasonActivity, rewards, optional, retention: billing.retention, economics:billing.economics, comparison, month, activation,

@@ -4,15 +4,14 @@
 if(document.body.dataset.vallejoStandalone==='true')return;
 document.addEventListener('click',async event=>{
  const button=event.target.closest('[data-action]'),action=button?.dataset.action;
- if(!['waitlist','billing-checkout','billing-portal','season-ending'].includes(action))return;
+ if(!['waitlist','billing-checkout','billing-portal','billing-refresh','season-ending'].includes(action))return;
  const bridge=root.GameAccountBridge;
  if(!bridge.isSignedIn()){
    if(action==='billing-checkout'){
      const season=Number(button.dataset.season);
      if(!root.ClubAccess.checkoutAvailable||![1,2,3,4].includes(season))return;
-     history.replaceState(history.state,'','#planes?revisar='+season);
-     root.AccountUI.open();
-     bridge.toast('Entra en tu cuenta para revisar tu pase.');
+     history.replaceState(history.state,'','/#planes?revisar='+season);
+     root.AccountUI.open('register');
    }else{
      root.AccountUI.open();
      bridge.toast('Inicia sesión para continuar.');
@@ -21,6 +20,7 @@ document.addEventListener('click',async event=>{
  }
  if(button.disabled)return;button.disabled=true;
  try{
+  if(action==='billing-refresh'){await bridge.refresh();button.disabled=false;return;}
   if(action==='waitlist'){await bridge.request('/api/waitlist',{enabled:button.dataset.enabled==='true'},'PUT');await bridge.refresh();bridge.toast(button.dataset.enabled==='true'?'Solicitud de aviso guardada. No se ha realizado ningún cobro.':'Solicitud retirada.');}
   if(action==='season-ending'){const r=await bridge.request('/api/season/ending',{choice:button.dataset.choice});bridge.applyJourney(r.journey);bridge.toast('Tu decisión final está guardada.');}
   if(action==='billing-checkout'||action==='billing-portal'){
@@ -28,6 +28,8 @@ document.addEventListener('click',async event=>{
    const season=Number(button.dataset.season);
    const payload=path==='checkout'&&[1,2,3,4].includes(season)?{season}:{};
    if(path==='checkout' && button.dataset.plan==='four-boards-v1')payload.plan=button.dataset.plan;
+   const measurement=root.MedicionComercial?.source();
+   if(path==='checkout' && measurement)payload.measurement=measurement;
    const r=await bridge.request('/api/billing/'+path,payload),url=new URL(r.url);
    if(url.protocol!=='https:'||!['checkout.stripe.com','billing.stripe.com'].includes(url.hostname))throw new Error('No se ha podido abrir el pago seguro.');
    location.assign(url.href);

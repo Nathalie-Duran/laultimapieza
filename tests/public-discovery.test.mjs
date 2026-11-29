@@ -1,0 +1,62 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {test} from 'node:test';
+import {runInNewContext} from 'node:vm';
+import {renderCatalogue,renderSearchPage,searchPages,subscriptionPage} from '../search-pages.mjs';
+
+const scripts={};
+for(const name of ['valdemar-catalog','membership','membership-flow']) {
+  scripts[name]=await readFile(new URL('../web/'+name+'.js',import.meta.url),'utf8');
+}
+function publicApp(){
+  const context={URLSearchParams};
+  context.window=context;
+  for(const [filename,source] of Object.entries(scripts))runInNewContext(source,context,{filename});
+  return context;
+}
+
+test('el catálogo público enlaza los doce expedientes y conserva sus bloques y duraciones',()=>{
+  const {items,path}=publicApp().ValdemarCatalog;
+  const html=renderCatalogue(items);
+  const groups=Array.from(html.matchAll(/<section class="coleccion"[^>]*>([\s\S]*?)<\/section>/g),entry=>entry[1]);
+  assert.equal(groups.length,3);
+  for(const [index,group] of groups.entries()){
+    assert.equal((group.match(/<article class="caso">/g)||[]).length,4);
+    for(const item of items.filter(game=>game.month===index+1)){
+      assert.ok(group.includes('href="'+path(item.id)+'"'));
+      assert.ok(group.includes(item.duration+' estimados'));
+    }
+  }
+  assert.match(html,/<link rel="canonical" href="https:\/\/www\.laultimapieza\.es\/juegos-de-misterio\/">/);
+  assert.ok(html.includes('href="'+subscriptionPage.path+'"'));
+  assert.ok(searchPages.some(page=>page.path==='/juegos-de-misterio/'));
+});
+
+test('la guía para parejas presenta dos casos del primer bloque, el precio y la demo sin spoilers',()=>{
+  const {items}=publicApp().ValdemarCatalog;
+  const html=renderSearchPage(items);
+  assert.deepEqual([...new Set(Array.from(html.matchAll(/href="(\/valdemar\/\d+\/)"/g),match=>match[1]))],['/valdemar/01/','/valdemar/03/']);
+  assert.ok(html.includes('href="'+subscriptionPage.path+'">Ver precio y suscripción'));
+  assert.ok(html.includes('href="/cinta-87.html"'));
+  assert.ok(html.includes('75 y 90') && html.includes('60 minutos'));
+});
+
+test('el pase se puede prerenderizar sin acceder a pagos ni abrir una cuenta',()=>{
+  const app=publicApp();
+  assert.equal(app.ClubAccess.salesState,'unknown');
+  const html=app.ClubAccess.plans();
+  assert.ok(html.includes('29,95')&&html.includes('IVA incluido'));
+  assert.ok(html.includes('/valdemar/01/')&&html.includes('/valdemar/04/'));
+  assert.ok(!html.includes('data-action="billing-checkout"'));
+});
+
+test('las dos páginas independientes mantienen las tres gestiones legales accesibles en el pie',async()=>{
+  const {items}=publicApp().ValdemarCatalog;
+  for(const html of [renderCatalogue(items),renderSearchPage(items)]){
+    const footer=html.match(/<footer>([\s\S]*?)<\/footer>/)[1];
+    for(const [file,label] of [['aviso-legal','Aviso legal'],['condiciones','Condiciones'],['desistimiento','Desistir del contrato aquí']]){
+      assert.ok(footer.includes('href="/'+file+'.html">'+label+'</a>'));
+      assert.ok((await readFile(new URL('../web/'+file+'.html',import.meta.url),'utf8')).includes('<h1'));
+    }
+  }
+});

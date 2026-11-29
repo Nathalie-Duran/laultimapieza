@@ -55,8 +55,9 @@
     if(!Object.hasOwn(events,key))return;
     if(key==='start')started=true;
     if(key==='start'||key==='complete')signal();
-    if(!consent || (key==='start'&&countedStart))return;
+    if(!(window.MedicionComercial?window.MedicionComercial.source():consent) || (key==='start'&&countedStart))return;
     if(key==='start'){countedStart=true;window.InvitationCounts?.start();}
+    if(key==='start')window.MedicionComercial?.demo();
     fetch('/api/metrics',{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,
       body:JSON.stringify({event:events[key],consent:true})}).catch(()=>{});
   }
@@ -66,10 +67,12 @@
     const row=document.createElement('div'),copy=document.createElement('button'),label=document.createElement('label');
     copy.type='button';copy.dataset.copyInvite=sharedLink;copy.textContent='Copiar enlace público a la demo';
     const checkbox=document.createElement('input');checkbox.type='checkbox';checkbox.checked=consent;
+    checkbox.dataset.medicionOpcional='';
     checkbox.addEventListener('change',()=>{
-      consent=checkbox.checked;window.InvitationCounts?.setConsent(consent);if(consent&&started)track('start');
+      consent=checkbox.checked;window.MedicionComercial?.consent(consent);
+      window.InvitationCounts?.setConsent(consent);if(consent&&started){window.MedicionComercial?.demo();track('start');}
     });
-    label.append(checkbox,document.createTextNode(' Permitir contadores anónimos de uso'));
+    label.append(checkbox,document.createTextNode(' Permitir medir la demo y el recorrido al pase en esta pestaña. Si contratas, se relacionará el canal de llegada con los pagos del pase.'));
     const status=document.createElement('p');status.setAttribute('role','status');
     row.append(copy,label,status);box.append(summary,row);return box;
   }
@@ -102,7 +105,7 @@
     if(archive||running)return;
     const host=document.getElementById(standalone?'cinta87-standalone-host':'scene-preview');
     if(!host||!window.Cinta87Demo)return;
-    consent=consent||Boolean(window.InvitationCounts?.enabled);
+    consent=window.MedicionComercial?Boolean(window.MedicionComercial.source()):consent||Boolean(window.InvitationCounts?.enabled);
     started=false;countedStart=false;
     if(!standalone){
       trigger=origin||document.activeElement;

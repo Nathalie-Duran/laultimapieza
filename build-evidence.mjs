@@ -2,7 +2,7 @@ import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import vm from 'node:vm';
 import {fileURLToPath} from 'node:url';
 import {postalArchive,documentSvg} from './postal-archive.mjs';
-import {homeDiscoveryLink,writeSearchPages} from './search-pages.mjs';
+import {homeDiscoveryLink,subscriptionPage,writeSearchPages} from './search-pages.mjs';
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function wrap(s,width=44){const lines=[];let line='';for(const word of s.split(/\s+/)){if((line+' '+word).trim().length>width&&line){lines.push(line);line='';}line+=(line?' ':'')+word;}if(line)lines.push(line);return lines;}
 const text=(s,x,y,size=23,color='#172b36')=>`<text x="${x}" y="${y}" font-size="${size}" fill="${color}">${escape(s)}</text>`;
@@ -94,8 +94,24 @@ const landing = publicShell
   .replace('</head>', () => head(landingTitle, landingDescription, base+'/', base+'/atlas-cuatro-mundos.webp').replace(/<meta property="og:image:(?:width|height)"[^>]*>/g,'')+'<script type="application/ld+json">'+JSON.stringify(website)+'</script></head>')
   .replace(main+'</main>', () => main+ctx.ExperienceUI.home({stories,canPlay:false,sessions:[]})+'</main>');
 await writeFile(new URL('index.html',publicDir),landing);
-const searchPaths = await writeSearchPages(publicDir);
-const publicPaths = ['/', '/cinta-87.html', ...valdemarPaths, ...searchPaths];
+// Use the same public offer as the live app. The build has no billing session
+// or network configuration; availability is resolved when the visitor arrives.
+ctx.URLSearchParams=URLSearchParams;
+for(const file of ['membership.js','membership-flow.js']) {
+  vm.runInContext(await readFile(new URL(file,publicDir),'utf8'),ctx,{filename:file,timeout:3000});
+}
+const {path:pricePath,title:priceTitle,description:priceDescription}=subscriptionPage;
+const priceDirectory=new URL('.'+pricePath,publicDir);
+const pricePage=publicShell
+  .replace(/<title>.*?<\/title>/,()=>'<title>'+escape(priceTitle)+'</title>')
+  .replace(/<meta name="description"[^>]*>/,()=>'<meta name="description" content="'+escape(priceDescription)+'">')
+  .replace('</head>',()=>head(priceTitle,priceDescription,base+pricePath,base+'/mansion-room-1.webp').replace(/<meta property="og:image:(?:width|height)"[^>]*>/g,'')+'</head>')
+  .replace('<body ',()=>'<body data-public-page="planes" ')
+  .replace(main+'</main>',()=>main+ctx.ClubAccess.plans()+'<noscript><p>Activa JavaScript para consultar la disponibilidad del pase. También puedes <a href="/juegos-de-misterio/">explorar los juegos incluidos</a>.</p></noscript></main>');
+await mkdir(priceDirectory,{recursive:true});
+await writeFile(new URL('index.html',priceDirectory),pricePage);
+const searchPaths = await writeSearchPages(publicDir,ctx.ValdemarCatalog.items);
+const publicPaths = ['/', '/cinta-87.html', pricePath, ...valdemarPaths, ...searchPaths];
 const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n'
   + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
   + publicPaths.map(path => '  <url><loc>'+escape(base+path)+'</loc></url>').join('\n')

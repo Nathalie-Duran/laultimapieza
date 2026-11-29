@@ -1,0 +1,16 @@
+.withdrawal{padding-block:1.5rem 4rem;max-width:48rem}
+.withdrawal form,.withdrawal section{max-width:39rem;padding:clamp(1rem,3vw,1.8rem);border:1px solid #bcb9a8;background:#fffcf6;border-radius:.4rem}
+.withdrawal form>p:first-child{margin-top:0}
+.withdrawal label{display:grid;gap:.35rem;margin-block:.9rem .3rem;font-weight:650}
+.withdrawal input{box-sizing:border-box;width:100%;min-height:44px;padding:.5rem .65rem;font:inherit;color:#21372c;border:1px solid #728377;background:#fff;border-radius:.25rem}
+.withdrawal button{min-height:44px;padding:.6rem 1rem;border:1px solid #295644;background:#224a3b;color:#fff;border-radius:.3rem;font:650 1rem/1.35 system-ui;cursor:pointer}
+.withdrawal button.secondary{background:#fffcf6;color:#254c3e}
+.withdrawal [hidden]{display:none!important}
+.withdrawal button:disabled{opacity:.65}
+.withdrawal button:focus-visible,.withdrawal input:focus-visible{outline:3px solid #386b8b;outline-offset:2px}
+.withdrawal form button,.withdraw-actions{margin-top:.8rem}
+.withdrawal dt{font-weight:700;margin-top:.7rem}
+.withdrawal dd{margin-inline-start:0;overflow-wrap:anywhere}
+.withdrawal pre{padding:1rem;background:#eee9dc;white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}
+.withdraw-actions{display:flex;flex-wrap:wrap;gap:.6rem}
+.withdrawal #contract-hint{margin:.3rem 0 .7rem;color:#46594f;font-size:.93rem}
