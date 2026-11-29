@@ -916,3 +916,59 @@
 .mansion-guide-observation summary:focus-visible {outline:2px solid currentColor;outline-offset:3px}
 .mansion-guide-confirmed {display:block;margin-top:.35rem;font-weight:650;color:#c1e0b3}
 @media(max-width:600px){.mansion-guide-houses{grid-template-columns:1fr;gap:.35rem}.mansion-guide-house{padding:.5rem .65rem}}
+
+.mansion-game .mansion-view-switch {
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;
+  gap:.45rem 1rem;min-width:0;grid-column:1/-1;grid-row:1;
+}
+.mansion-game .mansion-view-switch .mansion-view-preview {
+  display:inline-grid;grid-template-columns:clamp(3.75rem,8vw,7rem) minmax(0,1fr);align-items:center;
+  gap:.55rem;max-width:100%;min-height:44px;box-sizing:border-box;padding:.25rem .65rem .25rem .25rem;
+  border:1px solid var(--house-stroke,#796d52);border-radius:.3rem;background:var(--house-panel,#231e18);
+  color:var(--house-ink,#fff0d6);text-align:start;font:600 .88rem/1.25 system-ui,sans-serif;
+}
+.mansion-view-preview .mansion-preview-image {display:block;overflow:hidden;aspect-ratio:1.65;border-radius:.15rem}
+.mansion-view-preview .mansion-preview-image img {display:block;width:100%;height:100%;object-fit:cover}
+.mansion-view-preview .mansion-preview-image[data-crop="true"] img {transform:scale(1.8)}
+.mansion-game .mansion-view-preview:is(:hover,:focus-visible) .mansion-preview-label {text-decoration:underline;text-underline-offset:.18em}
+.mansion-game .mansion-view-preview:focus-visible {outline:3px solid var(--house-metal,#edc78a);outline-offset:2px}
+.mansion-game .mansion-scene button.mansion-scene-open {
+  display:block;width:100%;min-height:0;padding:0;margin:0;border:0;border-radius:0;background:transparent;
+  line-height:0;cursor:zoom-in;
+}
+.mansion-game .mansion-header .mansion-worlds {
+  width:min(100%,17.25rem);align-items:stretch;
+}
+.mansion-game .mansion-header .mansion-worlds:has(.mansion-world-name) {width:min(100%,8.5rem)}
+.mansion-game .mansion-header .mansion-worlds :is(.mansion-world-choice,.mansion-world-name) {
+  display:grid;grid-template-rows:1fr auto;position:relative;isolation:isolate;overflow:hidden;
+  flex:1 1 0;min-width:0;height:clamp(4.65rem,8vw,5.45rem);box-sizing:border-box;margin:0;padding:0;
+  background:#202622;color:#fff5de;border:2px solid #827c6e;border-radius:.32rem;text-align:start;
+}
+.mansion-game .mansion-worlds .mansion-world-photo {
+  position:absolute;z-index:0;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center 42%;
+}
+.mansion-game .mansion-worlds .mansion-world-caption {
+  position:relative;z-index:1;grid-row:2;display:block;width:100%;box-sizing:border-box;padding:.19rem .36rem .23rem;
+  background:#18201cef;color:#fff5de;font:650 clamp(.74rem,1.25vw,.85rem)/1.17 system-ui,sans-serif;
+}
+.mansion-game .mansion-header .mansion-worlds :is([aria-pressed="true"],.mansion-world-name) {border:2px solid #f5d18b}
+.mansion-game .mansion-worlds .mansion-world-current {
+  position:absolute;z-index:2;top:.27rem;inset-inline-end:.27rem;display:grid;place-items:center;
+  box-sizing:border-box;width:1.25rem;height:1.25rem;border-radius:50%;border:1px solid #352b13;background:#f9d78d;
+}
+.mansion-game .mansion-world-current::after {
+  content:"";width:.58rem;height:.31rem;border-left:2px solid #292217;border-bottom:2px solid #292217;transform:translateY(-.08rem) rotate(-45deg);
+}
+.mansion-game .mansion-worlds .mansion-world-choice:hover .mansion-world-caption {text-decoration:underline;text-underline-offset:.13em}
+.mansion-game .mansion-worlds .mansion-world-choice:focus-visible {outline:3px solid #fff5d4;outline-offset:2px}
+@media (forced-colors:active){
+  .mansion-game .mansion-worlds .mansion-world-current::after {border-color:ButtonText}
+  .mansion-game .mansion-header .mansion-worlds :is([aria-pressed="true"],.mansion-world-name) {border-color:Highlight}
+  .mansion-game .mansion-worlds .mansion-world-choice:focus-visible {outline-color:Highlight}
+}
+@media(max-width:30rem){
+  .mansion-game .mansion-view-switch {gap:.35rem;align-items:stretch}
+  .mansion-game .mansion-view-switch .mansion-map-return {padding-inline:.5rem;font-size:.82rem}
+  .mansion-game .mansion-view-switch .mansion-view-preview {grid-template-columns:3.1rem minmax(0,6.5rem);gap:.35rem;padding:.18rem .35rem .18rem .18rem;font-size:.82rem}
+}

@@ -136,21 +136,30 @@
       const album=element('a','Ver mis hallazgos');album.href='/#perfil?seccion=coleccion&ver=hallazgos';copy.append(album,goBack);
       return;
     }
-    const reward=element('p',model.reward+' puntos de observación al identificar la muestra.');reward.className='hallazgo-puntos';copy.append(reward);
+    const reward=element('p',model.reward+' puntos de observación por el primer hallazgo.');reward.className='hallazgo-puntos';copy.append(reward);
     if(!model.examined){
-      copy.append(element('p','La lluvia ha dejado al descubierto un fragmento en el alféizar. Examínalo para abrir el cuaderno de campo.'),button('Examinar la muestra',()=>request({op:'examine'})),goBack);
+      copy.append(element('p','Bajo la ventana de Ada hay una esquirla empapada. Recógela y compárala con las muestras del estuche para averiguar de qué está hecha.'),button('Examinar la muestra',()=>request({op:'examine'})),goBack);
       return;
     }
-    const magnify=button('Ampliar el fragmento',()=>{
-      const zoomed=magnify.getAttribute('aria-pressed')!=='true';
-      frame.setAttribute('data-zoom',String(zoomed));magnify.setAttribute('aria-pressed',String(zoomed));
-      magnify.textContent=zoomed?'Ver el alféizar completo':'Ampliar el fragmento';
-    });
-    magnify.setAttribute('aria-pressed','false');magnify.className='hallazgo-lupa';photoArea.append(magnify);
+    copy.append(element('p',model.clues.length===1?'Inspecciona tu lado del fragmento. Cuéntale a tu pareja qué ves y comparad las dos observaciones con las muestras del estuche.':'Examina la superficie y el canto de la esquirla. Después busca en el estuche el material que presenta la misma fractura.'));
+    const views=element('div'),note=element('p');
+    views.className='hallazgo-vistas';views.setAttribute('role','group');views.setAttribute('aria-label','Detalles de la muestra');
+    note.className='hallazgo-nota';note.setAttribute('aria-live','polite');
+    const showDetail=clue=>{
+      selection.detail=clue?.role;
+      frame.dataset.zoom=String(Boolean(clue));frame.dataset.side=clue?.role||'';
+      note.textContent=clue?.text||'Selecciona un detalle para acercar la lupa.';
+      for(const control of views.children)control.setAttribute('aria-pressed',String(control.dataset.side===selection.detail));
+      magnify.hidden=!clue;
+    };
+    const magnify=button('Ver el alféizar completo',()=>{showDetail(null);views.querySelector('button')?.focus();});
+    magnify.className='hallazgo-lupa';photoArea.append(magnify);
     for(const clue of model.clues){
-      const note=element('blockquote');
-      note.append(element('cite','Expediente '+clue.role),element('p',clue.text));copy.append(note);
+      const inspect=button(clue.role==='A'?'Superficie mojada':'Canto roto',()=>showDetail(clue));
+      inspect.dataset.side=clue.role;views.append(inspect);
     }
+    copy.append(views,note);
+    showDetail(model.clues.find(clue=>clue.role===selection.detail));
     const form=element('form');form.className='hallazgo-ficha';desk.append(form);
     const complete=element('button','Comprobar identificación');complete.type='submit';
     const nextStep=element('small');nextStep.setAttribute('aria-live','polite');
@@ -158,7 +167,7 @@
       complete.disabled=!(selection.name&&selection.sign);
       nextStep.textContent=!selection.name?'Selecciona una muestra de referencia.':!selection.sign?'Elige el detalle que respalda tu elección.':'Ya puedes comprobar tu identificación.';
     };
-    for(const [key,title,options] of [['name','¿Qué material has encontrado?',model.names],['sign','¿Qué detalle lo identifica?',model.signs]]){
+    for(const [key,title,options] of [['name','Compara la esquirla con tu estuche',model.names],['sign','¿Qué rasgo confirma tu elección?',model.signs]]){
       const group=element('fieldset');group.className='hallazgo-grupo hallazgo-'+key;
       group.append(element('legend',title));
       const choices=element('div');choices.className='hallazgo-opciones';group.append(choices);
@@ -187,7 +196,8 @@
       const collection=this.hasAttribute('collection');
       const id=Number(this.getAttribute('case-id'));
       if(!collection&&(!Number.isInteger(id)||id<1||id>48))return;
-      const mansion=id===1&&!collection&&this.closest('.mansion-game');
+      const mansion=id===1&&!collection;
+      const standalone=this.hasAttribute('standalone');
       const seasonal=!collection&&id>=2&&id<=48;
       if(mansion)this.classList.add('hallazgo-mansion');
       if(seasonal)this.setAttribute('class',((this.getAttribute('class')||'')+' hallazgo-campo').trim());
@@ -228,8 +238,10 @@
         }
         if(mansion&&!model.locked){
           visualFinding({model,selection,body,request,leave:()=>{
+            if(standalone){this.dispatchEvent(new CustomEvent('lup-finding-close',{bubbles:true}));return;}
             fold.open=false;
-            const target=mansion.querySelector('.mansion-device-back')||mansion.querySelector('.mansion-room-title')||summary;
+            const room=this.closest('.mansion-game');
+            const target=room?.querySelector('.mansion-room-preview')||room?.querySelector('.mansion-room-title')||summary;
             target.focus();target.scrollIntoView({block:'center'});
           }});return;
         }
@@ -265,7 +277,7 @@
           model=next;
           draw();
           status.textContent=next.awarded?'Hallazgo guardado en tu colección. Has ganado '+next.awarded+' puntos de observación.':next.message||'';
-          if(input){if(status.textContent)status.focus({preventScroll:true});else body.querySelector(mansion?'button.hallazgo-lupa':seasonal?'button.campo-lupa':'select')?.focus({preventScroll:true});}
+          if(input){if(status.textContent)status.focus({preventScroll:true});else body.querySelector(mansion?'.hallazgo-vistas button':seasonal?'button.campo-lupa':'select')?.focus({preventScroll:true});}
           if(next.awarded)this.dispatchEvent(new CustomEvent('lup-discovery',{bubbles:true,detail:{caseId:id,points:next.points}}));
         }catch(error){
           if(!this.isConnected)return;
@@ -274,6 +286,7 @@
         }finally{busy=false;fold.removeAttribute('aria-busy');}
       };
       fold.addEventListener('toggle',()=>{if(fold.open&&!busy)request();});
+      if(mansion&&standalone)fold.open=true;
       if(collection&&new URLSearchParams(location.hash.split('?')[1]).get('ver')==='hallazgos'){
         fold.open=true;
         requestAnimationFrame(()=>{if(this.isConnected){summary.focus({preventScroll:true});summary.scrollIntoView({block:'center'});}});

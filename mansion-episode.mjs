@@ -73,6 +73,8 @@ function compileMansion(edition,modern){
     rooms,objects,levels,hints,explanations,sideQuests,story}=mansionStory(roomEdition(edition));
   const availableEvidence=(state,entry)=>wellEvidenceAvailable(levels[2],state,entry)&&mailEvidenceAvailable(levels[8],state,entry,9)&&echoEvidenceAvailable(state,entry);
   const notebook=createMansionNotebook(rooms,levels,availableEvidence);
+  const reverse=levels[0].evidence.find(entry=>entry.role===both&&entry.kind==='letter-back');
+  const openingLetter=reverse?{...letterEntry,reverseClue:{...reverse,id:notebook.idFor(reverse),roomId:levels[0].room}}:letterEntry;
   const assignments=new Map();
   for(const level of levels.filter(item=>item.contributions)){
     const fields=new Map();
@@ -252,12 +254,12 @@ function compileMansion(edition,modern){
     }:null;
     return {title:episodeTitle,intro:letterEntry.text,role,recordings,current:s.current,total:15,...(journal?{journal}:{}),
       completed:s.completed,revision:s.revision,stage,notebook:notebook.known(s,role),
-      rooms:rooms.map(([id,title,min,,,route])=>({id,title,unlocked:min<=s.current,...(route?{wing:route.wing,entry:route.entry}:{})})),
+      rooms:rooms.map(([id,title,min,,,route])=>({id,title,opensAt:min,unlocked:min<=s.current,...(route?{wing:route.wing,entry:route.entry}:{})})),
       explore:{id,title,evidence:seenBy(placeEvidence,role,s),actions:stage?.room===id?stage.actions:[]},
       inventory:s.items.filter(key=>!['A','B'].includes(role)||!['A','B'].includes(objects[key][1])||objects[key][1]===role).map(key=>({
         id:levels[2].sceneEncounter==='pozo'&&key===levels[2].well.keyItem?'llave-del-pozo':key,title:objects[key][0],world:objects[key][1]})),
       missions:sideQuests.map(q=>missionView(q,s,role,session)),
-      album:[letterEntry,...sideQuests.filter(q=>s.missions.includes(q.id)).map(q=>missionAlbum(q,s)),...(s.completed?endingEntries:[])],
+      album:[openingLetter,...sideQuests.filter(q=>s.missions.includes(q.id)).map(q=>missionAlbum(q,s)),...(s.completed?endingEntries:[])],
       ending:s.completed?{...conclusion,recording:media.final}:null};
   }
 

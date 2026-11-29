@@ -289,3 +289,41 @@
 @media(forced-colors:active){
   #valdemar-player .mansion-primary-actions .mansion-tab[aria-selected=true] {border:2px solid Highlight}
 }
+
+#valdemar-player .mansion-case-utilities {
+  display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .85rem;
+  max-width:100%;margin-inline-end:auto;
+}
+#valdemar-player .mansion-case-utilities .mansion-extra-actions {
+  display:flex;flex-wrap:nowrap;justify-content:flex-start;align-items:stretch;gap:.3rem;width:auto;
+}
+#valdemar-player .mansion-case-utilities .vd-balance {margin:0}
+#valdemar-player .mansion-case-utilities :is(.ae-finding-trigger,.mansion-ada-door) {
+  display:inline-flex;align-items:center;justify-content:center;flex-flow:column;gap:.18rem;
+  min-width:3.7rem;min-height:44px;margin:0;padding:.39rem .5rem;border:1px solid transparent;
+  border-radius:.35rem;background:transparent;color:#f8e3b2;
+  font:650 .78rem/1.15 system-ui,sans-serif;text-align:center;text-decoration:none;
+}
+#valdemar-player .mansion-case-utilities :is(.ae-finding-trigger,.mansion-ada-door):hover {
+  color:#fff6dc;border-color:#8f805f;background:#2c3930;
+}
+#valdemar-player .mansion-case-utilities :is(.ae-finding-trigger,.mansion-ada-door):focus-visible {
+  outline:2px solid #ffe19b;outline-offset:1px;
+}
+#valdemar-player .mansion-case-utilities .ae-finding-trigger::before {
+  content:'';display:block;width:1.42rem;height:1.42rem;
+  background:radial-gradient(circle at 38% 38%,transparent 0 25%,currentColor 28% 37%,transparent 40%),
+    linear-gradient(45deg,transparent 36%,currentColor 38% 58%,transparent 60%) right bottom / 49% 49% no-repeat;
+}
+#valdemar-player .mansion-case-utilities .ae-room-trigger::before {
+  box-sizing:border-box;width:1.25rem;height:1.25rem;margin:.085rem 0;border:2px solid currentColor;border-radius:.22rem;
+}
+@media(max-width:38rem){
+  #valdemar-player .mansion-case-entry .vd-block-links {row-gap:.12rem}
+  #valdemar-player .mansion-case-utilities {flex-basis:100%;gap:.55rem}
+  #valdemar-player .mansion-case-utilities .vd-balance {margin-inline-start:auto}
+}
+@media(forced-colors:active){
+  #valdemar-player .mansion-case-utilities .ae-finding-trigger::before,
+  #valdemar-player .mansion-case-utilities .ae-room-trigger::before {forced-color-adjust:none;color:ButtonText}
+}

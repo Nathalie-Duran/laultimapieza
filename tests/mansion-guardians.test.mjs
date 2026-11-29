@@ -27,7 +27,7 @@ test('El llavero conserva las dos confirmaciones antiguas y deja la llave del sa
     assert.equal(view.stage.title,'El llavero del vestíbulo');
     assert.match(view.stage.brief,/cajetín/);
     assert.match(view.explore.evidence[0].text,/llavero/);
-    assert.deepEqual(view.stage.evidence.map(item=>item.id),role==='solo'?['prueba-1-1','prueba-1-2']:['prueba-1-2']);
+    assert.deepEqual(view.stage.evidence.map(item=>item.id),role==='solo'?['prueba-1-1','prueba-1-2','prueba-1-3']:['prueba-1-2','prueba-1-3']);
     assert.match(game.mansionHint(record,'solution',role),/cajetín/);
     assert.deepEqual(view.journal.findings,[]);
     assert.match(submit(record,role,firstWorld).message,/pestillo/);
@@ -42,5 +42,61 @@ test('El llavero conserva las dos confirmaciones antiguas y deja la llave del sa
     assert.match(salon.journal.current.lead,/Elías/);
     assert.equal(salon.journal.findings[0].text,done.message);
     assert.deepEqual(salon.inventory,[]);
+  }
+});
+
+test('la tela identifica los extremos, solo el reverso indica desde dónde contar y el bronce conserva su lectura propia',()=>{
+  const game=createMansionRules(rackEdition());
+  const a=game.inspectMansion({},'A'),b=game.inspectMansion({},'B');
+  const cloth=a.stage.evidence.find(entry=>entry.role==='A'),plate=b.stage.evidence.find(entry=>entry.role==='B');
+  const reverse=a.album[0].reverseClue;
+  assert.equal(cloth.id,'prueba-1-1');
+  assert.equal(plate.id,'prueba-1-2');
+  assert.equal(reverse.id,'prueba-1-3');
+  assert.deepEqual(b.album[0].reverseClue,reverse);
+  assert.equal(reverse.role,'both');
+  assert.equal(reverse.kind,'letter-back');
+  assert.equal(reverse.roomId,a.stage.room);
+  assert.equal(reverse.text,a.stage.evidence.find(entry=>entry.kind==='letter-back').text);
+  assert.match(cloth.text,/izquierda.+cabo suelto.+derecha.+nudo.+pluma/i);
+  assert.match(reverse.text,/buscar el nudo.+Desde allí contábamos/i);
+  assert.doesNotMatch(reverse.text,/pluma|huella|cuervo|lobo|derecha|izquierda/);
+  assert.doesNotMatch(cloth.text+' '+cloth.imageAlt,/primero|después|inicio|comienzo|empieza|desde el nudo|de izquierda a derecha/i);
+  assert.equal(cloth.image,'/mansion-bordado-ada.webp');
+  assert.equal(plate.image,'/mansion-indicio-bronce-fotografia.webp');
+  assert.match(plate.text,/III.+cercos.+IV.+surcos/);
+  assert.doesNotMatch(plate.text+' '+plate.imageAlt,/búho|ciervo|nudo|bordado/i);
+  assert.equal(a.stage.evidence.some(entry=>entry.id===plate.id),false);
+  assert.equal(b.stage.evidence.some(entry=>entry.id===cloth.id),false);
+});
+
+test('girar y releer la foto anota un único hallazgo común incluso después de retomar una partida anterior o terminada',()=>{
+  const game=createMansionRules(rackEdition());
+  for(const [stage,completed,reader] of [[1,false,'A'],[2,false,'B'],[15,true,'solo']]){
+    const record={};
+    const state=startMansion(record);
+    Object.assign(state,{current:stage,completed,flags:['1:part-A'],discoveries:['A:prueba-1-1','B:prueba-1-2']});
+    const view=game.inspectMansion(record,reader);
+    const reverse=view.album[0].reverseClue,world=reader==='B'?'B':'A';
+    const input={op:'observe',stage,world,evidenceId:reverse.id,roomId:reverse.roomId};
+    assert.equal(view.notebook.some(entry=>entry.id===reverse.id),false);
+    assert.throws(()=>game.applyMansion(record,world==='A'?'B':'A',input),{status:403});
+    assert.throws(()=>game.applyMansion(record,reader,{...input,roomId:'salon'}),{status:404});
+    assert.ok(game.applyMansion(record,reader,input).changed);
+    assert.equal(record.mansion.revision,1);
+    const saved=structuredClone(record);
+    assert.equal(game.applyMansion(saved,'B',{...input,world:'B'}).changed,false);
+    assert.deepEqual(saved.mansion.discoveries,['A:prueba-1-1','B:prueba-1-2','both:prueba-1-3']);
+    for(const role of ['A','B','solo']){
+      const book=game.inspectMansion(saved,role).notebook;
+      const notes=book.filter(item=>item.kind==='letter-back');
+      assert.equal(notes.length,1);
+      assert.equal(notes[0].world,'both');
+      assert.equal(notes[0].text,reverse.text);
+      if(role!=='solo')assert.equal(book.some(item=>item.id===(role==='A'?'prueba-1-2':'prueba-1-1')),false);
+    }
+    assert.equal(saved.mansion.current,stage);
+    assert.equal(saved.mansion.completed,completed);
+    assert.deepEqual(saved.mansion.flags,['1:part-A']);
   }
 });

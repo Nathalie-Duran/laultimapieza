@@ -736,7 +736,10 @@
   }
   function buildMansion(c) {
     const data=c.data,roomEntry=window.AventuraEscena.roomEntry(c.id);
-    roomEntry.textContent='Sala de juegos de Ada';
+    const activities=element('div',null,'mansion-extra-actions');
+    activities.setAttribute('role','group');activities.setAttribute('aria-label','Actividades de la aventura');
+    roomEntry.textContent='Sala de Ada';
+    roomEntry.title='Abrir la Sala de juegos de Ada';roomEntry.setAttribute('aria-label',roomEntry.title);
     roomEntry.classList.add('mansion-ada-door');
     c.frame.dataset.vdCase='01';
     function showBalance(amount){
@@ -763,7 +766,7 @@
     function mountGame(state){
       c.mansionView?.destroy();
       c.mansionView=window.MansionGame.mount(game,{state,role:paper,names:data.names,act,blockEntry:true,
-        roomEntry,openRoom:()=>roomEntry.click(),
+        roomEntry,activitiesHost:activities,openRoom:()=>roomEntry.click(),
         playerName:c.bridge.playerName?.(),editorialRolePreview:Boolean(data.editorialPreview&&!data.partner&&data.mode==='duo'),
         resumed:c.resume||Boolean(data.mode&&!c.freshMode)||state.current>1||Boolean(state.ending),playerId:c.bridge.playerId?.(),
         explore:roomId=>act({op:'inspect',roomId}),onSection:section=>saveSection(c,section)});
@@ -803,9 +806,12 @@
       modeHelp:'A solas, cambia de casa para comparar lo que encuentres. En pareja, cada persona explora su propia versión de la mansión desde su cuenta. Contad qué veis y usad las pistas del otro para mover vuestro mecanismo.'
     });
     header.classList.add('mansion-case-entry');
-    // The title and mode introduce the game before its return links and key balance.
-    header.append(header.querySelector('.vd-block-links'));
-    if(!data.mansion)header.querySelector('.vd-block-links').append(roomEntry);
+    if(!data.mansion)activities.append(roomEntry);
+    const utilities=element('div',null,'mansion-case-utilities');
+    const links=header.querySelector('.vd-block-links');
+    utilities.append(activities,c.balance);
+    links.insertBefore(utilities,links.children[0]);
+    header.append(links);
     c.frame.replaceChildren(header,game);
     let rewardRead=0;
     c.frame.addEventListener('mansion-arcade-reward',async()=>{

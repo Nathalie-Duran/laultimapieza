@@ -23,7 +23,9 @@ export function createMansionNotebook(rooms,levels,available=()=>true) {
       if(typeof value!=='string')continue;
       const [world,id]=value.split(':');
       const item=byId.get(id);
-      if(!item||item.from>state.current||!available(state,item.entry)||!['A','B'].includes(world)||(role!=='solo'&&world!==role))continue;
+      if(!item||item.from>state.current||!available(state,item.entry))continue;
+      const common=world==='both'&&item.entry.role==='both'&&item.entry.sharedDiscovery===true;
+      if(!common&&(!['A','B'].includes(world)||(role!=='solo'&&world!==role)))continue;
       if(['A','B'].includes(item.entry.role)&&item.entry.role!==world)continue;
       result.push({...item.entry,id,world,roomId:item.room});
     }
@@ -35,7 +37,8 @@ export function createMansionNotebook(rooms,levels,available=()=>true) {
     const item=byId.get(evidenceId);
     if(!item||(item.room!==roomId&&(!item.formerRoom||item.formerRoom!==roomId))||item.from>state.current||!available(state,item.entry))throw new ApiError(404,'Ese objeto no está disponible en esta habitación.');
     if(['A','B'].includes(item.entry.role)&&item.entry.role!==world)throw new ApiError(403,'Ese hallazgo pertenece a la otra casa.');
-    const token=world+':'+evidenceId;
+    const common=item.entry.role==='both'&&item.entry.sharedDiscovery===true;
+    const token=(common?'both':world)+':'+evidenceId;
     if(!Array.isArray(state.discoveries))state.discoveries=[];
     if(state.discoveries.includes(token))return {changed:false,correct:true,message:''};
     state.discoveries.push(token);
