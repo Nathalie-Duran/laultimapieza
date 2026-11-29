@@ -1,6 +1,6 @@
 # Mecánicas y coincidencias entre juegos
 
-[Volver al índice de guiones](README.md) · [Abrir las 357 filas del inventario](registro-pruebas.csv)
+[Volver al índice de guiones](README.md) · [Abrir las 358 filas del inventario](registro-pruebas.csv)
 
 ## Qué se compara
 
@@ -8,7 +8,7 @@ Cada fila tiene una técnica específica copiada de la ficha y una operación no
 
 Una coincidencia de **tipo específico** requiere el mismo texto tras ignorar mayúsculas, tildes, signos y espacios duplicados. Una coincidencia de **operación** exige la misma clave en dos juegos distintos. La cuenta por juego excluye repeticiones internas del mismo título. Las propuestas intervienen en la comparación para que una idea reservada siga visible al diseñar otra.
 
-Se han documentado **354 tipos específicos distintos**, distribuidos en **51 operaciones** y **10 familias**. Hay **3 tipos específicos** que reaparecen en juegos distintos y **46 operaciones** compartidas entre juegos. Estas cifras se pueden reproducir agrupando el CSV por tipo normalizado y clave de operación, respectivamente.
+Se han documentado **355 tipos específicos distintos**, distribuidos en **51 operaciones** y **10 familias**. Hay **3 tipos específicos** que reaparecen en juegos distintos y **46 operaciones** compartidas entre juegos. Estas cifras se pueden reproducir agrupando el CSV por tipo normalizado y clave de operación, respectivamente.
 
 ## Coincidencias de tipo específico
 
@@ -31,18 +31,18 @@ Estas comparaciones muestran qué exige realmente cada prueba. La condición de 
 
 ## Recuento por familia
 
-| Familia | Principales | Opcionales¹ | Estaciones Sala de Ada | Variantes | Total | Juegos distintos |
-| --- | --- | --- | --- | --- | --- | --- |
-| Documentación y reconstrucción de hechos | 63 | 1 | 1 | 4 | 69 | 41 |
-| Espacio, orientación y óptica | 36 | 12 | 1 | 15 | 64 | 32 |
-| Tiempo, secuencia y sincronización | 46 | 7 | 0 | 5 | 58 | 36 |
-| Observación y comparación de indicios | 29 | 3 | 0 | 2 | 34 | 24 |
-| Sonido, señales y códigos | 17 | 6 | 1 | 7 | 31 | 16 |
-| Medición y calibración | 14 | 6 | 1 | 4 | 25 | 15 |
-| Experimentos y causalidad | 11 | 2 | 1 | 8 | 22 | 14 |
-| Rutas y conexiones | 18 | 1 | 0 | 2 | 21 | 18 |
-| Inventario, transmisión y montaje | 11 | 4 | 1 | 1 | 17 | 11 |
-| Restricciones y recursos | 5 | 11 | 0 | 0 | 16 | 12 |
+| Familia | Principales | Opcionales¹ | Estaciones Sala de Ada | Deducción de la sala | Variantes | Total | Juegos distintos |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Documentación y reconstrucción de hechos | 63 | 1 | 1 | 1 | 4 | 70 | 41 |
+| Espacio, orientación y óptica | 36 | 12 | 1 | 0 | 15 | 64 | 32 |
+| Tiempo, secuencia y sincronización | 46 | 7 | 0 | 0 | 5 | 58 | 36 |
+| Observación y comparación de indicios | 29 | 3 | 0 | 0 | 2 | 34 | 24 |
+| Sonido, señales y códigos | 17 | 6 | 1 | 0 | 7 | 31 | 16 |
+| Medición y calibración | 14 | 6 | 1 | 0 | 4 | 25 | 15 |
+| Experimentos y causalidad | 11 | 2 | 1 | 0 | 8 | 22 | 14 |
+| Rutas y conexiones | 18 | 1 | 0 | 0 | 2 | 21 | 18 |
+| Inventario, transmisión y montaje | 11 | 4 | 1 | 0 | 1 | 17 | 11 |
+| Restricciones y recursos | 5 | 11 | 0 | 0 | 0 | 16 | 12 |
 
 ¹ Incluye los retos opcionales, las misiones de la mansión y el instrumento adicional de la excavación.
 
@@ -56,6 +56,16 @@ Estas comparaciones muestran qué exige realmente cada prueba. La condición de 
 | 01-S04 | Las cartas de Ada | Encajar o superponer fragmentos | Restauración de tres cartas por perfiles de rotura y anotación cruzada de lugar y momento | Las tres hojas están restauradas. A registra «Bajo la campana de cristal» y B registra «Antes de la campana del patio». Las dos anotaciones completan la ficha. |
 | 01-S05 | El jardín olvidado | Ensayar circulación de agua, presión o nivel | Aforo de dos bancales por trasvases y observación de la descarga por una mirilla | Ambos bancales están sondados y tienen sus volúmenes exactos. Durante la descarga, B observa por la mirilla que corresponde al testigo del ensayo. |
 | 01-S06 | El espejo imposible | Dirigir o reconstruir luz y sombras | Alineación de un espejo por desplazamiento de la mancha luminosa y lectura de un relieve | Las dos lecturas están registradas, A ha fijado el tope oblicuo y B abre el postigo de la roseta. |
+
+### 01-D01 · Deducción final con los seis hallazgos
+
+Redacción de un parte mediante tres cotejos de fuentes y conclusiones justificadas. Con los seis hallazgos reunidos, quedan validadas la aportación de A y la firma de B en cada uno de los tres cotejos. Cada mesa aporta una prueba y cero llaves. El cierre concede una sola llave por persona y ámbito de juego. Quien ya cobró alguna llave de esta sala conserva su saldo y puede descubrir el desenlace sin un nuevo abono.
+
+| Folio | Fuentes del cotejo | Qué puede sostenerse por escrito |
+| --- | --- | --- |
+| Lo que se salvó del agua | Cartas y jardín | Ada guardó la fotografía bajo la campana antes de que sonara la del patio. El aliviadero mantuvo secos los sobres del semillero. Su contenido queda sin identificar. |
+| A quién iba destinado el auxilio | Archivo y museo | La lista del ala norte sirvió para preparar la evacuación. La lente se envió al faro para orientar al barco de socorro. Los documentos dejan sin identificar a quienes llegaron a embarcar. |
+| El lugar del destello en la noche | Relojero y espejo | El golpe precedió al cristal y el destello llegó a la ventana de Ada. Queda por situar esa luz antes, entre o después de los dos sucesos. |
 
 ## Diccionario de operaciones
 
@@ -102,7 +112,7 @@ La clave es estable y puede filtrarse directamente en el CSV. El ejemplo identif
 | custodia | Documentación y reconstrucción de hechos | Seguir procedencia, entrega o custodia | 12 | 1 | 12 | 01-S03 |
 | atribuir | Documentación y reconstrucción de hechos | Atribuir una marca, documento o acción | 6 | 0 | 6 | 06-P05 |
 | fechar | Documentación y reconstrucción de hechos | Datar por indicios o registros | 4 | 0 | 4 | 04-P02 |
-| informe | Documentación y reconstrucción de hechos | Elegir o redactar una conclusión respaldada | 10 | 0 | 10 | 02-P05 |
+| informe | Documentación y reconstrucción de hechos | Elegir o redactar una conclusión respaldada | 11 | 0 | 11 | 01-D01 |
 | texto | Documentación y reconstrucción de hechos | Restituir un texto o inscripción | 4 | 0 | 4 | 08-P05 |
 | testigo | Documentación y reconstrucción de hechos | Obtener y contrastar un testimonio | 4 | 2 | 5 | 01-P02 |
 | archivo | Documentación y reconstrucción de hechos | Localizar un registro por sus referencias | 4 | 0 | 4 | 06-P01 |
