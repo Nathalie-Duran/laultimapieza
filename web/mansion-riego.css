@@ -1,0 +1,63 @@
+.mansion-irrigation-work,.mansion-irrigation-bench {
+  display:grid;
+  min-width:0;
+  gap:.8rem;
+  grid-template-columns:minmax(0,1fr);
+}
+.mansion-irrigation-work {width:min(100%,43rem)}
+.mansion-irrigation-work [hidden]{display:none}
+.mansion-irrigation-work :is(.irrigation-next,.irrigation-exchange,.irrigation-read-status,.irrigation-route-status){margin:0;line-height:1.5}
+.mansion-irrigation-work .irrigation-read-status:empty {display:none}
+.mansion-irrigation-work .irrigation-reference {
+  min-width:0;
+  margin:0;border:1px solid var(--house-stroke,#877a5e);
+  border-radius:.35rem;background:var(--house-panel,#232722);
+}
+.mansion-irrigation-work .irrigation-reference > summary {min-height:44px;padding:.65rem .8rem;box-sizing:border-box;font-weight:650;cursor:pointer}
+.mansion-irrigation-work .irrigation-reference[open] > summary {border-bottom:1px solid var(--house-stroke,#877a5e)}
+.mansion-irrigation-figure {
+  box-sizing:border-box;
+  width:min(100%,40rem);min-width:0;margin:.5rem auto;padding:.6rem;
+  border:1px solid #8e8266;border-radius:.25rem;background:#ece4ca;color:#322e24;
+}
+.irrigation-reference > .mansion-irrigation-figure {width:min(calc(100% - 1rem),40rem)}
+.mansion-irrigation-figure .irrigation-plant-list {
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,5.8rem),1fr));gap:.45rem;
+}
+.mansion-irrigation-figure .irrigation-plant {
+  display:grid;align-content:start;gap:.2rem;padding:.3rem;min-width:0;
+  border:1px solid #a99b79;text-align:center;
+}
+.mansion-irrigation-figure .irrigation-traits {font-size:.88rem;line-height:1.35;color:#3b382b}
+.mansion-irrigation-figure .irrigation-illustration,.irrigation-preview img {display:block;width:100%;max-width:100%;height:auto}
+.mansion-irrigation-figure .irrigation-plant img {width:min(100%,9rem);margin:auto}
+.mansion-irrigation-figure .irrigation-map {display:grid;gap:.3rem;margin-top:.6rem;padding-top:.45rem;border-block-start:1px solid #a99b79}
+.mansion-irrigation-figure .irrigation-map img {max-width:27rem}
+.mansion-irrigation-figure .irrigation-map strong,.mansion-irrigation-figure .irrigation-species,.mansion-irrigation-figure .irrigation-engraving strong {color:#302d23}
+.mansion-irrigation-figure .irrigation-specimen {display:grid;justify-items:start;gap:.45rem}
+.mansion-irrigation-figure .irrigation-specimen > img {width:min(100%,14rem);justify-self:center}
+.mansion-irrigation-figure .irrigation-specimen > p {justify-self:center;margin:0}
+.mansion-irrigation-figure .irrigation-valve-legend {display:grid;width:100%;gap:.5rem}
+.mansion-irrigation-figure .irrigation-engraving {border-top:1px solid #978b6e;padding-top:.4rem}
+.mansion-irrigation-figure :is(.irrigation-returns,.irrigation-engraving ul) {display:flex;flex-wrap:wrap;gap:.35rem .8rem;margin:0;padding:0;list-style:none}
+.mansion-irrigation-figure :is(.irrigation-returns,.irrigation-engraving ul) li {display:flex;align-items:center;gap:.3rem;list-style:none;font-size:.88rem}
+.irrigation-marks {display:inline-flex;justify-content:center;gap:.18rem}
+.irrigation-mark {display:inline-grid;place-items:center;min-width:1.35em;font:700 1.12rem/1.15 Georgia,serif}
+.mansion-irrigation-work .irrigation-gasket {display:flex;align-items:center;gap:.7rem}
+.mansion-irrigation-work .irrigation-gasket-photo {width:3.75rem;height:3.75rem;object-fit:cover;border:1px solid var(--house-stroke,#887b60);border-radius:.3rem}
+.mansion-irrigation-work .irrigation-form {display:grid;min-width:0;gap:.7rem}
+.mansion-irrigation-work .irrigation-selector {display:grid;gap:.5rem;min-width:0;margin:0;padding:0;border:none}
+.mansion-irrigation-work .irrigation-selector legend {margin:0 0 .45rem;padding:0;font-weight:650}
+.mansion-irrigation-work .irrigation-choices {display:flex;flex-wrap:wrap;gap:.35rem}
+.mansion-irrigation-work :is(.irrigation-branch,.irrigation-label) {
+  display:inline-flex;align-items:center;justify-content:center;gap:.25rem;
+  min-height:44px;max-width:100%;padding:.35rem .65rem;border:1px solid var(--house-stroke,#887b60);
+  border-radius:.3rem;background:var(--house-panel,#282922);color:var(--house-ink,#f1e7d2);
+}
+.mansion-irrigation-work [aria-pressed=true] {background:#d4c292;color:#29271f;outline:2px solid #d4c292;outline-offset:-1px}
+.mansion-irrigation-work .irrigation-preview {width:min(100%,21rem)}
+.mansion-irrigation-work .irrigation-preview:empty {display:none}
+.mansion-irrigation-work .irrigation-preview img {border-radius:.25rem;border:1px solid #8c8265;box-sizing:border-box}
+.mansion-irrigation-work :is(.irrigation-confirm,.irrigation-joint){justify-self:start;min-height:44px}
+.mansion-irrigation-work :is(button,summary):focus-visible {outline:3px solid var(--house-metal,#e5c780);outline-offset:2px}
+@media (forced-colors:active){.mansion-irrigation-work [aria-pressed=true]{outline:3px solid Highlight}}

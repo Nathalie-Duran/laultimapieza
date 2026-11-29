@@ -1,4 +1,4 @@
-@import url('./mansion-well.css');
+@import url('./mansion-well.css?v=patio-cooperativo-29nov');
 /* The two eras share a layout and use distinct accent colors. */
 .mansion-entry, .mansion-game {
   --house-ink: #f7efd9;
@@ -222,6 +222,46 @@
   background: #17241fee;
   box-shadow: 0 0 0 3px #111b18aa, 0 3px 12px #101613b3;
   font: 700 1rem/1.15 var(--sans, system-ui, sans-serif);
+}
+.mansion-game .mansion-meeting-story { margin: 0 0 .75rem; color: var(--house-ink); }
+.mansion-game .mansion-meeting-title { margin: 0 0 .35rem; font: 600 1.35rem/1.2 var(--house-serif,Georgia,serif); }
+.mansion-game .mansion-meeting-story p { margin: 0; max-width: 66ch; line-height: 1.5; }
+.mansion-object-plane { position: relative; }
+.mansion-game-area .mansion-game .mansion-object-plane button.mansion-glass-pin {
+  width:clamp(3.25rem,12%,7.5rem); height:auto; padding:0; border:2px solid #c8b18b;
+  background:#293a32; border-radius:.2rem; box-shadow:0 .2rem .55rem #15140dbf;
+}
+.mansion-game .mansion-glass-pin .mansion-dot { display:none; }
+.mansion-game .mansion-glass-object { display:block; width:100%; height:auto; }
+.mansion-game .mansion-object-plane .mansion-drawer-pin .mansion-marker-label {
+  inset-block-end:calc(100% + .15rem); inset-block-start:auto;
+}
+.mansion-game .mansion-object-plane .mansion-elias-pin .mansion-marker-label {
+  inset-block-start: 50%;
+  inset-inline-start: calc(100% + .3rem);
+  transform: translateY(-50%);
+}
+.mansion-game-area .mansion-game .mansion-scene .mansion-photo-pin {
+  inline-size: clamp(3.4rem,10%,6rem);
+  block-size: auto;
+  aspect-ratio: 1.55;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+}
+.mansion-photo-pin .mansion-dot { display: none; }
+.mansion-photo-pin .mansion-scene-print {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: 2px solid #d4be92;
+  transform: rotate(-6deg);
+  box-shadow: 2px 3px 6px #100e0c;
+}
+.mansion-game .mansion-photo-pin .mansion-marker-label {
+  inset-block-start: auto;
+  inset-block-end: calc(100% + .3rem);
 }
 .mansion-game .mansion-marker[aria-pressed="true"] { color: #20251d; background: var(--house-metal); }
 .mansion-game .mansion-marker .mansion-dot { inline-size:.68rem;block-size:.68rem;border-radius:50%;background:var(--house-metal); }
@@ -861,3 +901,18 @@
 }
 .mansion-game-area .mansion-ending > :not(img) {margin-inline:clamp(.85rem,3vw,2.5rem)}
 .mansion-game-area .mansion-ending > h3 {font:500 clamp(1.7rem,4vw,3rem)/1.1 var(--house-serif); margin-block:.75em .35em}
+
+.mansion-game > .mj-objective-dock:has(.mansion-stage-guide:not([hidden])) {position:static}
+.mansion-game .mansion-stage-guide {grid-column:1/-1;min-width:0;padding-block:.45rem .2rem}
+.mansion-stage-guide .mansion-guide-title {font:600 clamp(1.18rem,2.2vw,1.55rem)/1.25 var(--house-serif,Georgia,serif);margin:0;color:var(--house-ink,#f4eddf)}
+.mansion-stage-guide .mansion-guide-mode,.mansion-stage-guide .mansion-guide-joint {margin:.4rem 0;color:var(--house-ink,#f4eddf);font-size:.94rem;line-height:1.45}
+.mansion-guide-houses {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.55rem;margin-block:.55rem}
+.mansion-guide-house {min-width:0;padding:.65rem .8rem;border:1px solid var(--house-stroke,#756850);border-inline-start:3px solid #a99573;border-radius:.25rem;background:#202421;color:#f5eedc;overflow-wrap:anywhere}
+.mansion-guide-house[data-house=B] {background:#19282c;border-inline-start-color:#98bac2}
+.mansion-guide-house h3 {margin:0 0 .22rem;font-size:1rem;color:#fff4d7}
+.mansion-guide-house p {margin:.22rem 0;font-size:.92rem;line-height:1.42}
+.mansion-guide-observation {margin-top:.35rem;font-size:.88rem}
+.mansion-guide-observation summary {width:fit-content;padding:.14rem .1rem;cursor:pointer;text-decoration:underline;text-underline-offset:.15em}
+.mansion-guide-observation summary:focus-visible {outline:2px solid currentColor;outline-offset:3px}
+.mansion-guide-confirmed {display:block;margin-top:.35rem;font-weight:650;color:#c1e0b3}
+@media(max-width:600px){.mansion-guide-houses{grid-template-columns:1fr;gap:.35rem}.mansion-guide-house{padding:.5rem .65rem}}

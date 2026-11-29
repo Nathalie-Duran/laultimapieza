@@ -57,6 +57,18 @@ function service(seed) {
     }
   };
 }
+test('la sugerencia de llaves de Valdemar descarta la Sala de Ada al cobrar su premio',async()=>{
+  const api=service(memberAt(1));
+  await api.update(data=>{data.valdemarSeasonOne={paid:{won:[2]}};});
+  assert.equal((await api.call('cases/2')).keyChallenge.room,'mapa');
+  for(const id of ['archivo','parte']){
+    await api.update(data=>{
+      data.valdemarSeasonOne.paid.entries=[{kind:'mansionArcade',id,amount:1,caseId:1,season:1,at:now}];
+    });
+    assert.equal((await api.call('cases/2')).keyChallenge.calendar,true);
+  }
+});
+
 test('season activity dates genuine actions only, preserves unknown legacy starts and isolates editors',async()=>{
   const api=service(memberAt(1));
   await api.call('cases/1');
@@ -187,7 +199,8 @@ test('all twelve prior paid endings are required for every new operation, across
 test('el llavero recomienda actividades disponibles y conserva la procedencia si queda un reto de otra aventura',async()=>{
   function fixture(revoked=[]){
     const data=complete(memberAt(6,revoked),numbers(1,12));
-    const entries=[1,13].flatMap(caseId=>numbers(1,6).map(i=>({kind:caseId===1?'mansionArcade':'seasonArcade',id:caseId+'/'+i,caseId,amount:1,at:10})));
+    const entries=[{kind:'mansionArcade',id:'parte',caseId:1,amount:1,at:10},
+      ...numbers(1,6).map(i=>({kind:'seasonArcade',id:'13/'+i,caseId:13,amount:1,at:10}))];
     data.valdemarSeasonOne={paid:{won:[13],opened:[],second:[],welcomes:[],entries}};
     return service(data);
   }

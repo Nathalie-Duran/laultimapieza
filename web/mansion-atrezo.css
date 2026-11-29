@@ -10,6 +10,36 @@
 .mansion-game .atrezo-control legend {padding: 0 0 .45rem; font-weight: 650;}
 .mansion-game .atrezo-clock, .mansion-game .atrezo-radio {position: relative; isolation: isolate; width: 100%; margin-inline: auto;}
 .mansion-game .atrezo-clock {max-width: 26rem;}
+.mansion-game .mansion-clock-reading {
+  margin: .8rem 0 1.1rem;
+  padding: clamp(.8rem,2vw,1.25rem);
+  border: 1px solid var(--house-stroke,#82765f);
+  border-radius: .35rem;
+  background: var(--house-panel,#252821);
+}
+.mansion-game .mansion-clock-heading { margin: 0 0 .6rem; font: 600 1.25rem/1.25 var(--house-serif,Georgia,serif); }
+.mansion-game .mansion-clock-figure {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 1rem;
+  margin: .8rem 0; padding: .6rem; border-radius: .25rem;
+  color: #342c23; background: #e7dbc4;
+}
+.mansion-game .mansion-clock-figure[hidden] { display: none; }
+.mansion-game .mansion-clock-imprint { width: min(100%,16rem); height: auto; display: block; }
+.mansion-game .mansion-clock-observation { flex: 1 1 12rem; color: inherit; line-height: 1.55; }
+.mansion-game .mansion-clock-rule {margin: .6rem 0 0; padding-inline-start:.75rem; border-inline-start: 2px solid var(--house-metal,#d4b677); line-height:1.45;}
+.mansion-game .mansion-clock-exchange { margin: .7rem 0 0; max-width: 65ch; }
+.mansion-game .mansion-clock-sheet .mansion-note-print { width: min(100%,20rem); justify-self: center; border: 0; box-shadow:none; outline: 0; }
+.mansion-game-area .mansion-game .mansion-object-plane button.mansion-clock-pin {
+  width: clamp(3rem,9%,6.4rem); height:auto; aspect-ratio:1; padding:0; background: transparent;
+  border:0; border-radius:.15rem; box-shadow: 1px 3px 5px #201b15b0;
+}
+.mansion-game .mansion-clock-pin .mansion-clock-case {width:100%;height:100%;display:block;}
+.mansion-game .mansion-clock-pin .mansion-dot {display:none;}
+.mansion-game .mansion-clock-pin .mansion-marker-label {inset-block-end:calc(100% + .15rem);inset-block-start:auto;}
+@media(max-width:480px) {
+  .mansion-game .mansion-clock-figure {justify-content:center;}
+  .mansion-game .mansion-clock-observation {flex-basis:100%;}
+}
 .mansion-game .atrezo-radio {max-width: 34rem;}
 .mansion-game .atrezo-photo {
   display: block; width: 100%; height: auto; border-radius: 3px; background: #282319;
@@ -57,9 +87,72 @@
 .mansion-game .atrezo-radio-scale:focus-within {outline:3px solid #3e2810; outline-offset:4px; box-shadow:0 0 0 7px #e9d8ab;}
 .mansion-game .atrezo-readout {display:block; padding:.55rem 0 .2rem; text-align:center; color:var(--house-ink); font-variant-numeric:tabular-nums;}
 .mansion-game .mansion-puzzle:is([data-kind="reloj"],[data-kind="radio"]) .mansion-controls:has(.atrezo-control) {display:flex; flex-direction:column; align-items:center;}
+.mansion-game .mansion-puzzle fieldset.ada-bench {width:min(100%,49rem);}
+.mansion-game .ada-instructions {max-width:65ch; margin:.1rem 0 1rem; line-height:1.45;}
+.mansion-game .ada-console {
+  display:grid; grid-template-columns:minmax(0,1.1fr) minmax(12rem,.9fr);
+  align-items:center; gap:clamp(.8rem,2vw,1.6rem);
+}
+.mansion-game .ada-console .atrezo-radio {max-width:22rem;}
+.mansion-game .ada-controls {display:grid; align-content:center; min-width:0; gap:1rem;}
+.mansion-game .ada-comparator {
+  position:relative; display:flex; flex-direction:column; justify-content:space-between;
+  box-sizing:border-box; min-width:0; min-height:10rem; aspect-ratio:1.75; padding:1rem;
+  color:#f3dcac; background:linear-gradient(140deg,#465045,#202924 70%);
+  border:3px double #b6a175; border-radius:.4rem; box-shadow:inset 0 0 0 4px #273129;
+}
+.mansion-game .ada-plate-name {font:600 1.15rem/1.2 Georgia,serif; letter-spacing:.02em;}
+.mansion-game .ada-comparator .atrezo-radio-scale {
+  left:11%; top:37%; width:78%; height:30%; background:#ebd7a5;
+  border-inline:1px solid #998457; box-shadow:0 0 0 .5rem #ebd7a5,0 0 0 .7rem #6e6244;
+}
+.mansion-game .ada-comparator .atrezo-tick-label {top:8%; font-size:clamp(.85rem,2vw,1.05rem);}
+.mansion-game .ada-gauge-key {font-size:.88rem; line-height:1.3;}
+.mansion-game .ada-witness {
+  position:absolute; z-index:1; top:-.6rem; transform:translateX(-50%);
+  width:0; height:0; border:.32rem solid transparent; border-top:.55rem solid #272218;
+  pointer-events:none;
+}
+.mansion-game .ada-bench [hidden] {display:none;}
+.mansion-game .ada-reference {min-width:0; padding:0; margin:0; border:0;}
+.mansion-game .ada-reference legend {font-size:.95rem;}
+.mansion-game .ada-keyrow {display:flex; flex-wrap:wrap; gap:.35rem;}
+.mansion-game button.ada-key {
+  min-width:2.75rem; min-height:2.75rem; padding:.4rem .65rem;
+  border:1px solid currentColor; background:transparent; color:var(--house-ink);
+  border-radius:.25rem; font:inherit; cursor:pointer;
+}
+.mansion-game button.ada-key:focus-visible {outline:2px solid currentColor; outline-offset:3px;}
+.mansion-game button.ada-key[aria-pressed="true"] {background:#eed7a5; color:#29261e; box-shadow:inset 0 -.22rem #73613d;}
+.mansion-game button.ada-key:disabled {opacity:.5; cursor:default;}
+.mansion-game .ada-stepper {display:grid; grid-template-columns:auto 1fr auto; gap:.4rem; align-items:center;}
+.mansion-game .ada-stepper .atrezo-readout {padding:0; line-height:1.3;}
+.mansion-game .ada-stepper .ada-key {font-size:1.3rem; line-height:1;}
+.mansion-game .ada-pilot {
+  display:grid; gap:.5rem; padding:.7rem; border:1px solid #64776a; border-radius:.3rem;
+}
+.mansion-game .ada-pilot-caption {font-size:.95rem;}
+.mansion-game .ada-oscillogram {
+  display:block; height:1.6rem; background-color:#182b24;
+  background-image:linear-gradient(to bottom,transparent 48%,#b7d7ba 48% 53%,transparent 53%);
+  border:1px solid #7b8979;
+}
+.mansion-game .ada-oscillogram[data-active="true"] {
+  background-image:linear-gradient(75deg,transparent 45%,#c2e4bc 47% 52%,transparent 54%),
+    linear-gradient(-75deg,transparent 45%,#c2e4bc 47% 52%,transparent 54%);
+  background-position:left center,calc(var(--ada-wavelength) / 2) center;
+  background-size:var(--ada-wavelength) 70%; background-repeat:repeat-x;
+}
+@media(max-width:48rem) {
+  .mansion-game .ada-console {grid-template-columns:1fr;}
+  .mansion-game .ada-console .atrezo-radio {max-width:16rem;}
+  .mansion-game .ada-comparator {aspect-ratio:auto; min-height:10rem;}
+}
 @media (forced-colors:active) {
   .mansion-game .atrezo-clock-dial,.mansion-game .atrezo-radio-scale {background:Canvas;color:CanvasText;}
   .mansion-game .atrezo-hour-mark[aria-checked="true"] {outline:3px solid Highlight;}
   .mansion-game .atrezo-radio-needle {background:CanvasText;}
   .mansion-game .atrezo-clock-hand,.mansion-game .atrezo-clock-hub {background:CanvasText;}
+  .mansion-game .ada-witness {border-top-color:CanvasText;}
+  .mansion-game button.ada-key[aria-pressed="true"] {outline:3px solid Highlight;}
 }

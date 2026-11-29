@@ -1,0 +1,184 @@
+.mansion-greenhouse-work [hidden],.greenhouse-workbench [hidden] { display: none !important; }
+.mansion-greenhouse-work,.greenhouse-workbench,.greenhouse-evidence {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 42rem;
+  min-width: 0;
+  color: inherit;
+}
+.mansion-greenhouse-work .greenhouse-reference > summary { min-height: 44px; padding: .55rem .1rem; cursor: pointer; }
+.mansion-greenhouse-work .greenhouse-read-status:empty,.greenhouse-play-status:empty { display: none; }
+.greenhouse-evidence { margin: .6rem 0; }
+.greenhouse-evidence > figcaption,.greenhouse-desk-title,.greenhouse-signal-title {
+  margin: .35rem 0 .6rem;
+  color: inherit;
+  font: 650 1.12rem/1.3 var(--house-serif, Georgia,serif);
+}
+.greenhouse-strips { display: grid; gap: .4rem; }
+.greenhouse-strip,.greenhouse-glass {
+  color: #293327;
+  border: 1px solid #80785e;
+  border-radius: .2rem;
+}
+.greenhouse-strip {
+  display: grid;
+  grid-template-columns: clamp(2.1rem,9vw,3.8rem) minmax(5rem,1fr) minmax(7rem,1.3fr);
+  align-items: center;
+  column-gap: .45rem;
+  padding: .2rem .55rem .2rem .35rem;
+  background: linear-gradient(100deg,#d2bb8a,#f2e6c7 41%,#e8dbb8);
+  box-shadow: inset 4px 0 #755e3e;
+}
+.greenhouse-leaf {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 80/82;
+}
+.greenhouse-strip .greenhouse-leaf-name,.greenhouse-glass .greenhouse-leaf-imprint strong {
+  color: #2f3528;
+  font: 650 clamp(.76rem,2.7vw,1rem)/1.22 var(--house-serif,Georgia,serif);
+}
+.greenhouse-mini-tape,.greenhouse-tape {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+}
+.greenhouse-mini-pulse {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: .34rem;
+  padding: .25rem .1rem;
+  border-inline-start: 1px solid #867957;
+  font: 600 clamp(.65rem,2.4vw,.8rem)/1.2 system-ui,sans-serif;
+}
+.greenhouse-mini-line,.greenhouse-duration {
+  height: .35rem;
+  border-radius: 1rem;
+  background: currentColor;
+}
+[data-beat=short] > .greenhouse-mini-line,[data-beat=short] > .greenhouse-duration { width: .45rem; }
+[data-beat=long] > .greenhouse-mini-line,[data-beat=long] > .greenhouse-duration { width: min(75%,2.2rem); }
+.greenhouse-glass {
+  display: grid;
+  grid-template-columns: minmax(4.4rem,.75fr) minmax(0,2fr);
+  align-items: center;
+  gap: .5rem;
+  padding: .65rem;
+  background: linear-gradient(125deg,#e0e8d8,#c5d4c9 64%,#edf2df);
+  box-shadow: inset 0 0 0 3px #ffffff44;
+}
+.greenhouse-leaf-imprint { display: grid; justify-items: center; gap: .18rem; text-align: center; }
+.greenhouse-leaf-imprint .greenhouse-leaf { max-width: 5rem; }
+.greenhouse-glass .greenhouse-key {
+  width: 100%;
+  color: #293327;
+  border-collapse: collapse;
+  text-align: center;
+  font: 600 clamp(.74rem,2.6vw,.94rem)/1.25 system-ui,sans-serif;
+}
+.greenhouse-key :is(th,td) { border-bottom: 1px solid #879482; padding: .27rem .12rem; color: #293327; }
+.greenhouse-key .greenhouse-direction-icon { display: block; color: #35402f; font-size: 1.12rem; }
+.greenhouse-workbench .greenhouse-lever {
+  position: relative;
+  width: min(100%,23rem);
+  aspect-ratio: 3.6;
+  overflow: hidden;
+  margin-bottom: .45rem;
+  border: 2px solid #9b8458;
+  border-radius: .4rem;
+  background: linear-gradient(150deg,#28372d,#17261f);
+}
+.greenhouse-lever > span { position: absolute; box-sizing: border-box; }
+.greenhouse-lever .lever-frame {
+  left: 9%; bottom: 16%; width: 80%; height: 15%;
+  background: linear-gradient(#b5a176,#6b604c);
+  border: 1px solid #3e392c; border-radius: 12% 12% 4px 4px;
+}
+.greenhouse-lever .lever-coil {
+  top: 34%; left: 12%; width: 17%; height: 33%; border: 1px solid #97804a; border-radius: 5px;
+  background: repeating-linear-gradient(90deg,#a48656 0 2px,#564532 2px 4px);
+}
+.greenhouse-lever .lever-pivot {
+  left: 37%; bottom: 25%; width: 5%; aspect-ratio: 1; border: 2px solid #705e3e; border-radius: 50%;
+  background: radial-gradient(circle at 35% 25%,#e3d09e,#977947);
+}
+.greenhouse-lever .lever-point { left: 72%; bottom: 29%; width: 4%; height: 14%; background:#cfb178; }
+.greenhouse-lever .lever-arm {
+  left: 40%; bottom: 33%; width: 38%; height: 9%; transform: rotate(-9deg); transform-origin: 0 50%;
+  background: linear-gradient(#eed5a0,#9d804c); border-radius: 3px;
+}
+.greenhouse-lever .lever-arm::after {
+  content: ''; position: absolute; right: -3%; bottom: 78%; width: 21%; height: 190%;
+  border-radius: 50% 50% 20% 20%; background: linear-gradient(#675445,#2e251e);
+  border: 1px solid #9b875e;
+}
+.greenhouse-lever .lever-lamp {
+  right: 5%; top: 13%; width: 8%; aspect-ratio: 1; border: 2px solid #af986a; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%,#d6b977,#716238);
+}
+.greenhouse-lever[data-duration=largo] { --stroke-time: .8s; }
+.greenhouse-lever[data-stroke="1"] .lever-arm { animation: greenhouse-key-stroke-a var(--stroke-time,.34s) ease; }
+.greenhouse-lever[data-stroke="0"] .lever-arm { animation: greenhouse-key-stroke-b var(--stroke-time,.34s) ease; }
+.greenhouse-lever[data-stroke="1"] .lever-lamp { animation: greenhouse-lamp-a var(--stroke-time,.34s) ease; }
+.greenhouse-lever[data-stroke="0"] .lever-lamp { animation: greenhouse-lamp-b var(--stroke-time,.34s) ease; }
+@keyframes greenhouse-key-stroke-a { 50% {transform: rotate(3deg);} }
+@keyframes greenhouse-key-stroke-b { 50% {transform: rotate(3deg);} }
+@keyframes greenhouse-lamp-a { 50% {background: #ffdfa0;box-shadow: 0 0 .6rem #d6b45d;} }
+@keyframes greenhouse-lamp-b { 50% {background: #ffdfa0;box-shadow: 0 0 .6rem #d6b45d;} }
+.greenhouse-workbench .greenhouse-pulse-pad,.greenhouse-workbench .greenhouse-edit {
+  display: flex; flex-wrap: wrap; gap: .4rem; margin: .35rem 0;
+}
+.greenhouse-workbench :is(.greenhouse-pulse,.greenhouse-undo,.greenhouse-repeat,.greenhouse-replay,.greenhouse-transmit,.greenhouse-confirm) {
+  min-height: 44px;
+}
+.greenhouse-pulse-pad .greenhouse-pulse {
+  min-width: min(8.8rem,46%); color: #302819; background: #e4cca0; border: 2px solid #917747;
+  box-shadow: inset 0 -3px #b79c65;
+}
+.greenhouse-signal { max-width: 30rem; margin: .85rem 0; }
+.greenhouse-tape { gap: .35rem; padding: 0; margin: .2rem 0 .5rem; list-style: none; }
+.greenhouse-tape .greenhouse-beat {
+  display: grid; justify-items: center; align-content: center; gap: .28rem; min-height: 4.1rem;
+  border: 1px solid #998968; border-radius: .2rem; color: #302a1e; background: #e4d7af;
+}
+.greenhouse-beat small { font: 650 .75rem/1.1 Georgia,serif; }
+.greenhouse-beat .greenhouse-beat-name { font: 600 .85rem/1.3 system-ui,sans-serif; }
+.greenhouse-beat[data-beat=empty] > .greenhouse-duration { width: 1rem; background: transparent; border-bottom: 1px dashed currentColor; }
+.greenhouse-tape .greenhouse-beat[data-playing=lit] { background: #ffe598; outline: 3px solid #e4b05b; outline-offset: -3px; }
+.greenhouse-tape .greenhouse-beat[data-playing=read] { outline: 2px solid #312f21; outline-offset: -4px; }
+.greenhouse-route { box-sizing: border-box; width: 100%; max-width: 36rem; margin: .55rem 0 .35rem; }
+.greenhouse-track { display: block; width: 100%; height: auto; aspect-ratio: 360 / 187; }
+.greenhouse-route-caption { margin-block-start: .3rem; }
+.greenhouse-workbench .greenhouse-switches {
+  display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); max-width: 36rem; gap: .35rem; margin: .55rem 0;
+}
+.greenhouse-workbench .greenhouse-switch {
+  display: grid; justify-items: center; gap: .22rem; min-width: 0; min-height: 44px;
+  padding: .42rem .12rem; color: #302e22; background: #e1d6b4; border: 1px solid #8f8061; border-radius: .25rem;
+  font: 650 .83rem/1.15 system-ui,sans-serif;
+}
+.greenhouse-switch small { color: inherit; font: 650 .8rem/1.2 var(--house-serif,Georgia,serif); }
+.greenhouse-switch-hand {
+  width: 1.9rem; aspect-ratio:1; position: relative; border: 1px solid #726947; border-radius: 50%;
+  background: radial-gradient(circle at 45% 40%,#b9a879,#827557);
+}
+.greenhouse-switch-hand::after {
+  content:''; position:absolute; width: 4px; height: 64%; left: calc(50% - 2px); bottom: 36%;
+  transform-origin: 50% 76%; border-radius: 2px; background: #2c352b; transition: transform .17s ease;
+}
+[data-side=izquierda] > .greenhouse-switch-hand::after { transform: rotate(-55deg); }
+[data-side=derecha] > .greenhouse-switch-hand::after { transform: rotate(55deg); }
+.greenhouse-workbench :is(button,summary):focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+@media (max-width:390px){
+  .greenhouse-strip { grid-template-columns: 2rem minmax(0,1fr); }
+  .greenhouse-strip .greenhouse-mini-tape { grid-column: 1/-1; }
+  .greenhouse-mini-pulse { border-inline-start: 0; }
+  .greenhouse-glass { grid-template-columns: minmax(0,1fr); }
+  .greenhouse-leaf-imprint { display: flex; align-items: center; text-align: start; gap: .55rem; }
+  .greenhouse-leaf-imprint .greenhouse-leaf { max-width: 3.3rem; }
+}
+@media (prefers-reduced-motion: reduce){
+  .greenhouse-lever[data-stroke] :is(.lever-arm,.lever-lamp) { animation: none; }
+  .greenhouse-switch-hand::after { transition: none; }
+}

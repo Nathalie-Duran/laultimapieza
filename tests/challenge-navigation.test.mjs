@@ -32,9 +32,10 @@ test('el directorio separa cuatro salas fotográficas, 47 retos de aventura y un
     assert.ok(html.includes('src="'+info.photo+'"'));
     assert.ok(html.includes('>'+info.title+'</h3>'));
     assert.equal(info.count,6);
-    assert.equal(info.prize,8);
+    assert.equal(info.prize,i===0?1:8);
   }
-  assert.equal((html.match(/6 minijuegos · Hasta 8 llaves/g)||[]).length,4);
+  assert.equal((html.match(/6 minijuegos · Hasta 8 llaves/g)||[]).length,3);
+  assert.equal((html.match(/6 hallazgos · 1 llave por la deducción final/g)||[]).length,1);
   assert.ok(html.includes('href="/#desafios?seccion=calendario"'));
   assert.match(html,/data-action="auth-login"/);
   ctx.GameAccountBridge={isSignedIn:()=>true};

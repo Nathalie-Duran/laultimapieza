@@ -3,7 +3,7 @@
   const endpoint='/api/valdemar/mansion/arcade';
   const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-  const keyCount=n=>n===1?'1 llave':n+' llaves';
+  const finalInfo={id:'parte',title:'El parte de la tormenta',description:'Cruza las seis fuentes para reconstruir qué sucedió aquella noche.'};
   const clues=[
     'Peón de ébano con un arañazo en la cabeza.', 'Llave de bronce con el ojo cuadrado.',
     'Luna de plata con dos perforaciones en el borde.', 'Luna lisa con un engaste de cobre.',
@@ -40,6 +40,34 @@
     archivo:s=>s.words, relojero:s=>s.teeth, museo:s=>s.items,
     cartas:s=>({order:s.order,message:s.message}), jardin:s=>s.turns, espejo:s=>s.items
   };
+  function restoreBoard(id,saved){
+    const board=initial[id]();
+    if(!saved||typeof saved!=='object')return board;
+    const shortText=value=>typeof value==='string'?value.slice(0,24):'';
+    const inRange=(value,limit)=>Number.isInteger(value)&&value>=0&&value<limit;
+    if(id==='archivo'){
+      board.words=board.words.map((_,i)=>shortText(saved.words?.[i]));
+      if(inRange(saved.offset,26))board.offset=saved.offset;
+    }else if(id==='relojero'){
+      board.teeth=board.teeth.map((_,i)=>[12,18,24,30,36].includes(saved.teeth?.[i])?saved.teeth[i]:0);
+    }else if(id==='cartas'){
+      if(Array.isArray(saved.order))board.order=[...new Set(saved.order.filter(key=>fragments.some(([id])=>key===id)))];
+      board.message=shortText(saved.message);
+    }else if(id==='jardin'){
+      board.turns=board.turns.map((_,i)=>inRange(saved.turns?.[i],4)?saved.turns[i]:0);
+    }else{
+      const limit=id==='museo'?clues.length:rooms.length;
+      if(Array.isArray(saved.items))board.items=[...new Set(saved.items.filter(index=>inRange(index,limit)))].slice(0,3);
+      if(id==='museo'&&inRange(saved.examined,limit))board.examined=saved.examined;
+    }
+    return board;
+  }
+  function ready(id,s){
+    if(id==='archivo')return s.words.every(word=>word.trim());
+    if(id==='relojero')return s.teeth.every(Boolean);
+    if(id==='cartas')return s.order.length===4&&Boolean(s.message.trim());
+    return id==='jardin'||s.items.length===3;
+  }
   function archive(s) {
     const guide=[...alphabet].map((letter,i)=>'<span><small>'+letter+'</small><b>'+alphabet[(i+s.offset)%26]+'</b></span>').join('');
     return `<p>La archivera avanzaba una letra por cada muesca del sello. La primera tira lleva tres muescas. La segunda lleva cinco. Recupera las palabras originales con su alfabeto de 26 letras.</p>
@@ -108,55 +136,97 @@
       return '<'+tag+' tabindex="-1">'+esc(title||'La sala de juegos de Ada')+'</'+tag+'>';
     }
     connectedCallback() {
-      if(this.bound)return;
+      if(this.bound){if(this.needsRemount&&this.games){this.needsRemount=false;this.show();}return;}
       this.bound=true;
       this.states={};
       this.addEventListener('click',event=>this.clickControl(event));
       this.addEventListener('input',event=>this.inputControl(event));
       this.load();
     }
+    disconnectedCallback(){
+      if(this.closeWorkshop){this.closeWorkshop();this.closeWorkshop=null;this.needsRemount=true;}
+    }
     async load() {
+      this.closeWorkshop?.();this.closeWorkshop=null;
+      const generation=this.generation=(this.generation||0)+1;
+      this.states={};this.coop=null;this.coopControl=null;this.busy=false;this.findings=new Map();this.finale={...finalInfo};
+      this.current=undefined;this.player=null;this.notice='';
       this.innerHTML='<section class="ma-panel">'+this.heading()+'<p role="status">Abriendo la sala de juegos…</p></section>';
       try {
         const signed=window.GameAccountBridge?.isSignedIn()===true;
         this.signed=signed;
         this.preview=!signed;
         if(signed){
-          try { const response=await window.GameAccountBridge.request(endpoint);this.games=response.games;this.coop=response.coop??null; }
-          catch(error){if(error.status!==403 && error.status!==402)throw error;this.preview=true;}
+          try {
+            const response=await window.GameAccountBridge.request(endpoint);
+            if(this.generation!==generation)return;
+            this.games=response.games;this.coop=response.coop??null;this.player=window.GameAccountBridge.playerId?.();
+            Object.assign(this.finale,response.finale);
+            for(const item of response.findings||[])this.findings.set(item.id,item.note);
+          }catch(error){if(this.generation!==generation)return;if(error.status!==403 && error.status!==402)throw error;this.preview=true;}
         }
-        if(this.preview)this.games=(await import('./mansion-arcade-catalog.js')).mansionArcadeCatalog;
+        if(this.preview){
+          const catalog=(await import('./mansion-arcade-catalog.js')).mansionArcadeCatalog;
+          if(this.generation!==generation)return;
+          this.games=catalog;
+        }
         this.show();
       } catch(error) {
+        if(this.generation!==generation)return;
         this.innerHTML='<section class="ma-panel">'+this.heading()+'<p role="status">'+esc(error.message)+'</p><button type="button" data-act="retry">Volver a consultar</button></section>';
       }
+    }
+    draftKey(id){return this.player?'lup.sala.v1.'+encodeURIComponent(this.player)+'.1.'+id:null;}
+    draft(id){
+      const key=this.draftKey(id);let saved;
+      try{if(key)saved=JSON.parse(sessionStorage.getItem(key));}catch{}
+      return restoreBoard(id,saved);
+    }
+    saveDraft(id,clear=false){
+      const key=this.draftKey(id);if(!key)return;
+      try{if(clear)sessionStorage.removeItem(key);else sessionStorage.setItem(key,JSON.stringify(this.states[id]));}catch{}
+    }
+    setScore(id,score){
+      if(!score)return;
+      const game=id==='parte'?this.finale:this.games.find(item=>item.id===id);
+      if(!game)return;
+      game.score=score;
+      if(this.current!==id)return;
+      const card=window.MesaDeJuego?.trialScore?.(score);
+      if(card)this.querySelector('[data-room-trial-score]')?.replaceChildren(card);
+    }
+    canOpenPart(){
+      return !this.preview&&this.games.filter(g=>g.solved===true).length===6&&this.finale?.available!==false;
     }
     focusControl(act,value) {
       const target=[...this.querySelectorAll('[data-act]')].find(el=>el.dataset.act===act && (value===undefined||el.dataset.value===String(value)));
       target?.focus();
     }
     lobby(back){
-      const total=this.games.reduce((sum,g)=>sum+g.prize,0);
       const solved=this.games.filter(g=>g.solved===true);
-      const earned=solved.reduce((sum,g)=>sum+g.prize,0);
-      const progress=this.preview?'':`<section class="ma87-progress" aria-label="Tu progreso en la sala"><strong>${solved.length} de ${this.games.length} estaciones resueltas</strong><progress aria-label="Estaciones resueltas" max="${this.games.length}" value="${solved.length}"></progress><span>${keyCount(earned)} de las ${total} disponibles</span></section>`;
+      const progress=this.preview?'':`<section class="ma87-progress" aria-label="Tu progreso en la sala"><strong>${solved.length} de ${this.games.length} estaciones resueltas</strong><progress aria-label="Estaciones resueltas" max="${this.games.length}" value="${solved.length}"></progress></section>`;
       const tiles=this.games.map(g=>{
-        const detail=stationDetails[g.id],shared=this.coop?.stations?.[g.id];
-        return `<button type="button" class="ma87-station" data-act="detail" data-value="${esc(g.id)}" aria-haspopup="dialog"><img loading="lazy" alt="" src="/sala-${esc(g.id)}.webp"><span><small>${esc(detail.kind)}</small><strong>${esc(g.title)}</strong><small>${shared?.partnerJoined&&!shared.joined&&shared.phase!=='solved'?'Tu pareja te espera':g.solved?'Resuelta · premio recibido':keyCount(g.prize)+' al resolver'}</small></span></button>`;
+        const detail=window.AdaWorkshop?.entries[g.id]||stationDetails[g.id],shared=this.coop?.workshops?.[g.id]||this.coop?.stations?.[g.id];
+        return `<button type="button" class="ma87-station" data-act="detail" data-value="${esc(g.id)}" aria-haspopup="dialog"><img loading="lazy" alt="" src="/sala-${esc(g.id)}.webp"><span><small>${esc(detail.kind)}</small><strong>${esc(g.title)}</strong>${shared?.partnerJoined&&!shared.joined&&shared.phase!=='solved'?'<small>Tu pareja te espera</small>':g.solved?'<small>Hallazgo registrado</small>':''}</span></button>`;
       }).join('');
       const explore=this.shared?'':'<button type="button" data-act="stations">Explorar las estaciones</button>';
-      return `<section class="ma87-lobby"><header class="ma87-hero"><img class="ma87-scene" src="/sala-de-ada.webp" alt=""><div class="ma87-intro"><p>Casa de Ada · Código Valdemar</p>${this.heading()}<p>Hay seis mesas preparadas. Puedes descifrar los sellos de la archivera, reparar un reloj o seguir las acequias hasta el jardín. Elige por dónde empezar.</p>${explore}</div></header>${this.shared?'<div data-ma-mesa></div>':''}${progress}<section class="ma87-section"><h2 tabindex="-1" data-stations>Las seis estaciones</h2><p>Gana hasta ocho llaves para pedir pistas en las aventuras. Cada estación entrega sus llaves la primera vez que la resuelves.</p><div class="ma87-stations">${tiles}</div></section>${back}</section>`;
+      const pages=this.games.filter(g=>this.findings?.has(g.id)).map(g=>'<dt>'+esc(g.title)+'</dt><dd>'+esc(this.findings.get(g.id))+'</dd>').join('');
+      const notebook=pages?'<details class="ada-notebook"><summary>Consultar los hallazgos</summary><dl>'+pages+'</dl></details>':'';
+      const done=this.finale?.solved,eligible=this.canOpenPart();
+      const reward=this.finale?.alreadyRewarded?'Tu cuenta ya recibió la recompensa de esta sala.':'La llave de la sala se gana al resolver el parte.';
+      const closure='<section class="ada-final-card"><div><h3>El parte de la tormenta</h3><p>'+(!eligible?'Reúne los seis hallazgos. Después podrás cotejar los testimonios y reconstruir lo sucedido.':done?'Has reconstruido lo que ocurrió durante el apagón.':'Tienes los seis hallazgos. Ya puedes cotejar los testimonios.')+'</p><p>'+reward+'</p></div><button type="button" data-act="parte"'+(eligible?'':' disabled')+'>'+(done?'Volver al desenlace':'Reconstruir el parte')+'</button></section>';
+      return `<section class="ma87-lobby"><header class="ma87-hero"><img class="ma87-scene" src="/sala-de-ada.webp" alt=""><div class="ma87-intro"><p>Casa de Ada · Código Valdemar</p>${this.heading()}<p>Alguien arrancó del libro de guardia la página de la tormenta. Quedan seis mesas tal como las dejó Ada. Elige por dónde empezar. Cada hallazgo recupera una parte de aquella noche.</p>${explore}</div></header>${this.shared?'<div data-ma-mesa></div>':''}${progress}${notebook}<section class="ma87-section"><h2 tabindex="-1" data-stations>Las seis estaciones</h2><div class="ma87-stations">${tiles}</div></section>${closure}${back}</section>`;
     }
     showDetail(id){
       const game=this.games.find(g=>g.id===id);
       if(!game||!stationDetails[id]||this.querySelector('dialog[open]'))return;
-      const detail=stationDetails[id],dialog=document.createElement('dialog');
+      const detail=window.AdaWorkshop?.entries[id]||stationDetails[id],dialog=document.createElement('dialog');
       dialog.className='ma87-detail';
       dialog.setAttribute('aria-label',game.title);
       const access=this.preview?`<p class="ma87-access">${this.signed?'Tu cuenta necesita acceso al primer caso de Código Valdemar para jugar.':'Puedes jugar con el pase desde el primer caso de Código Valdemar.'}</p>`:'';
       const action=this.preview?`<a href="/#planes" class="ma87-primary">Ver el pase</a>${this.signed?'':'<button type="button" data-act="detail-login" data-action="auth-login">Entrar con mi cuenta</button>'}`:
         `<button type="button" class="ma87-primary" data-act="open" data-value="${esc(id)}">${game.solved?'Volver a jugar':'Jugar a esta estación'}</button>`;
-      dialog.innerHTML=`<img src="/sala-${esc(id)}.webp" alt=""><div class="ma87-detail-copy"><small>${esc(detail.kind)}</small><h2 tabindex="-1">${esc(game.title)}</h2><p>${esc(detail.text)}</p><p>${game.solved?'Estación resuelta · recompensa recibida.':'Recompensa de la primera resolución · '+keyCount(game.prize)+'.'}</p>${access}<div class="ma87-actions">${action}<button type="button" data-act="close-detail">Volver a la sala</button></div></div>`;
+      dialog.innerHTML=`<img src="/sala-${esc(id)}.webp" alt=""><div class="ma87-detail-copy"><small>${esc(detail.kind)}</small><h2 tabindex="-1">${esc(game.title)}</h2><p>${esc(detail.text)}</p><p>${game.solved?'Hallazgo registrado.':'Al resolverla se guarda un hallazgo en el cuaderno.'}</p>${access}<div class="ma87-actions">${action}<button type="button" data-act="close-detail">Volver a la sala</button></div></div>`;
       this.append(dialog);
       dialog.addEventListener('close',()=>{
         dialog.remove();
@@ -171,7 +241,11 @@
       dialog.querySelector('h2')?.focus();
     }
     show(focusTitle=false) {
-      const game=this.games.find(g=>g.id===this.current);
+      this.closeWorkshop?.();this.closeWorkshop=null;
+      const isFinal=this.current==='parte';
+      const game=isFinal?this.finale:this.games.find(g=>g.id===this.current);
+      const workshop=game&&this.legacyRoom!==game.id&&window.AdaStations?.[game.id]&&window.AdaWorkshop;
+      const detail=game&&(workshop?.entries?.[game.id]||stationDetails[game.id]||{kind:'Desenlace',text:finalInfo.description});
       if(!this.shared&&window.MesaDeJuego){
         this.mesaHost=document.createElement('div');
         this.shared=window.MesaDeJuego.mount(this.mesaHost,{family:'sala'});
@@ -180,31 +254,55 @@
       if(!game) {
         this.innerHTML=this.lobby(back);
       } else {
-        this.innerHTML=`<section class="ma-panel ma87-panel" data-station="${esc(game.id)}"><header class="reto-cabecera"><img class="reto-foto" src="/sala-${esc(game.id)}.webp" width="768" height="512" alt="" decoding="async"><div class="reto-cabecera-copy"><p class="reto-procedencia">Sala de Ada · ${esc(stationDetails[game.id].kind)}</p>${this.heading(game.title)}</div></header>${this.shared?'<div data-ma-mesa></div>':''}
-          ${screens[game.id](this.states[game.id])}<div class="ma-actions ma87-actions"><button type="button" class="ma-check" data-act="check" ${this.busy?'disabled':''}>${checks[game.id]}</button>
+        this.innerHTML=`<section class="ma-panel ma87-panel" data-station="${esc(game.id)}"><header class="reto-cabecera"><img class="reto-foto" src="${isFinal?'/sala-de-ada.webp':'/sala-'+esc(game.id)+'.webp'}" width="768" height="512" alt="" decoding="async"><div class="reto-cabecera-copy"><p class="reto-procedencia">Sala de Ada · ${esc(detail.kind)}</p>${this.heading(game.title)}</div></header>${this.shared?'<div data-ma-mesa></div>':''}
+          <div data-room-trial-score></div>${workshop?'<div data-ada-workshop></div>':isFinal?'<p role="status">Vuelve a abrir la sala para cargar el parte.</p>':screens[game.id](this.states[game.id])}<div class="ma-actions ma87-actions">${workshop||isFinal?'':'<button type="button" class="ma-check" data-act="check" '+(this.busy?'disabled':'')+'>'+checks[game.id]+'</button>'}
           ${this.shared?'':'<button type="button" data-act="back">Sala de minijuegos</button>'}${back}</div><p data-ma-feedback role="status" aria-live="polite">${esc(this.notice)}</p></section>`;
       }
       if(this.shared){
         this.querySelector('[data-ma-mesa]').append(this.mesaHost);
         const goToStations={label:'Explorar las estaciones',run:()=>this.querySelector('[data-stations]')?.focus()};
         const leave={id:'sala',label:'Volver a las estaciones',run:()=>this.backToStations()};
-        const complete=game&&this.states[game.id].complete;
+        const complete=game&&this.states[game.id]?.complete;
         this.shared.update({title:game?.title||'La sala de juegos de Ada',
-          progress:game?(game.solved?'Premio recibido':keyCount(game.prize)+' al resolver por primera vez'):'',
-          objective:game?.description||'',help:{context:'sala',text:game?stationDetails[game.id].text:'Cada estación es un juego independiente. Abre su ficha para ver en qué consiste.',
+          progress:game?(isFinal?(game.solved?'Parte reconstruido':'Deducción final'):game.solved?'Hallazgo registrado':'Estación de investigación'):'',
+          objective:game?.description||'',help:{context:'sala',text:game?detail.text:'Cada estación es un juego independiente. Abre su ficha para ver en qué consiste.',
             steps:game?['Examina el material de la mesa.','Manipula los objetos y comprueba tu propuesta.','Puedes volver a las estaciones al terminar.']:[]},
           tools:game&&!complete?[leave]:[],next:!game?goToStations:complete?leave:null});
       }
-      if(game&&window.EstacionCompartida){
+      if(game)this.setScore(game.id,game.score);
+      if(workshop){
+        this.closeWorkshop=workshop.mount(this.querySelector('[data-ada-workshop]'),{id:game.id,pair:this.coop,player:this.player,
+          resumePair:isFinal&&Boolean(this.coop?.workshops?.parte),
+          update:(reply,scoreOnly)=>{
+            const wasSolved=game.solved;
+            if(reply.score)this.setScore(game.id,reply.score);
+            if(reply.finale)Object.assign(this.finale,reply.finale);
+            if(scoreOnly)return;
+            game.solved=true;
+            if(!isFinal&&reply.workshop.ending)this.findings.set(game.id,reply.workshop.ending);
+            if(!isFinal&&!reply.finale&&!wasSolved)this.refreshFindings();
+            if(isFinal&&(reply.awarded||!wasSolved&&reply.workshop.mode==='duo'))this.dispatchEvent(new CustomEvent('mansion-arcade-reward',{bubbles:true,detail:{awarded:reply.awarded||0}}));
+          }});
+      }else if(game&&!isFinal&&window.EstacionCompartida){
         const slot=document.createElement('div');this.querySelector('.reto-cabecera').after(slot);
-        window.EstacionCompartida.mount(slot,{room:this,id:game.id,endpoint,
-          onSolved:()=>{game.solved=true;this.states[game.id].complete=true;this.notice='Habéis resuelto la estación. El premio de cada persona queda registrado en su cuenta.';this.show();this.dispatchEvent(new CustomEvent('mansion-arcade-reward',{bubbles:true,detail:{awarded:0}}));},
-          onReplay:()=>{this.states[game.id]=initial[game.id]();this.notice='';this.show();}
+        window.EstacionCompartida.mount(slot,{room:this,id:game.id,endpoint,score:game.score,onScore:score=>this.setScore(game.id,score),
+          onSolved:()=>{game.solved=true;this.states[game.id].complete=true;this.saveDraft(game.id,true);this.notice='Habéis resuelto la estación. El hallazgo cuenta para el parte de la tormenta.';this.show();this.refreshFindings();},
+          onReplay:()=>{this.states[game.id]=initial[game.id]();this.saveDraft(game.id,true);this.notice='';this.show();}
         });
       }
       if(focusTitle)this.querySelector('h1,h2')?.focus();
     }
-    backToStations(){const old=this.current;this.current=null;this.show();this.focusControl('detail',old);}
+    async refreshFindings(){
+      const generation=this.generation;
+      try{
+        const state=await window.GameAccountBridge.request(endpoint);
+        if(generation!==this.generation)return;
+        for(const note of state.findings||[])this.findings.set(note.id,note.note);
+        if(state.finale)Object.assign(this.finale,state.finale);
+        if(!this.current)this.show();
+      }catch{}
+    }
+    backToStations(){const old=this.current;this.current=null;this.show();if(old==='parte')this.focusControl('parte');else this.focusControl('detail',old);}
     inputControl(event) {
       const field=event.target.dataset.field, state=this.states[this.current];
       if(!state || !field)return;
@@ -218,10 +316,15 @@
         this.show();
         this.querySelector('[data-field="'+field+'"]')?.focus();
       }
+      this.saveDraft(this.current);
     }
     async check() {
       if(this.busy)return;
-      const id=this.current;
+      const id=this.current,generation=this.generation;
+      if(!ready(id,this.states[id])){
+        this.notice='Completa tu propuesta antes de comprobarla.';
+        this.querySelector('[data-ma-feedback]').textContent=this.notice;return;
+      }
       this.busy=true;
       const control=this.querySelector('[data-act="check"]');
       control.disabled=true;
@@ -230,17 +333,28 @@
       try {
         const proposal=attempt[id](this.states[id]);
         const result=await (this.coopControl?this.coopControl.solve(proposal):window.GameAccountBridge.request(endpoint,{id,attempt:proposal},'POST'));
+        if(this.generation!==generation)return;
+        this.setScore(id,result.score);
         if(result.correct){
           this.games.find(g=>g.id===id).solved=true;
           this.states[id].complete=true;
-          if(result.awarded)this.dispatchEvent(new CustomEvent('mansion-arcade-reward',{bubbles:true,detail:{awarded:result.awarded}}));
+          this.saveDraft(id,true);
+          if(result.finale)Object.assign(this.finale,result.finale);
+          if(result.findings)for(const note of result.findings)this.findings.set(note.id,note.note);
+          else this.refreshFindings();
         }
-        if(this.current===id)this.notice=result.correct?(result.awarded?'¡Resuelto! Has ganado '+keyCount(result.awarded)+'.':'¡Resuelto! Ya habías recibido las llaves de este minijuego.'):feedback[id];
-      } catch(error) { if(this.current===id)this.notice=error.message; }
+        if(this.current===id){
+          const message=result.correct?'Hallazgo registrado para reconstruir el parte de la tormenta.':feedback[id];
+          const receipt=this.coopControl?.mine?'':window.MesaDeJuego?.trialFeedback?.(result.score,result.correct);
+          this.notice=[message,receipt].filter(Boolean).join(' ');
+        }
+      } catch(error) { if(this.generation===generation&&this.current===id)this.notice=error.message; }
       finally {
-        this.busy=false;
-        if(this.current===id){this.show();this.focusControl('check');}
-        else if(this.current){const other=this.querySelector('[data-act="check"]');if(other)other.disabled=false;}
+        if(this.generation===generation){
+          this.busy=false;
+          if(this.current===id){this.show();this.focusControl('check');}
+          else if(this.current){const other=this.querySelector('[data-act="check"]');if(other)other.disabled=false;}
+        }
       }
     }
     clickControl(event) {
@@ -249,6 +363,10 @@
       const {act,value}=btn.dataset, state=this.states[this.current];
       if(act==='stations'){this.querySelector('[data-stations]')?.focus();return;}
       if(act==='detail'){this.showDetail(value);return;}
+      if(act==='parte'){
+        if(!this.canOpenPart())return;
+        this.current='parte';this.legacyRoom=null;this.notice='';this.show(true);return;
+      }
       if(act==='close-detail'||act==='detail-login'){
         const dialog=this.querySelector('dialog[open]');
         if(dialog){if(act==='detail-login')dialog.dataset.restoreFocus='no';dialog.close();}
@@ -265,7 +383,11 @@
         if(this.preview||!this.games.some(game=>game.id===value)||!Object.hasOwn(initial,value))return;
         this.querySelector('dialog[open]')?.close?.();
         this.current=value;
-        if(!this.states[value] || this.states[value].complete)this.states[value]=initial[value]();
+        const oldRound=this.coop?.stations?.[value];
+        let oldDraft;
+        try{const key=this.draftKey(value);if(key)oldDraft=sessionStorage.getItem(key);}catch{}
+        this.legacyRoom=oldDraft||oldRound?.joined&&oldRound.phase!=='solved'?value:null;
+        if(!this.states[value] || this.states[value].complete)this.states[value]=this.draft(value);
         this.notice='';this.show(true);return;
       }
       if(act==='back'){this.backToStations();return;}
@@ -281,6 +403,7 @@
       if(act==='letter' && !state.order.includes(value))state.order.push(value);
       if(act==='undo')state.order.pop();
       if(act==='turn')state.turns[Number(value)]=(state.turns[Number(value)]+1)%4;
+      this.saveDraft(this.current);
       this.show();
       if(act==='look')this.focusControl('mark');
       else if(act==='mark')this.focusControl('look',state.examined);

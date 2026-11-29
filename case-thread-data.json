@@ -1,0 +1,1267 @@
+{
+  "2": {
+    "opening": "Candela llama desde la suite 14. En recepción acaban de dejar tres llaves sobre el mostrador. Las tres giran en la misma cerradura. Antes de subir con nadie, hay que averiguar qué pidió Candela cuando todavía tenía la línea abierta.",
+    "parts": [
+      "Atiendes la llamada de Candela, examinas el libro de la cerrajería y estudias la fotografía de una fiesta.",
+      "Descifras los avisos de servicio. Cruzas los planos de la reforma con el calendario y las visitas registradas."
+    ],
+    "steps": [
+      {
+        "parts": [
+          "Recoge las palabras de Candela.",
+          "Ordena los enlaces del conmutador y devuelve el destino de cada orden."
+        ]
+      },
+      {
+        "previous": "Queda registrada la petición de Candela, con su límite de privacidad. Falta explicar por qué gente ajena a recepción dispone de llaves válidas.",
+        "parts": [
+          "Lee cuándo se hicieron las copias.",
+          "Contrasta qué puertas y cilindros sobrevivieron a las obras."
+        ]
+      },
+      {
+        "previous": "La reforma da una explicación material a las llaves. Ya no sirven para demostrar parentesco. Hay que buscar una prueba anterior al cambio de habitaciones.",
+        "parts": [
+          "Describe quién figura en la ampliación.",
+          "Aporta el documento independiente para la tercera persona."
+        ]
+      },
+      {
+        "previous": "La foto permite situar a algunas personas en la fiesta. La identidad que queda dudosa exige preguntar por un recuerdo que pueda contrastarse.",
+        "parts": [
+          "Elige la pieza que pone a prueba el recuerdo.",
+          "Comprueba si el detalle nuevo concuerda con el registro del turno."
+        ]
+      },
+      {
+        "previous": "Plano, recorte y recibo hacen que los visitantes precisen sus declaraciones. Ya puede distinguirse quién recuerda el encuentro de quien solo conoce el hotel.",
+        "parts": [
+          "Redacta la conclusión de parentesco.",
+          "Comprueba por separado origen de las llaves y consentimiento de Candela."
+        ]
+      }
+    ]
+  },
+  "3": {
+    "opening": "El último tren ya está en marcha cuando un pasajero reconoce la letra del sobre que llevas. Tú lo recibiste de tu madre; él conserva un billete de su padre. Los dos creen saber quién faltó a la cita. Ninguno vio el viaje entero.",
+    "parts": [
+      "Investiga a quién iba dirigida la carta que te confió tu madre.",
+      "Reconoces la letra de tu padre y conservas un billete sin usar."
+    ],
+    "steps": [
+      {
+        "parts": [
+          "Describe los pliegues y la referencia de la carta.",
+          "Contrasta el reverso con el billete familiar."
+        ]
+      },
+      {
+        "previous": "El sello permite vincular un billete al sobre. El destino impreso aún no demuestra por qué andén pasó su dueño.",
+        "parts": [
+          "Traza la llegada de la destinataria.",
+          "Reconstruye el transbordo del otro viajero."
+        ]
+      },
+      {
+        "previous": "Los trayectos descartan ciertos encuentros y dejan una posibilidad abierta. Hay que comprobarla con la imagen de la estación.",
+        "parts": [
+          "Describe el borde y la inscripción del negativo.",
+          "Verifica qué cambia al orientar el reflejo."
+        ]
+      },
+      {
+        "previous": "El reflejo permite interpretar desde dónde se tomó la foto. Sus marcas ya pueden situarse en el viaje, junto a los billetes.",
+        "parts": [
+          "Ordena las señales de un trayecto.",
+          "Intercala el tramo del otro pasajero y comprueba el enlace."
+        ]
+      },
+      {
+        "previous": "La tira sitúa los pasos de ambas personas en una cronología compartida. Permite volver a la carta sin atribuir una intención que nadie presenció.",
+        "parts": [
+          "Aporta la evidencia que sostiene cada pie.",
+          "Descarta las afirmaciones que adjudican motivos sin prueba."
+        ]
+      }
+    ]
+  },
+  "4": {
+    "opening": "A las 23:17 entran dos voces en la mesa de sonido. Parecen responderse, pero en las parrillas figuran años distintos. Si conectas la línea equivocada, puedes enviar una conversación familiar a todos los oyentes.",
+    "parts": [
+      "Escucha las dos emisiones desde la mesa de sonido.",
+      "Contrasta lo que oyes con las antiguas parrillas de programación."
+    ],
+    "steps": [
+      {
+        "parts": [
+          "Aísla qué se oye en cada entrada.",
+          "Localiza la noche compatible en la parrilla."
+        ]
+      },
+      {
+        "previous": "Se distinguen las entradas que componen la emisión. Para saber si son contemporáneas hay que fecharlas con las noches de alrededor.",
+        "parts": [
+          "Describe la señal que permite distinguir la emisión.",
+          "Compara los programas de la víspera y del día siguiente."
+        ]
+      },
+      {
+        "previous": "Las fechas delimitan las cajas del archivo que podrían contener la copia correcta. Ahora interesa la cinta física.",
+        "parts": [
+          "Marca los empalmes audibles.",
+          "Comprueba a qué caja y programa pertenecen."
+        ]
+      },
+      {
+        "previous": "La copia queda libre de fragmentos ajenos. Solo con esos cortes puede reconstruirse la duración del programa.",
+        "parts": [
+          "Monta los cortes y lee el contador.",
+          "Verifica las marcas temporales contra la parrilla."
+        ]
+      },
+      {
+        "previous": "Los cortes caben en continuidad. Se puede planificar una devolución sin confundir el canal abierto con la línea privada.",
+        "parts": [
+          "Propón el retorno de cada voz.",
+          "Verifica el destino y qué queda fuera de antena."
+        ]
+      }
+    ]
+  },
+  "5": {
+    "opening": "Dos pueblos reclaman el mérito de haber guiado al mismo ferry. El patrón vio luces desde el agua; en tierra nadie pudo ver exactamente lo mismo. La decisión del consejo pagará obras reales en uno o en ambos muelles.",
+    "parts": [
+      "Investiga el funcionamiento del faro desde Puerto Norte.",
+      "Reconstruye la travesía con el cuaderno del ferry de Cala Sur."
+    ],
+    "steps": [
+      {
+        "parts": [
+          "Lee las marcas del mareógrafo.",
+          "Convierte la hora de cabina en tiempo del puerto."
+        ]
+      },
+      {
+        "previous": "Al pasar la bitácora a una sola hora se sabe dónde estaba el ferry al encenderse cada señal. Falta verificar desde qué lado se veía.",
+        "parts": [
+          "Corrige el instrumento del mirador.",
+          "Sitúa al patrón antes y después del giro."
+        ]
+      },
+      {
+        "previous": "Los rumbos sitúan los dos extremos de la travesía. Las notas del vigía ya pueden distinguirse de los relatos que repiten una misma imagen.",
+        "parts": [
+          "Compara las muescas de los negativos.",
+          "Identifica qué afirmaciones de Mara se sostienen por separado."
+        ]
+      },
+      {
+        "previous": "La declaración de Mara queda limitada a lo que vio. Las copias de una sola toma cuentan como una observación al valorar los muelles.",
+        "parts": [
+          "Comprueba el tiempo de desembarque en un muelle.",
+          "Ensaya los horarios del otro y contrasta el coste."
+        ]
+      },
+      {
+        "previous": "Cada propuesta queda vinculada a un atraque posible en su ventana de marea. El consejo puede negociar cláusulas que se puedan cumplir.",
+        "parts": [
+          "Propón las cláusulas con la evidencia del faro.",
+          "Comprueba sus límites con el cuaderno del ferry."
+        ]
+      }
+    ]
+  },
+  "6": {
+    "opening": "Amalia abre la mano. Hay tres fichas para pujar y una única petición: recuperar un recuerdo de su marido. Sobre el terciopelo brillan varias piezas. La más cara podría ser la menos importante.",
+    "parts": [
+      "Examina los lotes y busca los detalles que faltan en el catálogo.",
+      "Escucha a sus antiguos dueños y prepara las pujas."
+    ],
+    "steps": [
+      {
+        "parts": [
+          "Reconstruye el talón y localiza la ficha.",
+          "Contrasta a quién se entregó el envoltorio."
+        ]
+      },
+      {
+        "previous": "El recibo lleva a la consigna correcta y separa el objeto de su embalaje. El siguiente indicio está en la reparación.",
+        "parts": [
+          "Observa el anverso y mide el detalle de costura.",
+          "Compara el dibujo con la descripción que dio el antiguo dueño."
+        ]
+      },
+      {
+        "previous": "El calco conserva un detalle que se puede describir a quien recuerda el remiendo, aunque nunca haya visto el catálogo.",
+        "parts": [
+          "Sitúa el remiendo entre las señales del catálogo.",
+          "Recompone la copla y dicta el orden."
+        ]
+      },
+      {
+        "previous": "El orden de la copla conecta la reparación a una memoria concreta. Amalia ya tiene una razón para reservar su dinero para un lote.",
+        "parts": [
+          "Identifica lote y condiciones de la papeleta.",
+          "Comprueba cuánto puede comprometerse con las tres fichas."
+        ]
+      },
+      {
+        "previous": "La papeleta fija cómo pujar y cuánto dejar de reserva. La devolución del objeto exige un rótulo tan cuidadoso como la puja.",
+        "parts": [
+          "Comprueba material y etiqueta del lote.",
+          "Vincula cada recuerdo con su propietario y revisa la cartela final."
+        ]
+      }
+    ]
+  },
+  "7": {
+    "opening": "El periódico prepara una reedición de la fotografía del rescate. Bajo la imagen ya hay escrito un nombre. Antes de imprimirlo, el laboratorio recibe la caja de negativos de aquella mañana y, desde la playa, versiones que no encajan en el recorte.",
+    "parts": [
+      "Ordena los negativos en el laboratorio fotográfico.",
+      "Desde la playa, comprueba qué podía ver cada testigo."
+    ],
+    "steps": [
+      {
+        "parts": [
+          "Cruza la caja con la referencia del negativo.",
+          "Comprueba que el día corresponde al testimonio de la playa."
+        ]
+      },
+      {
+        "previous": "La hoja de contactos correcta permite consultar las imágenes contiguas a la foto que se publicó.",
+        "parts": [
+          "Ordena los contactos por señales de continuidad.",
+          "Relaciona los cambios visibles con el movimiento en la playa."
+        ]
+      },
+      {
+        "previous": "El orden muestra momentos anteriores y posteriores al disparo famoso. Ya se puede preguntar quién estaba en posición de verlos.",
+        "parts": [
+          "Identifica qué ocurre en cada fotograma.",
+          "Marca qué observador tenía ese ángulo."
+        ]
+      },
+      {
+        "previous": "Cada testigo queda relacionado con los momentos a los que tuvo acceso. La versión del periódico puede contrastarse con un encuadre concreto.",
+        "parts": [
+          "Mueve la ventana sobre el positivo.",
+          "Indica qué acción quedó fuera y quién pudo verla."
+        ]
+      },
+      {
+        "previous": "La prueba reproduce la ventana utilizada por imprenta. Queda patente qué parte del rescate desapareció del relato publicado.",
+        "parts": [
+          "Sostén las frases que se ven en las copias.",
+          "Valida las atribuciones con el testimonio que corresponda."
+        ]
+      }
+    ]
+  },
+  "8": {
+    "opening": "Hay dos camelias blancas y dos personas que esperan, cada una en su banco. Ambas han seguido una indicación que parecía inequívoca. La pareja que investiga tiene que recorrer el jardín de entonces y el de hoy antes de pedirle a nadie que cambie de sitio.",
+    "parts": [
+      "Busca traslados y nuevas plantaciones en el archivo del jardín.",
+      "Recorre el parque actual a través de sus fotografías."
+    ],
+    "steps": [
+      {
+        "parts": [
+          "Fecha la guía por sus anotaciones.",
+          "Comprueba qué recorrido describe el plano actual."
+        ]
+      },
+      {
+        "previous": "La edición correcta devuelve el trazado original. Para compararlo con el jardín actual hacen falta referencias que no se hayan movido.",
+        "parts": [
+          "Busca qué elementos registró el archivo como trasladados.",
+          "Identifica los que todavía ocupan el mismo punto."
+        ]
+      },
+      {
+        "previous": "Dos hitos permiten orientar el plano antiguo sobre el terreno actual. Desde ahí se puede seguir la grabación del paseo.",
+        "parts": [
+          "Sigue el orden que conserva la grabación.",
+          "Marca dónde termina el mismo recorrido sobre el jardín actual."
+        ]
+      },
+      {
+        "previous": "El paseo queda reconstruido desde su comienzo. Falta saber qué copia del mensaje llevó cada persona.",
+        "parts": [
+          "Asocia cada copia con su fecha.",
+          "Identifica a qué banco conduce esa redacción."
+        ]
+      },
+      {
+        "previous": "Cada persona queda situada en el banco que se deduce de su mensaje. La diferencia puede explicarse mediante una inscripción comprensible hoy.",
+        "parts": [
+          "Aporta la referencia antigua verificable.",
+          "Comprueba que otra persona podría localizar el punto actual."
+        ]
+      }
+    ]
+  },
+  "9": {
+    "opening": "Lucía dibuja la cocina mirando hacia una ventana. Mara dibuja la misma tarde y coloca la ventana al otro lado. El banco de restauración conserva algo que ambas habían olvidado: los objetos hacían un recorrido por la casa mientras las niñas permanecían en lugares distintos.",
+    "parts": [
+      "Reconstruye la casa a partir de los recuerdos de Lucía.",
+      "Sigue los recorridos de su hermana Mara y compáralos con el plano."
+    ],
+    "steps": [
+      {
+        "parts": [
+          "Sitúa la ventana según Lucía.",
+          "Establece desde dónde miraba Mara."
+        ]
+      },
+      {
+        "previous": "Al orientar cada dibujo se distinguen las vistas de ambas alas. Para comprobar que estaban comunicadas hay que seguir un objeto en movimiento.",
+        "parts": [
+          "Marca dónde aparece la bolsa en la primera memoria.",
+          "Reconstruye sus siguientes pasos desde la otra ala."
+        ]
+      },
+      {
+        "previous": "La ruta de la bolsa devuelve al mismo paso por órdenes de estancias compatibles. Las conexiones de servicio permiten contrastarlo.",
+        "parts": [
+          "Describe el grabado sobre la salida.",
+          "Identifica la cadencia que confirma el ensayo."
+        ]
+      },
+      {
+        "previous": "El ensayo relaciona una salida física con una señal concreta. La jamba puede mostrar desde cuándo estuvo abierto ese paso.",
+        "parts": [
+          "Ordena las capas desde el soporte antiguo.",
+          "Comprueba qué recorrido permite cada reforma."
+        ]
+      },
+      {
+        "previous": "Las capas de la jamba ordenan las transformaciones del paso. Se puede contrastar la memoria infantil con la casa que existía entonces.",
+        "parts": [
+          "Defiende cada entrada con una observación objetiva.",
+          "Comprueba que también encaja con el recorrido de Mara."
+        ]
+      }
+    ]
+  },
+  "10": {
+    "opening": "Mientras montan el banquete aparecen dos invitaciones de papel viejo dentro de sobres nuevos. En mesas distintas se sentarán dos abuelos que llevan treinta años sin hablarse. Alguien tuvo sus cartas en la mano más de una vez.",
+    "parts": [
+      "Escucha lo que recuerda una de las familias.",
+      "Revisa la distribución de las mesas con la otra familia."
+    ],
+    "steps": [
+      {
+        "parts": [
+          "Relata qué gesto se recuerda.",
+          "Ordénalo respecto a la entrega registrada."
+        ]
+      },
+      {
+        "previous": "Las dos anotaciones separan la recogida del gesto que ocurrió después. El siguiente rastro está en las manchas de los papeles.",
+        "parts": [
+          "Describe la orientación de la mancha.",
+          "Compara qué piezas pudieron tocarse al doblarlas."
+        ]
+      },
+      {
+        "previous": "Las manchas vinculan una receta con las piezas que la tocaron. El contacto físico reduce el grupo de cartas que hay que atribuir.",
+        "parts": [
+          "Localiza los rasgos de letra que reconoce la familia.",
+          "Coteja cada atribución con el muestrario."
+        ]
+      },
+      {
+        "previous": "Las letras permiten asignar las cartas en orden. Todavía hay que separar autor y destinatario antes de repartir los sobres.",
+        "parts": [
+          "Indica qué carta corresponde a cada sobre.",
+          "Sitúa al destinatario en el plano del banquete."
+        ]
+      },
+      {
+        "previous": "Cada sobre llega al puesto que se deduce del mantel. El álbum ya puede registrar el reparto sin poner palabras en boca de los abuelos.",
+        "parts": [
+          "Aporta la memoria familiar para cada pie.",
+          "Contrasta la frase con la entrega y el puesto real."
+        ]
+      }
+    ]
+  },
+  "11": {
+    "opening": "El árbitro guarda una hoja de tanteo en la que los dos finalistas podían ganar. Las copias de la grada muestran otra cosa que el acta no contaba: al retirar una pieza quedaba visible parte del dibujo de la rifa.",
+    "parts": [
+      "Abre el cuaderno de Alba y sitúa las retiradas en el plano de la rifa. Describe a tu compañero qué dibujos quedan al descubierto.",
+      "Examina las copias de la tribuna y escucha el registro de la final. Contrasta el orden y el momento de cada retirada con las notas de tu compañero."
+    ],
+    "steps": [
+      {
+        "parts": [
+          "Identifica el dibujo en la libreta de Alba.",
+          "Orienta la copia desde el asiento de la grada."
+        ]
+      },
+      {
+        "previous": "Una esquina reconocible establece de qué lado se tomó la foto. Las retiradas ya pueden referirse a las mismas casillas.",
+        "parts": [
+          "Coloca las piezas según el cuaderno.",
+          "Verifica a quién correspondían las retiradas observadas."
+        ]
+      },
+      {
+        "previous": "La bandeja conserva el orden y el dueño de cada pieza. A partir de esas retiradas se puede calcular qué opciones de victoria seguían abiertas.",
+        "parts": [
+          "Calcula el tanteo de una trayectoria.",
+          "Contrasta los turnos en las copias de la tribuna."
+        ]
+      },
+      {
+        "previous": "El tanteo permite distinguir un movimiento posible de lo que ocurrió. Falta ver qué dibujo dejó al descubierto cada retirada real.",
+        "parts": [
+          "Dicta los cuatro huecos del tablero.",
+          "Devuelve su secuencia desde la orientación de la grada."
+        ]
+      },
+      {
+        "previous": "El dibujo queda reconstruido en el orden en que apareció ante el público. El acta ya puede confrontarlo con la grabación.",
+        "parts": [
+          "Sostén las afirmaciones con el registro de Alba.",
+          "Revisa con las retiradas y la grabación."
+        ]
+      }
+    ]
+  },
+  "12": {
+    "opening": "La foto muestra una barrera bajada y el autobús ya al otro lado. En la torre aún son las seis. La persona de ventanilla recuerda once minutos que el expediente parece haber perdido. Si todos los relojes dicen la verdad, quizá cada uno esté contando algo distinto.",
+    "parts": [
+      "Examina la señal horaria, la cinta del técnico y las fotografías. Describe lo que se ve y se oye para que tu compañero pueda fecharlo.",
+      "Abre los billetes y el plano de la línea. Con los acuses de la central y la libreta de la fotógrafa, ayuda a situar lo que encuentra tu compañero."
+    ],
+    "steps": [
+      {
+        "parts": [
+          "Describe la señal y el adelanto o atraso medido.",
+          "Anota las equivalencias junto a los billetes."
+        ]
+      },
+      {
+        "previous": "Las dos equivalencias permiten fechar el parte de recorrido. Un reloj visible en una foto ya no se toma automáticamente como hora oficial.",
+        "parts": [
+          "Sitúa sobre la cinta los hitos fechados.",
+          "Ordena las cuatro paradas a partir del parte."
+        ]
+      },
+      {
+        "previous": "El parte acota dónde estaba el autobús después de Mercado. Es posible contrastar su llegada con el funcionamiento real del paso.",
+        "parts": [
+          "Ubica timbre, cierre y apertura en la cinta.",
+          "Contrasta esos márgenes con los acuses de la central."
+        ]
+      },
+      {
+        "previous": "Las bandas de tiempo establecen qué pudo ocurrir entre el sonido del timbre y el movimiento de la barrera. Ahora se pueden ordenar las fotos.",
+        "parts": [
+          "Describe qué cambia y qué persiste entre exposiciones.",
+          "Comprueba el orden con la libreta de la fotógrafa."
+        ]
+      },
+      {
+        "previous": "Las tres exposiciones compatibles permiten reconstruir los momentos que pertenecen a una misma cámara. Se puede revisar el expediente original con fuentes independientes.",
+        "parts": [
+          "Propón una rectificación con su indicio horario.",
+          "Localiza una fuente independiente que la confirme."
+        ]
+      }
+    ]
+  },
+  "13": {
+    "opening": "La luz del faro se apagará al caer la noche. En el muelle hay un billete sellado y una marca de agua en el banco de la barquera. Falta la valija que debía llegar con ella.",
+    "parts": [
+      "El puesto A describe qué boyas se suceden desde cada boca de la carta.",
+      "El puesto B le devuelve qué compuerta estaba de servicio a la hora del billete."
+    ],
+    "steps": [
+      {},
+      {
+        "previous": "Queda identificada la salida que hay que situar en el horario."
+      },
+      {
+        "previous": "El turno descarta los canales que estaban cerrados."
+      },
+      {
+        "previous": "Se reconstruye el recorrido que cabe entre la salida y la entrega."
+      },
+      {
+        "previous": "La carga queda vinculada a una entrega concreta."
+      }
+    ]
+  },
+  "14": {
+    "opening": "Llega una carta que reclama el descubrimiento de una estrella. La fotografía parece darle la razón, hasta que se la coloca bajo la cúpula y el punto luminoso cae en el lado equivocado.",
+    "parts": [
+      "El puesto A mueve o invierte el negativo y comunica dónde caen tres estrellas de referencia.",
+      "El puesto B comprueba con el diario y la cinta horaria qué orientación pudo tener la cámara durante aquella exposición."
+    ],
+    "steps": [
+      {},
+      {
+        "previous": "Queda definida la figura con la que se compararán las copias."
+      },
+      {
+        "previous": "Se acota qué toma puede corresponder al negativo."
+      },
+      {
+        "previous": "La secuencia permite localizar en qué paso pudo cambiar la orientación."
+      },
+      {
+        "previous": "Una transformación explica la disposición observada en la copia."
+      }
+    ]
+  },
+  "15": {
+    "opening": "Lleva días sin llover. En la terraza alta queda polvo en el fondo del aljibe, pero una hilera de macetas amanece húmeda. Alguien lavó la jarra y la dejó boca abajo.",
+    "parts": [
+      "El puesto A distingue en las terrazas las huellas de humedad y la entrada de agua.",
+      "El puesto B reconstruye de los turnos cuánto se perdió y cuánto quedó para cada ramal."
+    ],
+    "steps": [
+      {},
+      {
+        "previous": "La primera mancha fija el principio del recorrido."
+      },
+      {
+        "previous": "Se descartan los repartos que exigen más agua de la disponible."
+      },
+      {
+        "previous": "El trazado explica en qué sucesión pudieron mojarse las terrazas."
+      },
+      {
+        "previous": "Quedan asociados los rastros observados a condiciones de riego concretas."
+      }
+    ]
+  },
+  "16": {
+    "opening": "El mozo del último turno insiste en que vio partir tres vagones. En el libro de llegadas el convoy aparece en el orden contrario. Una muestra de la carga sigue pegada al andén.",
+    "parts": [
+      "El puesto A lee desde los dos extremos el orden de los vagones en la placa.",
+      "El puesto B consulta el libro de maniobras y sitúa desde qué extremo los vio el mozo."
+    ],
+    "steps": [
+      {},
+      {
+        "previous": "La maniobra queda restringida a una vía compatible."
+      },
+      {
+        "previous": "Las llamadas de los ferroviarios pueden situarse en el mismo eje temporal."
+      },
+      {
+        "previous": "Se reconstruye la composición a partir de su punto de vista."
+      },
+      {
+        "previous": "La carga queda distinguida de los otros bultos del manifiesto."
+      }
+    ]
+  },
+  "17": {
+    "opening": "Dos jambas de piedra están en pie en mitad de la cantera. Detrás no hay muro. A mediodía, los antiguos aprendices dejaban la herramienta y se reunían ante el arco.",
+    "parts": [
+      "El puesto A observa dónde llegan el perno y la sombra sobre la base.",
+      "El puesto B consulta las series de calibración y el contrato de los aprendices para traducir esa muesca a una hora de relevo."
+    ],
+    "steps": [
+      {},
+      {
+        "previous": "Se fija la posición de partida del arco."
+      },
+      {
+        "previous": "Una lectura horaria encaja con la marca de la base."
+      },
+      {
+        "previous": "El orden explica quién podía ver y repetir la señal."
+      },
+      {
+        "previous": "Se comprueba dónde habría caído el borde desde el punto de vista registrado."
+      }
+    ]
+  },
+  "18": {
+    "opening": "Una mercadera recibe de vuelta su propia caja de ámbar. Conserva el sello intacto y, sin embargo, el fiel se inclina hacia el lado contrario. Alguien pide cerrar el zoco antes de contrastar las pesas.",
+    "parts": [
+      "El puesto A calcula la tara y la masa realmente contrastada de las piezas.",
+      "El puesto B sigue los sellos de custodia y localiza el recibo de cada mano."
+    ],
+    "steps": [
+      {},
+      {
+        "previous": "Se obtiene una masa de referencia para las siguientes pesadas."
+      },
+      {
+        "previous": "Se distingue la masa real de la que sugiere la inscripción."
+      },
+      {
+        "previous": "El lote queda reproducido con masas comprobables."
+      },
+      {
+        "previous": "Se acota el momento de la discrepancia entre puestos."
+      }
+    ]
+  },
+  "19": {
+    "opening": "El puente estuvo cerrado toda la noche. Aun así, al amanecer la orden de cierre había llegado a la otra ladera. En el cilindro del puesto oeste se oye una segunda voz donde el parte solo anota una llamada.",
+    "parts": [
+      "El puesto A coteja el plano del barranco con las posiciones desde las que se podía oír el aviso.",
+      "El puesto B recorre la grabación y comunica duración, intensidad y altura de las respuestas."
+    ],
+    "steps": [
+      {},
+      {
+        "previous": "Se distingue qué rasgos conserva el barranco cuando devuelve un sonido."
+      },
+      {
+        "previous": "La segunda señal queda asociada a una zona de escucha."
+      },
+      {
+        "previous": "Se obtiene un camino para el aviso sin necesidad de cruzar el tablero del puente."
+      },
+      {
+        "previous": "Puede comprobarse si la secuencia cabe en el tiempo documentado."
+      }
+    ]
+  },
+  "20": {
+    "opening": "En la gruta hay una raya de sal perfectamente horizontal. El mareógrafo del puerto, a la misma hora, dibujaba una subida. Alguien dejó tres jarras al pie de la escala interior.",
+    "parts": [
+      "El puesto A levanta el corte de la gruta y reconoce el mismo clavo en las dos reglas.",
+      "El puesto B comunica la lectura del mareógrafo y el turno de las jarras."
+    ],
+    "steps": [
+      {},
+      {
+        "previous": "Se obtiene una lectura que puede compararse con el mareógrafo."
+      },
+      {
+        "previous": "Queda acotado el intervalo del que hablan los guardianes."
+      },
+      {
+        "previous": "El recorrido revela cómo se comunica la cámara con las otras pozas."
+      },
+      {
+        "previous": "Las muestras pueden interpretarse en el orden en que se tomaron."
+      }
+    ]
+  },
+  "21": {
+    "opening": "Dos aldeas acuden a recoger la misma variedad de semillas. En la biblioteca quedan tres sobres con nombres distintos y una sola cápsula prensada por la jardinera que hizo la promesa.",
+    "parts": [
+      "El puesto A reconoce la cápsula y las marcas de injerto en las bandejas.",
+      "El puesto B rastrea a quién se prestó cada sobre y en qué fechas floreció en Loma y Vega."
+    ],
+    "steps": [
+      {},
+      {
+        "previous": "Se delimita la familia de muestras que puede guardar la variedad."
+      },
+      {
+        "previous": "Se conserva la cadena entre la semilla original y su descendencia."
+      },
+      {
+        "previous": "Los rasgos observados se vinculan al cultivo que los produjo."
+      },
+      {
+        "previous": "Las fechas permiten contrastar la filiación de los sobres."
+      }
+    ]
+  },
+  "22": {
+    "opening": "Dos diarios describen una caravana que entra en el islote de sal. Uno coloca el estandarte en cabeza y el otro parece situarlo al revés. En el puesto de correo solo consta un sobre.",
+    "parts": [
+      "El puesto A voltea el acetato y dice qué pasa con la caja, la muesca y la punta del estandarte.",
+      "El puesto B traduce las horas de guardia y coteja las provisiones."
+    ],
+    "steps": [
+      {},
+      {
+        "previous": "Se determina qué transformación conserva los detalles de la segunda vista."
+      },
+      {
+        "previous": "Los testimonios pasan a compartir un horario comparable."
+      },
+      {
+        "previous": "El consumo limita los trayectos que pudo recorrer la caravana."
+      },
+      {
+        "previous": "La cadena postal aporta un recorrido independiente de las siluetas reflejadas."
+      }
+    ]
+  },
+  "23": {
+    "opening": "La compañía desmontó el escenario antes de anochecer. El parte del collado registra después un último acorde. En la partitura hay una indicación para el apuntador que nadie recuerda haber oído.",
+    "parts": [
+      "El puesto A sitúa los tubos bajo las compuertas y abre distintas combinaciones.",
+      "El puesto B lee las dos componentes de la grabación y las comunica para contrastarlas con sus frecuencias."
+    ],
+    "steps": [
+      {},
+      {
+        "previous": "Se fija qué acorde debe explicar la investigación."
+      },
+      {
+        "previous": "Queda aislada una pareja de tubos compatible con el sonido."
+      },
+      {
+        "previous": "La hipótesis musical se convierte en un recorrido físico del viento."
+      },
+      {
+        "previous": "Se averigua en qué estado dejó la compañía el mecanismo."
+      }
+    ]
+  },
+  "24": {
+    "opening": "Once casillas del tablero muestran señales de uso. La duodécima es lisa y demasiado estrecha para una ficha. Por debajo se distinguen cuatro guías que apuntan hacia una ventanilla cerrada.",
+    "parts": [
+      "El puesto A mide los desplazamientos que producen los mandos y propone un montaje del marco.",
+      "El puesto B comunica qué lectura exige el acta y en qué momento debe abrirse la ventana."
+    ],
+    "steps": [
+      {},
+      {
+        "previous": "Se identifica la operación que dejó la marca del taller."
+      },
+      {
+        "previous": "Las marcas de autor adquieren una posición verificable."
+      },
+      {
+        "previous": "Se obtiene una geometría consistente para el centro del tablero."
+      },
+      {
+        "previous": "Es posible ensayar el orden que alcanza la posición exigida por el acta."
+      }
+    ]
+  },
+  "25": {
+    "opening": "La patrona deja abierta la puerta seis para que cualquiera compruebe que el cuarto está vacío. En el espejo, una mano se quita despacio un anillo. Al otro lado del pasillo alguien pide su resguardo.",
+    "parts": [
+      "El puesto A describe bisagras, ventana y zócalo de la puerta que encaja con el reflejo.",
+      "El puesto B sigue las mudanzas de los huéspedes y devuelve qué ocupante corresponde a ese cuarto en la fecha del registro."
+    ],
+    "steps": [
+      {},
+      {
+        "previous": "Queda localizada la habitación que puede ocupar ese ángulo del espejo."
+      },
+      {
+        "previous": "La fecha o procedencia del espejo puede cruzarse con las reformas de la pensión."
+      },
+      {
+        "previous": "El gesto de la mano queda situado en la misma escala horaria que las anotaciones."
+      },
+      {
+        "previous": "La investigación obtiene una referencia de depósito que buscar en recepción."
+      }
+    ]
+  },
+  "26": {
+    "opening": "La taquillera cuenta los asientos del carrusel a oscuras. Cada vez que llega al hueco entre dos figuras, Boca de Tiza suelta la misma risa breve. En el último billete falta el número de asiento.",
+    "parts": [
+      "El puesto A escucha el orden de los sonidos y corrige el sentido de marcha al invertir la copia del escaparate.",
+      "El puesto B identifica en billetes y montajes qué figura estaría frente a la taquilla en ese instante."
+    ],
+    "steps": [
+      {},
+      {
+        "previous": "La secuencia deja de depender del reflejo desde el que se hizo la foto."
+      },
+      {
+        "previous": "Se acota qué rollo pudo producir la risa."
+      },
+      {
+        "previous": "El hueco puede ubicarse en relación con los obstáculos que tapaban el carrusel."
+      },
+      {
+        "previous": "Se distingue una ausencia documentada de un simple error de recuento."
+      }
+    ]
+  },
+  "27": {
+    "opening": "El Cine Niebla ha cortado la corriente del proyector. Al terminar la limpieza, la acomodadora vuelve a ver el perfil de una mujer sobre la pantalla. Cerca del escenario se oye rozar una tela.",
+    "parts": [
+      "El puesto A registra la posición de la silueta y el fotograma donde cambia.",
+      "El puesto B devuelve la posición que permitía la reforma y el ruido que oyó la acomodadora."
+    ],
+    "steps": [
+      {},
+      {
+        "previous": "Se reduce el número de puntos desde los que pudo proyectarse el perfil."
+      },
+      {
+        "previous": "Se identifica qué placa aparece frente a la luz en el momento investigado."
+      },
+      {
+        "previous": "El contorno adquiere rasgos que pueden contrastarse con la declaración de la acomodadora."
+      },
+      {
+        "previous": "Imagen y testimonio quedan sincronizados sin confundir fotogramas con segundos."
+      }
+    ]
+  },
+  "28": {
+    "opening": "Un vecino reconoce su letra en una carta que acaba de llegar. Describe una visita que él tiene prevista para mañana. El matasellos dice 14 de noviembre y la solapa lleva una fibra de color.",
+    "parts": [
+      "El puesto A amplía el cuño y comunica marcas de trazo y rodillo.",
+      "El puesto B las fecha con el archivo y contrasta el relato del destinatario con la ruta del cartero."
+    ],
+    "steps": [
+      {},
+      {
+        "previous": "Se establece en qué época pudo circular el cuño."
+      },
+      {
+        "previous": "Se distingue qué marca corresponde a la escritura y cuál procede del proceso de reparto."
+      },
+      {
+        "previous": "El intervalo entre acciones permite seguir la carta más allá de su destinatario."
+      },
+      {
+        "previous": "La reparación gana un lugar en la cadena de custodia del sobre."
+      }
+    ]
+  },
+  "29": {
+    "opening": "La cal del lavadero conserva cinco siluetas. En la libreta de llaves solo aparecen cuatro lavanderas de guardia. Cuando sube el agua de la última pila, las cinco sombras vuelven a tocar la pared.",
+    "parts": [
+      "El puesto A aporta la dirección de la luz y el curso visible del agua en las pilas.",
+      "El puesto B consulta el turno, los desvíos y el recibo de secado."
+    ],
+    "steps": [
+      {},
+      {
+        "previous": "Se descartan las posiciones que no pueden proyectar sombra sobre esa pared."
+      },
+      {
+        "previous": "Se identifica qué pila tuvo agua durante el turno."
+      },
+      {
+        "previous": "Se fija el momento en que un objeto pudo atravesar el haz de luz."
+      },
+      {
+        "previous": "El objeto candidato puede vincularse a una entrega real."
+      }
+    ]
+  },
+  "30": {
+    "opening": "El jueves a medianoche suena el teléfono de la emisora. Una antigua locutora pregunta qué tiempo hizo mañana. En la cinta, justo antes de que hable, se oye el indicativo y el ladrido de un perro.",
+    "parts": [
+      "El puesto A identifica las pausas y el corte de la cinta y comunica dónde se interrumpe la frase.",
+      "El puesto B comprueba el día, el parte meteorológico y la franja de cada extensión."
+    ],
+    "steps": [
+      {},
+      {
+        "previous": "Se acotan los jueves en los que pudieron grabarse las voces."
+      },
+      {
+        "previous": "La ventana de servicio permite identificar qué línea podía cursar la llamada."
+      },
+      {
+        "previous": "La frase completa puede distinguirse de los cortes que la alteraron."
+      },
+      {
+        "previous": "Se reconoce qué parte comparten las grabaciones y dónde se separan."
+      }
+    ]
+  },
+  "31": {
+    "opening": "En el taller hay una calle entera dentro de un cajón. Primero se enciende un balcón en la maqueta. Minutos después alguien sale de una casa del barrio. Hoy se ha iluminado una ventana que ya fue tapiada.",
+    "parts": [
+      "El puesto A mide la pieza de la maqueta y prueba su factor de escala.",
+      "El puesto B consulta qué edificios cambió de posición la maquetista."
+    ],
+    "steps": [
+      {},
+      {
+        "previous": "La proporción permite contrastar la miniatura con las casas reales."
+      },
+      {
+        "previous": "Queda localizada la fachada correspondiente aunque las casas se hayan movido."
+      },
+      {
+        "previous": "La aparente anticipación de la luz se puede medir."
+      },
+      {
+        "previous": "Se distingue la distribución antigua de la que se ve hoy en la calle."
+      }
+    ]
+  },
+  "32": {
+    "opening": "Cada noviembre aparecen maletas sobre el andén del Tejo. Las vías se levantaron hace años. Una etiqueta pide transbordo y el libro del apeadero insiste en que aquel tren pasó sin detenerse.",
+    "parts": [
+      "El puesto A indica los límites del claro de niebla y la posición aparente de maletas y señales.",
+      "El puesto B corrige el desfase del telégrafo y devuelve qué trenes pudieron verse en ese intervalo."
+    ],
+    "steps": [
+      {},
+      {
+        "previous": "Se separan los trenes visibles de los que ya estaban fuera del claro."
+      },
+      {
+        "previous": "Se acota desde dónde pudo oírse cada señal sin suponer que el tren se detuvo."
+      },
+      {
+        "previous": "Las maletas se pueden seguir independientemente de sus pasajeros."
+      },
+      {
+        "previous": "La cronología del paso del tren puede compararse con el movimiento del equipaje."
+      }
+    ]
+  },
+  "33": {
+    "opening": "Una viuda mira de frente a quienes llegan y les pide un apellido. Cuando se pronuncia uno prestado, se abre una flor blanca. Las dos fotografías del banco parecen colocar esa maceta en extremos opuestos.",
+    "parts": [
+      "El puesto A invierte la vista del banco y comunica qué maceta ocupa el lugar de la flor y qué marcas de riego conserva.",
+      "El puesto B busca ese lugar y esa fecha en las tarjetas de visita y la agenda para identificar a la persona registrada."
+    ],
+    "steps": [
+      {},
+      {
+        "previous": "Las dos fotos quedan expresadas desde un mismo lado del cristal."
+      },
+      {
+        "previous": "La flor queda asociada a una muestra concreta."
+      },
+      {
+        "previous": "Se acota qué maceta recibió agua el día de la visita."
+      },
+      {
+        "previous": "Se distingue un cambio de apellido de una visita diferente."
+      }
+    ]
+  },
+  "34": {
+    "opening": "El badajo de la esquila duerme en una vitrina. En la plaza, sin embargo, se oyen tres golpes al caer la tarde. En la grabación de la torre el tercero suena antes que en la de la fuente.",
+    "parts": [
+      "El puesto A comunica los segundos de los golpes directos y de los retornos que oye en la plaza.",
+      "El puesto B consulta el croquis del reflector y la historia del martillo de horas para probar qué demora y qué pieza pueden reproducirlos."
+    ],
+    "steps": [
+      {},
+      {
+        "previous": "Se distingue qué pieza conserva cada huella."
+      },
+      {
+        "previous": "Los golpes se pueden cotejar sin tomar un retraso de registro por un eco."
+      },
+      {
+        "previous": "Los retornos previstos se comparan con la segunda escucha para descartar reflectores."
+      },
+      {
+        "previous": "La cronología fija cuándo pudo entrar en juego el reloj."
+      }
+    ]
+  },
+  "35": {
+    "opening": "La guardesa reconoce el mote que su hermana le decía de niña. La voz procede de un pozo cerrado. Cuando el agua sube en la noche, una de las últimas sílabas deja de oírse.",
+    "parts": [
+      "El puesto A toma el nivel del brocal y describe la forma de los ecos.",
+      "El puesto B compara con la altura de las bocas y el estado de los conductos de cocina, patio y telar."
+    ],
+    "steps": [
+      {},
+      {
+        "previous": "Se distinguen las galerías que aún podían comunicar con el brocal."
+      },
+      {
+        "previous": "La escucha adquiere un patrón que puede buscarse en las copias."
+      },
+      {
+        "previous": "Se separa una señal coincidente de una copia con cortes distintos."
+      },
+      {
+        "previous": "La voz queda situada en una secuencia de accesos posibles."
+      }
+    ]
+  },
+  "36": {
+    "opening": "Al pasar lista en el salón de plenos, todos dejan una silla libre. En tres libros hay tres maneras de contar a quienes salieron del pueblo. La última línea pide una firma y nadie recuerda a quién pertenece.",
+    "parts": [
+      "El puesto A reconstruye la ubicación de la silla y las marcas que conserva el salón.",
+      "El puesto B sigue los pliegos en los tres libros y explica qué contaba cada casilla."
+    ],
+    "steps": [
+      {},
+      {
+        "previous": "Se distingue un puesto fijo de la identidad de quien pudo sentarse allí."
+      },
+      {
+        "previous": "Se acota qué registro acredita cada movimiento."
+      },
+      {
+        "previous": "Se reconoce el punto en que cambia la custodia o la marca del expediente."
+      },
+      {
+        "previous": "Se fija qué significa la última marca en relación con las anteriores."
+      }
+    ]
+  },
+  "37": {
+    "opening": "En la orilla quedó el surco de una amarra. En la caseta, alguien anotó un relevo. Hay que averiguar si cuentan el mismo viaje.",
+    "parts": [
+      "El puesto A señala en qué dirección trabajó cada amarra.",
+      "El puesto B busca el relevo compatible y devuelve el tramo que aún carece de explicación."
+    ],
+    "steps": [
+      {},
+      {
+        "previous": "Aparece el tramo en que el casco y el agua siguen direcciones distintas."
+      },
+      {
+        "previous": "Se distingue el amarre compatible con el paso de la barca."
+      },
+      {
+        "previous": "Los cambios de mano adquieren un orden sobre la ribera."
+      },
+      {
+        "previous": "El cargamento permite reconocer la embarcación que siguieron los guardas."
+      }
+    ]
+  },
+  "38": {
+    "opening": "La contradicción espera sobre el banco. Las dos cubetas tienen escalas; fuera de la cámara, una sombra dejó otra medida de aquel instante.",
+    "parts": [
+      "El puesto A comunica dónde empieza cada escala y qué marcó la sombra.",
+      "El puesto B coloca ambas lecturas junto al mismo ensayo y devuelve el intervalo comparable."
+    ],
+    "steps": [
+      {},
+      {
+        "previous": "Las dos observaciones se pueden comparar desde sus ceros."
+      },
+      {
+        "previous": "Hay una referencia exterior que no depende de las cubetas."
+      },
+      {
+        "previous": "Las anotaciones del taller se pueden expresar en un mismo intervalo."
+      },
+      {
+        "previous": "Queda documentado qué parte del sistema se estaba leyendo."
+      }
+    ]
+  },
+  "39": {
+    "opening": "Basta una grieta para empezar. A un lado está la sección del muro; al otro, los sellos de quienes trabajaron allí.",
+    "parts": [
+      "El puesto A reconstruye el borde y la profundidad de la capa.",
+      "El puesto B compara esa posición con las marcas de cuadrilla para decidir qué testimonio pertenece a la intervención."
+    ],
+    "steps": [
+      {},
+      {
+        "previous": "La cal se sitúa en un momento concreto respecto a la inscripción."
+      },
+      {
+        "previous": "El nombre recupera un contorno que se puede seguir."
+      },
+      {
+        "previous": "Se acota quién pudo trabajar sobre esa capa."
+      },
+      {
+        "previous": "La hipótesis queda vinculada a un punto verificable del patio."
+      }
+    ]
+  },
+  "40": {
+    "opening": "El taller conserva réplicas que se pueden probar. La tejedora dejó además una banda cuyos motivos cambian de orden según el extremo por el que se empieza.",
+    "parts": [
+      "El puesto A lee los bordes y el sentido del tejido.",
+      "El puesto B aporta el sonido de las réplicas y el peso neto de los envíos."
+    ],
+    "steps": [
+      {},
+      {
+        "previous": "El cambio en la cola del sonido permite distinguir estructuras interiores."
+      },
+      {
+        "previous": "El sello se puede interpretar en el contexto de una envoltura concreta."
+      },
+      {
+        "previous": "Los envases dejan de distorsionar la comparación de cargas."
+      },
+      {
+        "previous": "La misma tira deja de dar dos lecturas posibles."
+      }
+    ]
+  },
+  "41": {
+    "opening": "La losa muestra una procesión que parece cruzar la roca. Una mirada de perfil puede cambiar el sentido de una puerta dibujada.",
+    "parts": [
+      "El puesto A orienta los cortes de piedra y dice qué perfiles tienen paso.",
+      "El puesto B lee el itinerario y sitúa a las guardianas en el punto desde el que se veía cada hoja."
+    ],
+    "steps": [
+      {},
+      {
+        "previous": "Lo que la piedra llama izquierda cobra una dirección en la capilla."
+      },
+      {
+        "previous": "Solo algunos perfiles permiten un cruce al nivel del suelo."
+      },
+      {
+        "previous": "El grupo obtiene un recorrido que se puede caminar."
+      },
+      {
+        "previous": "Las imágenes que no se atraviesan encuentran su lugar en la procesión."
+      }
+    ]
+  },
+  "42": {
+    "opening": "En el observatorio queda un calco con tres marcas. El nivel del agua aún permite ensayar dónde debió de estar su fuente.",
+    "parts": [
+      "El puesto A mueve la línea de agua y facilita las alturas compatibles.",
+      "El puesto B devuelve qué lámpara y qué turno podían producir cada reflejo."
+    ],
+    "steps": [
+      {},
+      {
+        "previous": "El prólogo del relato puede comprobarse con un modelo del agua."
+      },
+      {
+        "previous": "Cada altura medida se vincula a una observación de aquella noche."
+      },
+      {
+        "previous": "Quedan acotadas las posiciones desde las que pudo iluminarse el estanque."
+      },
+      {
+        "previous": "La luz que interesa se distingue entre los reflejos."
+      }
+    ]
+  },
+  "43": {
+    "opening": "Una cuerda y una tira de lino dejaron señales diferentes en el cuello. La barquera conserva sus cuentas y la perfumista, las mezclas del taller.",
+    "parts": [
+      "El puesto A identifica la sucesión de cierres y el perfil de la mezcla.",
+      "El puesto B localiza el viaje y la tara correspondientes para emparejar la vasija con su entrega."
+    ],
+    "steps": [
+      {},
+      {
+        "previous": "El cierre más reciente se distingue de las marcas que ya llevaba la vasija."
+      },
+      {
+        "previous": "La mezcla ofrece un segundo criterio para identificar el envío."
+      },
+      {
+        "previous": "Los indicios del taller pasan a ocupar un lugar en el viaje."
+      },
+      {
+        "previous": "El peso aprovechable permite contrastar qué pudo transportar la barquera."
+      }
+    ]
+  },
+  "44": {
+    "opening": "En el banco de las partes resuenan preguntas; en la mesa del alfarero hay bordes que encajan. Reconstruir el juicio exige atender a unos y otros.",
+    "parts": [
+      "El puesto A localiza qué pregunta respondió cada testigo.",
+      "El puesto B indica qué parte del acta y qué cara del fragmento contienen esa declaración; juntos corrigen su atribución."
+    ],
+    "steps": [
+      {},
+      {
+        "previous": "La posición de las frases deja de depender del orden en que se hallaron los trozos."
+      },
+      {
+        "previous": "Cada declaración recupera su contexto."
+      },
+      {
+        "previous": "Se reconoce la posición de una marca en el reverso."
+      },
+      {
+        "previous": "Se distingue qué pudo ver una persona desde su puesto."
+      }
+    ]
+  },
+  "45": {
+    "opening": "En el umbral hay un puesto de escucha. Al otro lado de la pared, los patios de servicio tienen sus propias voces.",
+    "parts": [
+      "El puesto A comunica el instante y el contenido de los retornos.",
+      "El puesto B contrasta los conductos y los puestos desde los que una voz podía llegar a la galería."
+    ],
+    "steps": [
+      {},
+      {
+        "previous": "Se distingue una voz nueva de la repetición de la anterior."
+      },
+      {
+        "previous": "El tiempo ofrece un límite para el trayecto de la señal."
+      },
+      {
+        "previous": "Hay un recorrido físico con el que contrastar las voces."
+      },
+      {
+        "previous": "La palabra se puede reconstruir como parte de un mensaje."
+      }
+    ]
+  },
+  "46": {
+    "opening": "Las junturas se reconocen desde el andamio. A ras del muelle es más fácil advertir hacia qué lado caerá el peso.",
+    "parts": [
+      "El puesto A informa del lado de la media luna y del encaje de las juntas.",
+      "El puesto B prueba el reparto de masa y coteja la orientación con los partes del puerto."
+    ],
+    "steps": [
+      {},
+      {
+        "previous": "La marca del casco fija una orientación de referencia."
+      },
+      {
+        "previous": "El dibujo ya puede leerse sobre una cubierta continua."
+      },
+      {
+        "previous": "La maqueta indica qué distribución deja nivelada la embarcación."
+      },
+      {
+        "previous": "La posición del observador pasa a formar parte de la lectura."
+      }
+    ]
+  },
+  "47": {
+    "opening": "La primera lámpara está a la altura del hombro; la segunda, cerca del suelo. El taller aún conserva ocre en los bordes de la piedra.",
+    "parts": [
+      "El puesto A describe el contorno y la altura de cada luz.",
+      "El puesto B contrasta los bordes de muñeca, los estratos de ocre y el recibo antes de atribuir la mano añadida."
+    ],
+    "steps": [
+      {},
+      {
+        "previous": "Se identifica qué contorno cambia con la iluminación."
+      },
+      {
+        "previous": "El añadido se distingue del relieve original."
+      },
+      {
+        "previous": "La sombra observada adquiere un punto de origen."
+      },
+      {
+        "previous": "Puede describirse el gesto previo a la alteración."
+      }
+    ]
+  },
+  "48": {
+    "opening": "Las cajas abiertas sobre la mesa no ofrecen una imagen entera. Hay apoyos, dos láminas perforadas y documentos cosidos que alguien guardó por separado.",
+    "parts": [
+      "El puesto A comunica las posiciones que iluminan ambas ranuras.",
+      "El puesto B localiza el banco correspondiente y coteja las hojas de las tres custodias para sostener la lectura final."
+    ],
+    "steps": [
+      {},
+      {
+        "previous": "El disco recupera una disposición que se puede ensayar."
+      },
+      {
+        "previous": "Las dos ranuras dan una posición que puede transmitirse."
+      },
+      {
+        "previous": "El dispositivo señala un lugar que los tres custodios pueden reconocer."
+      },
+      {
+        "previous": "Cada custodio vuelve a aportar la parte que tenía encomendado conservar."
+      }
+    ]
+  }
+}

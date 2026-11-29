@@ -1,4 +1,19 @@
 .mansion-evidence-portrait,.mansion-evidence-plates{width:100%;min-width:0}
+.mansion-game .mansion-salon-encounter {max-width:48rem;min-width:0}
+.mansion-salon-encounter .mansion-encounter-brief,.mansion-salon-encounter .mansion-encounter-exchange {
+  max-width:66ch;margin:.65rem 0 .8rem;line-height:1.5;color:inherit;
+}
+.mansion-salon-encounter .mansion-encounter-scene {margin:0 0 .65rem}
+.mansion-salon-encounter .mansion-encounter-image {display:block;width:100%;height:auto;border-radius:.3rem}
+.mansion-salon-encounter .mansion-encounter-dialogue {
+  margin:.8rem 0;padding:.75rem 1rem;border-inline-start:3px solid var(--house-metal,#b59961);
+  background:var(--house-panel,#282821);color:var(--house-ink,#f5ecdc);
+}
+.mansion-salon-encounter .mansion-dialogue-speaker {margin:0 0 .3rem;font:600 1.12rem/1.3 var(--house-serif,Georgia,serif);color:inherit}
+.mansion-salon-encounter .mansion-encounter-dialogue p {margin:.4rem 0;line-height:1.48;max-width:62ch}
+.mansion-salon-encounter .mansion-encounter-open {min-height:44px}
+.mansion-salon-encounter .mansion-paper-caption {margin-top:.3rem;font-size:.9rem;color:inherit}
+.mansion-game .mansion-puzzle[data-kind="guardian"] [hidden] {display:none!important}
 .mansion-evidence-paper{position:relative;isolation:isolate;margin:.5rem 0 .85rem;width:min(100%,35rem);container-type:inline-size}
 .mansion-evidence-paper-image{display:block;width:100%;height:auto;max-height:none;border-radius:3px}
 .mansion-evidence-paper .mansion-evidence-hand{position:absolute;top:23%;left:9%;width:65%;margin:0;padding:0;border:0;background:transparent;box-shadow:none;color:#38291f;font:italic clamp(.95rem,4.8cqw,1.75rem)/1.25 Georgia,"Times New Roman",serif;transform:rotate(-3deg);overflow-wrap:break-word}
@@ -28,3 +43,51 @@
 .mansion-evidence-plates .mansion-photo-grid :is(td,th){border:1px solid currentColor;padding:.3rem;overflow-wrap:anywhere}
 @media(max-width:430px){.mansion-evidence-paper .mansion-evidence-hand{width:70%}.mansion-evidence-plates .mansion-photo-grid{font-size:.85rem}}
 @media(prefers-reduced-motion:reduce){.mansion-evidence-slide{transition:none}}
+
+.mansion-radio-test {
+  display: grid;
+  gap: 1rem;
+  margin-block: 1rem;
+}
+.mansion-test-scale {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-around;
+  min-height: 5rem;
+  border: .35rem double #705535;
+  border-radius: .25rem;
+  background: linear-gradient(#f9e8b5, #cdae76);
+  color: #342715;
+}
+.mansion-test-tick {
+  position: relative;
+  padding-top: 2.3rem;
+  font: bold 1.2rem/1.4 Georgia, serif;
+  font-variant-numeric: tabular-nums;
+}
+.mansion-test-tick::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 1.6rem;
+  height: .6rem;
+  border-left: 1px solid currentColor;
+}
+.mansion-test-tick[data-reading]::before {
+  top: .15rem;
+  height: 2.1rem;
+  border-left: .2rem solid #9a321e;
+  transform: rotate(8deg);
+  transform-origin: bottom;
+}
+.mansion-test-tick[data-reference]::after {
+  content: '▼';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #12454c;
+}
+.mansion-radio-test .mansion-primary {justify-self: start;}
+.mansion-test-reading {margin: 0;}
+.mansion-test-reading:empty {display: none;}

@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {runInNewContext} from 'node:vm';
 import {parallelPrize} from '../valdemar-wallet.mjs';
-import {mansionArcadeCatalog} from '../web/mansion-arcade-catalog.js';
 
 const web = new URL('../web/', import.meta.url);
 const browser = {window:{Retos:{}}};
@@ -17,7 +16,7 @@ test('Cada reto muestra una acción, su fotografía y las llaves de su propia av
   for(let id=1; id<=48; id++){
     const card=ficha(id);
     assert.equal(card, ficha(String(id)));
-    assert.equal(card.prize, id===1 ? mansionArcadeCatalog.reduce((total,game)=>total+game.prize,0) : parallelPrize(id));
+    assert.equal(card.prize, id===1 ? 1 : parallelPrize(id));
     assert.ok(card.title && card.action && card.action!==card.title);
     assert.deepEqual(Object.keys(card).sort(), ['action','photo','prize','title']);
     assert.match(card.photo,/^\/[a-z0-9-]+\.webp$/);

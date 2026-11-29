@@ -196,6 +196,48 @@
   .mansion-game .mansion-note-print {aspect-ratio:2.35; margin:0;}
   .mansion-game .mansion-notebook-archive .mansion-note-print {aspect-ratio:2.3;}
 }
+.mansion-game-area .mansion-game :is(.mansion-stage,.mansion-puzzle) > .mansion-clue-entry {
+  display: flex;
+  position: static;
+  align-items: center;
+  justify-content: flex-start;
+  gap: .85rem;
+  width: 100%;
+  min-height: 3.6rem;
+  padding: .35rem .75rem;
+  margin: 0 0 .6rem;
+  text-align: left;
+  color: #f7ead0;
+  background: #27352d;
+  border: 1px solid #9b8661;
+  border-radius: .25rem;
+}
+.mansion-game .mansion-clue-entry .mansion-find-photo {
+  display: block;
+  width: clamp(4rem,12vw,7rem);
+  height: 3rem;
+  object-fit: contain;
+}
+.mansion-game .mansion-clue-entry:focus-visible {
+  outline: 3px solid #f7d38a;
+  outline-offset: 2px;
+}
+/* Keep both marks and the direction of reading visible in the room and notebook. */
+.mansion-game .mansion-note-sheet.mansion-illustrated-clue {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: .7rem;
+}
+.mansion-game .mansion-illustrated-clue .mansion-note-title { margin: 0; }
+.mansion-game .mansion-illustrated-clue .mansion-note-print {
+  width: 100%;
+  height: auto;
+  aspect-ratio: auto;
+  object-fit: contain;
+  margin: 0;
+}
+.mansion-game .mansion-stage > .mansion-inspection { margin: 0; }
+.mansion-game .mansion-stage > .mansion-inspection > button { margin: .15rem .5rem .3rem 0; }
 @media (forced-colors: active) {
   .mansion-game :is(.mansion-notebook-empty,.mansion-note-sheet,.mansion-note-print,.mansion-notebook-room) {border: 1px solid CanvasText;}
 }

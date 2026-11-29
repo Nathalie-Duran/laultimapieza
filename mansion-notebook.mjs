@@ -1,9 +1,9 @@
 import {ApiError} from './auth-provider.mjs';
 
-export function createMansionNotebook(rooms,levels) {
+export function createMansionNotebook(rooms,levels,available=()=>true) {
   const byId=new Map(),byEntry=new WeakMap();
-  function register(id,room,from,entry) {
-    byId.set(id,{room,from,entry});
+  function register(id,room,from,entry,formerRoom) {
+    byId.set(id,{room,from,entry,formerRoom});
     byEntry.set(entry,id);
   }
   for(const [room,,from,placeA,placeB] of rooms) {
@@ -14,7 +14,7 @@ export function createMansionNotebook(rooms,levels) {
   }
   for(const [index,stage] of levels.entries()) {
     for(const [offset,entry] of stage.evidence.entries()) {
-      register('prueba-'+(index+1)+'-'+(offset+1),stage.room,index+1,entry);
+      register('prueba-'+(stage.identityNumber||index+1)+'-'+(offset+1),stage.room,index+1,entry,stage.formerRoom);
     }
   }
   function known(state,role) {
@@ -23,7 +23,8 @@ export function createMansionNotebook(rooms,levels) {
       if(typeof value!=='string')continue;
       const [world,id]=value.split(':');
       const item=byId.get(id);
-      if(!item||item.from>state.current||(role!=='solo'&&world!==role))continue;
+      if(!item||item.from>state.current||!available(state,item.entry)||!['A','B'].includes(world)||(role!=='solo'&&world!==role))continue;
+      if(['A','B'].includes(item.entry.role)&&item.entry.role!==world)continue;
       result.push({...item.entry,id,world,roomId:item.room});
     }
     return result;
@@ -32,7 +33,7 @@ export function createMansionNotebook(rooms,levels) {
     const {world,evidenceId,roomId}=input;
     if(!['A','B'].includes(world)||role!=='solo'&&world!==role)throw new ApiError(403,'Ese hallazgo pertenece a la otra casa.');
     const item=byId.get(evidenceId);
-    if(!item||item.room!==roomId||item.from>state.current)throw new ApiError(404,'Ese objeto no está disponible en esta habitación.');
+    if(!item||(item.room!==roomId&&(!item.formerRoom||item.formerRoom!==roomId))||item.from>state.current||!available(state,item.entry))throw new ApiError(404,'Ese objeto no está disponible en esta habitación.');
     if(['A','B'].includes(item.entry.role)&&item.entry.role!==world)throw new ApiError(403,'Ese hallazgo pertenece a la otra casa.');
     const token=world+':'+evidenceId;
     if(!Array.isArray(state.discoveries))state.discoveries=[];

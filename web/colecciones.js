@@ -220,13 +220,16 @@
     const room=window.SalasMundosCatalogo[index+1];
     return {title:room.title,photo:room.photo,caseId:room.caseId,href,count:room.games.length,prize:room.games.reduce((sum,game)=>sum+game.prize,0)};
   }
+  function roomReward(room) {
+    return room.caseId===1?'6 hallazgos · 1 llave por la deducción final':room.count+' minijuegos · Hasta '+room.prize+' llaves';
+  }
   function roomDoor(season,available) {
     const room=sala(season.board);
     const label='sala-'+season.board;
     return '<li><a class="extras-tile extras-room" href="'+esc(room.href)+'" aria-labelledby="'+label+' '+label+'-temporada">'+
       '<img class="extras-photo" src="'+esc(room.photo)+'" alt="" width="760" height="400" decoding="async">'+
       '<div class="extras-tile-body"><p class="extras-origin" id="'+label+'-temporada">'+esc(season.name)+'</p><h3 id="'+label+'">'+esc(room.title)+'</h3>'+
-      '<p class="extras-task">'+room.count+' minijuegos · Hasta '+room.prize+' llaves</p>'+
+      '<p class="extras-task">'+roomReward(room)+'</p>'+
       '<div class="extras-tile-foot"><strong class="extras-link-label">'+(available.has(room.caseId)?'Jugar en la sala':'Explorar la sala')+' <span aria-hidden="true">→</span></strong></div></div></a></li>';
   }
   function extraCard(game,open) {
@@ -287,7 +290,7 @@
       const guidance=signed?'<p class="extras-access">'+(count===0?'Puedes consultar las fichas de todos los retos.':'Puedes jugar '+count+' de '+stops.length+' retos.')+'</p>':'';
       return '<section class="colecciones-atlas adventure-challenges reto-local extras-hall"><nav class="reto-migas" aria-label="Ruta de la temporada">'+back+'<a href="/#tableros?mundo='+territory.board+'">Mapa de '+esc(territory.name)+'</a></nav>'+
         '<header class="extras-season-head"><div><h1>Retos de aventura de '+esc(territory.name)+'</h1><p class="extras-intro">'+stops.length+' pruebas opcionales. Cada reto se abre con la aventura que aparece en su ficha.</p>'+guidance+'</div>'+
-        '<nav class="extras-related" aria-label="Otras actividades"><a class="extras-room-link" href="'+esc(room.href)+'"><img src="'+esc(room.photo)+'" alt="" width="96" height="96"><span><strong>Sala de minijuegos</strong><small>'+esc(room.title)+' · '+room.count+' minijuegos · Hasta '+room.prize+' llaves</small></span></a>'+calendarLink(territory)+'</nav></header>'+
+        '<nav class="extras-related" aria-label="Otras actividades"><a class="extras-room-link" href="'+esc(room.href)+'"><img src="'+esc(room.photo)+'" alt="" width="96" height="96"><span><strong>Sala de minijuegos</strong><small>'+esc(room.title)+' · '+roomReward(room)+'</small></span></a>'+calendarLink(territory)+'</nav></header>'+
         '<ol class="extras-list" aria-label="Retos por aventura">'+stops.map(game=>extraCard(game,available.has(game.id))).join('')+'</ol>'+balance+'</section>';
     }
     const boards=seasons.map((season,index)=>{

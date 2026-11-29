@@ -1,3 +1,5 @@
+import {adaFindings,adaWorkedTogether} from './ada-progress.mjs';
+
 // Each flag describes an action that the server has already validated. Keeping
 // flags by stage makes replays and merges from a shared game idempotent.
 export function rememberStage(record, index, stage, cooperative) {
@@ -23,29 +25,36 @@ const specialties=['Exploración de riesgo','Descifrado','Rastreo de indicios','
 const ranks=[{name:'Aprendiz',level:1},{name:'Agente de campo',level:4},{name:'Especialista',level:10},{name:'Leyenda del archivo',level:20}];
 const roomMedals=['Las seis mesas de Ada','Las seis mesas del camarote','Las seis mesas del club','Las seis mesas del escarabajo'];
 
-function extraVictories(wallet) {
+const advancedAdaStations=new Set(['cartas','espejo']);
+
+function extraVictories(data,scope) {
   const summary={byCase:new Map(),rooms:[0,0,0,0],editions:0,basic:0,advanced:0,secret:0,cooperative:0};
+  function add(caseId,room,difficulty,cooperative,countsForCase){
+    if(room)summary.rooms[Math.floor((caseId-1)/12)]++;
+    else summary.editions++;
+    summary[difficulty]++;
+    if(cooperative)summary.cooperative++;
+    if(!countsForCase)return;
+    const totals=summary.byCase.get(caseId)||{room:0,editions:0,basic:0,advanced:0,secret:0,cooperative:0};
+    totals[room?'room':'editions']++;
+    totals[difficulty]++;
+    if(cooperative)totals.cooperative++;
+    summary.byCase.set(caseId,totals);
+  }
+  for(const {id} of adaFindings(data,scope)){
+    add(1,true,advancedAdaStations.has(id)?'advanced':'basic',adaWorkedTogether(data,scope,id),true);
+  }
   const seen=new Set();
-  for(const row of wallet?.entries||[]){
-    if(!row || !['seasonArcade','mansionArcade','challenge','calendarChallenge'].includes(row.kind))continue;
-    const room=row.kind==='mansionArcade'||row.kind==='seasonArcade';
+  for(const row of data.valdemarSeasonOne?.[scope]?.entries||[]){
+    if(!row || !['seasonArcade','challenge','calendarChallenge'].includes(row.kind))continue;
+    const room=row.kind==='seasonArcade';
     if(!(room?[1,2]:[1,2,3]).includes(row.amount)||!Number.isInteger(row.caseId)||row.caseId<1||row.caseId>48||typeof row.id!=='string'||!row.id)continue;
     const key=row.kind+'/'+row.id;
     if(seen.has(key))continue;
     seen.add(key);
-    const caseId=row.caseId;
     const difficulty=!room && row.secret===true?'secret':row.amount>1?'advanced':'basic';
-    if(room)summary.rooms[Math.floor((caseId-1)/12)]++;
-    else summary.editions++;
-    summary[difficulty]++;
-    if(row.cooperative===true)summary.cooperative++;
     // Calendar editions and independent season rooms use the case only to gate access.
-    if(row.kind==='calendarChallenge'||row.kind==='seasonArcade')continue;
-    const totals=summary.byCase.get(caseId)||{room:0,editions:0,basic:0,advanced:0,secret:0,cooperative:0};
-    totals[room?'room':'editions']++;
-    totals[difficulty]++;
-    if(row.cooperative===true)totals.cooperative++;
-    summary.byCase.set(caseId,totals);
+    add(row.caseId,room,difficulty,row.cooperative===true,row.kind==='challenge');
   }
   return summary;
 }
@@ -58,7 +67,7 @@ export function seasonCareer(data, scope) {
   const pieces = [0, 0, 0, 0];
   const caseResults = {};
   const wallet = data.valdemarSeasonOne?.[scope];
-  const extras=extraVictories(wallet);
+  const extras=extraVictories(data,scope);
   const inventory=pieces.map(()=>0),inventoryCases=[];
   const modes={solo:0,cooperative:0,unknown:0};
   const {rooms,editions,basic:basicExtra,advanced:advancedExtra}=extras;

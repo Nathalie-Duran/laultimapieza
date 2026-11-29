@@ -187,3 +187,23 @@
 .vd-player .case-partida .vhour-stack>.vhour-material[open] {order:-1;flex:1 1 100%}
 .vd-player[data-play-mode=solo] :is(.case-partida,.hotel-partida) .vhour-filter {display:flex;flex-wrap:wrap}
 .vd-player .case-partida .case-registro > summary {font-weight:600;cursor:pointer}
+
+.mansion-primary-actions {display:flex;align-items:stretch;flex-wrap:wrap;gap:.25rem;background:var(--house-black,#171714)}
+.mansion-primary-actions>.mansion-tabs {flex:1 1 auto;min-width:0}
+.ae-finding-trigger,.ae-finding-back {box-sizing:border-box;min-height:44px;padding:.45rem .9rem;color:#fff1d7;background:#273431;border:1px solid #a18a60;border-radius:.35rem;cursor:pointer;font:inherit;font-weight:600}
+.ae-finding-trigger[hidden] {display:none!important}
+.vd-block-links a.ae-room-trigger,.vd-headlinks a.ae-room-trigger {display:inline-flex;align-items:center;gap:.45rem;min-height:44px;max-width:100%;box-sizing:border-box;color:#ffe6a6;text-underline-offset:.18em;font-weight:650}
+.ae-room-trigger::before {content:"";display:inline-block;width:.75em;height:.75em;border:1px solid currentColor;border-radius:.18em;background:radial-gradient(circle at 27% 27%,currentColor 9%,transparent 12%),radial-gradient(circle at 50% 50%,currentColor 10%,transparent 13%),radial-gradient(circle at 73% 73%,currentColor 9%,transparent 12%);flex:none}
+.ae-room-trigger:focus-visible {outline:3px solid #efc979;outline-offset:2px}
+.ae-finding-trigger:focus-visible,.ae-finding-back:focus-visible {outline:3px solid #efc979;outline-offset:1px}
+:is(#valdemar-player,#md-game-host) :is(.hotel-tabs,.investigation-desk>.mansion-tabs):has(>.ae-finding-trigger:not([hidden])) {grid-template-columns:repeat(5,minmax(0,1fr))}
+.ae-finding-dialog {box-sizing:border-box;width:min(62rem,calc(100vw - 1rem));max-width:calc(100vw - 1rem);max-height:90dvh;padding:0;color:#eee8dc;background:#172122;border:1px solid #a18a60;border-radius:.6rem;overscroll-behavior:contain}
+.ae-finding-dialog::backdrop {background:rgb(7 12 15 / .84)}
+.ae-finding-head {position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.45rem .8rem;padding:.65rem clamp(.65rem,2vw,1.4rem);border-bottom:1px solid #716956;background:#172122}
+.ae-finding-head h2 {margin:0;font:600 clamp(1.2rem,3vw,1.65rem)/1.2 Georgia,serif;color:#f5ead4}
+.ae-finding-dialog .ae-finding-activity {display:block;margin:.7rem clamp(.4rem,2vw,1.3rem) 1.2rem;max-width:100%}
+@media(max-width:640px){
+  :is(#valdemar-player,#md-game-host) :is(.hotel-tabs,.investigation-desk>.mansion-tabs):has(>.ae-finding-trigger:not([hidden])) {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mansion-primary-actions>.mansion-tabs {flex-basis:100%}
+  .mansion-primary-actions>.ae-finding-trigger {margin-inline:.35rem}
+}

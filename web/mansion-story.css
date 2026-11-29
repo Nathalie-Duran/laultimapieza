@@ -1,0 +1,22 @@
+.mansion-game .mansion-story {
+  grid-column: 1 / -1;
+  width: 100%;
+  box-sizing: border-box;
+  margin: .3rem 0 .8rem;
+  padding: .8rem 1rem .75rem;
+  background: var(--house-panel, #202421);
+  border-inline-start: 3px solid var(--house-accent, #d9b476);
+  color: var(--house-ink, #f3ead9);
+  line-height: 1.5;
+}
+.mansion-game .mansion-story p {max-width: 78ch; margin: .4rem 0;}
+.mansion-game .mansion-story-question {
+  font: 600 clamp(1.15rem, 2.6vw, 1.5rem)/1.2 var(--house-serif, Georgia, serif);
+  margin: .2rem 0;
+}
+.mansion-story-notes {margin: .5rem 0 0;}
+.mansion-story-notes summary {cursor: pointer; width: fit-content; padding-block: .25rem;}
+.mansion-story-notes summary:focus-visible {outline: 2px solid currentColor; outline-offset: 3px;}
+.mansion-story-trail {max-width: 78ch; padding-inline-start: 1.7rem; margin-block: .55rem;}
+.mansion-story-trail li {padding-inline-start: .3rem; margin-block: .65rem;}
+.mansion-story-trail li strong, .mansion-story-trail li span {display: block;}

@@ -1,0 +1,169 @@
+.mansion-element-figure {
+  --element-ink: #33291d;
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: 42rem;
+  min-inline-size: 0;
+  margin: .8rem 0;
+  color: var(--house-ink, #f5ead4);
+  text-align: start;
+  line-height: 1.4;
+}
+.mansion-element-figure > figcaption {
+  color: inherit;
+  margin: 0 0 .45rem;
+  font: 600 1.08rem/1.3 var(--house-serif, Georgia, serif);
+}
+.mansion-element-figure .element-engraving,
+.mansion-element-figure .element-sheet {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  padding: clamp(.55rem, 2.7vw, 1.2rem);
+  color: var(--element-ink);
+  border-radius: .28rem;
+}
+.mansion-element-figure .element-engraving {
+  border: 2px solid #594326;
+  box-shadow: inset 0 0 0 1px #ecd5a6, inset 0 0 0 4px #987345;
+  background: linear-gradient(110deg, #caa46b, #ecd3a5 42%, #d3ad75);
+}
+.mansion-element-figure .element-mark-row {
+  direction: ltr;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0,1fr));
+  column-gap: clamp(.12rem, .6vw, .35rem);
+}
+.mansion-element-figure .element-mark {
+  min-inline-size: 0;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: .1rem;
+  padding-block: .55rem .38rem;
+  border-block-end: 1px solid #73532f;
+  border-inline-end: 1px solid #947348;
+}
+.mansion-element-figure .element-mark:last-child { border-inline-end: 0; }
+.mansion-element-figure .element-stamp {
+  display: inline-grid;
+  place-items: center;
+  font: 600 clamp(1.4rem, 5vw, 2.25rem)/1 Arial, sans-serif;
+  text-shadow: 0 1px #f4dba5;
+}
+.mansion-element-figure .element-number {
+  font: 700 clamp(.95rem, 3.7vw, 1.5rem)/1.2 Georgia,serif;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.mansion-element-figure .element-direction {
+  direction: ltr;
+  margin-block-start: .4rem;
+  padding-inline: 1.2%;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  column-gap: .4rem;
+}
+.mansion-element-figure .element-edge {
+  font: 700 .78rem/1.5 var(--house-sans, Arial, sans-serif);
+}
+.mansion-element-figure .element-arrow {
+  position: relative;
+  height: 0;
+  border-block-start: 2px solid currentColor;
+}
+.mansion-element-figure .element-arrow::before,
+.mansion-element-figure .element-arrow::after {
+  content: '';
+  position: absolute;
+  top: -1px;
+}
+.mansion-element-figure .element-arrow::before {
+  width: .52rem;
+  height: .52rem;
+  border: solid currentColor;
+  border-width: 0 0 2px 2px;
+}
+.mansion-element-figure .element-arrow::after {
+  height: .7rem;
+  border-inline-start: 2px solid currentColor;
+  transform: translateY(-50%);
+}
+.mansion-element-figure [data-direction="right-to-left"] .element-arrow::before {
+  left: 0; transform: translateY(-50%) rotate(45deg);
+}
+.mansion-element-figure [data-direction="right-to-left"] .element-arrow::after { right: 0; }
+.mansion-element-figure [data-direction="left-to-right"] .element-arrow::before {
+  right: 0; transform: translateY(-50%) rotate(225deg);
+}
+.mansion-element-figure [data-direction="left-to-right"] .element-arrow::after { left: 0; }
+
+.mansion-element-figure .element-sheet {
+  background: #eee8d5;
+  border: 1px solid #a69c83;
+  box-shadow: inset 0 0 0 3px #eee8d5, inset 0 0 0 4px #baae90;
+}
+.mansion-element-figure .element-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem 1.1rem;
+  margin-block-end: .7rem;
+  padding-block-end: .6rem;
+  border-block-end: 1px solid #a49b84;
+}
+.mansion-element-figure .element-legend-entry {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  font: 600 .92rem/1.3 var(--house-sans, Arial, sans-serif);
+}
+.mansion-element-figure .element-legend-entry .element-stamp { font-size: 1.4rem; }
+.mansion-element-figure .element-reference-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 3.4rem), 1fr));
+  gap: clamp(.2rem, .8vw, .45rem);
+  max-inline-size: 100%;
+}
+.mansion-element-figure .element-reference-tile {
+  display: grid;
+  align-content: start;
+  gap: .05rem;
+  padding: .22rem .35rem .35rem;
+  border: 1px solid #81765c;
+  background: #fff9e9;
+}
+.mansion-element-figure .element-atomic {
+  font: 600 .8rem/1.2 var(--house-sans, Arial, sans-serif);
+  font-variant-numeric: tabular-nums;
+}
+.mansion-element-figure .element-card-symbol {
+  color: var(--element-ink);
+  background: #fff9e9;
+  text-align: center;
+  font: 700 clamp(1.28rem, 5vw, 1.9rem)/1 var(--house-serif, Georgia, serif);
+}
+.mansion-element-figure .element-transcript { margin-block-start: .5rem; }
+.mansion-element-figure .element-transcript > summary {
+  padding: .4rem 0;
+  color: inherit;
+  cursor: pointer;
+}
+.mansion-element-figure .element-transcript > summary:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+.mansion-element-figure .element-transcript p { margin: .35rem 0; }
+.mansion-element-figure .element-sequence { padding-inline-start: 1.8rem; }
+.mansion-element-figure .element-reference-table {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.mansion-element-figure .element-reference-table :is(th,td) {
+  padding: .25rem .65rem;
+  text-align: start;
+  border-block-end: 1px solid currentColor;
+}
+@media (forced-colors: active) {
+  .mansion-element-figure .element-stamp { text-shadow: none; }
+  .mansion-element-figure .element-reference-tile { border-color: CanvasText; }
+}

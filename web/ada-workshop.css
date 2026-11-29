@@ -1,0 +1,28 @@
+[data-ada-workshop]{
+  --ada-ink:#29281e;--ada-brass:#a38451;--ada-paper:#f6edd8;
+  margin:clamp(.8rem,2vw,1.5rem) 0;color:var(--ada-ink);min-width:0;
+}
+.ada-workshop-nav,.ada-houses{display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+.ada-workshop-nav{justify-content:space-between;padding-block:0 .8rem;border-bottom:1px solid #b7a477}
+.ada-workshop-nav .ada-workshop-action{background:#faf4e6;color:#332b1f}
+.ada-houses [aria-pressed="true"]{background:#173e35;color:#fff7df;border-color:#173e35}
+.ada-workshop-nav summary{cursor:pointer;text-decoration:underline;text-underline-offset:.23em;padding:.5rem 0}
+.ada-workshop-pair[open]{flex-basis:100%}
+.ada-workshop-pair a{color:#224d43}
+.ada-houses-note{font-size:.88rem}
+.ada-workshop-ending{max-width:48rem;border-inline-start:4px solid #9a7138;padding:1rem clamp(1rem,3vw,1.8rem);margin-top:1rem;background:#fffaed}
+.ada-workshop-status{padding:.65rem .9rem;background:#e9dec2;border-inline-start:3px solid #8a6c3e}
+.ada-workshop-status:empty{display:none}
+.ada-notebook{margin-block:1rem;padding:.7rem 1rem;border:1px solid #aa976e;border-radius:.4rem;background:#fff9eb;color:#352b20}
+.ada-notebook summary{cursor:pointer;font-weight:650}
+.ada-notebook dt{font-weight:700;margin-block-start:1rem}
+.ada-notebook dd{margin:.25rem 0 .7rem;max-width:64ch}
+.ada-final-card{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-block:1.2rem;padding:1rem clamp(1rem,3vw,1.8rem);border:1px solid #aa976e;border-radius:.4rem;color:#352b20;background:#faf1dc}
+.ada-final-card h3{font-family:Georgia,serif;margin:.15rem 0;font-size:1.35rem}
+.ada-final-card p{max-width:57ch;margin:.45rem 0}
+.ada-final-card button{min-height:44px;padding:.55rem 1rem;background:#1d433b;color:#fff9e8;border:1px solid #345b50;border-radius:.3rem}
+.ada-final-card button:disabled{background:#eee5cf;color:#5a5042;border-color:#beae8e}
+@media(max-width:38rem){
+  .ada-workshop-nav{align-items:flex-start;gap:.55rem}
+  [data-ada-workshop]{overflow-wrap:break-word}
+}

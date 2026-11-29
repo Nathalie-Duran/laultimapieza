@@ -1,0 +1,52 @@
+.ada-jardin {
+  display:grid;
+  gap:1rem;
+  min-width:0;
+  padding:clamp(.85rem,2.8vw,1.6rem);
+  border:1px solid #9e916c;
+  border-radius:.55rem;
+  background:#20342d;
+  color:#f4f0de;
+}
+.ada-jardin :is(h3,h4,p) { margin:0; color:inherit; }
+.ada-jardin h3 { font:600 clamp(1.5rem,4vw,2rem)/1.15 Georgia,serif; }
+.ada-jardin h4 { font:600 1.15rem/1.3 Georgia,serif; }
+.ada-jardin p { line-height:1.5; }
+.ada-garden-premise { max-width:68ch; color:#efe4c3; }
+.ada-garden-tank,.ada-garden-line,.ada-garden-gauge { display:flex; flex-wrap:wrap; align-items:center; gap:.65rem; }
+.ada-garden-tank { justify-content:space-between; padding:.75rem .9rem; background:#122820; border-radius:.35rem; }
+.ada-garden-deck { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap:.75rem; }
+.ada-garden-vessel,.ada-garden-gate {
+  display:grid; align-content:start; gap:.6rem; min-width:0;
+  padding:.85rem; border:1px solid #87927c; border-radius:.4rem; background:#2c4036;
+}
+.ada-garden-gauge { min-height:6rem; }
+.ada-garden-meter {
+  position:relative; overflow:hidden; width:3.3rem; height:5.5rem;
+  border:2px solid #d5c597; border-top-style:dashed; border-radius:0 0 .4rem .4rem;
+  background:#1b2c28;
+}
+.ada-garden-meter::after {
+  content:""; position:absolute; inset:0 auto 0 0; width:32%; pointer-events:none;
+  background:repeating-linear-gradient(to top,#e9e2c8 0 1px,transparent 1px var(--ada-garden-step));
+}
+.ada-garden-water { position:absolute; bottom:0; inset-inline:0; background:#78bcc5; }
+.ada-garden-notch { position:absolute; inset-inline:0; border-top:3px dashed #f4d071; }
+.ada-garden-controls { display:grid; gap:.42rem; }
+.ada-jardin .ada-garden-button,.ada-jardin summary {
+  min-height:2.75rem; cursor:pointer; font:inherit;
+}
+.ada-jardin .ada-garden-button {
+  padding:.4rem .7rem; border:1px solid #b1b89d; border-radius:.3rem;
+  color:#fbf7e7; background:#1b3028; text-align:start;
+}
+.ada-jardin .ada-garden-button:hover:not(:disabled) { background:#3b5144; }
+.ada-jardin .ada-garden-button:disabled { opacity:.55; cursor:default; }
+.ada-jardin :focus-visible { outline:3px solid #f4d071; outline-offset:2px; }
+.ada-garden-gate { border-left:3px solid #cba768; }
+.ada-garden-return p { margin:.15rem 0 .65rem; }
+.ada-garden-reveal { max-width:65ch; }
+@media (forced-colors:active) {
+  .ada-garden-water { background:Highlight; forced-color-adjust:none; }
+  .ada-garden-notch { border-color:CanvasText; }
+}

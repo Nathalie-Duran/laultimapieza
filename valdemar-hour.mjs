@@ -1,3 +1,4 @@
+import {caseThread} from './case-thread.mjs';
 import {requireHotelDesk} from './hotel-guardia.mjs';
 import {inspectInventory} from './expedition.mjs';
 import {ApiError} from './auth-provider.mjs';
@@ -314,6 +315,10 @@ export function readHour(story,record,role=null) {
   const current = record?.choice ? stages.length : count;
   const active = stages[current];
   const stage = active ? {...reading(active,role),mode:active.mode,options:active.options.map(({id,label}) => ({id,label}))} : null;
+  if(stage){
+    const thread=caseThread(story,current,role,stage.materials);
+    if(thread)stage.thread=thread;
+  }
   const design=presentation[story.id];
   if(stage&&design?.index===current&&design.mode===stage.mode&&stage.task.toLowerCase().includes(design.cue)){
     stage.interaction=design.kind;

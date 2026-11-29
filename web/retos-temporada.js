@@ -3,7 +3,7 @@
 
   // Los títulos identifican los mismos retos que se abren en la partida.
   const retos = [
-    ['La sala de juegos de Ada', 'Elige uno de los seis minijuegos de la mansión. Descifra sellos, recompón una carta o repara el reloj.'],
+    ['La sala de juegos de Ada', 'Descifra los sellos, recompón la carta y explora las demás mesas. Reúne los seis hallazgos para resolver la deducción final de Ada.'],
     ['El turno del conserje', 'Lee las peticiones de cinco huéspedes y asígnales una habitación para pasar la noche.'],
     ['Un paseo de nueve recuerdos', 'Encadena nueve tarjetas de recuerdos para trazar un paseo desde la lluvia hasta el amanecer.'],
     ['La mesa de mezclas', 'Ajusta tres canales de percusión para que las dos sintonías de la emisora vuelvan a sonar a tiempo.'],
@@ -60,8 +60,7 @@
 
   const fichas = retos.map(([title, action], index) => {
     const id = index + 1;
-    const ordinaryPrize = index % 12 < 8 ? 1 : 2;
-    const prize = id === 1 ? 8 : ordinaryPrize;
+    const prize = index % 12 < 8 ? 1 : 2;
     return Object.freeze({title, action, photo: photoFor(id), prize});
   });
 

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" role="img" aria-labelledby="titulo descripcion">
+  <title id="titulo">Detalle del bordado del cuaderno</title>
+  <desc id="descripcion">Un hilo dorado marca el recorrido de izquierda a derecha. Primero aparece una pluma negra de cañón largo. Después se ven una almohadilla ancha y cuatro pequeñas, cada una con una marca de uña.</desc>
+  <defs>
+    <linearGradient id="tela" x2=".8" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#d6bd8e"/><stop offset=".38" stop-color="#eedbbb"/><stop offset=".78" stop-color="#d8bb8b"/><stop offset="1" stop-color="#b99568"/>
+    </linearGradient>
+    <radialGradient id="luz"><stop stop-color="#fff2d2" stop-opacity=".46"/><stop offset=".78" stop-color="#fff2d2" stop-opacity=".04"/><stop offset="1" stop-color="#644226" stop-opacity=".3"/></radialGradient>
+    <pattern id="trama" width="7" height="6" patternUnits="userSpaceOnUse">
+      <path d="M0 1h7m-7 3h7" stroke="#513c2c" stroke-opacity=".16" stroke-width=".7"/>
+      <path d="M1 0v6m3-6v6" stroke="#fff4ce" stroke-opacity=".6" stroke-width="1.1"/>
+      <path d="M0 2h3m1 3h3" stroke="#f8e2be" stroke-width="1.1"/>
+    </pattern>
+    <linearGradient id="seda" x1="0" x2="1" y2=".8" gradientUnits="objectBoundingBox">
+      <stop stop-color="#47413e"/><stop offset=".32" stop-color="#211e20"/><stop offset=".66" stop-color="#171719"/><stop offset="1" stop-color="#38312d"/>
+    </linearGradient>
+    <pattern id="puntada" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(31)">
+      <path d="M1 0v8" stroke="#f1c89f" stroke-opacity=".26" stroke-width="1.5"/><path d="M3 0v8" stroke="#100e10" stroke-opacity=".7" stroke-width="1"/>
+    </pattern>
+    <path id="pluma" d="M114 282Q88 266 88 242l16 7q-23-19-17-42l20 11q-22-24-12-48l21 14q-14-24-5-46l18 13q-6-23 10-44l10 12q4-23 24-40l3 11q40-45 109-56-3 31-15 54l-14 6 10 1q-7 20-24 37l-20 6 15-1q-13 23-37 40l-20 4 14 2q-13 20-34 35l-18 1 9 6q-17 19-37 34Z"/>
+    <g id="almohadillas">
+      <path d="M485 247q18-18 32-35 12-16 25-16 15 0 29 16 12 15 33 33 13 13 10 28-4 21-23 23-12 1-25-6-10-5-23-4-11 0-24 5-16 7-28 2-16-6-15-22 0-14 9-24Z"/>
+      <ellipse cx="460" cy="180" rx="23" ry="33" transform="rotate(-29 460 180)"/>
+      <ellipse cx="511" cy="144" rx="24" ry="36" transform="rotate(-8 511 144)"/>
+      <ellipse cx="571" cy="144" rx="24" ry="36" transform="rotate(9 571 144)"/>
+      <ellipse cx="622" cy="180" rx="23" ry="33" transform="rotate(29 622 180)"/>
+      <path d="M433 147q-12-11-10-30 14 8 19 25Z M502 100q-7-14 1-32 9 16 7 30Z M572 98q0-18 12-31 3 20-4 33Z M639 142q7-17 22-24-2 19-14 30Z"/>
+    </g>
+    <path id="fil" d="M52 314q14 20 37 17c27-4 23-31 7-27-16 5-11 34 23 37 53 4 85-19 133-15 45 5 75 17 111 9q16-4 32-13m-16-1 17 0-7 15"/>
+  </defs>
+  <rect width="760" height="400" fill="#513f32"/>
+  <path d="M9 12Q192 3 377 12T750 9l3 377q-195 12-372 0T9 390Z" fill="url(#tela)" stroke="#8d6e4a" stroke-width="5"/>
+  <path d="M10 13h741v375H10Z" fill="url(#trama)"/>
+  <rect x="10" y="11" width="741" height="378" fill="url(#luz)"/>
+  <path d="M25 28Q208 19 378 28T734 25l3 348q-184 10-358-1t-352 2Z" fill="none" stroke="#684c37" stroke-width="2" stroke-opacity=".7" stroke-dasharray="7 5"/>
+  <path d="M31 32Q207 24 378 33t350-3" fill="none" stroke="#fff0c8" stroke-opacity=".7"/>
+  <!-- Long satin stitches follow the two vanes out from their spine. -->
+  <use href="#pluma" transform="translate(2 4)" fill="#7b5f44" stroke="#94764f" stroke-width="3"/>
+  <use href="#pluma" fill="url(#seda)" stroke="#302a28" stroke-width="3" stroke-linejoin="round"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M113 266q-12-12-16-22m25 9q-17-16-23-31m32 17q-19-21-24-37m34 21q-20-25-24-45m35 29q-18-27-21-48m33 32q-16-28-18-51m31 34q-14-27-13-52m25 36q-9-26-5-47m19 31q-5-22 0-43m12 28q-2-19 4-35m9 21 8-25" stroke="#655b55" stroke-width="2.1"/>
+    <path d="M116 267q12-6 22-13m-15 1q20-8 36-21m-27 8q24-10 40-25m-31 11q24-9 43-28m-33 14q29-12 50-31m-40 17q28-12 50-32m-37 19q29-13 50-34m-39 20q30-15 48-37m-35 21q26-14 43-34m-29 17q19-13 35-32m-24 14 25-26" stroke="#6f6660" stroke-width="2.1"/>
+    <path d="M85 316q46-76 98-147 46-62 93-119" stroke="#40352b" stroke-width="6"/>
+    <path d="M85 313q57-95 112-166" stroke="#c09d6c" stroke-width="3.6"/><path d="M90 305q11-19 23-36" stroke="#edd3a5" stroke-width="2"/>
+  </g>
+  <use href="#almohadillas" transform="translate(2 3)" fill="#856c4d" stroke="#947958" stroke-width="4"/>
+  <use href="#almohadillas" fill="url(#seda)" stroke="#2f2928" stroke-width="2.5"/>
+  <use href="#almohadillas" fill="url(#puntada)"/>
+  <use href="#fil" transform="translate(0 2)" fill="none" stroke="#816441" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <use href="#fil" fill="none" stroke="#b66a24" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <use href="#fil" fill="none" stroke="#f9d48c" stroke-width="2" stroke-dasharray="3 3.2" stroke-linecap="round"/>
+</svg>

@@ -760,7 +760,9 @@
     }
     function mountGame(state){
       c.mansionView?.destroy();
-      c.mansionView=window.MansionGame.mount(game,{state,role:paper,names:data.names,act,arcadeHost,blockEntry:true,
+      c.mansionView=window.MansionGame.mount(game,{state,role:paper,names:data.names,act,blockEntry:true,
+        openRoom:()=>arcadeHost.querySelector('.ae-room-trigger')?.click(),
+        playerName:c.bridge.playerName?.(),editorialRolePreview:Boolean(data.editorialPreview&&!data.partner&&data.mode==='duo'),
         resumed:c.resume||Boolean(data.mode&&!c.freshMode)||state.current>1||Boolean(state.ending),playerId:c.bridge.playerId?.(),
         explore:roomId=>act({op:'inspect',roomId}),onSection:section=>saveSection(c,section)});
       c.routeSection=new URLSearchParams(location.hash.split('?')[1]).get('seccion');
@@ -782,7 +784,8 @@
       readState:()=>request(c,'pair-state'),readDossier:()=>request(c,'mansion'),
       onState:latest=>{
         if(latest.edition!==data.edition){reopen(c);return true;}
-        if(latest.mansionRevision<=data.mansionRevision)return false;
+        if(latest.mansionRevision<data.mansionRevision)return false;
+        if(latest.mansionRevision===data.mansionRevision&&!(latest.mansion?.stage?.score?.errors>(data.mansion?.stage?.score?.errors??-1)))return false;
         data.mansionRevision=latest.mansionRevision;data.mansion=latest.mansion;
         showBalance(latest.mansion?.balance??latest.wallet?.balance);
         c.mansionView?.update(latest.mansion);return true;
@@ -793,12 +796,22 @@
       if(!window.MansionGame?.mount)throw Error('La mansión no se ha cargado. Vuelve a abrir la partida.');
       mountGame(data.mansion);
     }
-    if(!arcadeHost.firstElementChild)arcadeHost.innerHTML=window.RetosTemporada?.puertaSala('mapa')||'';
+    arcadeHost.append(window.AventuraEscena.roomEntry(c.id));
     const header=blockEntry(c,{
       title:'El secreto de los dos mundos',mode:c.modeControl,
       modeHelp:'A solas, cambia de casa para comparar lo que encuentres. En pareja, cada persona explora su propia versión de la mansión desde su cuenta. Contad qué veis y usad las pistas del otro para mover vuestro mecanismo.'
     });
     c.frame.replaceChildren(header,game,arcadeHost);
+    let rewardRead=0;
+    c.frame.addEventListener('mansion-arcade-reward',async()=>{
+      const read=++rewardRead;
+      try{
+        const latest=await request(c,'mansion');
+        if(!valid(c)||read!==rewardRead||latest.mansionRevision<data.mansionRevision)return;
+        const amount=latest.mansion?.balance??latest.wallet?.balance;
+        showBalance(amount);c.mansionView?.setBalance(amount);
+      }catch{/* The next dossier read also reconciles the personal balance. */}
+    });
     c.modeControl.mount();
     if(data.mansion&&!c.routeSection&&(c.resume||c.freshMode))header.querySelector('h1').focus({preventScroll:true});
   }

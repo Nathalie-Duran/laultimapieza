@@ -3,7 +3,7 @@ import test from 'node:test';
 import {readFile} from 'node:fs/promises';
 import {runInNewContext} from 'node:vm';
 import {seasonCareer, rememberStage, mergeStageEvidence} from '../season-career.mjs';
-import {creditMansionArcade,creditSeasonArcade,creditPublishedChallenge,markRoomCooperation} from '../valdemar-wallet.mjs';
+import {creditSeasonArcade,creditPublishedChallenge,markRoomCooperation} from '../valdemar-wallet.mjs';
 
 test('Only verified progress from the current account scope earns season XP', () => {
   const data = {valdemarCaseProgress: {
@@ -48,14 +48,15 @@ test('A board grants its seal only with twelve distinct endings', () => {
 });
 
 test('las 24 estaciones, los retos de edición y la cooperación cuentan una vez sin sumar compras o visitas',()=>{
-  const data={valdemarCaseProgress:{paid:{13:{hourStep:1,mode:'duo',inventory:{0:{items:['a','a','b']}},stageEvidence:{0:{solo:true}}},25:{mode:'solo'}}}};
+  const archived=['archivo','relojero','museo','cartas','jardin','espejo'];
+  const data={valdemarSeasonOne:{paid:{entries:[]}},valdemarCaseProgress:{paid:{13:{hourStep:1,mode:'duo',inventory:{0:{items:['a','a','b']}},stageEvidence:{0:{solo:true}}},25:{mode:'solo'}}}};
   const empty=seasonCareer(data,'paid');assert.deepEqual(empty.modes,{solo:1,cooperative:0,unknown:0});
   assert.deepEqual(empty.inventory,[0,2,0,0]);
   for(const id of [1,13,25,37]){
     for(let n=0;n<6;n++){
-      const name='estacion-'+n,amount=n===3||n===5?2:1;
+      const name=id===1?archived[n]:'estacion-'+n,amount=n===3||n===5?2:1;
       for(let repeat=0;repeat<2;repeat++){
-        if(id===1)creditMansionArcade(data,'paid',name,amount);
+        if(id===1)data.valdemarSeasonOne.paid.entries.push({kind:'mansionArcade',caseId:id,id:name,amount});
         else creditSeasonArcade(data,'paid',id,name,amount);
         if(n===0)markRoomCooperation(data,'paid',id,name);
       }
@@ -79,6 +80,34 @@ test('las 24 estaciones, los retos de edición y la cooperación cuentan una vez
   assert.ok(profile.specializations.includes('Mecanismos'));
   assert.equal(seasonCareer(data,'editorial').xp,0);
   assert.equal(seasonCareer({valdemarCaseProgress:{paid:{1:{mode:'duo',inventory:{0:{items:[]}}}}}},'paid').xp,0);
+});
+
+test('Ada acredita los seis hallazgos, sus modos y dificultad aunque la única llave sea la del parte',()=>{
+  const notes={archivo:'Lista del ala norte',relojero:'Tira calibrada',cartas:'Fotografía resguardada',parte:'Parte firmado'};
+  const record={choice:'guardado',adaNotes:notes,adaStations:{jardin:{solved:true},espejo:{solved:false}},
+    adaCooperation:{jardin:true,archivo:true,parte:true}};
+  const entries=[
+    {kind:'mansionArcade',caseId:1,id:'archivo',amount:1,cooperative:true},
+    {kind:'mansionArcade',caseId:1,id:'archivo',amount:1},
+    {kind:'mansionArcade',caseId:1,id:'parte',amount:1,cooperative:true}
+  ];
+  const data={valdemarCaseProgress:{paid:{1:record}},valdemarSeasonOne:{paid:{entries}}};
+  record.adaNotes.museo='Inventario contrastado';
+  const progress=career=>career.achievements.find(item=>item.name==='Las seis mesas de Ada').progress;
+  const before=seasonCareer(data,'paid');
+  assert.deepEqual(before.roomStats,{completed:5,cooperative:2});
+  assert.equal(progress(before),5);
+  assert.equal(before.xp,300+4*10+30);
+  assert.equal(before.caseResults[1].xp,before.xp);
+  assert.equal(progress(seasonCareer(data,'editorial')),0);
+  record.adaStations.espejo.solved=true;
+  const frozen=structuredClone(data);
+  const six=seasonCareer(data,'paid');
+  assert.equal(progress(six),6);
+  assert.deepEqual(six.roomStats,{completed:6,cooperative:2});
+  assert.equal(six.xp,300+4*10+2*30);
+  assert.equal(six.caseResults[1].xp,six.xp);
+  assert.deepEqual(data,frozen);
 });
 
 test('una misión editorial entrega experiencia por su tipo aunque cambie su número de llaves',()=>{

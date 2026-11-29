@@ -1,0 +1,29 @@
+.ada-archivo{--aa-ink:#322922;--aa-brass:#75552e;--aa-wine:#763d35;--aa-edge:#bcaa81;background:#f2ebd9;color:var(--aa-ink);color-scheme:light;border:1px solid var(--aa-edge);border-radius:.38rem;padding:clamp(.8rem,2.4vw,1.5rem);font:1rem/1.5 system-ui,sans-serif}
+.ada-archivo h3,.ada-archivo h4{font-family:Georgia,serif;color:var(--aa-ink);margin:0 0 .35em}.ada-archivo h3{font-size:clamp(1.5rem,3vw,2.1rem)}.ada-archivo h4{font-size:1.2rem}
+.ada-archivo p{color:inherit;font-size:1rem;margin:.4rem 0 .75rem}
+.ada-ar-spread{display:grid;grid-template-columns:minmax(14rem,.92fr) minmax(13rem,1fr);align-items:center;gap:clamp(.8rem,2.4vw,1.7rem);margin:.85rem 0}
+.ada-ar-wheel{margin:0}.ada-ar-face{max-width:26rem;margin:auto}.ada-ar-disc{display:block;width:100%;height:auto}
+.ada-ar-rim{fill:#7c633f;stroke:#493b29;stroke-width:2px}.ada-ar-outer{fill:#49382c;stroke:#ddc396;stroke-width:1.3px}.ada-ar-inner{fill:#e5cc9a;stroke:#b19a6b;stroke-width:3px}
+.ada-ar-innercore{fill:#af8759;stroke:#775a37;stroke-width:2px}.ada-ar-tick{stroke:#ab906e;stroke-width:.85px}.ada-ar-big,.ada-ar-small{text-anchor:middle;dominant-baseline:central;font:bold 15px Georgia,serif}.ada-ar-big{fill:#fff1cf}.ada-ar-small{fill:#38291d;font-size:13px}
+.ada-ar-compass{fill:#7b5c35;stroke:#533d26;stroke-width:1px}.ada-ar-pin{fill:#dfc697;stroke:#775a37;stroke-width:2px}
+.ada-ar-wheel figcaption{color:#544738;font:.95rem/1.4 Georgia,serif;text-align:center;margin:.2rem auto;max-width:28rem}
+.ada-ar-punches{display:grid;grid-template-columns:minmax(0,1fr) auto;border-block:1px solid var(--aa-edge);margin:0 0 .85rem}
+.ada-ar-punches dt,.ada-ar-punches dd{margin:0;padding:.28rem .45rem;font-size:1rem}.ada-ar-punches dd{font-weight:bold;color:var(--aa-wine)}
+.ada-ar-control{min-width:0;display:grid;grid-template-columns:1fr 1fr;gap:.5rem;border:1px solid var(--aa-edge);border-radius:.3rem;padding:.7rem;margin:0}
+.ada-ar-control legend,.ada-ar-select>span{font-weight:650;font-size:.95rem}.ada-ar-control legend{padding:0 .25rem;color:var(--aa-ink)}
+.ada-ar-select{display:grid;gap:.22rem;color:var(--aa-ink)}
+.ada-archivo select,.ada-archivo input{border:1px solid #8d7c60;border-radius:.22rem;min-height:2.65rem;padding:.35rem .6rem;font-size:1rem;width:100%;box-sizing:border-box;background:#fffcf2;color:#2d271d}
+.ada-ar-select input{font:600 1.1rem/1.5 monospace;letter-spacing:.09em}
+.ada-archivo .ada-ar-submit{min-height:2.65rem;font:600 1rem/1.25 system-ui,sans-serif;padding:.42rem .7rem;background:#5d3931;color:#fff8ea;border:1px solid #472e28;border-radius:.25rem;cursor:pointer}
+.ada-archivo .ada-ar-submit:disabled{color:#554d41;background:#d6cbb1;border-color:#a6967c;cursor:default}
+.ada-archivo :is(button,select,summary,input):focus-visible{outline:3px solid #884b24;outline-offset:3px}
+.ada-ar-transcript{border-block:1px solid var(--aa-edge);padding:.4rem .1rem}.ada-archivo summary{cursor:pointer;color:var(--aa-ink);font-weight:600}
+.ada-archivo .ada-ar-tip{font-size:.94rem;color:#57493b}
+.ada-ar-reader,.ada-ar-note,.ada-ar-letter,.ada-ar-packets{margin:1rem 0}
+.ada-ar-reader,.ada-ar-letter{border:1px solid var(--aa-edge);padding:.85rem 1rem;background:#fbf6e8;border-radius:.25rem}
+.ada-ar-note{border-left:3px solid var(--aa-wine);padding:.5rem .8rem;background:#faf2dc}.ada-ar-note p:last-child,.ada-ar-letter p:last-child{margin-bottom:0}
+.ada-ar-result,.ada-ar-code{display:block;color:#57372b;overflow-wrap:anywhere;font:bold 1.06rem/1.6 monospace;letter-spacing:.06em;margin:.5rem 0}
+.ada-ar-code{width:max-content;max-width:100%;background:#e9dec2;border-block:1px solid #b99d72;padding:.2rem .6rem}.ada-ar-wax{display:inline-grid;place-content:center;width:2.65rem;height:2.65rem;background:#7b4937;color:#f4d6a4;border:3px double #c58763;border-radius:49% 45% 48% 43%;font:bold 1.5rem Georgia,serif}
+.ada-ar-packet{margin:.45rem 0;padding:.55rem .8rem;border:1px solid var(--aa-edge);border-radius:.25rem;background:#fbf6e8}
+@media(max-width:720px){.ada-ar-spread{grid-template-columns:1fr}.ada-ar-face{max-width:21rem}.ada-ar-bench{width:100%}}
+@media(max-width:380px){.ada-ar-control{grid-template-columns:1fr}.ada-ar-submit{width:100%}}

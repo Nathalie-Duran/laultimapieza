@@ -1,0 +1,22 @@
+.mansion-well-figure {
+  box-sizing:border-box;
+  width:min(100%,34rem);
+  min-width:0;
+  margin:.6rem auto;
+  overflow:hidden;
+  border:1px solid #938164;
+  border-radius:.25rem;
+  background:#f1e6c9;
+  color:#342d23;
+}
+.well-detail > .mansion-well-figure {width:min(calc(100% - 1rem),34rem)}
+.mansion-well-figure .well-print-image {display:block;width:100%;height:auto;margin:0;padding:0;border:0}
+.mansion-well-figure .well-print-register {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:.25rem;
+  padding:.45rem;
+}
+.mansion-well-figure .well-print-plaque {display:grid;min-width:0;align-content:start;text-align:center}
+.mansion-well-figure .well-print-plaque span {font:600 clamp(.78rem,2vw,1rem)/1.25 Georgia,serif;color:#342d23}
+.mansion-well-figure .well-print-plaque + .well-print-plaque {border-inline-start:1px solid #b6a685}

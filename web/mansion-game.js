@@ -1,9 +1,9 @@
 (() => {
   'use strict';
   const rooms=['vestibulo','salon','patio','estudio','galeria','invernadero','tunel','laboratorio'];
+  const atlasOrder=['vestibulo','salon','patio','estudio','invernadero','galeria','tunel','laboratorio'];
   const chapters=['I','II','III','IV','V'];
   const labels={A:'Casa habitada',B:'Casa abandonada'};
-  const storm={title:'Escuchar la tormenta',audio:'/mansion-storm.wav',text:'Lluvia y truenos en el exterior de la mansión. No contiene palabras.'};
   const coordinates=[
     [[32,54],[66,44],[48,31]],[[53,45],[25,48],[72,62]],[[48,54],[28,46],[72,51]],[[59,52],[30,55],[74,34]],
     [[49,46],[25,48],[69,54]],[[49,60],[25,54],[73,39]],[[53,56],[24,54],[73,39]],[[51,51],[25,56],[72,52]]
@@ -12,7 +12,7 @@
     ['Examinar el arco'],['Hablar con Elías','Girar la fotografía'],
     ['Examinar la manivela','Mirar dentro del pozo'],['Ajustar el reloj'],['Abrir el cajón'],
     ['Comparar las placas'],['Girar los anillos'],['Examinar el riego'],['Ajustar los desvíos'],
-    ['Preparar el señuelo'],['Sintonizar la radio'],['Examinar el receptor'],
+    ['Preparar el señuelo'],['Sintonizar la emisora','Calibrar el receptor'],['Examinar el receptor'],
     ['Examinar el banco óptico','Examinar el inductor'],['Examinar el acta'],['Accionar el panel']
   ];
   function el(tag,cls,text){
@@ -22,20 +22,75 @@
     const node=el('button',cls,label);node.type='button';node.addEventListener('click',fn);return node;
   }
   function roleAllowed(x,world){return !x?.role||x.role==='both'||x.role==='AB'||x.role===world;}
-  function roomImage(id,world='A'){const index=rooms.indexOf(id);return index>=0?'/mansion-'+(world==='B'?'ruin':'room')+'-'+(index+1)+'.webp':null;}
+  const areaScenes={
+    gabinete:[['mansion-taller-elementos',45,57],['mansion-cuaderno-cajon',58,48]],
+    observatorio:[['sala-de-ada',66,58],['mansion-taller-esferas',27,40]],
+    semillero:[['mansion-telegrafo-habitada',24,65],['mansion-telegrafo-abandonada',79,73]],
+    pasarelas:[['mansion-eco-habitada',26,58],['mansion-eco-abandonada',91,49]],
+    'cabina-telegrafia':[['mansion-cabina-A',17,58],['mansion-cabina-B',87,61]],
+    'taller-optico':[['mansion-optica-A',28,58],['mansion-optica-B',88,49]],
+    'archivo-actas':[['mansion-archivo-A',75,63],['mansion-archivo-B',10,66]],
+    'camara-sincronizacion':[['mansion-sincronia-A',22,52],['mansion-sincronia-B',78,52]]
+  };
+  function areaScene(id,world){return areaScenes[id]?.[world==='B'?1:0];}
+  const areaControls={
+    'cabina-telegrafia':['Examinar la cinta y el transmisor','Consultar la placa del receptor'],
+    'taller-optico':['Examinar el banco óptico','Accionar la esclusa de repuestos'],
+    'archivo-actas':['Consultar el libro de guardia','Abrir el cajón de las copias'],
+    'camara-sincronizacion':['Accionar el panel izquierdo','Accionar el panel derecho']
+  };
+
+  function roomImage(id,world='A'){
+    const scene=areaScene(id,world);if(scene)return '/'+scene[0]+'.webp';
+    
+    if(id==='salon'&&world==='A')return '/mansion-salon-con-elias.webp';
+    const index=rooms.indexOf(id);return index>=0?'/mansion-'+(world==='B'?'ruin':'room')+'-'+(index+1)+'.webp':null;
+  }
   const evidencePrints=[
     ['cuaderno-bordado','cuaderno-bronce'], ['elias','cuaderno-reverso'],
     ['cuaderno-nudo','cuaderno-cajon'], ['instrument-reloj','instrument-reloj'],
     ['taller-elementos','cuaderno-tarjeta'], ['cuaderno-placa','cuaderno-placa'],
     ['taller-esferas','taller-esferas'], ['cuaderno-herbario','taller-riego'],
     ['taller-vias','taller-vias'], ['taller-presencia','taller-presencia'],
-    ['instrument-radio','instrument-radio'], ['cuaderno-cilindro','taller-morse'],
+    ['ada-tabla','ada-calibracion'], ['cuaderno-cilindro','taller-morse'],
     ['taller-intercambio','taller-intercambio'], ['cuaderno-libro','taller-acta'],
     ['taller-paneles','taller-paneles']
   ];
   const albumPrints={carta:'cuaderno-carta',nox:'nox',diario:'cuaderno-libro',jardin:'cuaderno-herbario',
     puerta:'estancias-plano',foto:'finale',rosa:'cuaderno-radio-laton',radio:'instrument-radio',final:'cuaderno-cilindro'};
+  function isGuardianClue(item){
+    return item.image==='/mansion-indicio-bordado.svg'||item.image==='/mansion-indicio-bronce.svg';
+  }
+  function telegraphPhoto(world){
+    return world==='B'?'/mansion-telegrafo-abandonada.webp':'/mansion-telegrafo-habitada.webp';
+  }
+  function tunnelPhoto(encounter,world){
+    return '/mansion-'+encounter+'-'+(world==='B'?'abandonada':'habitada')+'.webp';
+  }
   function evidencePhoto(item,placeId,world){
+    if(item.echoClue)return window.MansionEco?.thumbnail(item)||tunnelPhoto('eco',world);
+    if(item.mailClue)return window.MansionCorreo?.thumbnail(item)||tunnelPhoto('correo',world);
+    if(item.irrigationClue&&window.MansionRiego){
+      const drawing=window.MansionRiego.thumbnail(item);
+      if(drawing)return drawing;
+    }
+    if(item.greenhouseClue&&window.MansionInvernadero){
+      const drawing=window.MansionInvernadero.thumbnail(item);
+      if(drawing)return drawing;
+    }
+    if(item.kind==='photo-grid'&&window.MansionPlacas){
+      const drawing=window.MansionPlacas.thumbnail(item);
+      if(drawing)return drawing;
+    }
+    if(item.elementClue&&window.MansionElementos){
+      const drawing=window.MansionElementos.thumbnail(item);
+      if(drawing)return drawing;
+    }
+    if(item.clockTrace&&window.MansionReloj){
+      const drawing=window.MansionReloj.illustration(item.clockTrace);
+      if(drawing)return drawing;
+    }
+    if(item.image)return item.image;
     const stageId=String(item.id||'').match(/^prueba-(\d+)-\d+$/);
     const print=stageId?evidencePrints[Number(stageId[1])-1]?.[(item.role||world)==='B'?1:0]:Object.hasOwn(albumPrints,item.id)?albumPrints[item.id]:null;
     return print?'/mansion-'+print+'.webp':roomImage(item.roomId||placeId,world)||'/mansion-cuaderno-libro.webp';
@@ -72,7 +127,7 @@
     }
   }
   function dressWorkbench(puzzle,fields,draft){
-    if(!photographedBenches.has(puzzle.dataset.kind))return puzzle;
+    if(puzzle.dataset.workbench||!photographedBenches.has(puzzle.dataset.kind))return puzzle;
     directPositions(puzzle,fields,draft);
     const surface=el('div','mansion-bench-surface');
     const desk=el('div','mansion-bench-console');
@@ -99,7 +154,8 @@
   function mount(host,options){
     let state=presentationState(options.state?.mansion||options.state),role=options.role||state?.role;
     const paired=role==='A'||role==='B';
-    let world=paired?role:'A',tab='scene',disposed=false,busy=false,requestId=0,activeDevice=false,selectedEvidence=null;
+    let world=paired?role:'A',tab='scene',onMap=true,disposed=false,busy=false,requestId=0,activeDevice=false,selectedEvidence=null;
+    let encounterSpoken=false;
     let openMission=null,missionSource=null,roomId=state?.explore?.id||state?.stage?.room||rooms[0],notice='',noticeError=false,saveText=options.resumed?'Partida recuperada':'';
     let explore=state?.explore?.id===roomId?state.explore:null;
     const perspectiveKey=options.playerId&&!paired?'lup.mansion.perspectiva.'+encodeURIComponent(options.playerId):null;
@@ -107,6 +163,13 @@
       try{const previous=JSON.parse(sessionStorage.getItem(perspectiveKey));if(previous?.stage===state?.current&&previous.world==='B')world='B';}catch{}
     }
     const drafts=new Map(),seen=new Map(),audioPlayers=new Set();
+    const savingNotes=new Map();
+    let lastWrite=Promise.resolve();
+    function sendAction(input){
+      const reply=lastWrite.then(()=>options.act(input));
+      lastWrite=reply.catch(()=>{});
+      return reply;
+    }
     let pendingHint=null;
     const root=el('section','mansion-game'), header=el('header','mansion-header'),tabs=el('div','mansion-tabs');
     const panel=el('div','mansion-panel'),message=el('p','mansion-status');
@@ -116,11 +179,15 @@
     const mesaHost=el('div','mansion-objective mj-mansion-host');
     const shared=window.MesaDeJuego?.mount(mesaHost,{family:'mansion',title:state?.title||'El secreto de los dos mundos'});
     const dock=el('aside','mj-objective-dock');dock.hidden=true;dock.setAttribute('aria-label','Objetivo de la aventura');
-    if(options.blockEntry){tabs.classList.add('vd-block-tools');root.append(dock,tabs,header,panel);}
-    else root.append(header,dock,tabs,panel);
+    const toolbar=el('div','mansion-primary-actions');
+    toolbar.append(tabs);
+    if(options.blockEntry){tabs.classList.add('vd-block-tools');root.append(dock,toolbar,header,panel);}
+    else root.append(header,dock,toolbar,panel);
     host.replaceChildren(root);shared?.dockObjective?.(dock);
-    const arcade=el('details','mansion-arcade-drawer');
-    const summary=el('summary','season-room-door','Sala de juegos de Ada · 6 minijuegos');
+    const stageGuide=el('section','mansion-stage-guide');
+    const expandedClues=new Set();
+    stageGuide.setAttribute('aria-label','Objetivo de la prueba');
+    dock.append(stageGuide);
     const sections={scene:'escenario',bag:'inventario',evidence:'evidencias',hints:'pistas'};
     let lastSection,restoringSection=false;
     function currentSection(){
@@ -128,37 +195,12 @@
       if(tab==='scene'&&activeDevice&&state?.stage?.room===roomId)return 'resolver';
       return sections[tab];
     }
-    summary.addEventListener('click',()=>options.onSection?.(arcade.open?currentSection():'reto'));
-    const room=window.RetosTemporada?.puertaSala('mapa',true);
-    if(room)summary.innerHTML=room;
-    arcade.append(summary);
-    if(options.arcadeHost)options.arcadeHost.replaceChildren(arcade);
-    else root.append(arcade);
-    const explorer=el('lup-explorador');explorer.setAttribute('case-id','1');
-    arcade.addEventListener('toggle',()=>{
-      if(arcade.open&&!arcade.querySelector('mansion-arcade')){
-        const games=el('mansion-arcade');games.setAttribute('embedded','');arcade.append(games);
-      }
-    });
-    let rewardRead=0;
-    arcade.addEventListener('mansion-arcade-reward',async event=>{
-      const credit=event.detail?.awarded;
-      if(!Number.isInteger(credit)||credit<0||disposed)return;
-      const read=++rewardRead,prior=state;
-      if(credit>0&&Number.isInteger(state.balance)){
-        state.balance+=credit;
-        if(tab==='hints')draw();
-        return;
-      }
-      if(!options.explore)return;
-      try{
-        // An arcade played in pairs signals completion without sending personal balances.
-        const result=await options.explore(roomId),balance=result?.mansion?.balance;
-        if(disposed||state!==prior||read!==rewardRead||!Number.isInteger(balance)||state.balance===balance)return;
-        state.balance=balance;
-        if(tab==='hints')draw();
-      }catch{/* The next successful game request will reconcile the wallet. */}
-    });
+    const finding=window.AventuraEscena?.mountExplorer?.(toolbar,null,1);
+    function setBalance(amount){
+      if(disposed||!Number.isInteger(amount)||amount===state.balance)return;
+      state.balance=amount;
+      if(tab==='hints')draw();
+    }
     const builtTabs=new Map();
     for(const [id,label] of [['scene','Escenario'],['bag','Inventario'],['evidence','Evidencias'],['hints','Pistas']]){
       const control=button(label,()=>switchTab(id),'mansion-tab');control.id='mansion-tab-'+id;
@@ -180,56 +222,131 @@
     }
     let speaking=false;
     function switchTab(id){
-      const leavingArcade=arcade.open;
-      arcade.open=false;stopAudio();say('');missionSource=null;pendingHint=null;tab=id;draw();
-      if(leavingArcade&&!restoringSection)options.onSection?.(currentSection());
+      stopAudio();say('');missionSource=null;pendingHint=null;tab=id;draw();
     }
     function say(text,error=false){notice=text||'';noticeError=error;message.textContent=notice;message.dataset.error=String(error);}
-    function focusTarget(selector){const target=panel.querySelector(selector);if(target){target.focus({preventScroll:true});target.scrollIntoView?.({block:'nearest'});}}
+    function focusTarget(selector,block='nearest'){
+      const target=panel.querySelector(selector);
+      if(target){target.focus({preventScroll:true});target.scrollIntoView?.({block});}
+    }
     const noteKey=(item,perspective)=>[perspective,item.id||item.title+'|'+item.text].join('|');
     function observations(){return Array.isArray(state.notebook)?state.notebook:[...seen.values()];}
-    function apply(incoming,keepRoom){
+    function apply(incoming){
       const next=incoming?.mansion||incoming?.state||incoming;
       if(!next||!Array.isArray(next.rooms))return;
       if(Number.isFinite(state?.revision)&&Number.isFinite(next.revision)&&next.revision<state.revision)return;
       const advanced=next.current!==state?.current||Boolean(next.ending)!==Boolean(state?.ending);
       state=presentationState(next);
-      if(advanced){roomId=state.stage?.room||roomId;activeDevice=false;selectedEvidence=null;openMission=null;missionSource=null;pendingHint=null;}
-      else if(!keepRoom&&next.explore?.id)roomId=next.explore.id;
+      if(advanced){
+        stopAudio();onMap=true;tab='scene';roomId=state.stage?.room||roomId;
+        activeDevice=false;selectedEvidence=null;openMission=null;missionSource=null;pendingHint=null;
+      }
       if(next.explore?.id===roomId)explore=next.explore;
       else if(explore?.id!==roomId)explore=null;
+      return advanced;
     }
+    const focusArrival=()=>focusTarget(state.ending?'.mansion-ending h3':'.mansion-map-heading');
     async function act(input,after,afterDraw){
       if(busy||disposed)return;
-      const id=++requestId;
+      const id=++requestId,stageAtStart=state.current,endingAtStart=Boolean(state.ending);
       busy=true;root.setAttribute('aria-busy','true');say('');saveText='Guardando…';shared?.update({saved:saveText});
       try {
-        const result=await options.act(input);
+        const result=await sendAction(input);
         if(disposed||id!==requestId)return;
-        const previous=state.current;
-        apply(result,true);
+        apply(result);
+        const stageChanged=state.current!==stageAtStart||Boolean(state.ending)!==endingAtStart;
         const failed=result?.correct===false;
         saveText=failed?'Respuesta comprobada':'Progreso guardado';
-        say(result?.message||result?.feedback||'',failed);
-        if(!failed)after?.(result);
+        say([result?.message||result?.feedback,window.MesaDeJuego?.trialFeedback?.(result?.trialScore,!failed)].filter(Boolean).join(' '),failed);
+        if(!failed&&!stageChanged)after?.(result);
         draw();
-        if(!failed&&afterDraw)afterDraw();
-        else if(state.current!==previous)focusTarget('.mansion-room-title');
+        if(stageChanged)focusArrival();
+        else if(!failed&&afterDraw)afterDraw();
         else if(notice)message.focus({preventScroll:true});
       }catch(err){if(!disposed&&id===requestId){saveText='Última acción sin confirmar';shared?.update({saved:saveText});say(err?.message||'No se ha podido guardar. Puedes volver a intentarlo.',true);message.focus();}}
       finally{if(!disposed&&id===requestId){busy=false;root.removeAttribute('aria-busy');}}
     }
-    async function travel(id){
+    async function travel(id,openDevice=false){
       if(busy||disposed)return;
       if(!state.rooms.some(room=>room.id===id&&room.unlocked))return;
       stopAudio();
       await act({op:'inspect',roomId:id},result=>{
         const incoming=result?.mansion||result?.state||result;
-        roomId=id;explore=incoming.explore||null;activeDevice=false;selectedEvidence=null;tab='scene';
+        roomId=id;explore=incoming.explore||null;onMap=false;activeDevice=openDevice&&id===state.stage?.room&&!['elias','invernadero','riego'].includes(state.stage?.sceneEncounter);selectedEvidence=null;tab='scene';
+      },()=>{
+        if(state.stage?.sceneEncounter==='elias'&&roomId===state.stage.room)focusTarget('.mansion-meeting-title','start');
+        else focusTarget('.mansion-room-title');
       });
+    }
+    function showMap(){
+      stopAudio();onMap=true;activeDevice=false;selectedEvidence=null;tab='scene';say('');draw();focusArrival();
+    }
+    function evidenceGuide(){
+      const note=el('p','mansion-evidence-guide');
+      note.append(el('strong',null,'Evidencias'),el('span',null,' reúne, por estancia, todas las pistas que has encontrado para resolver la prueba. '));
+      if(!paired)note.append(el('span',null,'Alterna entre Casa habitada y Casa abandonada para comparar lo anotado en «Mis observaciones». '));
+      else{
+        note.append(el('span',null,'En «Mis observaciones» verás las pistas de la '+labels[world].toLowerCase()+'. '));
+        if(!options.editorialRolePreview)note.append(el('span',null,'Compáralas con las de tu pareja antes de responder. '));
+      }
+      note.append(el('strong',null,'Pistas'),el('span',null,' ofrece ayuda opcional para la prueba.'));
+      return note;
+    }
+    function drawStageGuide(stage){
+      stageGuide.replaceChildren();
+      const guide=stage?.guide;
+      const resolving=Boolean(stage&&tab==='scene'&&activeDevice&&!onMap&&stage.room===roomId);
+      stageGuide.hidden=!guide&&!resolving;
+      dock.hidden=!shared&&stageGuide.hidden;
+      if(!guide){if(resolving)stageGuide.append(evidenceGuide());return;}
+      stageGuide.dataset.mode=paired?'duo':'solo';
+      const names=options.names||state.names||{};
+      const preview=paired&&options.editorialRolePreview===true;
+      stageGuide.append(el('h2','mansion-guide-title',guide.goal));
+      if(resolving)stageGuide.append(evidenceGuide());
+      if(!paired){
+        const name=typeof options.playerName==='string'?options.playerName.trim():'';
+        const mode=(name?name+', en':'En')+' solitario haces las dos partes.';
+        stageGuide.append(el('p','mansion-guide-mode',resolving||tab==='evidence'?mode:mode+' Usa los botones Casa habitada y Casa abandonada para cambiar de casa. Reúne lo que descubras en ambas antes de confirmar la solución.'));
+      }else if(preview){
+        stageGuide.append(el('p','mansion-guide-mode','Vista editorial del papel de la '+labels[role].toLowerCase()+'.'));
+      }
+      const homes=el('div','mansion-guide-houses');
+      const confirmed=id=>stage.contributions?.[id]?.done??stage.panelStatus?.[id];
+      for(const id of ['A','B']){
+        const home=el('section','mansion-guide-house');
+        home.dataset.house=id;home.dataset.current=String(id===world);
+        const name=paired&&!preview&&typeof names[id]==='string'?names[id].trim():'';
+        const owner=name?name+(id===role?' (tú)':''):null;
+        home.append(el('h3',null,(owner?owner+' · ':'')+labels[id]));
+        const task=(!paired||id===role)?guide.houses?.[id]:null;
+        if(task?.act||guide.roles?.[id])home.append(el('p','mansion-guide-action',task?.act||guide.roles[id]));
+        if(task?.observe){
+          const tip=el('details','mansion-guide-observation'),key=stage.number+'-'+id;
+          tip.open=expandedClues.has(key);
+          tip.append(el('summary',null,'Qué observar'),el('p',null,task.observe));
+          tip.addEventListener('toggle',()=>{if(tip.open)expandedClues.add(key);else expandedClues.delete(key);});
+          home.append(tip);
+        }
+        if(confirmed(id)===true)home.append(el('small','mansion-guide-confirmed','Parte confirmada'));
+        homes.append(home);
+      }
+      stageGuide.append(homes);
+      if(guide.together){
+        const conclusion=el('p','mansion-guide-joint');
+        conclusion.append(el('strong',null,paired&&!preview?'Juntos, resolved esta pregunta. ':'Compara ambas casas y resuelve la pregunta. '),el('span',null,guide.together));
+        stageGuide.append(conclusion);
+      }
+      const other=world==='A'?'B':'A';
+      if(confirmed(world)===true&&confirmed(other)===false){
+        const who=paired&&!preview&&typeof names[other]==='string'?names[other].trim():'';
+        const next=paired&&!preview?'Falta la confirmación '+(who?'de '+who+' en ':'de ')+labels[other]+'.':'Continúa desde '+labels[other]+'.';
+        stageGuide.append(el('p','mansion-guide-confirmed','Tu parte está guardada. '+next));
+      }
     }
     function drawHeader(){
       header.replaceChildren();root.dataset.world=world;root.dataset.tab=tab;
+      root.dataset.location=state.ending?'ending':onMap?'map':'room';
       root.dataset.device=String(tab==='scene'&&activeDevice&&state.stage?.room===roomId);
       const chapter=Math.max(1,Math.min(5,Number(state.stage?.chapter)||Math.ceil(Math.min(state.current||1,15)/3)));
       const completed=state.ending?15:Math.max(0,Math.min(15,(state.current||1)-1));
@@ -237,14 +354,15 @@
       details.append(el('p','mansion-eyebrow','Capítulo '+chapters[chapter-1]+(state.stage?.chapter?' · '+state.stage.chapter:'')));
       if(!options.blockEntry)details.append(el('h1','mansion-title',state.title||'El secreto de los dos mundos'));
       header.append(details);
+      drawStageGuide(state.stage);
       if(shared){
         const stage=state.stage;
         shared.update({progress:completed+'/15 pruebas resueltas'+(stage?.title?' · '+stage.title:''),saved:saveText,
-          objective:stage?.brief||'Revisa la fotografía final y lee el desenlace que has guardado.',
-          tutorial:stage&&tab==='scene'&&completed===0&&!activeDevice?'Examina los objetos de esta casa. Lo que descubras quedará en Evidencias. '+(paired?'Coméntalo con tu pareja y encajad los escudos desde las dos casas.':'Cambia de casa para comparar lo que has encontrado.'):'',help:{context:paired?'duo':'solo',
+          objective:stage?.guide?'':stage?.brief||'Revisa la fotografía final y lee el desenlace que has guardado.',
+          tutorial:stage&&!stage.guide&&tab==='scene'&&!onMap&&completed===0&&!activeDevice?'Examina los objetos de esta casa. Lo que descubras quedará en Evidencias. '+(paired?'Coméntalo con tu pareja y encajad los escudos desde las dos casas.':'Cambia de casa para comparar lo que has encontrado.'):'',help:{context:paired?'duo':'solo',
             text:({bag:'Aquí ves los objetos que has recogido en esta casa y las misiones opcionales disponibles.',evidence:'El cuaderno guarda las observaciones de tu casa y las grabaciones que ya has descubierto.',hints:'Elige hasta dónde quieres que te ayude Ada. Verás el coste en llaves antes de confirmar.'})[tab]||(paired?'Cada persona observa una realidad de la casa. Comparad lo que ocurre en la misma habitación.':'Puedes alternar entre la casa habitada y la abandonada para comparar la misma habitación.'),
-            steps:tab==='scene'?['Pulsa el objeto señalado en la fotografía para abrir el mecanismo.','Examina los detalles de la sala y consulta tus anotaciones en Evidencias.','Usa el mapa para volver a las habitaciones abiertas.']:[]},
-          next:stage&&tab==='scene'&&stage.room!==roomId?{label:'Ir al objetivo',run:()=>travel(stage.room)}:null});
+            steps:tab==='scene'?(onMap?['Elige la estancia marcada para abrir la prueba en tu casa.']:['Examina los detalles de la sala y consulta tus anotaciones en Evidencias.','Vuelve al plano para visitar otra estancia abierta.']):[]},
+          next:stage&&tab==='scene'&&!onMap&&stage.room!==roomId?{label:'Ir al objetivo',run:()=>travel(stage.room,!state.rooms.some(room=>room.id===stage.room&&room.wing))}:null});
       }else header.append(el('p','mansion-progress',completed+'/15 pruebas resueltas'));
       const worlds=el('div','mansion-worlds');worlds.setAttribute('aria-label','Realidad de la mansión');
       const names=options.names||state.names;
@@ -253,6 +371,7 @@
         const control=button(labels[id],()=>{
           if(world===id||busy)return;
           stopAudio();world=id;selectedEvidence=null;
+          if(['elias','invernadero','riego'].includes(state.stage?.sceneEncounter))activeDevice=false;
           try{if(perspectiveKey)sessionStorage.setItem(perspectiveKey,JSON.stringify({stage:state.current,world}));}catch{}
           draw();
           header.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
@@ -260,7 +379,7 @@
         control.setAttribute('aria-pressed',String(world===id));worlds.append(control);
       }
       if(worlds.childElementCount)header.append(worlds);
-      if(names && typeof names==='object'){
+      if(paired&&!state.stage?.guide&&names && typeof names==='object'){
         const shown=['A','B'].filter(id=>typeof names[id]==='string'&&names[id].trim()).map(id=>names[id]+(paired&&world===id?' (tú)':'')+' · '+labels[id]);
         if(shown.length)header.append(el('p','mansion-names',shown.join(' / ')));
       }
@@ -318,106 +437,290 @@
       }
       detail.append(table);return detail;
     }
+    function radioBenchTest(probe){
+      const bench=el('div','mansion-radio-test'),scale=el('div','mansion-test-scale');
+      scale.setAttribute('aria-hidden','true');
+      const ticks=probe.marks.map(mark=>{
+        const tick=el('span','mansion-test-tick',String(mark));
+        scale.append(tick);return tick;
+      });
+      const readout=el('p','mansion-test-reading','');
+      readout.setAttribute('role','status');
+      const trigger=button(probe.button,()=>{
+        ticks.forEach((tick,index)=>{
+          const mark=probe.marks[index];
+          if(mark===probe.reference)tick.dataset.reference='true';
+          if(mark===probe.reading)tick.dataset.reading='true';
+        });
+        readout.textContent=probe.result;
+      },'mansion-primary');
+      bench.append(scale,trigger,readout);
+      return bench;
+    }
     function evidenceCard(item,placeId=roomId,latest=false){
       const card=el('article','mansion-note-sheet'),body=el('div','mansion-note-body');
       const image=el('img','mansion-note-print');
-      image.src=evidencePhoto(item,placeId,world);image.alt='';image.loading='lazy';image.decoding='async';
+      image.src=evidencePhoto(item,placeId,world);image.alt=item.imageAlt||(item.clockTrace?item.text:'')||'';image.loading='lazy';image.decoding='async';
+      const diagram=item.echoClue?window.MansionEco?.evidence(item):item.mailClue?window.MansionCorreo?.evidence(item):item.irrigationClue?window.MansionRiego?.evidence(item):item.greenhouseClue?window.MansionInvernadero?.evidence(item):item.kind==='photo-grid'?window.MansionPlacas?.evidence(item):item.elementClue?window.MansionElementos?.evidence(item):item.wellDetail?window.MansionPozo?.evidence(item):null;
       const name=item.title===labels.A||item.title===labels.B?'Vista de la estancia':item.title||'Observación';
       const title=el('h4','mansion-note-title',name);title.tabIndex=-1;
       if(latest)body.append(el('small','mansion-note-recent','Última observación'));
-      body.append(title);
+      if(item.echoClue||item.mailClue)body.append(el('small','mansion-note-recent',item.echoClue?'Túnel · Las pasarelas':'Túnel · El correo neumático'));
+      if(diagram||item.clockTrace||item.imageAlt&&item.image){
+        card.classList.add('mansion-illustrated-clue');
+        if(item.clockTrace)card.classList.add('mansion-clock-sheet');
+        card.append(title);
+        if(!item.radioTest)card.append(diagram||image);
+      }else{
+        body.append(title);card.append(image);
+      }
       if(item.text)body.append(el('p','mansion-note-copy',item.text));
+      if(item.radioTest)body.append(radioBenchTest(item.radioTest));
       if(item.signal)body.append(el('p','mansion-signal',item.signal));
-      if(item.kind==='photo-grid'&&Array.isArray(item.marks))body.append(evidencePlate(item.marks));
+      if(!diagram&&item.kind==='photo-grid'&&Array.isArray(item.marks))body.append(evidencePlate(item.marks));
       const audio=soundControls(item);
       if(audio)body.append(audio);
-      card.append(image,body);return card;
+      card.append(body);return card;
     }
     function recording(entry){
       const details=el('details','mansion-recording');
       details.append(el('summary',null,entry.title),soundControls(entry),el('p','mansion-reference','Transcripción · '+entry.text));
       return details;
     }
+    function plateReadState(){
+      return {stage:state.stage,observedEvidence:observations().map(({id,world})=>({id,world}))};
+    }
+    function rememberClue(item,perspective,place,step){
+      if(!item||disposed||state.current!==step||!roleAllowed(item,perspective))return;
+      const key=noteKey(item,perspective);
+      if(!Array.isArray(state.notebook)){
+        seen.set(key,{...item,world:perspective,roomId:place});return Promise.resolve(plateReadState());
+      }
+      if(!item.id)return;
+      if(observations().some(note=>note.id===item.id&&note.world===perspective))return Promise.resolve(plateReadState());
+      if(savingNotes.has(key))return savingNotes.get(key);
+      const request=sendAction({op:'observe',stage:step,world:perspective,roomId:place,evidenceId:item.id}).then(reply=>{
+        if(disposed)return;
+        const hadFocus=root.contains(document.activeElement);
+        const advanced=apply(reply,true);
+        if(advanced){draw();if(hadFocus)focusArrival();}
+        else if(advanced===false&&tab==='evidence')draw();
+        if(observations().some(note=>note.id===item.id&&note.world===perspective))return plateReadState();
+      }).catch(error=>{
+        if(!disposed)say(error?.message||'No se ha guardado el indicio. Vuelve a abrirlo para reintentarlo.',true);
+      }).finally(()=>savingNotes.delete(key));
+      savingNotes.set(key,request);return request;
+    }
     function displayPuzzle(stage,mission=false){
       const key=(mission?'mission-'+stage.id:'stage-'+stage.number)+'-'+world;
       if(!drafts.has(key))drafts.set(key,{});
       const params={stage:state.stage?.number||Math.min(state.current||15,15),...(mission?{mission:stage.id}:{})};
+      if(mission&&(stage.diary||stage.graft||stage.door)) {
+        const instrument=stage.diary?window.MansionDiario:stage.graft?window.MansionJardin:window.MansionPuerta;
+        if(!instrument)return el('p','mansion-readout','Vuelve a abrir la misión para cargar sus objetos.');
+        const bench=instrument.render({mission:stage,world,draft:drafts.get(key),
+          perform:(action,extra={})=>act({...extra,op:'act',...params,action:action.id,world})});
+        if(!bench)return el('p','mansion-readout','Este puesto no está disponible para esta casa.');
+        const heading=bench.querySelector('h3,h4')||bench;
+        heading.classList.add('mansion-mission-focus');
+        heading.tabIndex=-1;
+        window.MesaDeJuego?.showTrial?.(bench,stage.score);
+        return bench;
+      }
+      if(mission&&stage.kind==='nox-refugio'){
+        if(!window.MansionNox)return el('p','mansion-readout','No se ha cargado el salón de Nox. Vuelve a abrir la misión.');
+        const scene=window.MansionNox.render({mission:stage,world,mode:paired?'duo':'solo',draft:drafts.get(key),el,button,
+          move:input=>act({...input,...params,world})});
+        window.MesaDeJuego?.showTrial?.(scene,stage.score);return scene;
+      }
       const observed=new Set(observations().map(clue=>clue.title+'|'+clue.text));
       const shownStage={...stage,controls:(stage.controls||[]).filter(control=>roleAllowed(control,world))};
-      if(stage.number===6)shownStage.evidence=(stage.evidence||[]).filter(clue=>observed.has(clue.title+'|'+clue.text));
+      const perspective=world,place=roomId,step=state.current;
+      if(stage.number===6&&stage.sceneEncounter!=='placas')shownStage.evidence=(stage.evidence||[]).filter(clue=>observed.has(clue.title+'|'+clue.text));
       const puzzle=window.MansionPuzzles.render({
-        stage:shownStage,mission,world,inventory:state.inventory,draft:drafts.get(key),actions:(stage.actions||[]).filter(item=>roleAllowed(item,world)),
+        soundControls,
+        stage:shownStage,mission,world,mode:paired?'duo':'solo',inventory:state.inventory,draft:drafts.get(key),actions:(stage.actions||[]).filter(item=>roleAllowed(item,world)),
+        encounterSpoken:world==='A'&&encounterSpoken,
+        encounterRead:stage.sceneEncounter==='elias'&&(stage.evidence||[]).some(item=>
+          item.role===world&&(item.dialogue||item.frontImage)&&observed.has(item.title+'|'+item.text)),
+        observedEvidence:plateReadState().observedEvidence,
+        onRead:item=>rememberClue(item,perspective,place,step),
         perform:(action,extra={})=>act({...extra,op:'act',...params,action:action.id,world}),
         submit:answers=>act({op:'solve',...params,answers,world})
       });
-      return dressWorkbench(puzzle,shownStage.controls,drafts.get(key));
+      const bench=dressWorkbench(puzzle,shownStage.controls,drafts.get(key));
+      window.MesaDeJuego?.showTrial?.(bench,stage.score);
+      return bench;
     }
-    function drawMap(){
-      const map=el('details','mansion-map mansion-atlas');
-      const summary=el('summary','mansion-map-heading');
-      const unlocked=state.rooms.filter(room=>room.unlocked).length;
-      const count=unlocked+' de '+state.rooms.length+' estancias abiertas';
-      summary.append(el('span','mansion-map-heading-title','Mapa de la mansión'),el('span','mansion-map-count',count));
+    function storyPanel(showCurrent){
+      const journal=state.journal,box=el('section','mansion-story');
+      const start=state.current===1&&!state.completed;
+      if(showCurrent&&journal.current){
+        if(start)box.append(el('p','mansion-story-premise',journal.premise));
+        box.append(el('h3','mansion-story-question',journal.current.question),
+          el('p','mansion-story-lead',journal.current.lead));
+      }
+      if(journal.closing&&!showCurrent)box.append(el('p','mansion-story-lead',journal.closing));
+      const notes=el('details','mansion-story-notes');
+      notes.append(el('summary',null,'La historia hasta aquí'));
+      if(!start||!showCurrent)notes.append(el('p',null,journal.premise));
+      notes.append(el('p','mansion-story-aim',journal.aim));
+      if(journal.findings.length){
+        const trail=el('ol','mansion-story-trail');
+        for(const finding of journal.findings){
+          const entry=el('li');
+          entry.append(el('strong',null,finding.title),el('span',null,finding.text));
+          trail.append(entry);
+        }
+        notes.append(trail);
+      }
+      box.append(notes);return box;
+    }
+
+    function areaAtlas(map,heading,route,target){
+      route.id='mansion-map-next';heading.setAttribute('aria-describedby',route.id);
       const spread=el('div','mansion-map-spread'),plate=el('div','mansion-map-plate');
       const engraving=el('img','mansion-map-engraving');
       engraving.alt='';engraving.src='/mansion-estancias-plano.webp';engraving.width=1200;engraving.height=800;
-      engraving.loading='lazy';engraving.decoding='async';plate.append(engraving);
+      const pins=el('div','mansion-map-pins'),key=el('div','mansion-map-index');
+      key.append(el('h3','mansion-map-index-heading','Estancias del recorrido'));
+      const list=el('ol','mansion-map-index-list');
+      const destinations=new Map();
+      for(const [index,room] of state.rooms.entries()){
+        const next=room.id===target?.id,wing=state.rooms.find(item=>item.id===room.wing);
+        const item=el('li'),choice=button('',()=>travel(room.id),'mansion-room mansion-route-stop');
+        choice.id='mansion-map-room-'+room.id;choice.dataset.room=room.id;
+        choice.dataset.roomState=next?'next':room.unlocked?'open':'locked';choice.disabled=!room.unlocked;
+        if(next)choice.setAttribute('aria-current','step');
+        const name=el('span','mansion-route-name',room.title);
+        if(wing&&wing.id!==room.id)name.append(el('small','mansion-route-wing',wing.title));
+        choice.append(el('span','mansion-map-entry-number',String(index+1).padStart(2,'0')),name,
+          el('span','mansion-map-entry-status',next?'Entrar':room.unlocked?'Revisar':'Cerrada'));
+        item.append(choice);list.append(item);
+        if(!destinations.has(room.wing))destinations.set(room.wing,[]);
+        destinations.get(room.wing).push({room,choice});
+      }
+      for(const [index,id] of rooms.entries()){
+        const group=destinations.get(id);
+        if(!group?.length)continue;
+        const wing=state.rooms.find(place=>place.id===id);
+        const destination=group.find(item=>item.room.id===target?.id)||group.find(item=>item.room.unlocked);
+        const marker=destination?.room||group[0].room;
+        const number=String(state.rooms.indexOf(marker)+1).padStart(2,'0');
+        const pin=button(number,()=>{
+          destination?.choice.focus();destination?.choice.scrollIntoView?.({block:'nearest'});
+        },'mansion-wing-pin');
+        pin.disabled=!destination;pin.dataset.wing=id;
+        pin.setAttribute('aria-label','Localizar '+wing.title+' en el recorrido');
+        pin.title=wing.title;
+        if(destination){pin.setAttribute('aria-controls',destination.choice.id);}
+        if(target?.wing===id)pin.dataset.roomState='next';
+        pin.style.setProperty('--px',[16,39,62,84][index%4]+'%');
+        pin.style.setProperty('--py',index<4?'41%':'84%');
+        pins.append(pin);
+      }
+      if(target?.entry)route.append(el('span','mansion-route-cause',' '+target.entry));
+      plate.append(engraving,pins);key.append(list);spread.append(plate,key);map.append(heading);
+      if(state.journal&&typeof storyPanel==='function')map.append(storyPanel(true));
+      map.append(route,spread);
+      return map;
+    }
+
+    function drawMap(){
+      const map=el('section','mansion-map mansion-atlas mansion-map-home');
+      map.dataset.world=world;
+      map.setAttribute('aria-labelledby','mansion-map-title');
+      const heading=el('h2','mansion-map-heading');heading.id='mansion-map-title';heading.tabIndex=-1;
+      const unlocked=state.rooms.filter(room=>room.unlocked).length;
+      const count=unlocked+' de '+state.rooms.length+' estancias abiertas';
+      heading.append(el('span','mansion-map-heading-title','Mapa de la mansión'),el('span','mansion-map-count',count));
+      const stage=state.stage,target=state.rooms.find(place=>place.id===stage?.room);
+      const names=options.names||state.names||{};
+      const player=paired&&!options.editorialRolePreview?names[world]:!paired?options.playerName:'';
+      const route=el('p','mansion-map-route');
+      route.append(el('strong',null,(typeof player==='string'&&player.trim()?player.trim()+' · ':'')+labels[world]+'. '));
+      if(target)route.append(el('span',null,'Entra en '+target.title+' para jugar la prueba '+stage.number+' de '+(state.total||15)+' · '+stage.title+'.'));
+      if(state.rooms.some(room=>room.wing))return areaAtlas(map,heading,route,target);
+      const spread=el('div','mansion-map-spread'),plate=el('div','mansion-map-plate');
+      const engraving=el('img','mansion-map-engraving');
+      engraving.alt='';engraving.src='/mansion-estancias-plano.webp';engraving.width=1200;engraving.height=800;
+      engraving.decoding='async';plate.append(engraving);
       const places=el('div','mansion-map-pins');
       const key=el('div','mansion-map-index');
       key.append(el('h3','mansion-map-index-heading','Estancias'));
       const list=el('ol','mansion-map-index-list');
-      for(const [index,room] of state.rooms.entries()){
-        const current=room.id===roomId,position=rooms.indexOf(room.id);
+      const placesInOrder=state.rooms.slice().sort((first,second)=>{
+        const rank=id=>atlasOrder.includes(id)?atlasOrder.indexOf(id):atlasOrder.length;
+        return rank(first.id)-rank(second.id);
+      });
+      for(const [index,room] of placesInOrder.entries()){
+        const next=room.id===stage?.room,position=rooms.indexOf(room.id);
         const n=String(index+1).padStart(2,'0');
-        const status=current?'Estás aquí':room.unlocked?'Abierta':'Cerrada';
-        const choice=button(n,async()=>{
-          await travel(room.id);
-          if(disposed||roomId!==room.id||activeDevice)return;
-          const heading=panel.querySelector('.mansion-room-title');
-          if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});heading.scrollIntoView?.({block:'nearest'});}
-        },'mansion-room');
+        const roomState=next?'next':room.unlocked?'open':'locked';
+        const status=next?'Prueba '+stage.number:room.unlocked?'Abierta':'Cerrada';
+        const choice=button(n,()=>travel(room.id,next),'mansion-room');
         choice.id='mansion-map-room-'+room.id;
+        choice.dataset.room=room.id;choice.dataset.roomState=roomState;
         choice.disabled=!room.unlocked;
-        if(current)choice.setAttribute('aria-current','location');
+        if(next)choice.setAttribute('aria-current','step');
         choice.setAttribute('aria-label',room.title+' · '+status);
         choice.style.setProperty('--px',([16,39,62,84][(position<0?index:position)%4])+'%');
         choice.style.setProperty('--py',(position<0?index:position)<4?'41%':'84%');
         const item=el('li'),label=el('label','mansion-map-entry');
         label.htmlFor=choice.id;
-        label.dataset.roomState=current?'current':room.unlocked?'open':'locked';
+        label.dataset.room=room.id;label.dataset.roomState=roomState;
         label.append(el('span','mansion-map-entry-number',n),el('span','mansion-map-entry-title',room.title),el('span','mansion-map-entry-status',status));
         item.append(label);list.append(item);
         places.append(choice);
       }
-      plate.append(places);key.append(list);spread.append(plate,key);map.append(summary,spread);return map;
+      plate.append(places);key.append(list);spread.append(plate,key);map.append(heading);
+      if(state.journal)map.append(storyPanel(true));
+      map.append(route,spread);return map;
     }
     function drawScene(){
       const stage=state.stage;
       if(state.ending){
         const end=el('article','mansion-ending'),reveal=el('img','mansion-finale');reveal.src='/mansion-finale.webp';
         reveal.alt=state.ending.imageAlt||'La fotografía completa';reveal.style.cssText='width:100%;display:block;max-height:26rem;object-fit:cover';
-        end.append(reveal,el('h3',null,state.ending.title),el('p',null,state.ending.text));
+        const title=el('h3',null,state.ending.title);title.tabIndex=-1;
+        end.append(reveal,title,el('p',null,state.ending.text));
+        if(state.journal)end.append(storyPanel(false));
         if(state.ending.recording)end.append(recording(state.ending.recording));
         const rewards=el('aventura-resumen');rewards.dataset.case='1';end.append(rewards);
-        panel.append(end);
+        panel.append(end);return;
       }
+      if(onMap){panel.append(drawMap());return;}
       const room=state.rooms.find(entry=>entry.id===roomId)||state.rooms[0];if(!room)return;
       const localStage=stage?.room===room.id;
+      if(localStage&&state.journal&&!activeDevice&&selectedEvidence==null)panel.append(storyPanel(true));
+      panel.append(button('Volver al plano',showMap,'mansion-secondary mansion-map-return'));
       const evidence=(explore?.id===room.id?explore.evidence:localStage?stage.evidence:[])||[];
       const related=localStage?(stage.evidence||[]):[];
-      const localItems=[...related,...evidence].filter((item,i,items)=>roleAllowed(item,world)&&items.findIndex(a=>a.title===item.title&&a.text===item.text)===i);
+      const allowed=[...related,...evidence].filter(item=>roleAllowed(item,world));
+      const localItems=allowed.filter((item,i)=>allowed.findIndex(other=>noteKey(other,world)===noteKey(item,world))===i);
       const scene=el('section','mansion-stage'),frame=el('div','mansion-scene'),photo=el('img','mansion-photo');
-      photo.src=roomImage(room.id,world);photo.alt=(room.title||'Sala')+' · '+labels[world];
-      photo.width=960;photo.height=540;photo.decoding='async';frame.append(photo);
-      const map=coordinates[rooms.indexOf(room.id)]||coordinates[0];
+      const meetingHere=localStage&&stage.sceneEncounter==='elias';
+      const clockHere=localStage&&stage.sceneEncounter==='reloj';
+      const drawerHere=localStage&&stage.sceneEncounter==='elementos';
+      const platesHere=localStage&&stage.sceneEncounter==='placas';
+      const tunnelHere=localStage&&['correo','eco'].includes(stage.sceneEncounter);
+      const irrigationHere=localStage&&stage.sceneEncounter==='riego';
+      const greenhouseHere=localStage&&stage.sceneEncounter==='invernadero';
+      const imagePlane=meetingHere||clockHere||drawerHere||platesHere||greenhouseHere||irrigationHere?el('div','mansion-object-plane'):frame;
+      if(imagePlane!==frame)frame.append(imagePlane);
+      photo.src=areaScene(room.id,world)?roomImage(room.id,world):tunnelHere?tunnelPhoto(stage.sceneEncounter,world):greenhouseHere?telegraphPhoto(world):roomImage(room.id,world);
+      photo.alt=tunnelHere?(stage.sceneEncounter==='correo'?'Mostrador del correo neumático con tres bocas en la pared.':'Dos pasarelas cruzan el túnel, una junto a un farol y otra con barandilla de cuerda.') :greenhouseHere?(world==='A'?'Una lámpara de señales y su palanca de latón descansan sobre el banco de semillas del invernadero.':'Los raíles de un carro de semillas y sus palancas siguen en pie bajo los cristales rotos.') :room.id==='salon'&&world==='A'?'Elías, el hermano de Ada, está sentado junto a la chimenea con un álbum sobre las rodillas.':(room.title||'Sala')+' · '+labels[world];
+      photo.width=960;photo.height=room.id==='salon'&&world==='A'?640:540;photo.decoding='async';imagePlane.append(photo);
+      const map=coordinates[rooms.indexOf(room.wing||room.id)]||coordinates[0];
       const details=el('div','mansion-examine');details.setAttribute('role','group');details.setAttribute('aria-label','Objetos y lugares que puedes examinar');
       function marker(label,point,handler,n,detail=null){
         const primary=localStage&&n===1;
         const control=button('',handler,'mansion-marker'+(primary?' mansion-device-pin':' mansion-find'));
+        if(Number.isInteger(n))control.id='mansion-place-object-'+n;
         control.style.setProperty('--x',point[0]+'%');control.style.setProperty('--y',point[1]+'%');
         if(primary){
           const dot=el('span','mansion-dot');dot.setAttribute('aria-hidden','true');
-          control.append(dot,el('span','mansion-marker-label',label));frame.append(control);
+          control.append(dot,el('span','mansion-marker-label',label));imagePlane.append(control);
           if(point[0]>68)control.className+=' mansion-pin-end';
         }else{
           if(detail){
@@ -432,20 +735,49 @@
         return button('Volver al escenario',()=>{
           activeDevice=false;selectedEvidence=null;stopAudio();draw();
           if(extra){const list=panel.querySelector('.mansion-room-notes');if(list)list.open=true;}
-          const target=panel.querySelectorAll(extra?'.mansion-extra-find':'.mansion-marker')[index];
+          const target=extra?panel.querySelectorAll('.mansion-extra-find')[index]:panel.querySelector('#mansion-place-object-'+(index+1));
           target?.focus({preventScroll:true});target?.scrollIntoView?.({block:'center'});
         });
       }
       if(localStage){
-        const names=devices[stage.number-1]||[];
-        const point=stage.number===3?(world==='A'?[83,47]:[48,61]):map[0];
-        marker(names[world==='B'?1:0]||names[0]||'Examinar el mecanismo',point,()=>{activeDevice=true;selectedEvidence=null;draw();focusTarget('.mansion-puzzle-title');},1);
+        const names=areaControls[room.id]||devices[stage.number-1]||[];
+        const subject=meetingHere&&related.find(item=>item.role===world&&(item.dialogue||item.frontImage));
+        const point=areaScene(room.id,world)?.slice(1)||(irrigationHere?(world==='A'?[85,56]:[23,45]):greenhouseHere?(world==='A'?[24,65]:[79,73]):meetingHere?(world==='A'?[32,56]:[56,62]):clockHere?[72,62]:drawerHere?(world==='A'?[70,87]:[62,83]):stage.number===3?(world==='A'?[83,47]:[48,61]):stage.number===11?(world==='A'?[17,49]:[86,69]):map[0]);
+        const label=tunnelHere?(stage.sceneEncounter==='correo'?'Explorar el correo neumático':world==='A'?'Examinar las pasarelas':'Acercarse a los conductos'):irrigationHere?(world==='A'?'Reparar la unión':'Examinar la maceta y el riego'):greenhouseHere?(world==='A'?'Programar la lámpara':'Examinar el carro de semillas'):platesHere?(world==='A'?'Examinar la placa fija':'Examinar la placa móvil'):drawerHere?'Examinar la cerradura del cajón':meetingHere&&world==='B'?'Examinar la fotografía':names[world==='B'?1:0]||names[0]||'Examinar el mecanismo';
+        const pin=marker(label,point,()=>{
+          activeDevice=true;selectedEvidence=null;
+          if(subject?.dialogue){
+            encounterSpoken=true;
+            rememberClue(subject,world,roomId,state.current);
+          }
+          draw();focusTarget('.mansion-puzzle-title');
+        },1);
+        if(platesHere){
+          const plate=related.find(entry=>entry.role===world&&entry.kind==='photo-grid');
+          const preview=plate&&window.MansionPlacas?.thumbnail(plate);
+          if(preview){
+            const glass=el('img','mansion-glass-object');glass.alt='';glass.src=preview;
+            pin.classList.add('mansion-glass-pin');pin.insertBefore(glass,pin.firstElementChild);
+          }
+        }
+        if(drawerHere)pin.classList.add('mansion-drawer-pin');
+        if(clockHere){
+          pin.className+=' mansion-clock-pin';
+          const body=el('img','mansion-clock-case');body.src='/mansion-instrument-reloj.webp';body.alt='';
+          pin.insertBefore(body,pin.firstElementChild);
+        }
+        if(subject?.dialogue)pin.className+=' mansion-elias-pin';
+        if(subject?.frontImage){
+          pin.className+=' mansion-photo-pin';
+          const print=el('img','mansion-scene-print');print.src=subject.frontImage;print.alt='';
+          pin.insertBefore(print,pin.firstElementChild);
+        }
       }
       function inspectItem(item,index){
         if(busy)return;
         const place=roomId,perspective=world,step=state.current;
         const open=()=>{
-          if(tab!=='scene'||roomId!==place||world!==perspective||state.current!==step)return;
+          if(tab!=='scene'||onMap||roomId!==place||world!==perspective||state.current!==step)return;
           selectedEvidence=index;activeDevice=false;
           if(!Array.isArray(state.notebook))seen.set(noteKey(item,world),{...item,world,roomId:place});
         };
@@ -455,14 +787,22 @@
         open();draw();focusTarget('.mansion-inspection h4');
       }
       function itemLabel(item){
-        return item.title===labels[world]?'Observar la habitación':item.title||'Examinar un objeto';
+        return item.title===labels[world]?(roomId==='patio'?'Observar el patio':'Observar la habitación'):item.title||'Examinar un objeto';
       }
       function markReading(control,item){
         const read=observations().some(e=>noteKey(e,e.world||world)===noteKey(item,world));
         if(read){control.dataset.read='true';control.setAttribute('aria-label','Volver a examinar · '+itemLabel(item));}
       }
+      let illustratedControl=null;
       for(const [i,item] of localItems.slice(0,2).entries()){
-        markReading(marker(itemLabel(item),map[i+1],()=>inspectItem(item,i),i+(localStage?2:1),item),item);
+        if(localStage&&stage.sceneEncounter==='elias'&&(item.dialogue||item.frontImage))continue;
+        const control=marker(itemLabel(item),map[i+1],()=>inspectItem(item,i),i+(localStage?2:1),item);
+        markReading(control,item);
+        if(isGuardianClue(item)&&localStage){
+          illustratedControl=control;
+          control.className+=' mansion-clue-entry';
+          control.querySelector('.mansion-find-label').textContent='Examinar · '+itemLabel(item);
+        }
       }
       const encounter=(state.missions||[]).find(m=>m.available&&m.room===room.id);
       if(encounter){
@@ -475,37 +815,87 @@
       const caption=el('div','mansion-caption'),location=el('h3','mansion-room-title',room.title);
       location.tabIndex=-1;
       caption.append(el('span','mansion-location-world',labels[world]),location);
-      frame.append(caption);scene.append(frame);panel.append(scene);
+      frame.append(caption);
+      if(meetingHere&&!activeDevice){
+        const story=el('header','mansion-meeting-story');
+        const title=el('h3','mansion-meeting-title',stage.title);title.tabIndex=-1;
+        story.append(title,el('p',null,stage.brief));scene.append(story);
+      }
+      scene.append(frame);
       const tools=el('aside','mansion-objective mansion-scene-tools');
       const onDevice=localStage&&activeDevice;
+      if(illustratedControl&&!onDevice&&selectedEvidence===null)scene.insertBefore(illustratedControl,frame);
+      if(!onDevice||!tunnelHere)(onDevice?tools:panel).append(scene);
       if(stage){
         const heading=el('h3','mansion-tools-heading',onDevice?room.title:'Objetos de esta casa');
         tools.append(heading);
-        const task=localStage&&!onDevice&&(stage.contributions?.[world]?.objective||(stage.number===3?
+        const task=localStage&&!onDevice&&!stage.guide&&(stage.contributions?.[world]?.objective||(stage.number===3?
           (world==='A'?'Desde aquí controlas la manivela. La otra casa tiene una vista del interior del pozo.':'Desde aquí ves el fondo del pozo. La manivela se conserva en la otra casa.'):''));
-        if(task)tools.append(el('p','mansion-paper-task',task));
+        if(meetingHere&&!onDevice)tools.append(el('p','mansion-paper-task',world==='A'?
+          'Habla con Elías. Fíjate en lo que hacía mientras Ada doblaba el papel.':
+          'Examina la fotografía de la mesa y dale la vuelta para ver qué dibujó Ada.'));
+        else if(irrigationHere&&!onDevice)tools.append(el('p','mansion-paper-task',world==='A'?
+          'Tu herbario identifica las plantas y tu plano indica adónde van los tubos. Pide a la otra casa que te describa el brote.':
+          'Observa las hojas y la punta del tallo. Describe ambos rasgos a la otra casa y recupera la junta del cajón.'));
+        else if(greenhouseHere&&!onDevice)tools.append(el('p','mansion-paper-task',world==='A'?
+          'Tu lámpara llega hasta el otro invernadero. Pide que te describan la hoja del cristal y busca su señal en el cuaderno.':
+          'Mira qué forma tiene la hoja del cristal y descríbela a la casa habitada. Cuando llegue su señal, podrás guiar el carro.'));
+        else if(platesHere&&!onDevice)tools.append(el('p','mansion-paper-task',world==='A'?
+          'Empieza por los dos clavos de la placa fija. Lee la letra y el número de cada uno para que la casa abandonada pueda alinear su copia.':
+          'Localiza los dos clavos en tu copia. Necesitas sus posiciones en la placa fija para saber hacia dónde moverla.'));
+        else if(drawerHere&&!onDevice)tools.append(el('p','mansion-paper-task',world==='A'?
+          'Examina la tira de cera del escritorio. Para saber qué marcas leer te hará falta la leyenda de la casa abandonada.':
+          'Examina la tarjeta del químico. La leyenda te permite distinguir las marcas del cajón y la tabla te da el símbolo de cada número.'));
+        else if(clockHere&&!onDevice)tools.append(el('p','mansion-paper-task',world==='A'?
+          'Examina la huella de la aguja corta. La otra casa necesita saber qué hora acababa de pasar.':
+          'Mira a qué cifra llega la raya del cristal. Tu pareja la necesita para colocar el minutero.'));
+        else if(localStage&&!onDevice&&stage.sceneEncounter==='pozo')tools.append(el('p','mansion-paper-task',world==='A'?
+          'Inspecciona el torno y el cordón. La escala que necesitas para calcular el descenso se ve desde la casa abandonada.':
+          'Busca el imán en el cajón y mira la escala del pozo. Quien maneja el torno necesita tus dos medidas.'));
+        else if(task)tools.append(el('p','mansion-paper-task',task));
       }
       if(details.childElementCount)tools.append(details);
       if(selectedEvidence!=null&&localItems[selectedEvidence]){
         const extra=selectedEvidence>=2;
         const inspection=el('section','mansion-inspection');
-        inspection.append(evidenceCard(localItems[selectedEvidence]),returnButton(extra?selectedEvidence-2:selectedEvidence+(localStage?1:0),extra));tools.append(inspection);
+        const item=localItems[selectedEvidence];
+        inspection.append(evidenceCard(item),returnButton(extra?selectedEvidence-2:selectedEvidence+(localStage?1:0),extra));
+        if(item.mailClue||item.echoClue||item.irrigationClue||item.greenhouseClue||platesHere&&item.kind==='photo-grid'||item.elementClue||item.wellDetail||item.clockTrace||item.imageAlt&&item.image){
+          scene.replaceChildren(inspection);
+          if(localStage&&(tunnelHere&&(item.mailClue||item.echoClue)||irrigationHere&&item.irrigationClue||greenhouseHere&&item.greenhouseClue||platesHere&&item.kind==='photo-grid'||drawerHere&&item.elementClue||stage.sceneEncounter==='pozo'&&item.wellDetail))inspection.append(button(tunnelHere?'Volver a la escena':irrigationHere?(world==='A'?'Volver a la unión':'Volver a las válvulas'):greenhouseHere?(world==='A'?'Programar la lámpara':'Examinar el carro de semillas'):platesHere?'Volver a la mesa de luz':drawerHere?'Ajustar mis dos ruedas':'Examinar el aparejo',()=>{
+            selectedEvidence=null;activeDevice=true;stopAudio();draw();focusTarget('.mansion-puzzle-title');
+          },'mansion-primary'));
+          if(localStage&&item.clockTrace)inspection.append(button('Ajustar mi aguja',()=>{
+            selectedEvidence=null;activeDevice=true;stopAudio();draw();focusTarget('.mansion-puzzle-title');
+          },'mansion-primary'));
+          if(localStage&&isGuardianClue(item))inspection.append(button('Examinar el arco',()=>{
+            selectedEvidence=null;activeDevice=true;stopAudio();draw();focusTarget('.mansion-puzzle-title');
+          },'mansion-primary'));
+          if(localStage&&stage.number===11)inspection.append(button(devices[10][world==='A'?0:1],()=>{
+            selectedEvidence=null;activeDevice=true;stopAudio();draw();focusTarget('.mansion-puzzle-title');
+          },'mansion-primary'));
+        }else tools.append(inspection);
       }
       if(stage){
         if(shared)tools.append(mesaHost);
-        else {
+        else if(!stage.guide) {
           const objective=el('section','mansion-objective');
           objective.append(el('p','mansion-eyebrow','Objetivo actual'),el('h3',null,stage.title),el('p',null,stage.brief));
-          if(!localStage)objective.append(button('Ir al objetivo',()=>travel(stage.room),'mansion-primary'));
+          if(!localStage)objective.append(button('Ir al objetivo',()=>travel(stage.room,!state.rooms.some(room=>room.id===stage.room&&room.wing)),'mansion-primary'));
           tools.append(objective);
+        }else if(!localStage){
+          tools.append(button('Ir al objetivo',()=>travel(stage.room,!state.rooms.some(room=>room.id===stage.room&&room.wing)),'mansion-primary'));
         }
         if(onDevice){
           const back=returnButton(0);back.className+=' mansion-device-back';
-          panel.append(back,displayPuzzle(stage),message);
+          const puzzle=displayPuzzle(stage);
+          const lock=puzzle.querySelector('.guardian-form');
+          if(illustratedControl&&lock)puzzle.insertBefore(illustratedControl,lock);
+          panel.append(back,puzzle,message);
         }
       }
       if(tools.childElementCount)panel.append(tools);
-      if(stage?.recording)panel.append(recording(stage.recording));
+      if(localStage&&stage?.recording)panel.append(recording(stage.recording));
       if(localItems.length>2){
         const ledger=el('details','mansion-room-notes');ledger.append(el('summary',null,'Otras observaciones de la sala'));
         for(const [offset,clue] of localItems.slice(2).entries()){
@@ -517,11 +907,7 @@
         }
         panel.append(ledger);
       }
-      panel.append(drawMap());
-      const sounds=el('div','mansion-soundtrack');
-      if(state.current===1&&state.recordings?.carta)sounds.append(recording(state.recordings.carta));
-      sounds.append(recording(storm));panel.append(sounds);
-      panel.append(explorer);
+      if(state.current===1&&state.recordings?.carta)panel.append(recording(state.recordings.carta));
     }
     const inventoryObjects={
       iman:[3,'El hierro forma una herradura. Los dos extremos están pulidos por el uso.'],
@@ -530,7 +916,7 @@
       llave:[3,'Una llave de metal con el vástago largo y los dientes gastados.'],
       junta:[8,'Un aro flexible de caucho para sellar una unión.'],
       frasco:[9,'Un recipiente vacío de vidrio. La luz atraviesa sus paredes.'],
-      recipiente:[10,'El recipiente de vidrio ha llegado en el vagón.'],
+      recipiente:[10,'Un recipiente de vidrio grueso. La luz atraviesa sus paredes.'],
       tirador:[10,'Un tramo de cordel que se puede tensar con la mano.'],
       campanilla:[10,'Una pequeña campana con un punto de sujeción en la parte superior.'],
       reclamo:[10,'La campanilla y el cordel forman ahora una sola pieza.'],
@@ -545,21 +931,24 @@
       return photo;
     }
     function inventoryReturn(){
-      activeDevice=false;selectedEvidence=null;switchTab('scene');focusTarget('.mansion-room-title');
+      switchTab('scene');
+      if(onMap||state.ending)focusArrival();
+      else focusTarget(activeDevice?'.mansion-puzzle-title':'.mansion-room-title');
     }
     async function inventoryMechanism(){
       const stage=state.stage;
       if(!stage||busy)return;
-      if(roomId!==stage.room)await travel(stage.room);
-      if(roomId!==stage.room||state.stage?.number!==stage.number)return;
+      if(onMap||roomId!==stage.room)await travel(stage.room,true);
+      if(onMap||roomId!==stage.room||state.stage?.number!==stage.number)return;
       activeDevice=true;selectedEvidence=null;switchTab('scene');focusTarget('.mansion-puzzle-title');
     }
     function inventoryCard(item){
-      const entry=Object.hasOwn(inventoryObjects,item.id)?inventoryObjects[item.id]:null;
+      const artId=item.id==='llave-del-pozo'?'llave':item.id;
+      const entry=Object.hasOwn(inventoryObjects,artId)?inventoryObjects[artId]:null;
       const card=el('details','mansion-inventory-object');
       const top=el('summary'),name=el('span','inventory-object-name',item.title||'Objeto recogido');
       const copy=el('div','inventory-object-copy');
-      const src=entry?'/inventario-ada-'+item.id.toLowerCase()+'.webp':'/inventario-ada-maletin.webp';
+      const src=entry?'/inventario-ada-'+artId.toLowerCase()+'.webp':'/inventario-ada-maletin.webp';
       const photo=inventoryImage(src,'inventory-object-img');
       photo.width=384;photo.height=384;
       top.append(photo,name,el('span','inventory-object-verb','Examinar'));
@@ -572,7 +961,7 @@
     }
     function missions(){
       const list=el('section','mansion-missions'),intro=el('header','inventory-mission-heading');
-      intro.append(el('h3',null,'Misiones opcionales'),el('p',null,'Completa estas historias para conseguir llaves de pista.'));
+      intro.append(el('h3',null,'Misiones opcionales'),el('p',null,'Completa estas historias para conseguir llaves de Código Valdemar.'));
       list.append(intro);
       for(const mission of state.missions||[]){
         const section=el('article','mansion-card');
@@ -580,7 +969,7 @@
         section.dataset.open=String(expanded);
         section.dataset.state=mission.completed?'complete':mission.available?'available':'locked';
         const known=['nox','diario','jardin','puerta'].includes(mission.id);
-        const photo=inventoryImage(known?'/mision-ada-'+mission.id+'.webp':roomImage(mission.room,world)||'/inventario-ada-maletin.webp','inventory-mission-img');
+        const photo=inventoryImage(mission.kind==='nox-refugio'?'/mansion-nox-refugio-'+world+'.webp':known?'/mision-ada-'+mission.id+'.webp':roomImage(mission.room,world)||'/inventario-ada-maletin.webp','inventory-mission-img');
         const cover=el('div','inventory-mission-cover'),body=el('div','inventory-mission-body');
         cover.append(photo);
         if(mission.reward)cover.append(el('span','inventory-mission-reward',mission.reward+(mission.reward===1?' llave':' llaves')));
@@ -595,7 +984,7 @@
           if(mission.brief)body.append(el('p',null,mission.brief));
           const open=button(expanded?'Cerrar misión':'Abrir misión',()=>{
             openMission=expanded?null:mission.id;draw();
-            if(openMission)focusTarget('.mansion-missions .mansion-puzzle-title');
+            if(openMission)focusTarget('.mansion-missions .mansion-mission-focus, .mansion-missions .mansion-puzzle-title');
             else focusTarget('.inventory-mission-button-'+mission.id);
           });
           open.className+=' inventory-mission-button-'+mission.id;
@@ -634,6 +1023,7 @@
       if(state.missions?.length)panel.append(missions());
     }
     function drawEvidence(){
+      if(state.journal)panel.append(storyPanel(false));
       const notebook=el('section','mansion-notebook'),heading=el('header','mansion-notebook-heading');
       const layout=el('div','mansion-notebook-layout'),pages=el('section','mansion-notebook-pages'),album=el('section','mansion-notebook-archive');
       const places=state.rooms||[],grouped=new Map(),unique=new Set(),heard=new Set();
@@ -659,7 +1049,7 @@
         const label=(exploreFirst?(female?'Explorar la ':'Explorar el '):(female?'Volver a la ':'Volver al '))+placeName;
         return button(label,async()=>{
           if(busy)return;
-          if(room.id===roomId){activeDevice=false;selectedEvidence=null;switchTab('scene');}
+          if(room.id===roomId&&!onMap){activeDevice=false;selectedEvidence=null;switchTab('scene');}
           else await travel(room.id);
           if(tab==='scene')focusTarget('.mansion-room-title');
         },'mansion-note-return');
@@ -691,7 +1081,7 @@
         album.append(evidenceCard({...entry,id},null));
       }
       layout.append(pages);if(album.childElementCount>1)layout.append(album);
-      notebook.append(heading,layout);panel.append(notebook);
+      notebook.append(heading,evidenceGuide(),layout);panel.append(notebook);
     }
     function drawHints(){
       const stage=state.stage;
@@ -710,17 +1100,13 @@
       const cover=el('header','mansion-hint-cover'),intro=el('div','mansion-hint-intro');
       const mechanisms=[null,null,'well-detail','instrument-reloj','taller-elementos',null,'taller-esferas',
         'taller-riego','taller-vias','taller-presencia','instrument-radio','taller-morse','taller-intercambio','taller-acta','taller-paneles'];
-      const mechanism=mechanisms[stage.number-1],picture=el('img','mansion-hint-scene');
-      const source=mechanism?'/mansion-'+mechanism+'.webp':roomImage(stage.room,world);
+      const mechanism=['invernadero','riego'].includes(stage.sceneEncounter)?null:stage.sceneEncounter==='elementos'?'taller-elementos':mechanisms[stage.number-1],picture=el('img','mansion-hint-scene');
+      const source=['correo','eco'].includes(stage.sceneEncounter)?tunnelPhoto(stage.sceneEncounter,world):stage.sceneEncounter==='invernadero'?telegraphPhoto(world):mechanism?'/mansion-'+mechanism+'.webp':roomImage(stage.room,world);
       if(source){picture.src=source;picture.alt='';picture.decoding='async';cover.append(picture);}
       intro.append(el('p','mansion-hint-location','Pistas · Prueba '+stage.number+' de '+(state.total||15)),
         el('h3',null,stage.title));
-      if(fundsKnown)intro.append(el('p','mansion-hint-balance','Tu saldo · '+keys(state.balance)));
-      intro.append(button('Volver a la prueba',async()=>{
-        if(roomId!==stage.room)await travel(stage.room);
-        if(roomId!==stage.room)return;
-        activeDevice=true;selectedEvidence=null;switchTab('scene');focusTarget('.mansion-puzzle-title');
-      },'mansion-secondary mansion-hint-return'));
+      if(fundsKnown)intro.append(el('p','mansion-hint-balance','Código Valdemar · '+keys(state.balance)));
+      intro.append(button('Volver a la prueba',inventoryMechanism,'mansion-secondary mansion-hint-return'));
       cover.append(intro);desk.append(cover);
       const guide={
         open:{title:'Orientación',detail:'Te indica en qué fijarte primero.',art:'lupa'},
@@ -744,7 +1130,7 @@
           content.append(el('p','mansion-hint-purpose',info.detail));
           if(need)content.append(el('span','mansion-hint-price','Requiere '+amount));
           else if(pendingHint===tier.op){
-            const sentence=tier.cost===1?'Se descontará 1 llave de tu saldo.':'Se descontarán '+amount+' de tu saldo.';
+            const sentence=tier.cost===1?'Se descontará 1 llave de Código Valdemar.':'Se descontarán '+amount+' de Código Valdemar.';
             const confirm=button('Confirmar · '+amount,()=>act({op:'hint',stage:stage.number,tier:tier.op,quotedCost:tier.cost},
               ()=>{pendingHint=null;},()=>focusTarget('.mansion-hint-read-'+tier.op)),'mansion-primary mansion-hint-confirm');
             const cancel=button('Cancelar',()=>{pendingHint=null;draw();focusTarget('.mansion-hint-buy-'+tier.op);},'mansion-secondary');
@@ -762,46 +1148,75 @@
         button('Consultar mis evidencias',()=>{switchTab('evidence');builtTabs.get('evidence').focus();}));
       if(tiers.some(tier=>!tier.text&&fundsKnown&&tier.cost>state.balance)){
         const vault=el('aside','mansion-hint-keys');
-        vault.append(el('p',null,'La sala de Ada da llaves la primera vez que resuelves cada minijuego.'),
-          button('Conseguir llaves en la sala de Ada',()=>{arcade.open=true;options.onSection?.('reto');summary.focus({preventScroll:true});summary.scrollIntoView?.({block:'center'});},'mansion-secondary'));
+        const door=el('a','mansion-secondary','Visitar la Sala de Ada');
+        door.href='/#desafios?seccion=sala&mundo=mapa';door.dataset.visitRoom='mapa';door.setAttribute('aria-haspopup','dialog');
+        vault.append(el('p',null,'Reúne los seis hallazgos de la Sala de Ada y resuelve la deducción final. La primera vez que la resuelvas recibirás una llave de Código Valdemar.'),door);
         desk.append(vault);
       }
       panel.append(desk);
     }
     function draw(){
       if(disposed||!state)return;
+      const mapPage=onMap&&tab==='scene'&&!state.ending;
+      // Keep the route to the next room ahead of the detailed objectives in keyboard order.
+      if(mapPage&&root.lastElementChild!==dock)root.append(dock);
+      else if(!mapPage&&dock.nextElementSibling!==toolbar)root.insertBefore(dock,toolbar);
       drawHeader();
       for(const [key,node] of builtTabs){node.setAttribute('aria-selected',String(tab===key));node.tabIndex=tab===key?0:-1;}
       panel.setAttribute('aria-labelledby','mansion-tab-'+tab);
       panel.replaceChildren();
       if(tab!=='scene'||!activeDevice||state.stage?.room!==roomId)panel.append(message);
       if(tab==='scene')drawScene();else if(tab==='bag')drawBag();else if(tab==='evidence')drawEvidence();else drawHints();
-      if(shared&&(tab!=='scene'||!state.stage))header.append(mesaHost);
+      if(shared&&(tab!=='scene'||!state.stage||mapPage))header.append(mesaHost);
       message.textContent=notice;message.dataset.error=String(noticeError);
       const section=currentSection();
-      if(lastSection&&section!==lastSection&&!restoringSection&&!arcade.open)options.onSection?.(section);
+      if(lastSection&&section!==lastSection&&!restoringSection)options.onSection?.(section);
       lastSection=section;
     }
     function openSection(section,focus=false){
       if(section==='reto'||section==='extra'){
-        arcade.open=true;
-        if(focus){summary.focus({preventScroll:true});summary.scrollIntoView?.({block:'center'});}
+        options.openRoom?.();
         return;
       }
       const id=Object.keys(sections).find(key=>sections[key]===section)||'scene';
-      if(id==='scene')activeDevice=section==='resolver'&&Boolean(state.stage)&&roomId===state.stage.room;
+      if(id==='scene')activeDevice=!onMap&&section==='resolver'&&Boolean(state.stage)&&roomId===state.stage.room;
       restoringSection=true;
       try{switchTab(id);}finally{restoringSection=false;}
       if(focus)builtTabs.get(id).focus();
     }
     function update(value){
       const next=value?.mansion||value?.state||value;
-      if(!next||next.revision===state?.revision&&next.current===state?.current&&next.explore?.id===state?.explore?.id)return;
-      apply(value,true);draw();
+      if(!next)return;
+      if(next.revision===state?.revision&&next.current===state?.current&&Boolean(next.ending)===Boolean(state?.ending)){
+        if(next.stage?.score&&next.stage.score.errors>(state.stage?.score?.errors??-1)){
+          state={...state,stage:{...state.stage,score:next.stage.score}};
+          if(tab==='scene'&&activeDevice)window.MesaDeJuego?.showTrial?.(panel.querySelector('.mansion-puzzle'),next.stage.score);
+        }
+        return;
+      }
+      const previousFocus=document.activeElement;
+      const mayFocus=!previousFocus||previousFocus===document.body||
+        !previousFocus.closest?.('dialog[open]')&&root.contains(previousFocus);
+      const signalArriving=world==='B'&&tab==='scene'&&activeDevice&&
+        previousFocus?.closest?.('.mansion-greenhouse-work')&&
+        !state.stage?.greenhouseStatus?.sent&&next.stage?.greenhouseStatus?.sent;
+      const readingSignalClue=signalArriving&&previousFocus.closest('.greenhouse-reference');
+      const advanced=apply(value);
+      if(advanced===undefined)return;
+      if(!advanced&&onMap&&tab==='scene'&&!state.ending){
+        // Partner activity updates the objectives; room access depends only on the stage.
+        drawStageGuide(state.stage);return;
+      }
+      draw();
+      if(advanced&&mayFocus)focusArrival();
+      else if(signalArriving&&mayFocus){
+        const target=panel.querySelector(readingSignalClue?'.greenhouse-reference summary':'.greenhouse-receiver .greenhouse-signal-title');
+        if(target){if(!readingSignalClue)target.tabIndex=-1;target.focus({preventScroll:true});}
+      }
     }
-    function destroy(){disposed=true;requestId++;stopAudio();shared?.destroy();root.remove();}
+    function destroy(){disposed=true;requestId++;stopAudio();finding?.destroy();shared?.destroy();root.remove();}
     if(state)draw();
-    return {update,destroy,openSection,openHints(){switchTab('hints');builtTabs.get('hints').focus();}};
+    return {update,setBalance,destroy,openSection,openHints(){switchTab('hints');builtTabs.get('hints').focus();}};
   }
   window.MansionGame=Object.freeze({mount});
 })();

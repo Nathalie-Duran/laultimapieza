@@ -14,7 +14,7 @@
     get state(){return this.coop?.stations?.[this.options.id];}
     get mine(){return this.state?.joined===true&&this.state.round!==this.soloRound;}
     configure(options){
-      this.options=options;this.serial=0;this.note='';
+      this.options=options;this.score=options.score;this.serial=0;this.note='';
       this.addEventListener('click',event=>{
         const control=event.target.closest('button[data-coop-op]');if(!control||this.busy)return;
         const op=control.dataset.coopOp,answer=this.querySelector('input:checked')?.value;
@@ -56,11 +56,25 @@
         body='<p>Habéis confirmado las dos observaciones. Ya podéis usar las piezas de la estación y comprobar juntos la solución.</p>';
       }
       if(this.mine&&phase!=='solved')body+=button('leave','Continuar en solitario');
-      this.innerHTML='<details class="estacion-pareja"'+(open?' open':'')+'><summary>Jugar en pareja</summary><div>'+body+'<p data-coop-status role="status" aria-live="polite">'+esc(this.note)+'</p></div></details>';
+      this.innerHTML='<details class="estacion-pareja"'+(open?' open':'')+'><summary>Jugar en pareja</summary><div><div data-coop-score></div>'+body+'<p data-coop-status role="status" aria-live="polite">'+esc(this.note)+'</p></div></details>';
+      this.paintScore();
       if(focused){
         const controls=[...this.querySelectorAll('button,input,summary')];
         (controls.find(c=>focusOp?c.dataset.coopOp===focusOp:focusChoice?c.value===focusChoice:c.tagName==='SUMMARY')||controls[0])?.focus({preventScroll:true});
       }
+    }
+    paintScore(){
+      const host=this.querySelector('[data-coop-score]');
+      const card=this.mine&&window.MesaDeJuego?.trialScore?.(this.score);
+      if(host)host.replaceChildren(...(card?[card]:[]));
+      const solo=this.options.room.querySelector?.('[data-room-trial-score]');
+      if(solo)solo.hidden=Boolean(card);
+    }
+    updateScore(score){
+      if(!score)return;
+      this.score=score;
+      this.options.onScore?.(score);
+      this.paintScore();
     }
     message(text){
       this.note=text;
@@ -72,13 +86,20 @@
       if(JSON.stringify(previous)===JSON.stringify(coop))return;
       const next=this.state;
       this.paint();
-      if(remote&&next?.phase==='solved'&&before?.phase!=='solved')this.options.onSolved?.();
+      if(remote&&next?.phase==='solved'&&before?.phase!=='solved'){
+        this.message(window.MesaDeJuego?.trialFeedback?.(this.score,true)||'');
+        this.options.onSolved?.(this.score);
+      }
       if(before?.phase==='solved'&&next&&next.phase!=='solved')this.options.onReplay?.();
     }
     async refresh(){
       const sequence=this.serial;
       const data=await window.GameAccountBridge.request(this.options.endpoint);
-      if(this.isConnected&&sequence===this.serial&&!this.busy)this.adopt(data.coop??null,true);
+      if(this.isConnected&&sequence===this.serial&&!this.busy){
+        const score=data.games?.find(game=>game.id===this.options.id)?.score;
+        if(score&&(score.available!==this.score?.available||score.solved!==this.score?.solved))this.updateScore(score);
+        this.adopt(data.coop??null,true);
+      }
     }
     tick(){
       clearTimeout(this.timer);
@@ -97,13 +118,18 @@
       if(attempt!==undefined)payload.attempt=attempt;
       try{
         const result=await window.GameAccountBridge.request(this.options.endpoint,payload,'POST');
-        this.note=result.correct===false?'La observación no encaja. Compara de nuevo las dos pistas.':'';
-        if(this.isConnected){this.adopt(result.coop??null);this.message(this.note);}
+        const retry=op==='prepare'?'La observación no encaja. Compara de nuevo las dos pistas.':'La solución no encaja. Revisa las piezas de la estación.';
+        const receipt=window.MesaDeJuego?.trialFeedback?.(result.score,result.correct);
+        this.note=[result.correct===false?retry:'',receipt].filter(Boolean).join(' ');
+        if(this.isConnected){this.updateScore(result.score);this.adopt(result.coop??null);this.message(this.note);}
         return result;
       }catch(error){
         if(error.status===409&&this.isConnected){
           const data=await window.GameAccountBridge.request(this.options.endpoint);
-          if(this.isConnected)this.adopt(data.coop??null);
+          if(this.isConnected){
+            this.updateScore(data.games?.find(game=>game.id===this.options.id)?.score);
+            this.adopt(data.coop??null);
+          }
         }
         throw error;
       }finally{this.busy=false;}
@@ -120,6 +146,9 @@
       let control=options.room.coopControl;
       if(!control||control.options.id!==options.id){
         control=document.createElement('estacion-compartida');control.configure(options);options.room.coopControl=control;
+      }else{
+        control.options=options;
+        if(options.score)control.score=options.score;
       }
       slot.append(control);return control;
     }

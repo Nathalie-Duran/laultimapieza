@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {runInNewContext} from 'node:vm';
 import {mansionArcadeRequest} from '../mansion-arcade.mjs';
-import {creditMansionArcade} from '../valdemar-wallet.mjs';
 
 const path='/api/valdemar/mansion/arcade';
 const ids=['archivo','relojero','museo','cartas','jardin','espejo'];
@@ -19,22 +18,32 @@ function fixture(availableCases=[1,2,3,4]){
   return {progress,data,request};
 }
 
-test('el catálogo muestra solo información de juego y los premios del ámbito de la cuenta',async()=>{
+test('el catálogo separa las seis estaciones sin premio del parte y conserva los expedientes antiguos por ámbito',async()=>{
   const db=fixture();
-  assert.equal(creditMansionArcade(db.data,'editorial','archivo',1),true);
-  assert.equal(creditMansionArcade(db.data,'editorial','archivo',1),false);
-  assert.equal(creditMansionArcade(db.data,'paid','cartas',2),true);
-  const {games}=await db.request('GET');
+  const oldReceipt=(id,amount)=>({kind:'mansionArcade',id,amount,caseId:1,season:1,at:1000});
+  const oldWallets={paid:{entries:[oldReceipt('cartas',2)]},editorial:{entries:[oldReceipt('archivo',1)]}};
+  db.data.valdemarSeasonOne=structuredClone(oldWallets);
+  const {games,findings,finale}=await db.request('GET');
   assert.deepEqual(games.map(g=>g.id),ids);
-  assert.deepEqual(games.map(g=>g.prize),[1,1,1,2,1,2]);
-  assert.ok(games.every(g=>Object.keys(g).sort().join(',')==='description,id,prize,solved,title'));
+  assert.ok(games.every(g=>g.prize===0));
+  assert.ok(games.every(g=>Object.keys(g).sort().join(',')==='description,id,prize,score,solved,title'));
+  assert.equal(games.find(g=>g.id==='cartas').score.legacy,true);
   assert.deepEqual(games.filter(g=>g.solved).map(g=>g.id),['cartas']);
+  assert.deepEqual(findings.map(note=>note.id),['cartas']);
+  assert.ok(findings[0].note.trim());
+  assert.equal(finale.id,'parte');
+  assert.equal(finale.prize,1);
+  assert.equal(finale.available,false);
+  assert.equal(finale.solved,false);
+  assert.equal(finale.alreadyRewarded,true);
   const editorial=await db.request('GET',null,true);
   assert.deepEqual(editorial.games.filter(g=>g.solved).map(g=>g.id),['archivo']);
+  assert.deepEqual(editorial.findings.map(note=>note.id),['archivo']);
+  assert.deepEqual(db.data.valdemarSeasonOne,oldWallets);
   assert.deepEqual(db.data.valdemarCaseProgress,db.progress);
 });
 
-test('los intentos vacíos, adulterados y de otro tablero no acreditan premios',async()=>{
+test('un tablero clásico registra su hallazgo una vez y los intentos incorrectos conservan el progreso',async()=>{
   const db=fixture();
   const invalid={
     archivo:['TEXTO','DE PRUEBA'],relojero:[18,18,18],museo:[0,0,0],
@@ -42,10 +51,26 @@ test('los intentos vacíos, adulterados y de otro tablero no acreditan premios',
   };
   for(const id of ids){
     for(const attempt of [null,true,{},invalid[id]]) {
-      assert.deepEqual(await db.request('POST',{id,attempt,solved:true,reward:999}),{correct:false,awarded:0});
+      const result=await db.request('POST',{id,attempt,solved:true,reward:999});
+      assert.equal(result.correct,false);assert.equal(result.awarded,0);
+      if(result.score)assert.equal(result.score.available,8);
     }
   }
   assert.equal(db.data.valdemarSeasonOne,undefined);
+  assert.deepEqual((await db.request('GET')).findings,[]);
+  const correctClock={id:'relojero',attempt:[24,12,36]};
+  for(let i=0;i<2;i++){
+    const receipt=await db.request('POST',correctClock);
+    assert.equal(receipt.correct,true);
+    assert.equal(receipt.awarded,0);
+  }
+  const after=await db.request('GET');
+  assert.deepEqual(after.games.filter(g=>g.solved).map(g=>g.id),['relojero']);
+  assert.deepEqual(after.findings.map(note=>note.id),['relojero']);
+  assert.ok(after.findings[0].note.trim());
+  assert.equal(after.finale.available,false);
+  assert.equal(after.finale.alreadyRewarded,false);
+  assert.equal((db.data.valdemarSeasonOne?.paid?.entries||[]).filter(e=>e.amount>0).length,0);
   await assert.rejects(db.request('POST',{id:'otro'}),{status:400});
   await assert.rejects(db.request('DELETE'),{status:405});
   for(const available of [[],[5,6,7,8]]){
@@ -64,7 +89,7 @@ test('los controles de las seis salas respetan la confirmación del servidor y r
     assert.equal(url,path);
     if(method==='GET')return db.request('GET');
     posts.push(input);
-    return confirmed?{correct:true,awarded:2}:{correct:false,awarded:0};
+    return {correct:confirmed,awarded:0};
   }
   class Element {
     addEventListener(){} hasAttribute(){return true;} contains(){return true;}
@@ -81,6 +106,13 @@ test('los controles de las seis salas respetan la confirmación del servidor y r
   for(const id of ids){
     click('open',id);
     assert.match(element.innerHTML,/Volver a la aventura/);
+    if(id!=='jardin'){
+      const previous=posts.length;
+      await element.check();assert.equal(posts.length,previous);
+      assert.match(control.textContent,/Completa tu propuesta/);
+    }
+    const complete={archivo:{words:['TIRA','SELLO']},relojero:{teeth:[12,12,12]},museo:{items:[0,1,2]},cartas:{order:['h','b','z','l'],message:'NOTA'},espejo:{items:[0,1,2]}};
+    Object.assign(element.states[id],complete[id]);
     await element.check();
     assert.equal(posts.at(-1).id,id);
     assert.ok(Object.hasOwn(posts.at(-1),'attempt'));
@@ -90,9 +122,10 @@ test('los controles de las seis salas respetan la confirmación del servidor y r
   confirmed=true;
   click('open','cartas');
   await element.check();
-  assert.match(element.innerHTML,/Has ganado 2 llaves/);
+  assert.match(element.innerHTML,/Hallazgo registrado/);
+  assert.doesNotMatch(element.innerHTML,/Has ganado|llaves? al resolver/i);
   click('return');
-  assert.deepEqual(events,['mansion-arcade-reward','mansion-arcade-close']);
+  assert.deepEqual(events,['mansion-arcade-close']);
 });
 
 test('la sala ofrece seis fichas a visitantes y reserva el jugador y el progreso para las cuentas con acceso',async t=>{
@@ -153,7 +186,8 @@ test('la sala ofrece seis fichas a visitantes y reserva el jugador y el progreso
   page.GameAccountBridge={isSignedIn:()=>true,request:async url=>{calls.push(url);return {games};}};
   await room.load();
   assert.match(room.innerHTML,/2 de 6 estaciones resueltas/);
-  assert.match(room.innerHTML,/3 llaves[^<]*8/);
+  assert.equal((room.innerHTML.match(/Hallazgo registrado/g)||[]).length,2);
+  assert.match(room.innerHTML,/data-act="parte" disabled/);
   click('detail','cartas');
   assert.match(room.dialog.innerHTML,/data-act="open"[^>]+>Volver a jugar/);
   assert.doesNotMatch(room.dialog.innerHTML,/href="\/#planes"/);

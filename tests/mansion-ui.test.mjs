@@ -2,6 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {runInNewContext} from 'node:vm';
+
+import {createMansionRules} from '../mansion-episode.mjs';
+import {mansionFixture} from './mansion-fixture.mjs';
 import '../web/motor-aventuras.js';
 
 function simulatedEpisode(number,role){
@@ -47,49 +50,76 @@ function simulatedEpisode(number,role){
   return {state,act};
 }
 
-async function view(number=1,role='solo',episode=simulatedEpisode(number,role)){
+async function view(number=1,role='solo',episode=simulatedEpisode(number,role),options={}){
   const document={};
   class Node{
-    constructor(tag){this.tag=tag;this.children=[];this.dataset={};this.events={};this.attrs={};this.style={setProperty(){}};}
+    constructor(tag){this.tag=tag;this.children=[];this.dataset={};this.events={};this.attrs={};this.style={setProperty(){},removeProperty(){}};this.classList={add(){},toggle(){}};}
     set textContent(value){this.text=value;this.children=[];}
     get textContent(){return (this.text||'')+this.children.map(child=>child.textContent).join('');}
-    append(...items){this.children.push(...items);}
-    replaceChildren(...items){this.children=items;this.text='';}
+    append(...items){for(const item of items)this.insertBefore(item,null);}
+    insertBefore(item,before){item.remove();this.children.splice(before?this.children.indexOf(before):this.children.length,0,item);item.parent=this;}
+    replaceChildren(...items){for(const item of [...this.children])item.remove();this.text='';this.append(...items);}
     setAttribute(name,x){this.attrs[name]=String(x);}
     removeAttribute(name){delete this.attrs[name];}
     addEventListener(name,fn){this.events[name]=fn;}
     focus(){document.activeElement=this;}
-    remove(){}
+    showModal(){this.open=true;}
+    close(){this.open=false;this.events.close?.();}
+    get isConnected(){return this===document.body||Boolean(this.parent?.isConnected);}
+    remove(){if(this.parent){this.parent.children=this.parent.children.filter(item=>item!==this);this.parent=null;}}
     get childElementCount(){return this.children.length;}
     nodes(){return [this,...this.children.flatMap(child=>child.nodes())];}
+    contains(node){return this.nodes().includes(node);}
     querySelectorAll(token){
-      const part=token.split(' ').at(-1);
-      return this.nodes().filter(item=>part.startsWith('.')?item.className?.split(' ').includes(part.slice(1)):item.tag===part);
+      const [part,rest]=token.split(/ (.+)/);
+      const attr=part.match(/^\[([\w-]+)="([^"]*)"\]$/);
+      const matched=this.nodes().slice(1).filter(item=>{
+        if(part.startsWith('.'))return item.className?.split(' ').includes(part.slice(1));
+        if(part.startsWith('#'))return item.id===part.slice(1);
+        if(attr)return item.attrs[attr[1]]===attr[2];
+        return item.tag===part;
+      });
+      return rest?matched.flatMap(node=>node.querySelectorAll(rest)):matched;
     }
     querySelector(token){return this.querySelectorAll(token)[0];}
   }
   document.createElement=tag=>new Node(tag);
+  document.body=new Node('body');
   const window={MotorAventuras:globalThis.MotorAventuras};
-  for(const file of ['mansion-puzzles.js','mansion-game.js'])
-    runInNewContext(await readFile(new URL('../web/'+file,import.meta.url),'utf8'),{window,document});
+  for(const file of ['aventura-escena.js','mansion-puzzles.js','mansion-game.js'])
+    runInNewContext(await readFile(new URL('../web/'+file,import.meta.url),'utf8'),{window,document,sessionStorage:options.storage,setTimeout,clearTimeout});
   const calls=[],sections=[],host=new Node('div');
-  const handle=window.MansionGame.mount(host,{state:episode.state(),role,onSection:key=>sections.push(key),act:async input=>{
+  document.body.append(host);
+  const handle=window.MansionGame.mount(host,{...options,state:episode.state(),role,onSection:key=>sections.push(key),act:async input=>{
     calls.push(input);
     return episode.act(input);
   }});
   function find(tag,text){const item=host.nodes().find(node=>node.tag===tag&&node.textContent===text);assert.ok(item,'Control '+text);return item;}
-  const click=async text=>{await find('button',text).events.click();await Promise.resolve();};
-  return {host,calls,sections,handle,click,find,document,open:()=>host.querySelector('.mansion-device-pin').events.click()};
+  const click=async text=>{
+    const button=find('button',text);
+    assert.ok(!button.disabled,'Botón habilitado: '+text);button.focus();await button.events.click();
+  };
+  async function enter(id=episode.state().stage.room){
+    const door=host.querySelectorAll('.mansion-room').find(button=>button.dataset.room===id);
+    assert.ok(door,'Puerta de '+id);assert.ok(!door.disabled,'Puerta abierta de '+id);
+    await door.events.click();
+  }
+  async function enterScene(id){
+    await enter(id);
+    await click('Volver al escenario');
+  }
+  return {host,calls,sections,handle,click,find,document,enter,enterScene,open:()=>host.querySelector('.mansion-device-pin').events.click()};
 }
 
-test('El escenario abre con su foto, ocho salas y navegación de teclado entre los cuatro paneles',async()=>{
-  const {host,click,document,find}=await view();
-  assert.equal(host.nodes().find(x=>x.tag==='img').src,'/mansion-room-1.webp');
-  assert.equal(host.nodes().filter(x=>x.className==='mansion-room').length,8);
-  assert.equal(host.nodes().filter(x=>x.className==='mansion-room'&&!x.disabled).length,1);
+test('El plano abre con ocho salas y al entrar se puede cambiar de casa y de pestaña con el teclado',async()=>{
+  const {host,click,document,find,enter}=await view();
+  assert.equal(host.querySelectorAll('.mansion-room').length,8);
+  assert.equal(host.querySelectorAll('.mansion-room').filter(x=>!x.disabled).length,1);
+  await enter();
+  assert.equal(host.querySelector('.mansion-photo').src,'/mansion-room-1.webp');
   assert.equal(host.nodes().some(x=>x.src==='/mansion-finale.webp'),false);
   await click('Casa abandonada');
-  assert.equal(host.nodes().find(x=>x.tag==='img').src,'/mansion-ruin-1.webp');
+  assert.equal(host.querySelector('.mansion-photo').src,'/mansion-ruin-1.webp');
   find('button','Escenario').events.keydown({key:'ArrowRight',preventDefault(){}});
   assert.equal(document.activeElement.textContent,'Inventario');
   assert.equal(host.nodes().filter(x=>x.className==='mansion-card').length,4);
@@ -98,7 +128,8 @@ test('El escenario abre con su foto, ocho salas y navegación de teclado entre l
 });
 
 test('restaurar una sección de la mansión conserva las cuatro pestañas, el foco y las llaves',async()=>{
-  const {handle,click,find,document,sections,calls,host}=await view();
+  let roomVisits=0;
+  const {handle,click,find,document,sections,calls,host}=await view(1,'solo',undefined,{openRoom:()=>roomVisits++});
   await click('Inventario');
   find('button','Inventario').events.keydown({key:'ArrowRight',preventDefault(){}});
   assert.deepEqual(sections,['inventario','evidencias']);
@@ -107,9 +138,10 @@ test('restaurar una sección de la mansión conserva las cuatro pestañas, el fo
     assert.equal(document.activeElement.textContent,title);
     assert.equal(document.activeElement.attrs['aria-selected'],'true');
   }
-  const arcade=host.querySelector('.mansion-arcade-drawer');
-  handle.openSection('reto');assert.equal(arcade.open,true);
-  handle.openSection('pistas');assert.equal(arcade.open,false);
+  handle.openSection('reto');assert.equal(roomVisits,1);
+  assert.equal(host.querySelector('.mansion-arcade-drawer'),undefined);
+  assert.equal(document.activeElement.textContent,'Inventario');
+  handle.openSection('pistas');assert.equal(roomVisits,1);
   assert.deepEqual(sections,['inventario','evidencias']);
   assert.deepEqual(calls,[]);
 });
@@ -126,12 +158,16 @@ test('Las pistas solo se compran al confirmar el precio; después se pueden rele
 test('Cada una de las quince pruebas monta su mecanismo; las fotos y los sonidos respetan la etapa',async()=>{
   const kinds=[];
   for(let n=1;n<=15;n++){
-    const {host,open}=await view(n);
-    await open();
+    const {host,enter}=await view(n);
+    const atlas=host.querySelector('.mansion-map-home');
+    assert.ok(atlas.textContent.includes('Mecanismo de ensayo '+n));
+    assert.equal(atlas.querySelectorAll('.mansion-room').filter(node=>node.attrs['aria-current']==='step').length,1);
+    await enter();
     const puzzle=host.querySelector('.mansion-puzzle');assert.ok(puzzle);kinds.push(puzzle.dataset.kind);
     assert.ok(puzzle.nodes().some(node=>node.tag==='form'));
     const audio=host.nodes().filter(node=>node.tag==='audio');
     assert.ok(audio.every(item=>item.preload==='none'&&!item.autoplay));
+    assert.ok(audio.every(item=>!item.src?.includes('storm')));
     assert.equal(audio.some(item=>item.src==='/test-recording.wav'),n===12);
     assert.ok(!host.nodes().some(item=>item.src==='/mansion-finale.webp'));
     if(n===4)assert.equal(puzzle.nodes().filter(node=>node.type==='range').length,2);
@@ -142,7 +178,8 @@ test('Cada una de las quince pruebas monta su mecanismo; las fotos y los sonidos
 });
 
 test('El mecanismo tiene una sola entrada y la vuelta restaura el foco en su punto de la escena',async()=>{
-  const {host,click,document}=await view();
+  const {host,click,document,enterScene}=await view();
+  await enterScene();
   assert.equal(host.nodes().filter(node=>node.tag==='button'&&node.textContent==='Examinar el arco').length,1);
   await click('Examinar el arco');assert.ok(host.querySelector('.mansion-puzzle'));
   await click('Volver al escenario');assert.equal(host.querySelector('.mansion-puzzle'),undefined);
@@ -157,19 +194,21 @@ test('Una carta del álbum conserva un solo texto y un solo reproductor en Evide
 });
 
 test('Un jugador en pareja conserva su realidad y las acciones del inventario sobreviven al cambio de pestaña',async()=>{
-  const {host,click,calls}=await view(3,'B');
+  const {host,click,calls,enterScene}=await view(3,'B');
+  await enterScene();
   assert.equal(host.nodes().some(x=>x.className==='mansion-world-choice'),false);
   assert.ok(host.nodes().some(x=>x.src==='/mansion-ruin-3.webp'));
   await click('Mirar dentro del pozo');
   const item=host.nodes().find(x=>x.tag==='button'&&x.textContent.includes('Tomar arandela de ensayo'));
   await item.events.click();
-  assert.equal(calls[0].op,'act');
+  assert.equal(calls.at(-1).op,'act');
   await click('Inventario');assert.match(host.textContent,/Arandela de ensayo/);
   await click('Escenario');assert.ok(host.nodes().some(x=>x.tag==='button'&&x.disabled&&x.textContent.includes('Tomar arandela de ensayo')));
 });
 
 test('La mesa de placas desplaza las marcas de B y conserva los indicios privados de cada jugador',async()=>{
   const solo=await view(6);
+  await solo.enterScene();
   await solo.click('Primera lámina de ensayo');
   await solo.click('Casa abandonada');await solo.click('Segunda lámina de ensayo');await solo.open();
   const grid=()=>solo.host.querySelector('.mansion-photo-grid').nodes().filter(node=>node.tag==='td').map(node=>node.textContent);
@@ -177,25 +216,28 @@ test('La mesa de placas desplaza las marcas de B y conserva los indicios privado
   assert.match(grid()[4],/B · Anillo/);
   await solo.click('Mover a la derecha');
   assert.match(grid()[5],/A · Disco.*B · Anillo/);
-  const duo=await view(6,'B');await duo.click('Segunda lámina de ensayo');await duo.open();
+  const duo=await view(6,'B');await duo.enterScene();await duo.click('Segunda lámina de ensayo');await duo.open();
   assert.doesNotMatch(duo.host.querySelector('.mansion-photo-grid').textContent,/A ·/);
 });
 
 test('El cuaderno guarda un indicio al examinarlo, lo recupera al reabrir y distingue las dos casas',async()=>{
   const episode=simulatedEpisode(6,'solo'),first=await view(6,'solo',episode);
+  await first.enterScene();
   await first.click('Evidencias');assert.doesNotMatch(first.host.textContent,/Disco de muestra/);
   await first.click('Escenario');await first.click('Primera lámina de ensayo');
-  assert.equal(first.calls[0].op,'observe');assert.equal(first.calls[0].roomId,'galeria');
+  assert.equal(first.calls.at(-1).op,'observe');assert.equal(first.calls.at(-1).roomId,'galeria');
   await first.click('Evidencias');assert.match(first.host.textContent,/Disco de muestra/);
   await first.click('Casa abandonada');assert.doesNotMatch(first.host.textContent,/Disco de muestra/);
   first.handle.destroy();
   const resumed=await view(6,'solo',episode);
+  await resumed.enterScene();
   await resumed.click('Evidencias');assert.match(resumed.host.textContent,/Disco de muestra/);
-  await resumed.click('Escenario');await resumed.click('Primera lámina de ensayo');assert.equal(resumed.calls.length,0);
+  await resumed.click('Escenario');await resumed.click('Primera lámina de ensayo');assert.ok(!resumed.calls.some(call=>call.op==='observe'));
 });
 
 test('El manipulador conserva los grupos anotados y deja que el jugador los descifre con la clave',async()=>{
-  const {host,click}=await view(12,'A');
+  const {host,click,enterScene}=await view(12,'A');
+  await enterScene();
   await click('Examinar el receptor');
   await click('Pulsación larga —');
   await click('Separar grupo');
@@ -213,7 +255,8 @@ test('El manipulador conserva los grupos anotados y deja que el jugador los desc
 });
 
 test('Una misión se descubre en su sala y devuelve el foco al mismo hallazgo',async()=>{
-  const {host,click,document}=await view(2,'B');
+  const {host,click,document,enterScene}=await view(2,'B');
+  await enterScene();
   const pin=()=>host.querySelector('.mansion-mission-pin');
   assert.equal(pin().attrs['aria-label'],'Misión opcional · Misión de ensayo una');
   await pin().events.click();
@@ -221,5 +264,142 @@ test('Una misión se descubre en su sala y devuelve el foco al mismo hallazgo',a
   assert.match(host.textContent,/Vestigio B/);assert.doesNotMatch(host.textContent,/Vestigio A/);
   await click('Volver al lugar del hallazgo');
   assert.equal(document.activeElement,pin());
-  const elsewhere=await view(3,'B');assert.equal(elsewhere.host.querySelector('.mansion-mission-pin'),undefined);
+  const elsewhere=await view(3,'B');await elsewhere.enterScene();assert.equal(elsewhere.host.querySelector('.mansion-mission-pin'),undefined);
+});
+
+function playableMap(initialStage=1,prepare){
+  const edition=structuredClone(mansionFixture);
+  const keys=['vestibulo','salon','patio','estudio','galeria','invernadero','tunel','laboratorio'];
+  const roomIds=new Map(edition.rooms.map(([id],index)=>[id,keys[index]]));
+  for(const room of edition.rooms)room[0]=roomIds.get(room[0]);
+  for(const entry of [...edition.levels,...edition.sideQuests])entry.room=roomIds.get(entry.room);
+  prepare?.(edition);
+  const engine=createMansionRules(edition),record={};
+  engine.startMansion(record).current=initialStage;
+  function as(role){
+    return {
+      state:()=>engine.inspectMansion(record,role),
+      act:input=>{
+        const result=input.op==='inspect'?{}:engine.applyMansion(record,role,input);
+        return {...result,mansion:engine.inspectMansion(record,role,input.op==='inspect'?input.roomId:undefined)};
+      }
+    };
+  }
+  return {record,as};
+}
+
+function prepareTelegraphFixture(edition){
+  const old=edition.levels[6],parts=['centro','interior','exterior'];
+  old.title='Las esferas del planetario';
+  old.controls=parts.map(id=>({id,type:'select',label:'Esfera de ensayo '+id,
+    options:['sol','luna','estrella'].map(value=>({value,label:'Figura de ensayo '+value}))}));
+  old.solution={centro:'luna',interior:'estrella',exterior:'sol'};
+  old.contributions={
+    A:{controlIds:['centro'],objective:'Examina el centro de ensayo.'},
+    B:{controlIds:['interior','exterior'],objective:'Examina los anillos de ensayo.'}
+  };
+  return edition;
+}
+
+function prepareIrrigationFixture(edition,solution={planta:'lavanda',ramal:'ramal-sur'}){
+  const level=edition.levels[7];
+  function choice(id,values){
+    return {id,type:'select',label:id,options:values.map(value=>({value,label:value.replace('ramal-','Ramal ')}))};
+  }
+  level.title='Agua para una sola raíz';
+  level.controls=[choice('planta',['lavanda','menta','helecho']),choice('ramal',['ramal-norte','ramal-centro','ramal-sur'])];
+  level.solution={...solution};level.contributions={
+    A:{objective:'Identifica el ejemplar.',controlIds:['planta']},B:{objective:'Dirige el caudal.',controlIds:['ramal']}
+  };
+  Object.assign(edition.objects,{junta:['Junta de ensayo','both']});
+  level.actions=[{id:'recoger-junta',label:'Recoger la junta del riego',role:'B',give:'junta'},
+    {id:'instalar-junta',label:'Instalar la junta de ensayo',role:'A',needs:['junta'],take:['junta']}];
+  level.requires=['instalar-junta'];
+  return edition;
+}
+
+function mapDoor(ui,id){
+  return ui.host.querySelectorAll('.mansion-room').find(node=>node.dataset.room===id);
+}
+
+test('el itinerario conserva el cuaderno y abre cada destino en el escenario correcto al avanzar y reanudar',async()=>{
+  const game=playableMap(11,edition=>{edition.levels[10].title='La frecuencia de Ada';});
+  const episode=game.as('solo');
+  const before=episode.state(),route=before.rooms;
+  assert.equal(route.length,15);
+  assert.equal(new Set(route.map(place=>place.id)).size,15);
+  assert.equal(route[9].id,'pasarelas');assert.equal(route[11].id,'cabina-telegrafia');
+  assert.equal(route[11].unlocked,false);assert.equal(route[14].wing,'laboratorio');
+  assert.equal(route[14].title,'Cámara de resonancia');
+  const ui=await view(11,'solo',episode,{resumed:true});
+  assert.equal(ui.host.querySelectorAll('.mansion-route-stop').length,15);
+  assert.equal(ui.host.querySelectorAll('.mansion-wing-pin').length,8);
+  await ui.enter('laboratorio');
+  assert.equal(ui.host.querySelector('.mansion-puzzle'),undefined);
+  assert.equal(ui.document.activeElement,ui.host.querySelector('.mansion-room-title'));
+  const radioPhoto=ui.host.querySelector('.mansion-photo').src;
+  const reply=episode.act({op:'solve',world:'A',stage:11,answers:{token:'test-11'}});
+  assert.equal(reply.mansion.current,12);ui.handle.update(reply);
+  assert.equal(ui.document.activeElement,ui.host.querySelector('.mansion-map-heading'));
+  assert.equal(mapDoor(ui,'cabina-telegrafia').dataset.roomState,'next');
+  assert.equal(mapDoor(ui,'taller-optico').disabled,true);
+  await ui.enter('cabina-telegrafia');
+  assert.equal(ui.document.activeElement,ui.host.querySelector('.mansion-room-title'));
+  assert.equal(ui.host.querySelector('.mansion-room-title').textContent,'Cabina de telegrafía');
+  assert.equal(ui.host.querySelector('.mansion-puzzle'),undefined);
+  assert.equal(ui.host.querySelector('.mansion-photo').src,'/mansion-cabina-A.webp');
+  assert.notEqual(radioPhoto,ui.host.querySelector('.mansion-photo').src);
+  await ui.click('Casa abandonada');assert.equal(ui.host.querySelector('.mansion-photo').src,'/mansion-cabina-B.webp');
+  assert.equal(episode.state().explore.evidence.some(entry=>entry.id==='prueba-11-1'),false);
+  // An old tab may still submit its original laboratory room when observing a Morse clue.
+  episode.act({op:'observe',world:'B',stage:12,roomId:'laboratorio',evidenceId:'prueba-12-2'});
+  assert.equal(episode.state().notebook.find(item=>item.id==='prueba-12-2').roomId,'cabina-telegrafia');
+  assert.throws(()=>episode.act({op:'observe',world:'A',stage:12,roomId:'taller-optico',evidenceId:'prueba-12-1'}));
+  ui.handle.destroy();
+  const resumed=await view(12,'B',game.as('B'),{resumed:true});
+  assert.equal(mapDoor(resumed,'cabina-telegrafia').dataset.roomState,'next');
+  await resumed.enter('laboratorio');assert.equal(resumed.host.querySelector('.mansion-puzzle'),undefined);
+  assert.equal(resumed.host.nodes().some(node=>node.tag==='audio'&&node.src==='/test-radio.wav'),false);
+  await resumed.click('Volver al plano');await resumed.enter('cabina-telegrafia');
+  assert.equal(resumed.host.querySelector('.mansion-photo').src,'/mansion-cabina-B.webp');
+  resumed.handle.destroy();
+  const finalStops=[[13,'taller-optico','optica'],[14,'archivo-actas','archivo'],[15,'camara-sincronizacion','sincronia']];
+  const photos=new Set();
+  for(const [stage,id,asset] of finalStops){
+    game.record.mansion.current=stage;
+    for(const role of ['A','B']){
+      const client=await view(stage,role,game.as(role),{resumed:true});
+      const door=mapDoor(client,id);
+      assert.equal(door.dataset.roomState,'next');assert.equal(door.disabled,false);
+      await client.enter(id);
+      const scene=client.host.querySelector('.mansion-photo').src;
+      assert.equal(scene,'/mansion-'+asset+'-'+role+'.webp');photos.add(scene);
+      assert.equal(client.document.activeElement,client.host.querySelector('.mansion-room-title'));
+      client.handle.destroy();
+    }
+  }
+  assert.equal(photos.size,6);
+});
+
+test('el recorrido de las dos ediciones del invernadero conserva el puesto del cuaderno y la zona de cada mecanismo',async()=>{
+  const game=playableMap(7,edition=>{prepareTelegraphFixture(edition);prepareIrrigationFixture(edition);edition.levels[10].title='La frecuencia de Ada';});
+  for(const modern of [true,false]){
+    if(!modern)delete game.record.mansion.routeVersion;
+    game.record.mansion.current=7;
+    const episode=game.as('solo'),state=episode.state();
+    assert.equal(state.rooms.length,15);assert.equal(state.stage.room,'semillero');
+    assert.equal(state.rooms[6].wing,'invernadero');
+    assert.equal(state.rooms[4].id,modern?'invernadero':'gabinete');
+    assert.equal(state.rooms[7].id,modern?'gabinete':'invernadero');
+    const ui=await view(7,'solo',episode,{resumed:true});
+    await ui.enter();assert.equal(ui.host.querySelector('.mansion-photo').src,'/mansion-telegrafo-habitada.webp');
+    assert.equal(ui.document.activeElement,ui.host.querySelector('.mansion-room-title'));
+    ui.handle.destroy();
+    game.record.mansion.current=8;
+    const stop=episode.state().stage;
+    assert.equal(stop.room,modern?'gabinete':'invernadero');
+    const note=stop.evidence[0],identity=modern?5:8;
+    episode.act({op:'observe',stage:8,world:'A',roomId:stop.room,evidenceId:note.id});
+    assert.ok(episode.state().notebook.some(item=>item.id==='prueba-'+identity+'-1'&&item.roomId===stop.room));
+  }
 });

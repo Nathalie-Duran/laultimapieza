@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {runInNewContext} from 'node:vm';
-import { creditAdventureEnding,creditMansionArcade,creditSeasonArcade,markRoomCooperation,creditSecretMission, creditPublishedChallenge, creditValdemarWelcome, valdemarWallet, withValdemarTransaction } from '../valdemar-wallet.mjs';
+import { adaRoomRewarded,creditAdventureEnding,creditMansionArcade,creditSeasonArcade,markRoomCooperation,creditSecretMission, creditPublishedChallenge, creditValdemarWelcome, valdemarWallet, withValdemarTransaction } from '../valdemar-wallet.mjs';
 
 const owner = 'owner';
 const options = { editorial: false };
@@ -35,8 +35,9 @@ function memory(initial) {
 }
 
 test('el historial identifica los minijuegos y conserva el título ganado al reeditar el calendario',async()=>{
-  const data={};
-  creditMansionArcade(data,'paid','cartas',2);
+  const data={valdemarSeasonOne:{paid:{entries:[
+    {kind:'mansionArcade',id:'cartas',amount:2,caseId:1,at:1200,season:1}
+  ]}}};
   creditSeasonArcade(data,'paid',13,'portulano',1);
   creditPublishedChallenge(data,'paid','edicion-de-ensayo',1,3,true,'La prueba del museo');
   creditPublishedChallenge(data,'paid','edicion-de-ensayo',1,1,true,'Nuevo título del editor');
@@ -93,7 +94,7 @@ test('los 48 finales históricos conservan su ámbito, fecha y el único premio 
 
 test('una victoria individual y su posterior resolución cooperativa conservan un premio por persona',()=>{
   const member={};
-  for(const [caseId,id] of [[1,'archivo'],[13,'luces'],[25,'negativos'],[37,'sello']]){
+  for(const [caseId,id] of [[1,'parte'],[13,'luces'],[25,'negativos'],[37,'sello']]){
     assert.equal(markRoomCooperation(member,'paid',caseId,id),false);
     const credit=()=>caseId===1?creditMansionArcade(member,'paid',id,1):creditSeasonArcade(member,'paid',caseId,id,1);
     assert.equal(credit(),true);assert.equal(credit(),false);
@@ -103,6 +104,60 @@ test('una victoria individual y su posterior resolución cooperativa conservan u
   }
   assert.equal(member.valdemarSeasonOne.paid.entries.length,4);
   assert.ok(member.valdemarSeasonOne.paid.entries.every(row=>row.cooperative));
+});
+
+test('las seis mesas de Ada conservan los hallazgos fuera del monedero y el parte concede una única llave',async()=>{
+  const data={};
+  assert.equal(adaRoomRewarded(data,'paid'),false);
+  for(const id of ['archivo','relojero','museo','cartas','jardin','espejo']){
+    for(const amount of [0,1,2])assert.equal(creditMansionArcade(data,'paid',id,amount),false);
+  }
+  assert.deepEqual(data,{});
+  assert.throws(()=>creditMansionArcade(data,'paid','parte',2));
+  assert.deepEqual(data,{});
+  assert.equal(creditMansionArcade(data,'paid','parte',1),true);
+  assert.equal(adaRoomRewarded(data,'paid'),true);
+  assert.equal(adaRoomRewarded(data,'editorial'),false);
+  assert.equal(creditMansionArcade(data,'paid','parte',1),false);
+  const paid=await memory(data).run(store=>valdemarWallet(store,owner,{summaryOnly:true}));
+  assert.equal(paid.balance,1);
+  assert.deepEqual(paid.history.map(row=>[row.activity,row.amount]),[['El parte de la tormenta',1]]);
+});
+
+test('un premio anterior de cualquier mesa sigue contando tras gastarlo y solo en su propio ámbito',()=>{
+  for(const id of ['archivo','relojero','museo','cartas','jardin','espejo','parte']){
+    const amount=id==='cartas'||id==='espejo'?2:1;
+    const data={valdemarSeasonOne:{paid:{entries:[
+      {kind:'mansionArcade',id,amount,caseId:1,at:10},
+      {kind:amount===2?'second':'open',id:'mansion/1/'+(amount===2?'second':'open'),amount:-amount,caseId:1,at:20}
+    ]}}};
+    const before=structuredClone(data);
+    assert.equal(adaRoomRewarded(data,'paid'),true);
+    assert.equal(creditMansionArcade(data,'paid','parte',1),false);
+    assert.deepEqual(data,before);
+    assert.equal(creditMansionArcade(data,'editorial','parte',1),true);
+    assert.equal(creditMansionArcade(data,'editorial','parte',1),false);
+    assert.deepEqual(data.valdemarSeasonOne.paid,before.valdemarSeasonOne.paid);
+  }
+});
+
+test('una anotación de importe cero o un premio ajeno no consumen la llave de la sala',()=>{
+  const rows=[
+    {kind:'mansionArcade',id:'archivo',amount:0,caseId:1,at:5,season:1},
+    {kind:'mansionArcade',id:'parte',amount:0,caseId:1,at:6,season:1},
+    {kind:'mission',id:'mansion/jardin',amount:1,caseId:1,at:7,season:1},
+    {kind:'seasonArcade',id:'13/archivo',amount:1,caseId:13,at:8,season:2},
+    {kind:'mansionArcade',id:'otra-mesa',amount:2,caseId:1,at:9,season:1}
+  ];
+  const data={valdemarSeasonOne:{paid:{entries:structuredClone(rows),keyringVersion:1}}};
+  const before=structuredClone(data);
+  assert.equal(adaRoomRewarded(data,'paid'),false);
+  assert.deepEqual(data,before);
+  assert.equal(creditMansionArcade(data,'paid','parte',1),true);
+  assert.equal(creditMansionArcade(data,'paid','parte',1),false);
+  assert.equal(markRoomCooperation(data,'paid',1,'parte'),true);
+  assert.deepEqual(data.valdemarSeasonOne.paid.entries.slice(0,-1),rows);
+  assert.equal(data.valdemarSeasonOne.paid.entries.at(-1).cooperative,true);
 });
 
 test('paid wallet backfills old purchases, is idempotent under concurrent actions, and preserves help', async () => {

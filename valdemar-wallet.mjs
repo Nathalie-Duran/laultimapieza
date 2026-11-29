@@ -7,6 +7,7 @@ export const WORLD_CASE_COUNT = SEASON_NAMES.length*12;
 const CASES_PER_BLOCK = 4;
 export const hintFees = Object.freeze({open:1,second:2,solution:3});
 const hintFields = {open:'opened',second:'second',solution:'solution'};
+const adaStations=new Set(mansionArcadeCatalog.map(game=>game.id));
 
 // Cases in the final block of each board use the advanced reward.
 export function parallelPrize(id) { return (id-1)%12 >= 8 ? 2 : 1; }
@@ -91,7 +92,20 @@ export function settleEndingRewards(data,scope) {
   return missing.length>0;
 }
 
+export function adaRoomRewarded(data,scope) {
+  const entries=data.valdemarSeasonOne?.[scope==='editorial'?'editorial':'paid']?.entries;
+  return entries?.some(row=>row.kind==='mansionArcade' && row.amount>0 && (row.id==='parte'||adaStations.has(row.id))) ?? false;
+}
+
 export function creditMansionArcade(data,scope,id,amount) {
+  if(id==='parte'){
+    if(amount!==1)throw new Error('Premio del parte de la tormenta no válido.');
+    if(adaRoomRewarded(data,scope))return false;
+    // A historical zero is not a payout. Preserve that row and append the actual credit.
+    ledger(walletRecord(data,scope==='editorial')).push({kind:'mansionArcade',id,amount,caseId:1,at:Date.now(),season:1});
+    return true;
+  }
+  if(adaStations.has(id) && [0,1,2].includes(amount))return false;
   if (typeof id!=='string' || !id || ![1,2].includes(amount)) throw new Error('Premio de recreativa no válido.');
   return addEntry(walletRecord(data,scope==='editorial'),'mansionArcade',id,amount,1);
 }
@@ -104,7 +118,8 @@ export function creditSeasonArcade(data,scope,caseId,id,amount) {
 export function markRoomCooperation(data,scope,caseId,stationId) {
   const kind=caseId===1?'mansionArcade':'seasonArcade';
   const id=caseId===1?stationId:caseId+'/'+stationId;
-  const receipt=data.valdemarSeasonOne?.[scope]?.entries?.find(row=>row.kind===kind && row.id===id && row.caseId===caseId);
+  const receipt=data.valdemarSeasonOne?.[scope]?.entries?.find(row=>row.kind===kind && row.id===id && row.caseId===caseId &&
+    (caseId!==1||stationId!=='parte'||row.amount>0));
   if(!receipt || receipt.cooperative===true)return false;
   receipt.cooperative=true;
   return true;
@@ -226,7 +241,7 @@ function snapshot(wallet) {
     legacyEnvelopes:[...wallet.legacyEnvelopes],
     history:entries.map(({kind,id,caseId,amount,at,title})=>{
       const entry={kind,caseId,amount,at};
-      if(kind==='mansionArcade')title=mansionArcadeCatalog.find(game=>game.id===id)?.title;
+      if(kind==='mansionArcade')title=id==='parte'?'El parte de la tormenta':mansionArcadeCatalog.find(game=>game.id===id)?.title;
       if(['challenge','calendarChallenge','mansionArcade'].includes(kind) && title)entry.activity=title;
       if(kind==='seasonArcade' && typeof id==='string' && id.startsWith(caseId+'/'))entry.station=id.slice(String(caseId).length+1);
       return entry;

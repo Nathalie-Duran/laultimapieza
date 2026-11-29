@@ -560,3 +560,17 @@
   .vh-socket::before {display:inline-block;margin:0 .5rem 0 0;vertical-align:middle}
   .vh-door-lineup,.vh-rubbing-choices {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+.vhour-case-thread {
+  border-inline-start: .2rem solid var(--house-gold, #bd9d67);
+  padding: .2rem 0 .2rem .85rem;
+  margin: .75rem 0 1rem;
+  max-inline-size: 72ch;
+  color: inherit;
+}
+.vhour-case-thread .vhour-thread-lead {margin: 0; line-height: 1.55;}
+.vhour-thread-roles {margin-block-start: .45rem;}
+.vhour-thread-roles summary {width: fit-content; cursor: pointer; font-weight: 600;}
+.vhour-thread-roles ul {padding-inline-start: 1.15rem; margin-block: .55rem;}
+.vhour-thread-roles li+li {margin-block-start: .45rem;}
+.vhour-thread-roles small {display: block; font-size: .88rem;}

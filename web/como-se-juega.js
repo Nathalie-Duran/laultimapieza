@@ -13,7 +13,7 @@
     duo:'Cada persona consulta su carpeta desde su propia cuenta. Describe lo que ves y escucha qué añade la otra carpeta.',
     archivo:'En los expedientes de Marta y Tomás podéis repartiros la lectura en una pantalla. El marcador se conserva en el mismo navegador.',
     clasico:'Sigue la escena y revisa el expediente antes de votar. En una partida compartida, cada participante registra su decisión.',
-    sala:'Cada sala tiene seis estaciones. Puedes resolverlas a solas o abrir «Jugar en pareja» con dos cuentas vinculadas. Cada persona recibe las llaves de la estación la primera vez que la resuelve.',
+    sala:'Puedes investigar las seis estaciones a solas o con dos cuentas vinculadas. En la Sala de Ada, reúne los seis hallazgos y resuelve la deducción final para ganar una llave de Código Valdemar. En las otras salas, cada estación entrega su premio de temporada la primera vez que la resuelves.',
     temporada:'Puedes investigar con las dos carpetas en solitario o emparejar dos cuentas con acceso al mismo juego.'
   };
 

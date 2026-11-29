@@ -39,10 +39,12 @@
         button.setAttribute('aria-checked', String(index === active));
       }
       hand.hidden = active < 0;
-      if (active < 0) { readout.textContent = 'Elige una cifra en la esfera.'; return; }
-      const value = Number(options[active].value);
-      hand.style.setProperty('--hand-angle', (shortHand ? value * 30 : value * 6) + 'deg');
-      readout.textContent = (shortHand ? 'Aguja corta · ' : 'Aguja larga · ') + value + (shortHand ? ' h' : ' min');
+      if (active < 0) { readout.textContent = shortHand?'Elige la hora que te indica la otra casa.':'Elige los minutos que corresponden al numeral observado en la otra casa.'; return; }
+      const option=options[active];
+      const position=option.clockPosition??(shortHand?Number(option.value)%12:Number(option.value)/5);
+      const value=shortHand?(position||12):position*5;
+      hand.style.setProperty('--hand-angle', (position*30)+'deg');
+      readout.textContent = (shortHand ? 'Hora elegida · ' : 'Minutos elegidos · ') + value;
     }
     function choose(index) {
       active = index;
@@ -50,8 +52,8 @@
       show();
     }
     for (const [index, option] of options.entries()) {
-      const value = Number(option.value);
-      const position = shortHand ? value % 12 : value / 5;
+      const position=option.clockPosition??(shortHand?Number(option.value)%12:Number(option.value)/5);
+      const value=shortHand?(position||12):position*5;
       const angle = position * Math.PI / 6;
       const button = element('button', 'atrezo-hour-mark', shortHand ? roman[position] : String(value).padStart(2, '0'));
       button.type = 'button';
@@ -81,45 +83,191 @@
     return wrap;
   }
 
+  // The pilot tone demonstrates the receiver's pitch. Only the episode judges the station.
+  async function soundPilot(index, count) {
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (!Audio) return false;
+    let context;
+    try {
+      context = new Audio();
+      await context.resume();
+      const tone = context.createOscillator();
+      const volume = context.createGain();
+      tone.frequency.value = 220 + 330 * index / Math.max(1, count - 1);
+      tone.type = 'triangle';
+      tone.connect(volume);
+      volume.connect(window.GamePreferences?.audioOutput(context) || context.destination);
+      const start = context.currentTime;
+      volume.gain.setValueAtTime(0, start);
+      volume.gain.linearRampToValueAtTime(0.06, start + 0.035);
+      volume.gain.exponentialRampToValueAtTime(0.001, start + 0.5);
+      const ended = new Promise(resolve => { tone.onended = resolve; });
+      tone.start(start);
+      tone.stop(start + 0.52);
+      await ended;
+      return true;
+    } catch {
+      return false;
+    } finally {
+      if (context && context.state !== 'closed') await context.close().catch(() => {});
+    }
+  }
+
   function radio(field, draft) {
-    const wrap = element('fieldset', 'mansion-control atrezo-control');
-    const figure = element('div', 'atrezo-radio');
+    const calibration = field.id === 'division';
+    const entries = (field.options?.length ? field.options : Array.from({length:12}, (_, i) => {
+      const value = String(600 + i * 10);
+      return {value, label:value};
+    })).map(option => ({value:String(option.value), label:String(option.label)}));
+    const divisionNumber = entry => Number(entry.label.match(/\d+/)?.[0]);
+    entries.sort((a, b) => calibration ? divisionNumber(a) - divisionNumber(b) : Number(a.value) - Number(b.value));
+    const last = entries.length - 1;
+    const marks = calibration ? entries.map(entry => String(divisionNumber(entry))) : entries.map(entry => entry.label);
+    if (calibration) marks.push(String(divisionNumber(entries[last]) + 1));
+    const step = entries.length > 1 ? Number(entries[1].value) - Number(entries[0].value) : 0;
+    const frequencyScale = !calibration && step > 0 && entries.every((entry,i) =>
+      Number(entry.value) === Number(entries[0].value) + i * step);
+    const previous = entries.findIndex(entry => entry.value === draft[field.id]);
+    const storedReference = entries.find(entry => entry.value === draft.radioReference);
+    let reference = marks.indexOf(storedReference ? String(divisionNumber(storedReference)) : draft.radioReference);
+    let index = previous >= 0 ? previous : Math.max(reference, 0);
+    let selected = previous >= 0;
+    const wrap = element('fieldset', 'mansion-control atrezo-control ada-bench');
+    const desk = element('div', 'ada-console');
+    const controls = element('div', 'ada-controls');
+    const figure = element('div', calibration ? 'ada-comparator' : 'atrezo-radio');
     const glass = element('div', 'atrezo-radio-scale');
-    const tickLine = element('span', 'atrezo-ticks');
+    const ticks = element('span', 'atrezo-ticks');
     const needle = element('span', 'atrezo-radio-needle');
+    const witness = element('span', 'ada-witness');
     const input = element('input', 'atrezo-tuner');
     const readout = element('output', 'atrezo-readout');
-    const divisions = Array.isArray(field.options) && field.options.length > 0;
-    const values = divisions ? field.options.map(option => String(option.value)) : Array.from({length:12}, (_,i) => String(600 + i * 10));
+    const instructions = calibration
+      ? 'Marca primero la lectura que se ve en la antena de la casa habitada. Después mueve la aguja según tu tarjeta.'
+      : 'Busca en tu tabla la división que ha obtenido la otra casa. Desliza el dial hasta su frecuencia o gira el mando paso a paso.';
+    function key(label, handler) {
+      const node = element('button', 'ada-key', label);
+      node.type = 'button';
+      node.addEventListener('click', handler);
+      return node;
+    }
+    function position(i) { return (100 * i / Math.max(1, marks.length - 1)) + '%'; }
+    function format(entry) {
+      if (calibration) return 'División ' + entry.label;
+      return /kHz/i.test(entry.label) ? entry.label : entry.label + ' kHz';
+    }
+    function choose(i) {
+      if (calibration && reference < 0) return;
+      index = Math.max(0, Math.min(last, i));
+      selected = true;
+      draft[field.id] = entries[index].value;
+      paint();
+    }
+    for (const item of [ticks, needle, witness]) item.setAttribute('aria-hidden', 'true');
+    ticks.style.setProperty('--radio-intervals', String(Math.max(1, marks.length - 1)));
+    marks.forEach((markValue, i) => {
+      if (!calibration && entries.length > 6 && i % 3 && i !== last) return;
+      const mark = element('span', 'atrezo-tick-label', markValue.replace(/\s*kHz$/i, ''));
+      mark.style.left = position(i);
+      ticks.append(mark);
+    });
     input.type = 'range';
-    input.min = divisions ? '0' : values[0];
-    input.max = divisions ? String(values.length - 1) : values[values.length - 1];
-    input.step = divisions ? '1' : '10';
-    const previous = Math.max(0, values.indexOf(String(draft[field.id])));
-    input.value = divisions ? String(previous) : values[previous];
+    input.min = frequencyScale ? entries[0].value : '0';
+    input.max = frequencyScale ? entries[last].value : String(last);
+    input.step = frequencyScale ? String(step) : '1';
+    if (calibration) input.style.width = position(last);
     input.setAttribute('aria-label', field.label);
-    tickLine.setAttribute('aria-hidden', 'true');
-    needle.setAttribute('aria-hidden', 'true');
-    const printed = divisions ? values : ['600','630','660','690','710'];
-    tickLine.style.setProperty('--radio-intervals', String(Math.max(1,values.length - 1)));
-    for (const value of printed) {
-      const mark = element('span', 'atrezo-tick-label', divisions ? field.options[values.indexOf(value)].label : value);
-      mark.style.left = (100 * values.indexOf(value) / Math.max(1, values.length - 1)) + '%';
-      mark.setAttribute('aria-hidden', 'true');
-      tickLine.append(mark);
+    const adjust = () => choose(frequencyScale ? entries.findIndex(entry => entry.value === input.value) : Number(input.value));
+    input.addEventListener('input', adjust);
+    input.addEventListener('click', adjust); // Also accept a deliberate tap on the current mark.
+    input.addEventListener('keydown', event => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault(); adjust();
+    });
+    glass.append(ticks, witness, needle, input);
+    const referenceKeys = [];
+    if (calibration) {
+      figure.append(element('strong','ada-plate-name','Comparador de agujas'), glass,
+        element('span','ada-gauge-key','▼ Testigo de antena　│ Aguja del receptor'));
+      const choices = element('fieldset','ada-reference');
+      choices.append(element('legend',null,'Marca del testigo que te comunican'));
+      const row = element('div','ada-keyrow');
+      marks.forEach((mark, i) => {
+        const pin = key(mark, () => {
+          if (reference !== i) {
+            reference = index = i;
+            selected = false;
+            delete draft[field.id];
+            draft.radioReference = mark;
+          }
+          paint();
+        });
+        pin.setAttribute('aria-label','Fijar el testigo en ' + mark);
+        referenceKeys.push(pin); row.append(pin);
+      });
+      choices.append(row); controls.append(choices);
+    } else {
+      figure.append(photograph('radio'), glass);
     }
-    function tune() {
-      const index = divisions ? Number(input.value) : values.indexOf(input.value);
-      draft[field.id] = values[index];
-      needle.style.left = (100 * index / Math.max(1,values.length - 1)) + '%';
-      readout.textContent = divisions ? 'División ' + field.options[index].label : values[index] + ' kHz';
-      input.setAttribute('aria-valuetext', divisions ? readout.textContent : values[index] + ' kilohercios');
+    const minus = key('−', () => choose(index - 1));
+    const plus = key('+', () => choose(index + 1));
+    const unit = calibration ? 'una división' : 'una posición del dial';
+    minus.setAttribute('aria-label', 'Bajar ' + unit);
+    plus.setAttribute('aria-label', 'Subir ' + unit);
+    const steps = element('div','ada-stepper');
+    steps.append(minus,readout,plus); controls.append(steps);
+    let playing = false;
+    const sample = key('Escuchar el oscilador', async () => {
+      if (!selected || playing) return;
+      playing = sample.disabled = true;
+      const startedAt = index;
+      const played = await soundPilot(startedAt, entries.length);
+      playing = false;
+      sample.disabled = !selected;
+      if (!played && startedAt === index) signalText.textContent = toneText() + ' · Audio no disponible.';
+    });
+    const pilot = element('div','ada-pilot');
+    const signalText = element('span','ada-pilot-caption');
+    const trace = element('span','ada-oscillogram');
+    trace.setAttribute('aria-hidden','true');
+    signalText.setAttribute('role','status');
+    if (!calibration) {
+      pilot.append(trace, signalText, sample);
+      controls.append(pilot);
     }
-    input.addEventListener('input', tune);
-    glass.append(tickLine, needle, input);
-    figure.append(photograph('radio'), glass);
-    wrap.append(element('legend', null, field.label), figure, readout);
-    tune();
+    function toneText() {
+      return 'Tono de prueba ' + (index < entries.length / 3 ? 'grave' : index < entries.length * 2 / 3 ? 'medio' : 'agudo');
+    }
+    function paint() {
+      input.value = frequencyScale ? entries[index].value : String(Math.min(index,last));
+      input.disabled = calibration && reference < 0;
+      minus.disabled = input.disabled || (selected && index === 0);
+      plus.disabled = input.disabled || index > last || (selected && index === last);
+      input.setAttribute('aria-valuetext', selected ? format(entries[index]) : 'Pendiente de ajustar');
+      needle.hidden = !selected;
+      needle.style.left = position(index);
+      witness.hidden = !calibration || reference < 0;
+      if (reference >= 0) witness.style.left = position(reference);
+      referenceKeys.forEach((node,i) => node.setAttribute('aria-pressed', String(i === reference)));
+      if (selected) {
+        const delta = index - reference;
+        readout.textContent = format(entries[index]) + (calibration && reference >= 0
+          ? ' · ' + (delta > 0 ? '+' : '') + delta + ' respecto al testigo' : '');
+      } else {
+        readout.textContent = calibration
+          ? (reference < 0 ? 'Testigo sin fijar' : 'Testigo en ' + marks[reference] + ' · Aguja pendiente')
+          : 'Dial sin ajustar';
+      }
+      if (!calibration) {
+        sample.disabled = playing || !selected;
+        signalText.textContent = selected ? toneText() : 'Oscilador en reposo';
+        trace.dataset.active = String(selected);
+        trace.style.setProperty('--ada-wavelength', (26 - 15 * index / Math.max(1,last)) + 'px');
+      }
+    }
+    desk.append(figure,controls);
+    wrap.append(element('legend',null,field.label),element('p','ada-instructions',instructions),desk);
+    paint();
     return wrap;
   }
   window.MansionAtrezo = Object.freeze({clock, radio});

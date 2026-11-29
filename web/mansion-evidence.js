@@ -8,34 +8,41 @@
     return node;
   }
 
-  function portrait(draft, evidence) {
+  function portrait(draft, evidence, onRead) {
     const card = element('section', 'mansion-evidence-portrait');
     const clue = (evidence || []).find(item => item.role === 'B');
     const picture = element('figure', 'mansion-evidence-paper');
     const image = element('img', 'mansion-evidence-paper-image');
-    image.width = 760;
-    image.height = 506;
+    image.width = 780;
+    image.height = 584;
     const inscription = element('blockquote', 'mansion-evidence-hand');
-    inscription.textContent = clue?.text?.match(/«([^»]+)»/u)?.[1] || '';
+    const dedication = clue?.inscription || clue?.text?.match(/«([^»]+)»/u)?.[1] || '';
     const drawingDescription = clue?.text?.split('»').slice(1).join('»').replace(/^[.\s]+/u, '').trim() || '';
     const transcript = element('details', 'mansion-reference mansion-evidence-description');
-    transcript.append(element('summary', null, 'Leer la descripción de la fotografía'),
-      element('p', null, clue?.text || ''));
+    const description=element('p');
+    transcript.append(element('summary', null, 'Leer la descripción del reverso'),description);
+    const caption=element('figcaption','mansion-paper-caption');
     const turn = element('button', 'mansion-secondary');
     turn.type = 'button';
     function redraw() {
       const back = Boolean(draft.turned);
-      image.src = back ? '/mansion-evidence-reverso.webp' : '/mansion-photo.webp';
-      image.alt = back ? ['Reverso de la fotografía.', drawingDescription].filter(Boolean).join(' ')
-        : 'Fotografía antigua de dos niños ante una casa.';
-      inscription.hidden = !back || !inscription.textContent;
+      image.src = back ? clue?.image||'/mansion-evidence-reverso.webp' : clue?.frontImage||'/mansion-photo.webp';
+      image.alt = back ? clue?.imageAlt||['Reverso de la fotografía.', drawingDescription].filter(Boolean).join(' ')
+        : clue?.frontAlt||'Retrato familiar de dos niños ante la verja de la mansión.';
+      caption.textContent=back?'Reverso · Dedicatoria y dibujo de Ada':'Anverso · Retrato familiar ante la verja';
+      inscription.textContent=back?dedication:'';
+      description.textContent=back?clue?.text||'':'';
+      inscription.hidden = !back || !dedication;
       transcript.hidden = !back || !clue;
       if (!back) transcript.open = false;
       turn.textContent = back ? 'Ver el anverso' : 'Girar la fotografía';
       turn.setAttribute('aria-expanded', String(back));
     }
-    turn.addEventListener('click', () => { draft.turned = !draft.turned; redraw(); });
-    picture.append(image, inscription);
+    turn.addEventListener('click', () => {
+      draft.turned = !draft.turned;redraw();
+      if(draft.turned)return onRead?.(clue);
+    });
+    picture.append(image, inscription, caption);
     card.append(picture, turn, transcript);
     redraw();
     return card;

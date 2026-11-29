@@ -1,0 +1,22 @@
+.ada-relojero { display:grid; gap:1rem; color:inherit; }
+.ada-relojero .ar-heading h3 { margin:0 0 .4rem; font-family:Georgia,serif; font-size:1.45rem; }
+.ada-relojero p { margin:0; line-height:1.5; max-width:68ch; }
+.ada-relojero .ar-bench { padding:clamp(.8rem,3vw,1.5rem); border:1px solid #9d8360; border-radius:.3rem; background:#25201c; color:#fff5df; display:grid; gap:.7rem; }
+.ada-relojero .ar-scale { display:flex; justify-content:space-around; align-items:flex-end; border-block:2px solid #a88955; background:linear-gradient(#402f22,#2b201b); min-height:4rem; padding:.3rem; }
+.ada-relojero .ar-scale span { display:grid; justify-items:center; min-width:2ch; font:600 .95rem/1.4 monospace; color:#e8d5aa; }
+.ada-relojero .ar-scale span::after { content:""; width:2px; height:.65rem; background:currentColor; }
+.ada-relojero .ar-scale .ar-current { color:#2b1c10; background:#ffce7b; border-radius:.18rem; padding:.2rem .4rem; }
+.ada-relojero .ar-position { font-size:.9rem; }
+.ada-relojero .ar-plate { border-top:1px solid #76654e; padding:.7rem 0 0; color:#e9dabd; }
+.ada-relojero .ar-actions { display:flex; gap:.5rem; flex-wrap:wrap; }
+.ada-relojero .ar-button { min-height:2.75rem; padding:.5rem .9rem; width:fit-content; cursor:pointer; font:inherit; background:#3d3026; color:#fff2d9; border:1px solid #ad9368; border-radius:.3rem; text-align:left; }
+.ada-relojero .ar-button:enabled:hover { background:#51412e; }
+.ada-relojero .ar-button:focus-visible { outline:3px solid #ecb857; outline-offset:3px; }
+.ada-relojero .ar-button:disabled { cursor:default; opacity:.55; }
+.ada-relojero .ar-verdict { border:1px solid #a99477; padding:.7rem; min-width:0; }
+.ada-relojero .ar-status, .ada-relojero .ar-finding { border-inline-start:3px solid #c5944f; padding-inline-start:.7rem; }
+.ada-relojero .ar-strip { border-collapse:collapse; width:100%; max-width:40rem; margin:0; color:#34271b; background:#f3e5ca; font-variant-numeric:tabular-nums; }
+.ada-relojero .ar-strip caption { color:inherit; background:#e7d4ad; padding:.55rem; text-align:left; font-weight:600; }
+.ada-relojero .ar-strip td, .ada-relojero .ar-strip th { padding:.65rem .45rem; border:1px solid #ad9b7f; text-align:center; line-height:1.25; }
+.ada-relojero .ar-strip th:first-child { text-align:left; }
+@media(max-width:450px) { .ada-relojero .ar-strip td,.ada-relojero .ar-strip th { padding:.45rem .25rem; font-size:.86rem; } }

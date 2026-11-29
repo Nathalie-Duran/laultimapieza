@@ -1,0 +1,24 @@
+.ada-mirror {color:inherit;line-height:1.5;}
+.ada-mirror h3 {margin:.35rem 0 .5rem;}
+.ada-mirror p {max-width:72ch;}
+.mirror-source {display:grid;grid-template-columns:minmax(0,1fr) minmax(12rem,1fr);border:1px solid #8d856d;border-radius:.4rem;overflow:hidden;}
+.mirror-photo {width:100%;height:auto;max-height:17rem;min-height:10rem;object-fit:cover;}
+.mirror-carriage {position:relative;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:.5rem;padding:.6rem;background:#2d332d;}
+.mirror-rail {position:absolute;inset:4% auto;width:.5rem;border-inline:2px solid #c2aa77;background:#383329;}
+.mirror-key {z-index:1;min-height:2.75rem;padding:.4rem .75rem;background:#303c35;color:#f3ead9;border:1px solid #9d9278;border-radius:.3rem;font:inherit;}
+.mirror-key[aria-pressed="true"] {background:#d8c08f;color:#26291f;box-shadow:inset 0 -.2rem #8c7653;}
+.mirror-key:focus-visible {outline:3px solid #c6a36a;outline-offset:2px;}
+.mirror-key:disabled {opacity:.55;}
+.mirror-feedback {padding:.45rem .75rem;border-inline-start:3px solid #a8a487;}
+.mirror-choices {display:flex;gap:.5rem;flex-wrap:wrap;border:1px solid #817c6a;padding:.7rem;margin-top:.7rem;}
+.mirror-choices legend {font-weight:650;padding:0 .4rem;}
+.mirror-choices p {flex-basis:100%;margin:.2rem 0;}
+.mirror-screen {margin-block:.8rem;padding:1.4rem .7rem .6rem;background:radial-gradient(ellipse,#3e574b,#1a2721);border:4px double #b4a381;border-radius:.35rem;}
+.mirror-ruler {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-bottom:1px solid #c8c7a9;}
+.mirror-tick {display:grid;grid-template-rows:2.8rem 1.6rem;align-items:end;justify-items:center;color:#f4ecd2;font-variant-numeric:tabular-nums;}
+.mirror-tick::before {content:'';display:block;width:1px;height:.8rem;background:#b6c4b1;}
+.mirror-tick[data-lit="true"]::before {width:2rem;height:2rem;border-radius:50%;background:radial-gradient(#fff9d0,#f3dc88 45%,#d5c979 65%,transparent 72%);outline:1px dashed #efdea5;outline-offset:3px;}
+.mirror-log {display:grid;grid-template-columns:auto auto;justify-content:start;gap:.2rem 1.4rem;}
+.mirror-log dd {margin:0;font-weight:700;}
+.mirror-relief {padding:.65rem .85rem;border:1px solid #b19b73;border-radius:.3rem;}
+@media(max-width:40rem){.mirror-source{grid-template-columns:1fr;}.mirror-carriage{flex-direction:row;flex-wrap:wrap;}.mirror-rail{inset:auto 4%;width:auto;height:.4rem;border-block:1px solid #c2aa77;}}
