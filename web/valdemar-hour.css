@@ -338,7 +338,7 @@
 #valdemar-player :is([data-vd-case="03"],[data-vd-case="04"],[data-vd-case="05"],[data-vd-case="12"]) .vhour-material-name :is(small,.vhour-role) {
   font-size:.78rem;line-height:1.35;
 }
-#valdemar-player [data-case-ui][data-case-view="evidencias"]:has(.mj-objective-dock:not([hidden]) .mj-objective:not([hidden]) .mj-goal:not([hidden])) #case-vista-evidencias>.case-consigna {
+#valdemar-player [data-case-ui][data-case-view="evidencias"]:has(.mj-objective-dock:not([hidden]) .mj-objective:not([hidden]) .mj-goal:not([hidden])) #case-vista-evidencias .case-consigna {
   display:none;
 }
 .vd-player .vhour-index>input[type=search] {
