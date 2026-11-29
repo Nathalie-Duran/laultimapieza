@@ -160,7 +160,7 @@
     if (!sample || fieldSources[caseId]?.index!==index || Number(sample.id)!==Number(caseId)) return;
     const card=shelf.querySelector('[data-material="anexo-visual"]');
     const body=card?.querySelector('.ve-content, .vhour-plate');
-    if (!body || !sample.panels?.length) return;
+    if (!body || body.dataset.interactiveEvidence==='true' || !sample.panels?.length) return;
     const strip=el('div');
     strip.style.display='grid';
     strip.style.gridTemplateColumns='repeat(auto-fit,minmax(min(100%,10rem),1fr))';

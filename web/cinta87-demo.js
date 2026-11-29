@@ -283,7 +283,7 @@
           '<div class="c87-souvenir"><strong>Ficha de oyente · Cinta 87</strong><p>Recuerdo de muestra '+(storageBlocked?'disponible durante esta visita.':'guardado en este navegador.')+' No añade llaves al pase de temporada.</p></div>')+
         '<div class="c87-followup"><h3>La siguiente pista está en una casa de Valdemar</h3><p>En <em>El secreto de los dos mundos</em>, una fotografía de infancia os lleva hasta la casa de Ada. '+(member?'':'La suscripción abre cuatro juegos al mes. <span data-c87-offer-price>'+safe(price?price+' por persona al mes.':'')+'</span>')+'</p><a class="c87-offer-link" data-c87-offer href="'+safe(offer.href)+'">'+safe(offer.label)+'</a></div>'+
         '<div class="c87-actions">'+control('exit',exitLabel)+control('alternate',alternate?'Volver a mi desenlace':'Leer el otro desenlace')+'</div>'+
-        '<div class="c87-links">'+control('reset','Volver a jugar desde el principio')+'</div></div></section>';
+        '<div class="c87-links">'+control('reset','Volver a jugar desde el principio')+'<a class="c87-control" href="https://www.instagram.com/ultimapiez/" rel="me">Seguir a La Última Pieza en Instagram</a></div></div></section>';
     }
     function resetPage(){
       return '<section class="c87-paper">'+heading('¿Reiniciar La cinta 87?')+'<p>Se perderá el progreso de esta demo en este navegador.</p>'+

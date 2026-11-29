@@ -341,6 +341,7 @@
                (Number(caseId) === 9 && window.HerenciasValdemar?.material({body,lines,item,index,caseId})) ||
                (Number(caseId) === 7 && window.FotoclubValdemar?.material({body,lines,item,index,caseId})) ||
                (Number(caseId) === 8 && window.JardinValdemar?.material({body,lines,item,index,caseId}))) {
+        body.dataset.interactiveEvidence='true';
         original.forEach(n=>n.remove());
       } else {
         if(caseId===9&&item.id==='impulsos')continuityBench(body,lines,item);
