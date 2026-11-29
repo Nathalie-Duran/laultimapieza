@@ -41,6 +41,21 @@ test('la guía para parejas presenta dos casos del primer bloque, el precio y la
   assert.ok(html.includes('75 y 90') && html.includes('60 minutos'));
 });
 
+test('la portada enlaza la demo vigente y distingue sus turnos del pase de la colección',()=>{
+  const {ValdemarCatalog,ClubAccess}=publicApp();
+  const html=renderCatalogue(ValdemarCatalog.items);
+  const hero=html.match(/<section class="misterio-portada"[\s\S]*?<\/section>/)[0];
+  assert.match(hero,/class="primaria" href="\/cinta-87\.html"/);
+  assert.match(hero,/href="#casos"/);
+  assert.match(hero,/10–15 minutos/);
+  assert.match(hero,/sin registro/i);
+  assert.match(html,/un mismo dispositivo/);
+  assert.match(html,/cada persona entra con su cuenta y su propia suscripción/);
+  assert.ok(html.includes(ClubAccess.price+' por persona al mes, IVA incluido'));
+  const {itemListElement}=JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1])['@graph'][1];
+  assert.deepEqual(itemListElement.map(item=>item.url),Array.from(ValdemarCatalog.items,item=>'https://www.laultimapieza.es'+ValdemarCatalog.path(item.id)));
+});
+
 test('el pase se puede prerenderizar sin acceder a pagos ni abrir una cuenta',()=>{
   const app=publicApp();
   assert.equal(app.ClubAccess.salesState,'unknown');

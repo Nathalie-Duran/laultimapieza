@@ -1,0 +1,27 @@
+.misterio-catalogo{--oro:#f4cd88;background:#0c171a}
+.misterio-catalogo main{max-width:84rem}
+.misterio-catalogo .marca img{background:#f4e9cd;padding:.35rem;border-radius:.3rem}
+.misterio-portada{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.1fr);align-items:center;gap:clamp(2rem,5vw,5rem);padding-block:clamp(2rem,5vw,4rem)}
+.misterio-serie{font:650 .82rem/1.4 system-ui;letter-spacing:.08em;color:#e4c290}
+.misterio-apertura h1{font-size:clamp(2.55rem,5vw,5rem);max-width:13ch}
+.misterio-apertura h1 em{color:#f2cd8e}
+.misterio-apertura>p:not(.misterio-serie){max-width:54ch;color:#e5e1d2;line-height:1.62}
+.misterio-imagen{margin:0}.misterio-imagen img{display:block;width:100%;height:auto;border:1px solid #796449;border-radius:.3rem}
+.misterio-demo-datos{display:block;margin-top:.8rem;color:#d3d5c8}
+.misterio-papeles{display:grid;grid-template-columns:1fr 1.25fr;gap:1.4rem 3rem;border-block:1px solid #4a5750;padding-block:clamp(2rem,4vw,3.6rem)}
+.misterio-contexto p{max-width:53ch}
+.misterio-puestos{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.misterio-puestos div{padding:1.3rem;background:#3b3029;border-top:3px solid #c59e65}
+.misterio-puestos div+div{background:#203333;border-top-color:#92b6ad}
+.misterio-puestos dt{font:650 1.25rem/1.3 Georgia,serif;color:#ffe8bd}.misterio-puestos dd{margin:.75rem 0 0}
+.misterio-modos{grid-column:1/-1;margin:0;max-width:85ch;color:#d3d5c8}
+.misterio-casos{padding-block:clamp(2.5rem,6vw,5rem)}.misterio-oferta{max-width:75ch}
+.misterio-catalogo .coleccion{padding-block:1.4rem}.misterio-catalogo .coleccion h3 span{font:500 .87rem/1.2 system-ui;color:#d0cbbd;margin-inline-start:.75rem}
+.misterio-catalogo .rejilla{grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem;margin-top:1rem}
+.misterio-catalogo .caso-enlace{display:block;height:100%;color:inherit;text-decoration:none}.misterio-catalogo .caso:focus-within{outline:3px solid #efca84;outline-offset:2px}
+.misterio-catalogo .caso-enlace:hover h4{text-decoration:underline}.misterio-catalogo .caso-texto{padding:1rem}.misterio-catalogo .caso-texto h4{margin:0;font:600 clamp(1.2rem,2vw,1.5rem)/1.18 Georgia,serif}
+.misterio-catalogo .caso-foto img{aspect-ratio:1.65}
+.misterio-demo{display:flex;align-items:center;justify-content:space-between;gap:2rem;background:#20342e;border:1px solid #536256;padding:clamp(1.25rem,4vw,2.5rem);margin-bottom:2.5rem}.misterio-demo p{max-width:60ch}
+@media(max-width:57rem){.misterio-catalogo .rejilla{grid-template-columns:repeat(2,minmax(0,1fr))}.misterio-papeles{grid-template-columns:1fr}}
+@media(max-width:40rem){.misterio-portada{grid-template-columns:1fr;gap:1.15rem}.misterio-catalogo .barra{gap:.4rem}.misterio-puestos{grid-template-columns:1fr}.misterio-catalogo .rejilla{grid-template-columns:1fr}.misterio-demo{display:grid;gap:.5rem}.misterio-apertura h1{max-width:18ch}}
+

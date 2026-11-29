@@ -1,6 +1,7 @@
 import {mkdir,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {regularAmountCents} from './partner-offer.mjs';
 
 const origin='https://www.laultimapieza.es';
 const page=Object.freeze({
@@ -17,7 +18,8 @@ export const subscriptionPage=Object.freeze({
 });
 const catalogue=Object.freeze({
   path:'/juegos-de-misterio/', title:'Juegos de misterio online en español · Código Valdemar · La Última Pieza',
-  description:'Explora los doce juegos de misterio de Código Valdemar. Descubre qué investigarás a solas o en pareja y los cuatro casos que abre cada cuota.'
+  description:'Juegos de misterio en español para investigar a solas o en pareja. Prueba gratis La cinta 87 y descubre los doce casos de Código Valdemar.',
+  image:'/misterio-mesa-de-pistas.webp',imageAlt:'Un magnetófono con la cinta 87 y la tecla de reproducción encendida, junto a una fotografía y un registro manuscrito.'
 });
 export const searchPages=Object.freeze([page,catalogue]);
 
@@ -51,20 +53,49 @@ function publicFooter(){
 }
 export function renderCatalogue(items){
   const url=origin+catalogue.path;
+  const casePath=item=>'/valdemar/'+String(item.id).padStart(2,'0')+'/';
+  const price=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'}).format(regularAmountCents/100).replace(/\s/g,' ');
+  const list={'@type':'ItemList','@id':url+'#lista',name:'Los casos de Código Valdemar',numberOfItems:items.length,
+    itemListElement:items.map((item,index)=>({'@type':'ListItem',position:index+1,name:item.title,url:origin+casePath(item)}))};
+  const discovery={'@context':'https://schema.org','@graph':[
+    {'@type':'CollectionPage','@id':url,url,name:catalogue.title,description:catalogue.description,inLanguage:'es',mainEntity:{'@id':list['@id']}},
+    list
+  ]};
   const card=item=>{
-    const url='/valdemar/'+String(item.id).padStart(2,'0')+'/';
-    return `<article class="caso"><a class="caso-foto" href="${url}" aria-label="Ver la ficha de ${esc(item.title)}"><img src="${esc(item.image)}" width="764" height="508" loading="lazy" decoding="async" alt="${esc(item.coverAlt)}"></a>
-      <div class="caso-texto"><h3><a href="${url}">${esc(item.title)}</a></h3><p>${esc(item.question)}</p><small>${esc(item.duration)} estimados · A solas o en pareja</small></div></article>`;
+    const href=casePath(item);
+    const question=item.id===1?'En el reverso de una foto de dos niños se lee «Antes de que se separara la casa». ¿Qué ocurrió aquella noche en Valdemar?':item.question;
+    return `<article class="caso"><a class="caso-enlace" href="${href}" aria-labelledby="caso-${item.id}"><span class="caso-foto"><img src="${esc(item.image)}" width="764" height="508" loading="lazy" decoding="async" alt="${esc(item.coverAlt)}"></span>
+      <div class="caso-texto"><h4 id="caso-${item.id}">${esc(item.title)}</h4><p>${esc(question)}</p><small>${esc(item.duration)} estimados</small></div></a></article>`;
   };
-  const blocks=[1,2,3].map(month=>`<section class="coleccion" aria-labelledby="mes-${month}"><h2 id="mes-${month}">${['Primera cuota','Segunda cuota','Tercera cuota'][month-1]}</h2><div class="rejilla">${items.filter(item=>item.month===month).map(card).join('')}</div></section>`).join('');
+  const blocks=[1,2,3].map(month=>`<section class="coleccion" aria-labelledby="mes-${month}"><h3 id="mes-${month}">${['Casos 01–04','Casos 05–08','Casos 09–12'][month-1]} <span>${['Primera cuota','Segunda cuota','Tercera cuota'][month-1]}</span></h3><div class="rejilla">${items.filter(item=>item.month===month).map(card).join('')}</div></section>`).join('');
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
     <title>${esc(catalogue.title)}</title><meta name="description" content="${esc(catalogue.description)}"><link rel="canonical" href="${url}">
-    <meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="La Última Pieza"><meta property="og:title" content="${esc(catalogue.title)}"><meta property="og:description" content="${esc(catalogue.description)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${origin+items[0].image}"><meta name="twitter:card" content="summary_large_image">
-    <link rel="icon" href="/brand-logo.png"><link rel="stylesheet" href="${page.path}pareja.css"><script defer src="/marketing-medicion.js?v=87b009e8750d"></script></head>
-    <body><a class="saltar" href="#contenido">Saltar al contenido</a>${publicHeader()}<main id="contenido" tabindex="-1">
-    <section class="catalogo-intro"><h1>Juegos de misterio online</h1><p>En Código Valdemar investigas doce casos en español. Cada cuota abre cuatro. Elige un expediente para ver el escenario y las pistas que recibiría cada jugador.</p>
-    <div class="acciones"><a class="primaria" href="/suscripcion/">Ver precio y suscripción</a><a href="/cinta-87.html">Probar la demo gratis</a></div></section>
-    ${blocks}<section class="lectura oferta"><h2>¿Queréis investigar juntos?</h2><div><p>Descubrid cómo se reparten las pruebas entre dos personas.</p><a href="${page.path}">Cómo jugar un escape room online en pareja</a></div></section>
+    <meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="La Última Pieza"><meta property="og:title" content="${esc(catalogue.title)}"><meta property="og:description" content="${esc(catalogue.description)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${origin+catalogue.image}"><meta property="og:image:alt" content="${esc(catalogue.imageAlt)}"><meta name="twitter:card" content="summary_large_image">
+    <link rel="icon" href="/brand-logo.png"><link rel="stylesheet" href="${page.path}pareja.css"><link rel="stylesheet" href="/juegos-de-misterio/catalogo.css"><script type="application/ld+json">${json(discovery)}</script><script defer src="/marketing-medicion.js?v=87b009e8750d"></script></head>
+    <body class="misterio-catalogo"><a class="saltar" href="#contenido">Saltar al contenido</a>${publicHeader()}<main id="contenido" tabindex="-1">
+    <section class="misterio-portada" aria-labelledby="portada-titulo">
+      <div class="misterio-apertura"><p class="misterio-serie">Juegos de misterio online en español</p>
+        <h1 id="portada-titulo">¿En qué caja está <em>la última emisión?</em></h1>
+        <p>Una casete conserva los primeros segundos de la última emisión de Radio Valdemar. La bobina completa está en una de tres cajas. Escucha la señal en la cabina y busca en el archivo el detalle que distingue al original de las copias.</p>
+        <div class="acciones"><a class="primaria" href="/cinta-87.html">Jugar gratis a La cinta 87</a><a href="#casos">Explorar los 12 casos</a></div>
+        <small class="misterio-demo-datos">Demo de 10–15 minutos · Sin registro · A solas o en pareja</small>
+      </div>
+      <figure class="misterio-imagen"><img src="${catalogue.image}" width="1080" height="720" fetchpriority="high" alt="${esc(catalogue.imageAlt)}"></figure>
+    </section>
+    <section class="misterio-papeles" aria-labelledby="papeles-titulo"><div class="misterio-contexto">
+      <h2 id="papeles-titulo">Una puerta cerrada en dos épocas</h2>
+      <p>En <a href="${casePath(items[0])}">${esc(items[0].title)}</a>, alguien pasa las páginas de un libro detrás de la puerta del salón. Su llave está en un cajetín con cuatro medallones. Para abrirlo hay que comparar dos versiones de la misma casa, separadas por treinta años.</p>
+      </div><dl class="misterio-puestos"><div><dt>Casa habitada</dt><dd>Un hilo bordado dibuja dos animales. Describe sus rasgos y el orden en que aparecen. Para colocar tus propios medallones necesitarás la placa que tiene tu compañero.</dd></div>
+      <div><dt>Casa abandonada</dt><dd>En una placa de bronce se distinguen dos marcas y sus números. Cuéntale a tu compañero qué ves. El orden del bordado que te describa te dará las posiciones que te faltan.</dd></div></dl>
+      <p class="misterio-modos"><strong>¿Juegas a solas?</strong> Cambia de casa y reúne ambos indicios en tu cuaderno. Para jugar en pareja con el pase, cada persona entra con su cuenta y su propia suscripción. <a href="${page.path}">Cómo jugar en pareja</a></p>
+    </section>
+    <section class="misterio-casos" aria-labelledby="casos"><h2 id="casos">Los doce casos de Código Valdemar</h2>
+      <p class="misterio-oferta">Cada cuota mensual abre cuatro juegos. La suscripción cuesta ${price} por persona al mes, IVA incluido. <a href="${subscriptionPage.path}">Ver el pase y sus condiciones</a></p>
+      ${blocks}
+    </section>
+    <section class="misterio-demo" aria-labelledby="demo-titulo"><div><h2 id="demo-titulo">¿Os repartís la cabina y el archivo?</h2>
+      <p>En <em>La cinta 87</em> podéis pasaros un mismo dispositivo al cambiar de puesto. Si juegas a solas, tienes acceso a los dos. La señal también se puede leer en una transcripción.</p>
+      </div><div class="acciones"><a class="primaria" href="/cinta-87.html">Abrir la demo gratis</a></div></section>
     </main>${publicFooter()}</body></html>`;
 }
 export function renderSearchPage(items){
