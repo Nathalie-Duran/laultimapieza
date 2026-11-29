@@ -20,6 +20,8 @@ test('la portada ofrece un pase comprobado y conserva la demo en los tres estado
     const action=html.match(/<a class="front-case-join" href="([^"]+)">([^<]+)<\/a>/);
     assert.deepEqual(action.slice(1),status==='open'?['/#alta-club','Suscribirme']:['/suscripcion/','Ver el pase']);
     assert.ok(html.includes('29,95 € por persona al mes')&&html.includes('50 % desde la siguiente renovación'));
+    assert.match(html,/<h1[^>]*>Tú tienes una pista\. La persona con la que juegas tiene la otra\.<\/h1>/);
+    assert.ok(html.includes('Escape room online para dos') && html.includes('Cuatro juegos de misterio al mes'));
     assert.ok(html.includes('data-action="preview-open"')&&html.includes('/cinta-87.html'));
     assert.ok(html.includes('/mansion-photo.webp')&&html.includes('/cinta87-mesa.webp'));
     const cards=html.match(/<section class="front-cases"[\s\S]*?<\/section>/)[0];

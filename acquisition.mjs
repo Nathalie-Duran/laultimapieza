@@ -1,5 +1,5 @@
 const DAY = 86400000;
-export const channels = ['google', 'instagram', 'youtube', 'invitacion', 'desconocido'];
+export const channels = ['google_org', 'google_pago', 'google', 'instagram', 'youtube', 'invitacion', 'desconocido'];
 const routes = ['directa','demo','desconocida'];
 export const browserSteps = ['llegada','inicia_demo','oferta','aviso','planes'];
 

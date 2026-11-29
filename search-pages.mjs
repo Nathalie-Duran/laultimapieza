@@ -6,7 +6,7 @@ const origin='https://www.laultimapieza.es';
 const page=Object.freeze({
   path:'/escape-room-online-en-pareja/',
   title:'Escape room online en pareja · La Última Pieza',
-  description:'Investigad un misterio a dos desde el navegador. Descubrid cómo se reparten las pistas en Código Valdemar y probad la demo de La cinta 87.',
+  description:'Descubrid cómo jugar un escape room en pareja. Empezad con La cinta 87, una demo gratis por turnos en un mismo dispositivo, y explorad los casos de Código Valdemar.',
   image:'/mansion-room-1.webp'
 });
 
@@ -60,7 +60,7 @@ export function renderCatalogue(items){
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
     <title>${esc(catalogue.title)}</title><meta name="description" content="${esc(catalogue.description)}"><link rel="canonical" href="${url}">
     <meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="La Última Pieza"><meta property="og:title" content="${esc(catalogue.title)}"><meta property="og:description" content="${esc(catalogue.description)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${origin+items[0].image}"><meta name="twitter:card" content="summary_large_image">
-    <link rel="icon" href="/brand-logo.png"><link rel="stylesheet" href="${page.path}pareja.css"><script defer src="/marketing-medicion.js?v=5cdb0f235e97"></script></head>
+    <link rel="icon" href="/brand-logo.png"><link rel="stylesheet" href="${page.path}pareja.css"><script defer src="/marketing-medicion.js?v=87b009e8750d"></script></head>
     <body><a class="saltar" href="#contenido">Saltar al contenido</a>${publicHeader()}<main id="contenido" tabindex="-1">
     <section class="catalogo-intro"><h1>Juegos de misterio online</h1><p>En Código Valdemar investigas doce casos en español. Cada cuota abre cuatro. Elige un expediente para ver el escenario y las pistas que recibiría cada jugador.</p>
     <div class="acciones"><a class="primaria" href="/suscripcion/">Ver precio y suscripción</a><a href="/cinta-87.html">Probar la demo gratis</a></div></section>
@@ -79,15 +79,15 @@ export function renderSearchPage(items){
 <meta property="og:title" content="${esc(page.title)}"><meta property="og:description" content="${esc(page.description)}"><meta property="og:url" content="${canonical}"><meta property="og:image" content="${origin+page.image}"><meta property="og:image:alt" content="La verja y la fachada de la mansión de Valdemar.">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(page.title)}"><meta name="twitter:description" content="${esc(page.description)}"><meta name="twitter:image" content="${origin+page.image}">
 <link rel="icon" href="/brand-logo.png" type="image/png"><link rel="stylesheet" href="${page.path}pareja.css">
-<script type="application/ld+json">${json(schema)}</script><script defer src="/marketing-medicion.js?v=5cdb0f235e97"></script></head>
+<script type="application/ld+json">${json(schema)}</script><script defer src="/marketing-medicion.js?v=87b009e8750d"></script></head>
 <body>
 <a class="saltar" href="#contenido">Saltar al contenido</a>
 ${publicHeader()}
 <main id="contenido" tabindex="-1">
   <section class="portada" aria-labelledby="pagina"><div class="portadilla">
     <h1 id="pagina">Escape room online <em>en pareja</em></h1>
-    <p>Una persona examina la escena. La otra tiene la pista que le da sentido. Elegid un misterio de La Última Pieza y reconstruid lo ocurrido entre los dos.</p>
-    <div class="acciones"><a class="primaria" href="/cinta-87.html">Probar la demo de La cinta 87</a><a href="/suscripcion/">Ver el precio por persona</a></div>
+    <p>En la última emisión de Radio Valdemar ha quedado una señal. Una persona la escucha en la cabina y la otra examina las fichas del archivo. La demo dura de 10 a 15 minutos. ¿Qué caja guarda la grabación original?</p>
+    <div class="acciones"><a class="primaria" href="/cinta-87.html">Jugar gratis a La cinta 87</a><a href="/suscripcion/">Ver el precio por persona</a></div>
   </div>
   <figure class="portafoto"><img src="${page.image}" alt="La verja y la fachada de piedra de Valdemar bajo la tormenta." width="762" height="506" fetchpriority="high"><figcaption><span>Código Valdemar</span><a href="/valdemar/01/">El secreto de los dos mundos <span aria-hidden="true">↗</span></a></figcaption></figure></section>
   <section class="lectura" aria-labelledby="como"><h2 id="como">¿Cómo se juega en pareja?</h2><div><p>Abrid la misma aventura y elegid <strong>En pareja</strong>. Cada persona recibe un papel y consulta sus evidencias. Al volver a la escena, contadle a vuestro compañero el detalle que habéis encontrado y decidid qué comprobar después.</p>

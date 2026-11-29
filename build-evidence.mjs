@@ -85,8 +85,8 @@ for (const item of ctx.ValdemarCatalog.items) {
   await writeFile(new URL('index.html',directory),html);
   valdemarPaths.push(path);
 }
-const landingTitle = 'Escape rooms online a solas o en pareja · La Última Pieza';
-const landingDescription = 'Explora escenarios, compara pistas y resuelve juegos de misterio en español, a solas o en pareja. Prueba La cinta 87 gratis y sin cuenta.';
+const landingTitle = 'Escape room online para dos | La Última Pieza';
+const landingDescription = 'Investiga a solas o en pareja con cuatro juegos de misterio al mes. Prueba La cinta 87, una demo gratis de 10–15 minutos, sin crear una cuenta.';
 const website={'@context':'https://schema.org','@type':'WebSite',name:'La Última Pieza',url:base+'/',inLanguage:'es'};
 const landing = publicShell
   .replace(/<title>.*?<\/title>/, () => '<title>'+escape(landingTitle)+'</title>')

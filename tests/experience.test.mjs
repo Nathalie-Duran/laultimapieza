@@ -104,7 +104,7 @@ test('la portada, la guía y Juegos comparten la oferta vigente y respetan un av
      assert.match(html,/31,95 €/);
    }
    let html=closed()[0];
-   assert.match(html,/<h1[^>]*>Sales en la foto/);
+   assert.match(html,/<h1[^>]*>Tú tienes una pista/);
    ctx.ClubAccess.set({waitlist:true});
    for(const page of closed())assert.match(page,/href="\/#alta-club">Ver mi aviso de apertura/);
    const open=await offer(true);

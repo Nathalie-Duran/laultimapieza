@@ -57,11 +57,11 @@ function visitorCover(){
  const savedNotice=access?.salesState==='waitlist'&&access.offerAction?.label==='Ver mi aviso de apertura';
  return `<section class="front-casefile" aria-labelledby="front-case-title">
    <div class="front-case-copy">
-     <p class="front-case-genre">Escape room online · A solas o en pareja</p>
-     <h1 id="front-case-title">Sales en la foto. ¿Por qué no recuerdas esa casa?</h1>
-     <p class="front-case-story">Ada te envía una foto de tu infancia. La mansión retratada tiene dos versiones. A solas investigas ambas. En pareja, cada persona ve pistas que la otra necesita.</p>
+     <p class="front-case-genre">Escape room online para dos · También en solitario</p>
+     <h1 id="front-case-title">Tú tienes una pista. La persona con la que juegas tiene la otra.</h1>
+     <p class="front-case-story">Ada te envía una foto de tu infancia en una casa que no recuerdas. Uno de vosotros explora la mansión habitada y el otro, la misma casa abandonada. Si juegas a solas, puedes recorrer ambas.</p>
      <p class="front-case-offer"><strong>Cuatro juegos de misterio al mes</strong><span>${esc(price)} por persona al mes · IVA incluido</span></p>
-     <div class="front-case-actions"><a class="front-case-join" href="${esc(offer)}">${open?'Suscribirme':'Ver el pase'}</a><a class="front-case-demo" href="/cinta-87.html" data-action="preview-open" data-home-demo><img src="/cinta87-mesa.webp" width="55" height="42" alt=""><span><strong data-home-demo-label>${demoAction()}</strong><small>La cinta 87 · 10–15 min · Sin cuenta</small></span></a></div>
+     <div class="front-case-actions"><a class="front-case-demo" href="/cinta-87.html" data-action="preview-open" data-home-demo><img src="/cinta87-mesa.webp" width="55" height="42" alt=""><span><strong data-home-demo-label>${demoAction()}</strong><small>La cinta 87 · 10–15 min · Sin cuenta</small></span></a><a class="front-case-join" href="${esc(offer)}">${open?'Suscribirme':'Ver el pase'}</a></div>
      ${discount?'<details class="front-case-partner"><summary>En pareja · 50 % desde la siguiente renovación</summary><p>La primera cuota es individual y completa. Cuando ambas suscripciones estén activas y os elijáis mutuamente en vuestros perfiles, cada persona tendrá un 50 % de descuento en sus renovaciones mientras se mantengan esas condiciones.</p></details>':''}
      ${savedNotice?'<a class="front-case-notice" href="/#alta-club">Ver mi aviso de apertura</a>':''}
    </div>

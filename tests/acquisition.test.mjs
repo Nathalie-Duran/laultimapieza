@@ -51,3 +51,42 @@ test('medición apagada al entrar, solo categorías tras aceptarla, y retirada i
   ctx.MedicionComercial.consent(false);click();
   assert.equal(counts.length,4);assert.equal(stored.size,0);
 });
+
+test('la atribución de Google separa señales orgánicas, anuncios y fuentes sin desglose', async () => {
+  const script = await readFile(new URL('../web/marketing-medicion.js', import.meta.url), 'utf8');
+  const cases = [
+    ['', 'https://www.google.es/', 'google_org'],
+    ['?utm_source=google&utm_medium=organic', '', 'google_org'],
+    ['?gclid=MARCADOR_PRIVADO', 'https://www.google.com/', 'google_pago'],
+    ['?wbraid=MARCADOR_PRIVADO', '', 'google_pago'],
+    ['?utm_source=google&utm_medium=CPC', '', 'google_pago'],
+    ['?utm_source=google', '', 'google'],
+    ['?utm_campaign=marca', 'https://www.google.com/', 'google'],
+    ['', 'https://mail.google.com/', 'google'],
+    ['', 'https://www.google.com/maps', 'google'],
+    ['', 'https://google.es.ejemplo.test/', 'desconocido']
+  ];
+  for (const [query, referrer, expected] of cases) {
+    const events = [];
+    const stored = new Map();
+    const ctx = {
+      URL, URLSearchParams, location: new URL('https://local.test/' + query),
+      document: {referrer, querySelector: () => null, querySelectorAll: () => [], addEventListener() {}},
+      sessionStorage: {getItem: k => stored.get(k), setItem: (k,v) => stored.set(k,v), removeItem: k => stored.delete(k)},
+      fetch: async (path, options) => { events.push(JSON.parse(options.body)); return {ok:true}; },
+      addEventListener() {}
+    };
+    ctx.window = ctx;
+    runInNewContext(script, ctx);
+    assert.equal(events.length, 0);
+    assert.equal(stored.size, 0);
+    ctx.MedicionComercial.consent(true);
+    assert.equal(events[0].channel, expected, query + ' ' + referrer);
+    assert.ok(!JSON.stringify([events, [...stored.values()]]).includes('MARCADOR_PRIVADO'));
+    assert.equal(metricKey('llegada',events[0]), 'mkt.llegada.' + expected + '.directa');
+  }
+  const channels = ['google', 'google_pago', 'google_org'];
+  const metrics = channels.map((channel, index) => ({event_key:'mkt.llegada.' + channel + '.directa',total:index+1}));
+  const report = acquisitionReport(metrics, [], {first:0,now:1,since:0});
+  assert.deepEqual(channels.map(channel => report.byChannel[channel].llegada), [1,2,3]);
+});

@@ -545,7 +545,7 @@
   }
   function acquisitionPanel(data) {
     if(!data)return '';
-    const names={google:'Google',instagram:'Instagram',youtube:'YouTube',invitacion:'Invitación',desconocido:'Origen desconocido',
+    const names={google_org:'Google · búsqueda orgánica',google_pago:'Google · anuncios',google:'Google · sin desglose',instagram:'Instagram',youtube:'YouTube',invitacion:'Invitación',desconocido:'Origen desconocido',
       directa:'Sin demo observada',demo:'Con demo',desconocida:'Recorrido desconocido'};
     const cols={llegada:'Llegadas observadas',inicia_demo:'Inicios de demo',oferta:'Clics en la oferta',aviso:'Clics en el aviso',planes:'Visitas al pase',
       checkout:'Pagos iniciados',firstPaid:'Primeros cobros',renewals:'Renovaciones cobradas'};

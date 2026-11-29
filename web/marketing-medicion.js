@@ -1,22 +1,34 @@
 (() => {
   'use strict';
   const storageKey='lup-medicion-pestana-v1';
-  const channels=['google','instagram','youtube','invitacion','desconocido'];
+  const channels=['google_org','google_pago','google','instagram','youtube','invitacion','desconocido'];
   let session=null;
   try {
     const saved=JSON.parse(sessionStorage.getItem(storageKey));
     if(saved?.consent===true && channels.includes(saved.channel) && Array.isArray(saved.counted))session=saved;
   } catch {}
   function channel(){
-    const params=new URLSearchParams(location.search), utm=(params.get('utm_source')||'').toLowerCase();
+    const params=new URLSearchParams(location.search);
+    const utm=(params.get('utm_source')||'').trim().toLowerCase();
+    const medium=(params.get('utm_medium')||'').trim().toLowerCase();
     if(params.get('via')==='invitacion')return 'invitacion';
-    if(['google','instagram','youtube'].includes(utm))return utm;
+    if(['gclid','dclid','gbraid','wbraid'].some(key=>params.get(key)))return 'google_pago';
+    if(['instagram','youtube'].includes(utm))return utm;
+    let referrer;
     try {
-      const host=new URL(document.referrer).hostname.toLowerCase();
-      if(/(^|\.)google\.(es|com)$/.test(host))return 'google';
-      if(/(^|\.)instagram\.com$/.test(host))return 'instagram';
-      if(/(^|\.)(youtube\.com|youtu\.be)$/.test(host))return 'youtube';
-    } catch {}
+      referrer=new URL(document.referrer);
+    } catch { /* Entradas directas u origen oculto. */ }
+    const host=referrer?.hostname.toLowerCase()||'';
+    const googleHost=/(^|\.)google\.(es|com)$/.test(host);
+    const searchReferrer=/^(www\.)?google\.(es|com)$/.test(host) && ['/', '/search', '/url'].includes(referrer.pathname);
+    if(utm==='google' || (!utm && googleHost)){
+      if(/^(cpc|ppc|paid|paid[-_ ]?search|sem|display|cpm|retargeting)$/.test(medium))return 'google_pago';
+      if(utm==='google' && medium==='organic')return 'google_org';
+      if(searchReferrer && !utm && !medium && !params.has('utm_campaign'))return 'google_org';
+      return 'google';
+    }
+    if(/(^|\.)instagram\.com$/.test(host))return 'instagram';
+    if(/(^|\.)(youtube\.com|youtu\.be)$/.test(host))return 'youtube';
     return 'desconocido';
   }
   function save(){
