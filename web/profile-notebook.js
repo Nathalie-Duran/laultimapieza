@@ -451,12 +451,8 @@
           const games=await pairedGames(data.games,bridge),{career,access}=data;
           if(!this.isConnected || this.readToken!==token || !bridge.isSignedIn())return;
           const character = this.closest('.pn-dashboard')?.querySelector('[data-player-career]');
-          if (character && career) character.innerHTML = '<div class="pn-overview">'+
-            '<section><p class="pn-kicker">Mi personaje</p><h2>'+escape(career.rank||'Mi trayectoria')+'</h2><strong>Nivel '+career.level+' · '+career.xp+' XP</strong>'+
-            '<progress class="pn-meter" max="500" value="'+(career.xp%500)+'" aria-label="Avance de nivel"></progress>'+
-            '<p>'+Math.max(0,career.nextLevelXp-career.xp)+' XP hasta el nivel '+(career.level+1)+'</p>'+link('perfil?seccion=trayectoria','Ver mis ocho habilidades',false)+'</section>'+
-            '<section><p class="pn-kicker">Mi colección</p><h2>'+career.pieces.reduce((sum,n)=>sum+n,0)+' de 48 piezas</h2>'+
-            '<p>'+career.pieces.filter(n=>n===12).length+' de 4 reliquias completas</p>'+link('perfil?seccion=coleccion','Ver las piezas por tablero',false)+'</section></div>';
+          if (character && career) character.innerHTML = '<p class="pn-kicker">Nivel '+escape(career.level)+' · '+escape(career.xp)+' XP</p>'+
+            link('perfil?seccion=trayectoria','Ver mi personaje',false);
           const latest = root.ExperienceUI.seasonReturn(games);
           let card;
           if (latest && latest.time >= Number(this.dataset.classicTime)) {
