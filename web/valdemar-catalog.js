@@ -224,5 +224,6 @@
       ${sample}${extra}${window.Colecciones?.reliquiaDeJuego?.(item.id,opts.seasonAccess)||''}${nearbyFiles(item)}
     </article>`;
   }
-  window.ValdemarCatalog=Object.freeze({items:Object.freeze(items),get,path,access,home,list,detail,mansionCover});
+  window.ValdemarCatalog=Object.freeze({items:Object.freeze(items),get,path,access,home,list,detail,mansionCover,
+    perspectives:id=>perspectives[id-1]?.slice()});
 })();

@@ -66,12 +66,28 @@ test('una pareja confirma las dos realidades, comparte cargos y cierra el álbum
   const h=harness(), path='/api/valdemar/cases/1/mansion';
   for(const who of ['alice','bob'])await h.fund(who);
   const {id:partnerId}=await h.startPair('alice',1,'bob');
+  const waiting=await h.ok('alice',path);
+  assert.equal(waiting.waitingForPartner,true);assert.equal(waiting.mansion,null);
+  assert.deepEqual(waiting.names,{});
+  assert.equal((await h.call('alice',path,{op:'start'})).httpStatus,409);
   await h.choose('bob',1);
   const act=(who,input)=>h.ok(who,path,{partnerId,...input});
   const a=await h.ok('alice',path),b=await h.ok('bob',path);
   assert.equal(a.mansion.role,'A');assert.equal(b.mansion.role,'B');
   assert.equal(a.legacy,false);assert.equal(b.legacy,false);
   assert.deepEqual(a.names,{A:'alice',B:'bob'});
+  assert.deepEqual(b.names,a.names);
+  await h.rename('alice','Ana');
+  await h.rename('bob','Bruno');
+  for(const [who,role,otherName] of [['alice','A','Bruno'],['bob','B','Ana']]){
+    const reopened=await h.ok(who,path);
+    assert.equal(reopened.mode,'duo');
+    assert.deepEqual(reopened.names,{A:'Ana',B:'Bruno'});assert.equal(reopened.partner.name,otherName);
+    const requestedOther=await act(who,{op:'inspect',paper:role==='A'?'B':'A'});
+    assert.equal(requestedOther.mansion.role,role);
+    assert.ok(requestedOther.mansion.stage.evidence.every(item=>item.role===role||item.role==='AB'));
+    assert.ok(requestedOther.mansion.stage.evidence.some(item=>item.role===role));
+  }
   const hint={op:'hint',stage:1,tier:'open',quotedCost:1};
   await act('alice',hint);const shared=await act('bob',hint);
   assert.equal(shared.mansion.balance,1);
@@ -222,6 +238,7 @@ function harness(){
     get queuedMail(){return [...data.mail.values()].map(message=>structuredClone(message));},
     get membershipLookups(){return membershipLookups;},
     album(uid,scope){return structuredClone(data.members.get(uid)?.valdemarCaseProgress?.[scope]||{});},
+    rename(uid,name){data.profiles.set(uid,{...identity(uid),name});},
     async fund(uid,blocks=1){
       await withStore(async store=>{
         const member=await store.getMemberData(uid);

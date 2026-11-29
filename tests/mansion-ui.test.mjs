@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {runInNewContext} from 'node:vm';
+import {mansionGuide} from '../mansion-objectives.mjs';
 import '../web/motor-aventuras.js';
 
 function simulatedEpisode(number,role){
@@ -47,19 +48,20 @@ function simulatedEpisode(number,role){
   return {state,act};
 }
 
-async function view(number=1,role='solo',episode=simulatedEpisode(number,role)){
+async function view(number=1,role='solo',episode=simulatedEpisode(number,role),options={}){
   const document={};
   class Node{
-    constructor(tag){this.tag=tag;this.children=[];this.dataset={};this.events={};this.attrs={};this.style={setProperty(){}};}
+    constructor(tag){this.tag=tag;this.children=[];this.dataset={};this.events={};this.attrs={};this.style={setProperty(){},removeProperty(){}};this.classList={add(){},toggle(){}};}
     set textContent(value){this.text=value;this.children=[];}
     get textContent(){return (this.text||'')+this.children.map(child=>child.textContent).join('');}
-    append(...items){this.children.push(...items);}
-    replaceChildren(...items){this.children=items;this.text='';}
+    append(...items){for(const item of items)this.insertBefore(item,null);}
+    insertBefore(item,before){item.remove();this.children.splice(before?this.children.indexOf(before):this.children.length,0,item);item.parent=this;}
+    replaceChildren(...items){for(const item of [...this.children])item.remove();this.text='';this.append(...items);}
     setAttribute(name,x){this.attrs[name]=String(x);}
     removeAttribute(name){delete this.attrs[name];}
     addEventListener(name,fn){this.events[name]=fn;}
     focus(){document.activeElement=this;}
-    remove(){}
+    remove(){if(this.parent){this.parent.children=this.parent.children.filter(item=>item!==this);this.parent=null;}}
     get childElementCount(){return this.children.length;}
     nodes(){return [this,...this.children.flatMap(child=>child.nodes())];}
     querySelectorAll(token){
@@ -70,10 +72,10 @@ async function view(number=1,role='solo',episode=simulatedEpisode(number,role)){
   }
   document.createElement=tag=>new Node(tag);
   const window={MotorAventuras:globalThis.MotorAventuras};
-  for(const file of ['mansion-puzzles.js','mansion-game.js'])
-    runInNewContext(await readFile(new URL('../web/'+file,import.meta.url),'utf8'),{window,document});
+  for(const file of [...(options.blockEntry?['mesa-de-juego.js']:[]),'mansion-puzzles.js','mansion-game.js'])
+    runInNewContext(await readFile(new URL('../web/'+file,import.meta.url),'utf8'),{window,document,sessionStorage:options.storage});
   const calls=[],sections=[],host=new Node('div');
-  const handle=window.MansionGame.mount(host,{state:episode.state(),role,onSection:key=>sections.push(key),act:async input=>{
+  const handle=window.MansionGame.mount(host,{...options,state:episode.state(),role,onSection:key=>sections.push(key),act:async input=>{
     calls.push(input);
     return episode.act(input);
   }});
@@ -222,4 +224,100 @@ test('Una misión se descubre en su sala y devuelve el foco al mismo hallazgo',a
   await click('Volver al lugar del hallazgo');
   assert.equal(document.activeElement,pin());
   const elsewhere=await view(3,'B');assert.equal(elsewhere.host.querySelector('.mansion-mission-pin'),undefined);
+});
+
+function stageWithGuide(number,role){
+  const state=simulatedEpisode(number,role).state();
+  const controls=['escudo1','figura','puerta','agujaHoras','elementosIzq','ajuste','exterior','planta',
+    'via1','sonido','frecuencia','llamada','orientacion','copia','panel'];
+  state.stage.guide=mansionGuide({controls:[{id:controls[number-1]}]},role);
+  state.revision=number;
+  return state;
+}
+
+function houseCard(guide,house){
+  const cards=guide.nodes().filter(node=>node.dataset.house===house);
+  assert.equal(cards.length,1,'Una tarjeta para la casa '+house);
+  return cards[0];
+}
+
+test('las quince etapas conservan los nombres de las dos casas y las instrucciones privadas del papel autenticado',async()=>{
+  for(const role of ['A','B']){
+    const other=role==='A'?'B':'A';
+    const names=role==='A'?{B:'Luz',A:'Júlia'}:{A:'Luz',B:'Júlia'};
+    const {host,handle}=await view(1,role,{state:()=>stageWithGuide(1,role)},{blockEntry:true,names});
+    for(let number=1;number<=15;number++){
+      const state=stageWithGuide(number,role);
+      if(number>1)handle.update(state);
+      const dock=host.querySelector('.mj-objective-dock');
+      const guides=dock.querySelectorAll('.mansion-stage-guide');
+      assert.equal(guides.length,1,'Un único objetivo visible en la etapa '+number);
+      assert.equal(dock.hidden,false);
+      const guide=guides[0],own=houseCard(guide,role),partner=houseCard(guide,other);
+      assert.ok(dock.textContent.includes(state.stage.guide.goal));
+      assert.ok(own.textContent.includes(names[role]));
+      assert.ok(partner.textContent.includes(names[other]));
+      assert.match(own.querySelector('h3').textContent,/\(tú\)/);
+      assert.doesNotMatch(partner.querySelector('h3').textContent,/\(tú\)/);
+      assert.match(houseCard(guide,'A').textContent,/casa habitada/i);
+      assert.match(houseCard(guide,'B').textContent,/casa abandonada/i);
+      assert.ok(own.textContent.includes(state.stage.guide.houses[role].observe));
+      assert.ok(own.textContent.includes(state.stage.guide.houses[role].act));
+      assert.ok(partner.textContent.includes(state.stage.guide.roles[other]));
+      assert.ok(guide.textContent.includes(state.stage.guide.together));
+      if(number===2){
+        assert.match(houseCard(guide,'A').textContent,/Elías|figura de papel/i);
+        assert.match(houseCard(guide,'B').textContent,/fotografía/i);
+        assert.match(own.textContent,/pregunta|comunica|describe/i);
+      }
+      const privateTask=stageWithGuide(number,other).stage.guide.houses[other];
+      assert.ok(!guide.textContent.includes(privateTask.observe));
+      assert.ok(!guide.textContent.includes(privateTask.act));
+      if(number>1)assert.ok(!guide.textContent.includes(stageWithGuide(number-1,role).stage.guide.goal));
+    }
+  }
+});
+
+test('sin nombres guardados, las dos tareas se distinguen por casa',async()=>{
+  const role='B',state=stageWithGuide(2,role);
+  const {host}=await view(2,role,{state:()=>state},{blockEntry:true,names:{A:' ',B:''}});
+  const guide=host.querySelector('.mansion-stage-guide');
+  assert.match(houseCard(guide,'A').textContent,/casa habitada/i);
+  assert.match(houseCard(guide,'B').textContent,/casa abandonada/i);
+  assert.ok(houseCard(guide,'A').textContent.includes(state.stage.guide.roles.A));
+  assert.ok(houseCard(guide,'B').textContent.includes(state.stage.guide.houses.B.act));
+  assert.doesNotMatch(guide.textContent,/undefined|null|\(A\)|\(B\)/);
+});
+
+test('en solitario la misma persona compara las dos casas y recupera la casa abandonada al retomar la etapa',async()=>{
+  const store=new Map();
+  const storage={getItem:key=>store.get(key)??null,setItem:(key,value)=>store.set(key,value)};
+  const state=stageWithGuide(2,'solo'),episode={state:()=>state};
+  const options={blockEntry:true,playerName:'Mar',playerId:'jugadora-de-prueba',storage};
+  const initial=await view(2,'solo',episode,options);
+  function check(ui,world){
+    const guide=ui.host.querySelector('.mansion-stage-guide');
+    assert.equal(guide.dataset.mode,'solo');
+    assert.match(guide.textContent,/solitario/i);
+    assert.match(guide.textContent,/(dos|ambas) (partes|tareas|casas)/i);
+    assert.match(guide.textContent,/cambi[ae]|alterna/i);
+    assert.match(guide.textContent,/re[uú]n|compara|combina|cruza/i);
+    assert.match(guide.textContent,/Mar/);
+    for(const house of ['A','B']){
+      const card=houseCard(guide,house);
+      assert.ok(card.textContent.includes(state.stage.guide.houses[house].observe));
+      assert.ok(card.textContent.includes(state.stage.guide.houses[house].act));
+      assert.doesNotMatch(card.querySelector('.mansion-guide-action').textContent,/pregunta qué|comunica|cuéntale|pide a/i);
+      assert.equal(card.dataset.current,String(world===house));
+    }
+    assert.equal(ui.host.querySelector('.mansion-game').dataset.world,world);
+    assert.match(houseCard(guide,'A').textContent,/casa habitada/i);
+    assert.match(houseCard(guide,'B').textContent,/casa abandonada/i);
+  }
+  check(initial,'A');
+  await initial.click('Casa abandonada');
+  check(initial,'B');
+  initial.handle.destroy();
+  const resumed=await view(2,'solo',episode,options);
+  check(resumed,'B');
 });

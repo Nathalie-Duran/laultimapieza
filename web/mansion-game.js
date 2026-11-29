@@ -119,6 +119,10 @@
     if(options.blockEntry){tabs.classList.add('vd-block-tools');root.append(dock,tabs,header,panel);}
     else root.append(header,dock,tabs,panel);
     host.replaceChildren(root);shared?.dockObjective?.(dock);
+    const stageGuide=el('section','mansion-stage-guide');
+    const expandedClues=new Set();
+    stageGuide.setAttribute('aria-label','Objetivo de la prueba');
+    dock.append(stageGuide);
     const arcade=el('details','mansion-arcade-drawer');
     const summary=el('summary','season-room-door','Sala de juegos de Ada · 6 minijuegos');
     const sections={scene:'escenario',bag:'inventario',evidence:'evidencias',hints:'pistas'};
@@ -228,6 +232,55 @@
         roomId=id;explore=incoming.explore||null;activeDevice=false;selectedEvidence=null;tab='scene';
       });
     }
+    function drawStageGuide(stage){
+      stageGuide.replaceChildren();
+      const guide=stage?.guide;
+      stageGuide.hidden=!guide;
+      dock.hidden=!shared&&!guide;
+      if(!guide)return;
+      stageGuide.dataset.mode=paired?'duo':'solo';
+      const names=options.names||state.names||{};
+      const preview=paired&&options.editorialRolePreview===true;
+      stageGuide.append(el('h2','mansion-guide-title',guide.goal));
+      if(!paired){
+        const name=typeof options.playerName==='string'?options.playerName.trim():'';
+        stageGuide.append(el('p','mansion-guide-mode',(name?name+', en':'En')+' solitario haces las dos partes. Usa los botones Casa habitada y Casa abandonada para cambiar de casa. Reúne lo que descubras en ambas antes de confirmar la solución.'));
+      }else if(preview){
+        stageGuide.append(el('p','mansion-guide-mode','Vista editorial del papel de la '+labels[role].toLowerCase()+'.'));
+      }
+      const homes=el('div','mansion-guide-houses');
+      const confirmed=id=>stage.contributions?.[id]?.done??stage.panelStatus?.[id];
+      for(const id of ['A','B']){
+        const home=el('section','mansion-guide-house');
+        home.dataset.house=id;home.dataset.current=String(id===world);
+        const name=paired&&!preview&&typeof names[id]==='string'?names[id].trim():'';
+        const owner=name?name+(id===role?' (tú)':''):null;
+        home.append(el('h3',null,(owner?owner+' · ':'')+labels[id]));
+        const task=(!paired||id===role)?guide.houses?.[id]:null;
+        if(task?.act||guide.roles?.[id])home.append(el('p','mansion-guide-action',task?.act||guide.roles[id]));
+        if(task?.observe){
+          const tip=el('details','mansion-guide-observation'),key=stage.number+'-'+id;
+          tip.open=expandedClues.has(key);
+          tip.append(el('summary',null,'Qué observar'),el('p',null,task.observe));
+          tip.addEventListener('toggle',()=>{if(tip.open)expandedClues.add(key);else expandedClues.delete(key);});
+          home.append(tip);
+        }
+        if(confirmed(id)===true)home.append(el('small','mansion-guide-confirmed','Parte confirmada'));
+        homes.append(home);
+      }
+      stageGuide.append(homes);
+      if(guide.together){
+        const conclusion=el('p','mansion-guide-joint');
+        conclusion.append(el('strong',null,paired&&!preview?'Juntos, resolved esta pregunta. ':'Compara ambas casas y resuelve la pregunta. '),el('span',null,guide.together));
+        stageGuide.append(conclusion);
+      }
+      const other=world==='A'?'B':'A';
+      if(confirmed(world)===true&&confirmed(other)===false){
+        const who=paired&&!preview&&typeof names[other]==='string'?names[other].trim():'';
+        const next=paired&&!preview?'Falta la confirmación '+(who?'de '+who+' en ':'de ')+labels[other]+'.':'Continúa desde '+labels[other]+'.';
+        stageGuide.append(el('p','mansion-guide-confirmed','Tu parte está guardada. '+next));
+      }
+    }
     function drawHeader(){
       header.replaceChildren();root.dataset.world=world;root.dataset.tab=tab;
       root.dataset.device=String(tab==='scene'&&activeDevice&&state.stage?.room===roomId);
@@ -237,11 +290,12 @@
       details.append(el('p','mansion-eyebrow','Capítulo '+chapters[chapter-1]+(state.stage?.chapter?' · '+state.stage.chapter:'')));
       if(!options.blockEntry)details.append(el('h1','mansion-title',state.title||'El secreto de los dos mundos'));
       header.append(details);
+      drawStageGuide(state.stage);
       if(shared){
         const stage=state.stage;
         shared.update({progress:completed+'/15 pruebas resueltas'+(stage?.title?' · '+stage.title:''),saved:saveText,
-          objective:stage?.brief||'Revisa la fotografía final y lee el desenlace que has guardado.',
-          tutorial:stage&&tab==='scene'&&completed===0&&!activeDevice?'Examina los objetos de esta casa. Lo que descubras quedará en Evidencias. '+(paired?'Coméntalo con tu pareja y encajad los escudos desde las dos casas.':'Cambia de casa para comparar lo que has encontrado.'):'',help:{context:paired?'duo':'solo',
+          objective:stage?.guide?'':stage?.brief||'Revisa la fotografía final y lee el desenlace que has guardado.',
+          tutorial:stage&&!stage.guide&&tab==='scene'&&completed===0&&!activeDevice?'Examina los objetos de esta casa. Lo que descubras quedará en Evidencias. '+(paired?'Coméntalo con tu pareja y encajad los escudos desde las dos casas.':'Cambia de casa para comparar lo que has encontrado.'):'',help:{context:paired?'duo':'solo',
             text:({bag:'Aquí ves los objetos que has recogido en esta casa y las misiones opcionales disponibles.',evidence:'El cuaderno guarda las observaciones de tu casa y las grabaciones que ya has descubierto.',hints:'Elige hasta dónde quieres que te ayude Ada. Verás el coste en llaves antes de confirmar.'})[tab]||(paired?'Cada persona observa una realidad de la casa. Comparad lo que ocurre en la misma habitación.':'Puedes alternar entre la casa habitada y la abandonada para comparar la misma habitación.'),
             steps:tab==='scene'?['Pulsa el objeto señalado en la fotografía para abrir el mecanismo.','Examina los detalles de la sala y consulta tus anotaciones en Evidencias.','Usa el mapa para volver a las habitaciones abiertas.']:[]},
           next:stage&&tab==='scene'&&stage.room!==roomId?{label:'Ir al objetivo',run:()=>travel(stage.room)}:null});
@@ -260,7 +314,7 @@
         control.setAttribute('aria-pressed',String(world===id));worlds.append(control);
       }
       if(worlds.childElementCount)header.append(worlds);
-      if(names && typeof names==='object'){
+      if(paired&&!state.stage?.guide&&names && typeof names==='object'){
         const shown=['A','B'].filter(id=>typeof names[id]==='string'&&names[id].trim()).map(id=>names[id]+(paired&&world===id?' (tú)':'')+' · '+labels[id]);
         if(shown.length)header.append(el('p','mansion-names',shown.join(' / ')));
       }
@@ -481,7 +535,7 @@
       if(stage){
         const heading=el('h3','mansion-tools-heading',onDevice?room.title:'Objetos de esta casa');
         tools.append(heading);
-        const task=localStage&&!onDevice&&(stage.contributions?.[world]?.objective||(stage.number===3?
+        const task=localStage&&!onDevice&&!stage.guide&&(stage.contributions?.[world]?.objective||(stage.number===3?
           (world==='A'?'Desde aquí controlas la manivela. La otra casa tiene una vista del interior del pozo.':'Desde aquí ves el fondo del pozo. La manivela se conserva en la otra casa.'):''));
         if(task)tools.append(el('p','mansion-paper-task',task));
       }
@@ -493,11 +547,13 @@
       }
       if(stage){
         if(shared)tools.append(mesaHost);
-        else {
+        else if(!stage.guide) {
           const objective=el('section','mansion-objective');
           objective.append(el('p','mansion-eyebrow','Objetivo actual'),el('h3',null,stage.title),el('p',null,stage.brief));
           if(!localStage)objective.append(button('Ir al objetivo',()=>travel(stage.room),'mansion-primary'));
           tools.append(objective);
+        }else if(!localStage){
+          tools.append(button('Ir al objetivo',()=>travel(stage.room),'mansion-primary'));
         }
         if(onDevice){
           const back=returnButton(0);back.className+=' mansion-device-back';

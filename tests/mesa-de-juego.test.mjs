@@ -52,6 +52,32 @@ test('el contexto común conserva sus controles al cambiar la etapa y utiliza so
   assert.equal(find('mj-tool'),undefined);assert.equal(find('mj-objective').hidden,true);
   view.destroy();assert.equal(host.children.length,0);
 });
+
+test('las responsabilidades del objetivo respetan modalidad, identidades y documentos disponibles',async()=>{
+  const {window,host,find}=fixture();
+  runInNewContext(await readFile(new URL('../web/aventura-escena.js',import.meta.url),'utf8'),{window});
+  window.ValdemarCatalog={get:()=>({roleA:'Cotejas los registros.',roleB:'Orientas los mapas.'}),perspectives:()=>['Archivo','Cartografía']};
+  const options={id:3,world:'valdemar',read:()=>({partner:{role:'B',name:'Aina'}}),playerName:()=>'Joel'};
+  const record={role:'A',kind:'ledger',label:'Libro de escalas'},map={role:2,kind:'visual',label:'Carta costera'};
+  const duties=(materials,mode)=>window.AventuraEscena.stageDuties(options,{materials},mode);
+  const pair=duties([map],'duo');
+  assert.deepEqual(Array.from(pair.duties,row=>[row.label,row.task]),[
+    ['Aina · Archivo','Cotejas los registros.'],['Joel · Cartografía','Examina «Carta costera».']
+  ]);
+  assert.doesNotMatch(JSON.stringify(pair),/Libro de escalas/);
+  const view=window.MesaDeJuego.mount(host,{objective:'Reconstituye el itinerario.',...pair});
+  assert.equal(find('mj-duties').children.length,4);
+  assert.match(find('mj-joint').textContent,/Compartid/);
+  const solo=duties([record,map],'solo');
+  view.update(solo);
+  assert.deepEqual(Array.from(solo.duties,row=>row.label),['Archivo','Cartografía']);
+  assert.match(find('mj-joint').textContent,/haces las dos partes/);
+  for(const incomplete of [duties([record],'solo'),duties([record,map],'pending'),duties([{role:'AB'}],'duo')]){
+    view.update(incomplete);
+    assert.equal(find('mj-duties').hidden,true);
+    assert.equal(find('mj-joint').hidden,true);
+  }
+});
 test('la guía usa la acción local, conserva el enlace de respaldo y respeta los controles de privacidad',()=>{
   const {window,host,find}=fixture(),opened=[];
   const view=window.MesaDeJuego.mount(host,{family:'demo',help:{context:'demo',steps:['Lee la transcripción.']}});

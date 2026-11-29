@@ -17,6 +17,8 @@
     let state={},disposed=false;
     const root=element('section','mesa-juego'),body=element('div','mj-reading'),progress=element('p','mj-progress');
     const objective=element('div','mj-objective'),label=element('span','mj-label','Objetivo actual'),goal=element('p','mj-goal');
+    const duties=element('dl','mj-duties'),joint=element('p','mj-joint');
+    let lastDuties='';
     const saved=element('small','mj-save'),tutorial=element('details','mj-tutorial'),lesson=element('p','mj-lesson');
     tutorial.append(element('summary',null,'Guía de la primera prueba'),lesson);
     let dock=null,lastLesson='';
@@ -26,7 +28,7 @@
     result.setAttribute('role','status');result.setAttribute('aria-live','polite');
     tools.setAttribute('role','group');tools.setAttribute('aria-label','Herramientas de juego');
     const controls=new Map();
-    objective.append(label,goal);body.append(progress,objective,saved,result);actions.append(tools,next,guide);
+    objective.append(label,goal,duties,joint);body.append(progress,objective,saved,result);actions.append(tools,next,guide);
     root.append(body,actions,tutorial);host.replaceChildren(root);
     next.addEventListener('click',()=>{state.next?.run?.();});
     guide.addEventListener('click',event=>{
@@ -43,6 +45,19 @@
       if(typeof state.accent==='string'&&/^#[\da-f]{6}$/i.test(state.accent))root.style.setProperty('--mj-accent',state.accent);
       else root.style.removeProperty('--mj-accent');
       write(progress,state.progress);write(goal,state.objective);objective.hidden=goal.hidden;
+      const rows=state.duties||[];
+      const signature=JSON.stringify(rows);
+      if(lastDuties!==signature){
+        lastDuties=signature;
+        duties.replaceChildren();
+        for(const row of rows){
+          const term=element('dt'),name=element('strong',null,row.label);
+          term.append(name);
+          duties.append(term,element('dd',null,row.task));
+        }
+      }
+      duties.hidden=!rows.length;
+      write(joint,state.joint);
       write(saved,state.saved);write(lesson,state.tutorial);tutorial.hidden=lesson.hidden;
       if(state.tutorial!==lastLesson){tutorial.open=!!state.tutorial;lastLesson=state.tutorial;}
       write(result,state.result);body.hidden=(dock||progress.hidden&&objective.hidden&&saved.hidden)&&result.hidden;

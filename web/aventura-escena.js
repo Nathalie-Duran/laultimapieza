@@ -15,6 +15,34 @@
     if(task.startsWith('¿')&&task.endsWith('?'))return 'Averigua '+task[1].toLocaleLowerCase('es')+task.slice(2,-1)+'.';
     return task.replace(/^\S+/,word=>objectives[word]||word);
   }
+  function dutyLabels(mode,data,playerName,roles){
+    return roles.map((role,index)=>{
+      const id=index===0?'A':'B';
+      const person=mode==='duo'&&(data.names?.[id]||(data.partner?
+        (data.partner.role===id?playerName:data.partner.name):''));
+      return person?person+' · '+role:role;
+    });
+  }
+  function stageDuties(options,phase,mode){
+    if(!phase||!['solo','duo'].includes(mode))return {duties:[],joint:''};
+    const data=options.read()||{},materials=phase.materials||[];
+    const valdemar=options.world==='valdemar'?window.ValdemarCatalog:null;
+    const item=valdemar?.get(options.id);
+    const briefs=item?[item.roleA,item.roleB]:window.MundosCatalogo?.find(item=>item.id===options.id)?.roles;
+    const roles=valdemar?.perspectives?.(options.id);
+    const labels=dutyLabels(mode,data,data.playerName||options.playerName?.(),roles||['Papel 1','Papel 2']);
+    const cards=['A','B'].map((id,index)=>materials.find(item=>item.role===id||item.role===index+1));
+    if(!cards.some(Boolean)||(mode==='solo'&&!cards.every(Boolean)))return {duties:[],joint:''};
+    const verbs={audio:'Escucha',ledger:'Consulta',testimony:'Lee',visual:'Examina',web:'Consulta',text:'Lee'};
+    const duties=cards.map((card,index)=>({
+      label:labels[index],
+      task:card?(verbs[card.kind]||'Examina')+' «'+card.label+'».':
+          (briefs?.[index]||'Examina las pruebas disponibles en tu carpeta.')
+    }));
+    const joint=mode==='solo'?'En solitario haces las dos partes. Contrasta lo que aporta cada papel antes de resolver la etapa.':
+      'Compartid qué habéis observado y contrastad vuestros indicios antes de resolver la etapa.';
+    return {duties,joint};
+  }
   function el(tag,cls,text){const node=document.createElement(tag);if(cls)node.className=cls;if(text!=null)node.textContent=text;return node;}
   function button(label,run,cls){const node=el('button',cls,label);node.type='button';node.addEventListener('click',run);return node;}
   function challengeHeader({id,world,title,photo,caseTitle,embedded=false}){
@@ -608,12 +636,14 @@
       if(options.id===3&&stage){shortcuts.lastElementChild.textContent=trainActions[hour.current];task.textContent=trainScenes[hour.current];}
       mesa.update({progress:hour.current+'/'+hour.stages.length+' pruebas resueltas'+(stage?' · '+stage.title:''),
         objective:stage?(stage.task||stage.brief||options.story.question):'Abre el desenlace para cerrar el caso.',
+        ...stageDuties(options,stage,frame.dataset.playMode),
         saved:status.querySelector('.case-save')?.textContent||'',help:false,tools:[],tutorial:'',next:null});
     }
     const progress=navigation.progress,destroy=navigation.destroy;
     navigation.progress=value=>{hour=value;progress(value);refresh();};
     const observer=new MutationObserver(refresh);
     observer.observe(status,{childList:true,subtree:true,characterData:true});
+    observer.observe(frame,{attributes:true,attributeFilter:['data-play-mode','data-play-paper']});
     navigation.destroy=()=>{observer.disconnect();sceneObserver.disconnect();mesa.destroy();destroy();};
     guide.classList.add('hotel-instrucciones');
     refresh();
@@ -628,5 +658,5 @@
     if(options.id>=3)configureInvestigationDesk(frame,navigation,options,onSelect);
     return navigation;
   }
-  window.AventuraEscena=Object.freeze({mount,mountExplorer,challengeHeader,hotelNavigation,caseNavigation});
+  window.AventuraEscena=Object.freeze({mount,mountExplorer,challengeHeader,hotelNavigation,caseNavigation,dutyLabels,stageDuties});
 })();

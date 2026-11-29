@@ -128,6 +128,7 @@
       if(disposed)return;
       if(result.status==='accepted'){reopen();return;}
       if(result.status!=='pending')throw Error('No se ha podido confirmar la modalidad de este caso.');
+      if(options.reopenWhileWaiting){reopen();return;}
       waiting=true;showWaiting();
     }
     function showReceived(incoming) {

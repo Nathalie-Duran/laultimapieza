@@ -426,6 +426,9 @@
         const selecting=setup.contains(document.activeElement);
         setup.open=current==='pending';
         summary.textContent=current==='pending'?'Cómo quieres jugar':'Modalidad · '+(current==='duo'?'En pareja':'En solitario');
+        if(current==='duo'&&c.id===1&&c.episode?.edition==='mansion'&&c.data.partner){
+          summary.textContent+=' · Tu casa: '+(c.data.partner.role==='B'?'abandonada':'habitada');
+        }
         description.hidden=current!=='pending';entry.dataset.state=current==='pending'?'entry':'playing';
         if(previous==='pending'&&current!=='pending'&&selecting)heading.focus({preventScroll:true});
         previous=current;
@@ -498,11 +501,25 @@
       'Recoge las tres declaraciones y contrasta el croquis con el recorte del rellano.',
       'Reconstruye el recado, devuelve los objetos a su casillero y llama a Candela.'
     ];
+    const operations=[
+      ['Escucha la llamada y configura la centralita según los timbres y el piloto.','Usa el aviso de Recepción para repartir los tres objetos del carro de lencería.'],
+      ['Lee los albaranes y coloca cada resguardo en la casilla correspondiente.','Alinea las referencias del calco en la mesa de luz y marca el paso que quedó abierto.'],
+      ['Localiza en el positivo un detalle personal y un adorno del rellano.','Acota la exposición con las marcas de la ronda y coteja el intervalo con el registro de visitas.'],
+      ['Visita a los tres testigos con sus objetos y guarda el croquis que recuerda Simón.','Después de las entrevistas, contrasta el croquis con el recorte para identificar el adorno y la persona tras la cámara.'],
+      ['Reconstruye el mensaje y prepara la línea privada para devolver la llamada.','Contrasta la procedencia de los objetos y devuélvelos a sus casillas.']
+    ];
     let hour=c.data.hour,active=null,saved=c.resume?'Partida recuperada':'',pending=0,failed=false;
     function update(){
       const stage=hour.stage,index=hour.current,shift=hour.inventory?.shift;
       const paired=c.frame.dataset.playMode==='duo',role=hour.inventory?.role||c.data.partner?.role;
       const a=shift?.done?.[index+'A'],b=shift?.done?.[index+'B'];
+      const mode=c.frame.dataset.playMode;
+      const activePosts=stage&&shift&&operations[index]&&['duo','solo'].includes(mode);
+      const duties=activePosts?window.AventuraEscena.dutyLabels(mode,c.data,c.bridge.playerName?.(),['Recepción','Turno de noche']).map((label,i)=>({
+        label,task:(i===0?a:b)?'Operación guardada.':operations[index][i]
+      })):[];
+      const joint=activePosts&&!(a&&b)?(paired?'Describid lo que indica cada puesto y completad las dos operaciones.':
+        'En solitario te encargas de ambos puestos. En Escenario puedes alternar entre Recepción y Turno de noche.'):'';
       let target=stage?'resolver':'desenlace',objective=stage?(shift?goals[index]:stage.task||stage.brief):'Abre el desenlace para cerrar el caso.';
       if(stage&&shift){
         if(!shift.opensAt)objective=role==='B'?'Abre el puesto de guardia para iniciar el turno.':'Descuelga el teléfono de recepción para iniciar el turno.';
@@ -517,7 +534,7 @@
       explore.hidden=active!=='resolver';
       extra.hidden=active!=='pistas';
       mesa.update({progress:(stage?index:hour.stages.length)+'/'+hour.stages.length+' pruebas resueltas'+(stage?' · '+stage.title:''),
-        objective,saved,help:false,tools:[],tutorial:'',next:null});
+        objective,duties,joint,saved,help:false,tools:[],tutorial:'',next:null});
     }
     const observer=new MutationObserver(update);
     observer.observe(c.frame,{attributes:true,attributeFilter:['data-play-mode','data-play-paper']});
@@ -744,7 +761,7 @@
     c.balance=element('span','','vd-balance');c.balance.setAttribute('aria-live','polite');
     showBalance(data.mansion?.balance??data.wallet?.balance);
     const game=element('section');
-    let paper=c.data.partner?.role || (data.editorialPreview && data.mode==='duo'?'A':'solo');
+    let paper=data.partner?.role || data.mansion?.role || 'solo';
     async function act(input){
       try {
         const result=await request(c,'mansion',{...input,paper});
@@ -761,6 +778,7 @@
     function mountGame(state){
       c.mansionView?.destroy();
       c.mansionView=window.MansionGame.mount(game,{state,role:paper,names:data.names,act,arcadeHost,blockEntry:true,
+        playerName:c.bridge.playerName?.(),editorialRolePreview:Boolean(data.editorialPreview&&!data.partner&&data.mode==='duo'),
         resumed:c.resume||Boolean(data.mode&&!c.freshMode)||state.current>1||Boolean(state.ending),playerId:c.bridge.playerId?.(),
         explore:roomId=>act({op:'inspect',roomId}),onSection:section=>saveSection(c,section)});
       c.routeSection=new URLSearchParams(location.hash.split('?')[1]).get('seccion');
@@ -778,7 +796,7 @@
       paper=nextPaper;
       act({op:'inspect'}).then(result=>{if(sessionLive(c)&&paper===nextPaper)mountGame(result.mansion);}).catch(error=>c.bridge.toast?.(errorMessage(error)));
     },{
-      caseId:1,partner:data.partner,data,partners:(path,body)=>c.bridge.request(path,body),
+      caseId:1,partner:data.partner,data,reopenWhileWaiting:true,partners:(path,body)=>c.bridge.request(path,body),
       readState:()=>request(c,'pair-state'),readDossier:()=>request(c,'mansion'),
       onState:latest=>{
         if(latest.edition!==data.edition){reopen(c);return true;}
@@ -858,12 +876,12 @@
           c.episode=await request(c,'mansion');
           c.data=c.episode;
           // La ficha abre la mansión. Al retomar se respeta la historia guardada.
-          if(c.episode.edition==='choose'||(!c.resume&&c.episode.edition==='legacy')){
+          if(!c.episode.waitingForPartner&&(c.episode.edition==='choose'||(!c.resume&&c.episode.edition==='legacy'))){
             const op=c.resume?'legacy':'start';
             c.episode=await request(c,'mansion',{op});
             c.data=c.episode;
           }
-          if(c.episode.edition!=='legacy'){
+          if(c.episode.edition!=='legacy'||c.episode.waitingForPartner){
             if(sessionLive(c))buildMansion(c);
             return;
           }

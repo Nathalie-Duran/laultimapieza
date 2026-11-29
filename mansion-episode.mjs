@@ -1,5 +1,6 @@
 import {ApiError} from './auth-provider.mjs';
 import {createMansionNotebook} from './mansion-notebook.mjs';
+import {mansionGuide} from './mansion-objectives.mjs';
 import './web/motor-aventuras.js';
 
 const A='A', B='B', both='both';
@@ -109,7 +110,7 @@ export function createMansionRules(edition) {
     const [id,title]=room;
     const stage=s.completed?null:{number:s.current,chapter:chapters[Math.floor((s.current-1)/3)],title:level.title,
       room:level.room,brief:level.brief,evidence:seenBy(level.evidence,role),controls:controlViews(level,s,role),
-      actions:actionViews(level,s,role),
+      actions:actionViews(level,s,role),guide:mansionGuide(level,role),
       ready:(level.requires || []).every(action=>hasAction(s,action))};
     if (stage && s.current===15) stage.panelStatus={A:s.panels.includes(A),B:s.panels.includes(B)};
     if(stage && level.contributions) {

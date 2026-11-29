@@ -323,6 +323,13 @@ async function mansionSession({store,data,uid,scope,editorial,pair,mode,partner,
   const needsRules=(edition==='mansion' || input?.op==='start') && mode && !waitingForPartner;
   const rules=needsRules ? mansionRules(releasedStory(await loadRelease(store),1)) : null;
   const role = partner?.role || (editorial && mode==='duo' ? input?.paper==='B'?'B':'A' : 'solo');
+  const names={};
+  if(pair){
+    const [owner,guest]=await Promise.all([store.getProfile(pair.ownerId),store.getProfile(pair.guestId)]);
+    names.A=owner?.name||pair.ownerName;
+    names.B=guest?.name||pair.guestName;
+    partner={...partner,name:names[role==='A'?'B':'A']};
+  }
   const view = record => {
     const mansion=edition==='mansion' && rules ? rules.inspectMansion(record||{},role,input?.roomId) : null;
     if(mansion){
@@ -334,14 +341,14 @@ async function mansionSession({store,data,uid,scope,editorial,pair,mode,partner,
         return {op,cost,text:unlocked?rules.mansionHint(record||{},op,role):null};
       });
     }
-    const names=pair ? {A:pair.ownerName,B:pair.guestName} : {};
     return {edition,legacy,mode,partner,names,waitingForPartner,editorialPreview:editorial===true,
       mansionRevision:record?.mansion?.revision || 0,mansion};
   };
   if (method==='GET') return view(holder);
   const op = input?.op;
   if (op==='inspect') return view(holder);
-  if ((!mode || waitingForPartner) && !['start','legacy'].includes(op)) throw new ApiError(409,'Elige la modalidad antes de entrar en la mansión.','MODE_REQUIRED');
+  if (waitingForPartner)throw new ApiError(409,'Tu compañero debe confirmar la partida para entrar en la mansión.','MODE_REQUIRED');
+  if (!mode && !['start','legacy'].includes(op)) throw new ApiError(409,'Elige la modalidad antes de entrar en la mansión.','MODE_REQUIRED');
   if (op==='legacy' && !legacy) throw new ApiError(409,'Esta cuenta carece de una partida anterior de la estación.','EDITION_UNAVAILABLE');
   if (!['legacy','start','act','solve','hint','observe'].includes(op)) throw new ApiError(400,'Elige una acción de la mansión.');
   if (!['legacy','start'].includes(op) && edition!=='mansion') throw new ApiError(409,'Abre la mansión antes de continuar.','EDITION_REQUIRED');

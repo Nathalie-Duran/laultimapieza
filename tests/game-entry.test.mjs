@@ -97,6 +97,21 @@ test('Elegir pareja sin compañero conduce directamente al formulario de pareja 
   assert.equal(link.href,'/#perfil?seccion=pareja');
 });
 
+test('al pedir pareja desde la mansión en solitario sale de las dos casas y vuelve a la entrada de espera',async()=>{
+  const {window,document}=await load('modalidad-juego.js');
+  const calls=[];let reopens=0;
+  const picker=window.ModalidadJuego.create(document.createElement('section'),{roles:[]},'solo',async()=>({}),null,{
+    caseId:1,data:{},reopenWhileWaiting:true,reopen:()=>{reopens++;},
+    partners:async path=>{
+      calls.push(path);
+      return path==='/api/partners'?{availableCases:[1],preferredEmail:'pareja@example.test'}:{status:'pending'};
+    }
+  });
+  await picker.entry.nodes().find(node=>node.textContent==='En pareja').listeners.click();
+  assert.deepEqual(calls,['/api/partners','/api/partners/play']);
+  assert.equal(reopens,1);
+});
+
 test('Hotel Medianoche muestra una sola vista y abre el desenlace al completar las cinco etapas',async()=>{
   const {window,document}=await load('aventura-escena.js');
   const frame=document.createElement('main');
