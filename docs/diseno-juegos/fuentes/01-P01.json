@@ -10,7 +10,7 @@
   "navegacion": {
     "acercarse": "Pulsa el llavero de pared en la vista del vestíbulo para abrir el mecanismo en primer plano.",
     "volver": "Toca la imagen pequeña del vestíbulo para volver a la habitación.",
-    "plano": "El plano lateral señala dónde estás y permite recorrer las estancias abiertas.",
+    "plano": "El plano lateral señala tu posición. Cada una de las 15 estancias lleva un único nombre. Al tocar su número entras o descubres qué falta para abrirla.",
     "cambio_solitario": "En solitario, toca la foto de la casa que quieres explorar para cambiar de época.",
     "cabecera": "En la cabecera encontrarás los iconos «Hallazgo» y «Sala de juegos de Ada»."
   },
@@ -18,9 +18,33 @@
   "fotografia": {
     "anverso": "Dos niños se dan la mano ante la verja.",
     "accion": "Girar la fotografía",
-    "hallazgo_al_girar": "En el reverso se lee en tinta azul «Antes de que se separara la casa»."
+    "hallazgo_al_girar": "Antes de que se separara la casa. Mamá me hacía cerrar los ojos y buscar el nudo con la yema del dedo. Desde allí contábamos las figuras del bordado. Ada",
+    "consulta": "Cuando alguien gira la foto por primera vez, la nota se guarda en Evidencias para las dos casas. Se puede releer al cambiar de época o retomar la partida.",
+    "deduccion": "El nudo está a la derecha, junto a la pluma. El cabo suelto está a la izquierda, junto a la huella. El recuerdo de Ada indica que se empieza por el nudo."
   },
-  "intercambio": "La casa habitada describe el bordado de I y II. La abandonada comunica las marcas del bronce de III y IV. Cada puesto coloca los medallones que le describe el otro.",
+  "intercambio": "La casa habitada sigue el hilo desde el nudo y dicta el orden de I y II. La abandonada comunica las marcas III y IV de la placa. Cada puesto coloca los medallones que le describe el otro.",
+  "solucion": {
+    "I": "Cuervo",
+    "II": "Lobo",
+    "III": "Búho",
+    "IV": "Ciervo"
+  },
   "consecuencia": "El cajetín entrega la llave del salón de Elías.",
-  "llaves_de_pista": 0
+  "llaves_de_pista": 0,
+  "hallazgo_opcional": {
+    "referencia": "01-H01",
+    "titulo": "La esquirla del alféizar",
+    "tipo_especifico": "Comparación visual de materiales",
+    "familia": "Observación y comparación de indicios",
+    "clave_operacion": "muestras",
+    "operacion_normalizada": "Identificar o emparejar muestras",
+    "acceso": "El icono Hallazgo abre la mesa del alféizar. Examina la esquirla y compara su fotografía con las de pizarra, granito y ladrillo.",
+    "casa_habitada": "Amplía la superficie mojada. La lluvia oscurece su gris uniforme y, en una arista rota, se ven capas finísimas superpuestas.",
+    "casa_abandonada": "Amplía el canto roto. El fragmento se abre por planos paralelos. No se ven granos sueltos ni pasta de arcilla cocida.",
+    "intercambio": "En pareja, cada puesto ve una cara del fragmento. Describid lo que observáis y acordad qué material coincide. En solitario puedes acercarte a ambos detalles.",
+    "validacion": "Elige pizarra y un rasgo de tu vista que la identifique, como las capas superpuestas de la superficie o los planos paralelos del canto.",
+    "recompensa": "La primera identificación guarda la muestra en la colección y concede 10 puntos de observación. Al volver se consulta la ficha guardada.",
+    "puntos_primera_identificacion": 10,
+    "llaves_de_pista": 0
+  }
 }
