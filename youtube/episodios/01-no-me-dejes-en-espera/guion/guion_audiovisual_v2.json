@@ -1,0 +1,3176 @@
+{
+  "title": "No me dejes en espera",
+  "version": "2.0 audiovisual",
+  "status": "Guion completo de producción; audio y montaje todavía no realizados",
+  "source_script": "/workspace/scratch/9f67a4bcdb3d/pilot_work/pilot_script.json",
+  "logline": "Una recepcionista deja a su compañero en espera. Al volver, una grabación de sus propias palabras lo ha llevado a cerrar la puerta equivocada. Para encontrarlo tendrá que abandonar la centralita y escuchar al hombre real.",
+  "cast": [
+    {
+      "name": "Vera",
+      "role": "Recepción; también voz narradora y cierre editorial",
+      "visual_reference": "Chaleco marino, camisa marfil y moño bajo. Mantener vestuario y rostro entre secuencias."
+    },
+    {
+      "name": "Mateo",
+      "role": "Empleado del turno de noche",
+      "visual_reference": "Gafas finas, chaqueta marino y henley carbón. Su móvil personal queda cargando en recepción hasta el cierre."
+    }
+  ],
+  "scenes": [
+    {
+      "number": 1,
+      "title": "Mi propia voz",
+      "location": "Recepción de noche",
+      "target_seconds": 17,
+      "voice_seconds": 7,
+      "action_seconds": 10,
+      "blocks": [
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "Rótulo pequeño desde el primer encuadre: LA ÚLTIMA PIEZA · FICCIÓN ORIGINAL. Un piloto ámbar ilumina la mano de Vera. Levanta el auricular. Mostrar la taza y el cable; no anteponer una cabecera de marca."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Estoy aquí. Le escucho.",
+          "recording_id": "v_presencia",
+          "performance_note": "Conservar el roce de manga junto al micrófono y la respiración al final de la toma. La copia reutiliza ambos sonidos idénticos."
+        },
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "La manga roza el micrófono al terminar la frase. Vera aparta el auricular y bebe café. Su boca permanece ocupada por la taza cuando comienza la repetición. Se necesita movimiento de la taza y de la mano, no un acercamiento sobre una imagen inmóvil."
+        },
+        {
+          "kind": "voice",
+          "speaker": "CENTRALITA CON LA VOZ DE VERA",
+          "text": "Estoy aquí. Le escucho.",
+          "replay_id": "r_presencia_1"
+        },
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "Reutilizar la toma anterior, incluido el roce y su respiración. Vera deja de beber, sostiene la taza en el aire y mira el auricular. Mantener su reacción para la frase de narración siguiente. Después de esa frase, corte a negro y título NO ME DEJES EN ESPERA. La respiración grabada termina sobre negro."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA NARRACIÓN",
+          "text": "Yo tenía la boca llena de café."
+        }
+      ],
+      "shot_beats": [
+        {
+          "seconds": 3,
+          "visual_action": "Levantar el auricular; se apaga el timbre al descolgar.",
+          "sound": "Timbre y contacto mecánico.",
+          "dialogue": false
+        },
+        {
+          "seconds": 4,
+          "visual_action": "Vera empieza a beber y luego detiene la taza, con la boca cerrada.",
+          "sound": "Roce real de la taza; no música.",
+          "dialogue": false
+        },
+        {
+          "seconds": 3,
+          "visual_action": "Título sobre negro; mantener el vacío después de la respiración.",
+          "sound": "Ambiente de lluvia distante.",
+          "dialogue": false
+        }
+      ],
+      "spoken_word_count": 15,
+      "narration_word_count": 7,
+      "planned_words_per_minute": 128.6,
+      "shot_beats_scope": "Estos intervalos son exclusivamente de acción sin diálogo y suman action_seconds. No constituyen el despiece completo. La cobertura de todas las intervenciones está en dialogue_coverage; su duración se incluye en voice_seconds.",
+      "dialogue_coverage": [
+        {
+          "voice_block_numbers": [
+            2
+          ],
+          "speaker_group": "VERA",
+          "visual_coverage": "Plano medio corto de Vera con la boca visible durante la frase original; auricular en la mano izquierda y taza por debajo de los labios. Sincronizar con la toma aprobada."
+        },
+        {
+          "voice_block_numbers": [
+            4
+          ],
+          "speaker_group": "CENTRALITA",
+          "visual_coverage": "Primer plano de Vera con taza en los labios mientras habla el auricular; su boca no articula."
+        },
+        {
+          "voice_block_numbers": [
+            6
+          ],
+          "speaker_group": "NARRACIÓN",
+          "visual_coverage": "Reacción de Vera mientras baja la taza y escucha, con la boca cerrada. La narración va fuera de campo; el negro y el título entran después de terminar la frase."
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "title": "La guardia",
+      "location": "Recepción y distribuidor de servicio",
+      "target_seconds": 135,
+      "voice_seconds": 103,
+      "action_seconds": 32,
+      "blocks": [
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "Mateo sacude un paraguas dentro de una papelera, a pocos pasos del mostrador. Vera le ofrece el auricular; cuando lo toma ya no hay voz. Lo deja en su soporte. Esta conversación se mantiene fuera de los micrófonos internos."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Era mi voz. La misma frase que acababa de decir."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "¿La has oído desde aquí o por el teléfono?"
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Por el teléfono. Con mi respiración también."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "A veces se cruzan las líneas. Si vuelve a pasar, apuntamos la extensión y dejamos esa toma fuera de servicio."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "No sabía que el turno incluía hablar conmigo misma."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Es la tercera noche. Todavía pueden sorprendernos."
+        },
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "Mateo conecta su móvil al cargador del mostrador. La batería marca dos por ciento. Una fotografía de su hija ocupa el fondo. Despliega un parte doblado y señala la primera anotación."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Si llama mi hija, contesta. No le digas que estoy sentado; cree que aquí solo me siento."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "¿Y si te encuentro sentado?"
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Estoy supervisando. El cable negro carga mejor. El otro se suelta cuando pasas junto a él."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Archivo de servicio. Puerta en reparación. Mantener abierta. ¿Es esta tu letra?"
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "La del turno anterior. Roza abajo. Han puesto una cuña y el carpintero vuelve por la mañana. Yo miro el patio y el desagüe. Tú te quedas con las llamadas."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Si necesitas cambiar el recorrido, me avisas."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "¿Ese parte es el de hoy? Ayer había una hoja sin firma. No quiero cerrar algo que otro haya dejado abierto por una razón."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Tiene anotaciones de varios turnos. Voy a separar lo que sigue pendiente. Si encuentro una corrección, te la leo entera."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Vale. Yo no tengo una copia allí abajo."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Si tarda en desaguar, te describo dónde sube. No me mandes por un plano viejo."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Prometido."
+        },
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "Mateo se marcha con la linterna. Vera gira el parte. Descubre en el reverso la nota exacta: MANILLA INTERIOR RETIRADA. NO CERRAR. Levanta la vista hacia el corredor; él ya ha doblado la esquina. Coloca el parte junto a la centralita para decírselo en la siguiente llamada. Corte al archivo: cuña firme, puerta entreabierta y hueco de la manilla interior. La esquina inferior presenta rozaduras antiguas. La lluvia golpea el patio."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA NARRACIÓN",
+          "text": "Él no había visto el reverso. Yo todavía no se lo había dicho."
+        }
+      ],
+      "shot_beats": [
+        {
+          "seconds": 8,
+          "visual_action": "Paraguas en papelera; Mateo prueba el auricular y lo cuelga.",
+          "sound": "Gotas y línea sin voz.",
+          "dialogue": false
+        },
+        {
+          "seconds": 7,
+          "visual_action": "Móvil conectado, luz de carga y parte que se despliega.",
+          "sound": "Cable, papel y lluvia.",
+          "dialogue": false
+        },
+        {
+          "seconds": 9,
+          "visual_action": "Vera gira el parte, lee el reverso y busca a Mateo con la mirada.",
+          "sound": "Silencio de trabajo, sin subrayado musical.",
+          "dialogue": false
+        },
+        {
+          "seconds": 8,
+          "visual_action": "Cuña, rozadura y manilla ausente en tres encuadres consecutivos.",
+          "sound": "Goteo en la zona de servicio.",
+          "dialogue": false
+        }
+      ],
+      "spoken_word_count": 230,
+      "narration_word_count": 13,
+      "planned_words_per_minute": 134.0,
+      "shot_beats_scope": "Estos intervalos son exclusivamente de acción sin diálogo y suman action_seconds. No constituyen el despiece completo. La cobertura de todas las intervenciones está en dialogue_coverage; su duración se incluye en voice_seconds.",
+      "dialogue_coverage": [
+        {
+          "voice_block_numbers": [
+            2,
+            4,
+            6,
+            10,
+            12,
+            14,
+            16,
+            19
+          ],
+          "speaker_group": "VERA",
+          "visual_coverage": "Plano medio de Vera al otro lado del mostrador; contraplano de sus manos leyendo el parte."
+        },
+        {
+          "voice_block_numbers": [
+            3,
+            5,
+            7,
+            9,
+            11,
+            13,
+            15,
+            17,
+            18
+          ],
+          "speaker_group": "MATEO",
+          "visual_coverage": "Mateo en plano medio, paraguas, móvil y parte; diálogo presencial sin auriculares abiertos."
+        },
+        {
+          "voice_block_numbers": [
+            21
+          ],
+          "speaker_group": "NARRACIÓN",
+          "visual_coverage": "Reverso del parte y mirada hacia el corredor; no mostrar a Vera hablando a cámara."
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "title": "Lo que sí dijimos",
+      "location": "Recepción / teléfono de servicio",
+      "target_seconds": 139,
+      "voice_seconds": 99,
+      "action_seconds": 40,
+      "blocks": [
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "Primera llamada de servicio completa. Ambas voces entran por los auriculares. El teléfono de Mateo está en el distribuidor, fuera del archivo, junto al acceso al patio. Mantener esta posición durante todo el episodio."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Estoy en la puerta del patio. Hay una cuña aquí también. ¿La dejo para el personal de mañana?",
+          "recording_id": "m_patio"
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Cuando termines fuera, retira la cuña y cierra la puerta. La del archivo no la toques. Esa tiene que quedarse abierta.",
+          "recording_id": "v_puertas"
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Entendido. El patio cerrado. El archivo abierto. Si el agua sube, te aviso.",
+          "recording_id": "m_reparto"
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "¿La del archivo está cerca del teléfono de servicio?"
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Al lado. Desde este auricular la toco con el pie. Si necesitas que mire algo, me quedo aquí."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Déjame comprobar el parte antes de que entres al archivo."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Sigo fuera. Te espero."
+        },
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "Vera intenta escribir con un bolígrafo que no pinta. Prueba otro y se le cae contra la base metálica de la centralita: un golpe grave y otro agudo, separados de forma irregular. El auricular recoge ambos. El bolígrafo rueda debajo del mostrador. Mateo suelta una risa breve y toma una inhalación corta antes de hablar; el teléfono de servicio descolgado capta la risa, la inhalación y su frase siguiente como una sola toma."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Vas a despertar a todo el hotel.",
+          "recording_id": "m_risa",
+          "performance_note": "Mateo suelta una risa breve y toma una inhalación corta antes de la frase. Grabar risa, inhalación y palabras como una única toma continua por el teléfono de servicio descolgado. Las repeticiones usan esta misma toma."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Son dos bolígrafos y ninguno trabaja."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Déjalos supervisando. ¿Cierro entonces la del patio?"
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Todo en orden. Puedes seguir.",
+          "recording_id": "v_orden"
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Patio. Archivo abierto. Voy al patio primero y vuelvo al teléfono."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "No te entretengas fuera. Está entrando agua bajo la puerta de la calle."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "¿Has puesto algo para que nadie resbale?"
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Estoy buscando el cartel amarillo."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Detrás del paragüero. Lo cambiaron de sitio porque tapaba la salida."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Ya lo veo. No sé cómo encuentras las cosas sin estar aquí."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Las pierdo siempre en los mismos sitios."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Ya. La lluvia viene de lado. ¿Has visto dónde dejé los guantes?"
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Debajo del parte. Espera, no, llevas uno. El otro lo tienes en el bolsillo de la chaqueta."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Cierto. No se lo cuentes a mi hija."
+        },
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "Cuelgan. El monitor, marcado SIN AUDIO, muestra a Mateo cruzar con la linterna. Él vuelve sobre sus pasos para recoger un guante que ha sacado y dejado en un apoyo, mira a cámara y lo enseña con un gesto de victoria. Vera sonríe y le responde aunque él no puede verla. La puerta del vestíbulo golpea; Vera va a cerrarla. El bolígrafo permanece bajo el mostrador. Cuando regresa, el piloto de servicio se enciende."
+        }
+      ],
+      "shot_beats": [
+        {
+          "seconds": 8,
+          "visual_action": "Orientar el teléfono y mostrar patio y archivo desde un mismo punto.",
+          "sound": "Lluvia diferente a cada lado del paso.",
+          "dialogue": false
+        },
+        {
+          "seconds": 7,
+          "visual_action": "Bolígrafo: caída, dos contactos y rodamiento bajo el mostrador.",
+          "sound": "Toma original BOLI_01, limpia y sin música.",
+          "dialogue": false
+        },
+        {
+          "seconds": 12,
+          "visual_action": "Mateo pasa, busca el guante y lo muestra a la cámara sin audio.",
+          "sound": "Ambiente de recepción; ningún sonido del monitor.",
+          "dialogue": false
+        },
+        {
+          "seconds": 13,
+          "visual_action": "Vera atraviesa el vestíbulo, cierra la puerta y vuelve al piloto recién encendido.",
+          "sound": "Pasos, corriente de aire, cierre y nuevo timbre.",
+          "dialogue": false
+        }
+      ],
+      "spoken_word_count": 221,
+      "narration_word_count": 0,
+      "planned_words_per_minute": 133.9,
+      "shot_beats_scope": "Estos intervalos son exclusivamente de acción sin diálogo y suman action_seconds. No constituyen el despiece completo. La cobertura de todas las intervenciones está en dialogue_coverage; su duración se incluye en voice_seconds.",
+      "dialogue_coverage": [
+        {
+          "voice_block_numbers": [
+            3,
+            5,
+            7,
+            11,
+            13,
+            15,
+            17,
+            19,
+            22
+          ],
+          "speaker_group": "VERA",
+          "visual_coverage": "Vera con teléfono en recepción; alternar rostro, parte y mano que escribe."
+        },
+        {
+          "voice_block_numbers": [
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14,
+            16,
+            18,
+            20,
+            21,
+            23
+          ],
+          "speaker_group": "MATEO",
+          "visual_coverage": "Mateo junto al teléfono de servicio: patio y archivo en posiciones estables. La risa original se interpreta aquí."
+        }
+      ]
+    },
+    {
+      "number": 4,
+      "title": "Ocho segundos",
+      "location": "Recepción / distribuidor de servicio",
+      "target_seconds": 142,
+      "voice_seconds": 112,
+      "action_seconds": 30,
+      "blocks": [
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "El sumidero del archivo devuelve agua. No mucha, pero viene con fuerza. ¿En el parte dice dónde está la llave de paso?"
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "¿Sale de una tubería o de la rejilla?"
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "De la rejilla. Está detrás de las cajas. Hay una línea de agua entrando desde el patio también."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "No las muevas todavía. Voy a buscar el croquis."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Puedo describirte la pared. La tubería gira a la izquierda y desaparece detrás de una balda. Estoy fuera; no he pasado de la cuña."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Aquí hay tres carpetas. Una pone mantenimiento, pero dentro solo hay recibos."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Dime qué buscas y miro desde la puerta. Hay una etiqueta azul a la altura de mi hombro."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "La fecha de ese plano no puede ser. Esto es de una caldera que ya no está."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Vera, el agua está llegando a las primeras cajas. ¿Las aparto hacia el fondo o las saco aquí?"
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "No lo decidas todavía. ¿Puedes ver si hay otro desagüe al otro lado?"
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Desde fuera, no. Puedo alumbrar el fondo, pero las cajas me tapan el suelo."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Pues quédate fuera. Estoy intentando distinguir tu puerta en este papel."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Puedo ayudarte si me dices qué estás viendo."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Un momento, por favor.",
+          "recording_id": "v_espera"
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "No me dejes en espera. Desde aquí no puedo ver si..."
+        },
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "Vera pulsa antes del final. Ocho segundos exactos: ámbar, carpeta que sale del cajón y se despliega; en el monitor Mateo escucha el auricular, hace una pregunta inaudible y lo deja apoyado. Sale del encuadre hacia el archivo. No mostrar aún la orden que recibe. No simular una desaparición entre fotogramas."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Mateo, ya estoy. No encuentro la llave. Vuelve y lo miramos juntos."
+        },
+        {
+          "kind": "voice",
+          "speaker": "CENTRALITA CON LA VOZ DE MATEO",
+          "text": "Entendido. Si el agua sube, te aviso.",
+          "replay_id": "r_aviso_1"
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "No, te estoy diciendo que vuelvas. Deja las cajas. ¿Me has oído?"
+        },
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "Solo ruido de línea. Vera mira el parte, luego el monitor. Pulsa conexión; la lámpara permanece ámbar. Al otro lado vemos el auricular apoyado, sin nadie junto a él. El teléfono sigue descolgado."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA NARRACIÓN",
+          "text": "Pensé que ya había empezado a moverse. Le di un minuto."
+        }
+      ],
+      "shot_beats": [
+        {
+          "seconds": 8,
+          "visual_action": "Espera medida: carpeta, piloto y Mateo saliendo del monitor.",
+          "sound": "La recepción oye silencio; reservar la pista de servicio para la reconstrucción.",
+          "dialogue": false
+        },
+        {
+          "seconds": 10,
+          "visual_action": "Croquis equivocado desplegado; Vera gira el papel y vuelve al reverso del parte.",
+          "sound": "Papel húmedo, reloj y lluvia.",
+          "dialogue": false
+        },
+        {
+          "seconds": 12,
+          "visual_action": "Monitor vacío y auricular abandonado; una franja de agua cruza el distribuidor.",
+          "sound": "Línea abierta y goteo más rápido.",
+          "dialogue": false
+        }
+      ],
+      "spoken_word_count": 249,
+      "narration_word_count": 11,
+      "planned_words_per_minute": 133.4,
+      "shot_beats_scope": "Estos intervalos son exclusivamente de acción sin diálogo y suman action_seconds. No constituyen el despiece completo. La cobertura de todas las intervenciones está en dialogue_coverage; su duración se incluye en voice_seconds.",
+      "dialogue_coverage": [
+        {
+          "voice_block_numbers": [
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            14,
+            17,
+            19
+          ],
+          "speaker_group": "VERA",
+          "visual_coverage": "Vera busca el croquis mientras sostiene el auricular; primeros planos cuando pierde el hilo de Mateo."
+        },
+        {
+          "voice_block_numbers": [
+            1,
+            3,
+            5,
+            7,
+            9,
+            11,
+            13,
+            15
+          ],
+          "speaker_group": "MATEO",
+          "visual_coverage": "Mateo permanece fuera del archivo en la llamada original. En los ocho segundos se ve sin oír su respuesta."
+        },
+        {
+          "voice_block_numbers": [
+            18
+          ],
+          "speaker_group": "CENTRALITA",
+          "visual_coverage": "Tras reconectar, cubrir la voz falsa con el monitor vacío y Vera escuchando; no mostrar labios de Mateo articulando esa copia."
+        },
+        {
+          "voice_block_numbers": [
+            21
+          ],
+          "speaker_group": "NARRACIÓN",
+          "visual_coverage": "Mirada al reloj y al corredor al conceder un minuto."
+        }
+      ]
+    },
+    {
+      "number": 5,
+      "title": "Una voz disponible",
+      "location": "Recepción",
+      "target_seconds": 119,
+      "voice_seconds": 89,
+      "action_seconds": 30,
+      "blocks": [
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "Vera anota una petición en un cuaderno y coloca un vaso junto a un termo. La voz de ningún huésped es audible. Mira el reloj y marca servicio."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Mateo, ¿dónde estás?"
+        },
+        {
+          "kind": "voice",
+          "speaker": "CENTRALITA CON LA VOZ DE MATEO",
+          "text": "Estoy en la puerta.",
+          "replay_id": "r_puerta_1"
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "¿En qué puerta? ¿La del patio o la del archivo?"
+        },
+        {
+          "kind": "voice",
+          "speaker": "CENTRALITA CON LA VOZ DE MATEO",
+          "text": "El archivo abierto. Si el agua sube, te aviso.",
+          "replay_id": "r_archivo_1"
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Escúchame. ¿Has entrado o estás fuera? No veo tu linterna."
+        },
+        {
+          "kind": "voice",
+          "speaker": "CENTRALITA CON LA VOZ DE MATEO",
+          "text": "Estoy en la puerta.",
+          "replay_id": "r_puerta_2"
+        },
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "Vera aumenta el brillo del monitor. La imagen revela un cubo y un carro; no aparece Mateo. Se inclina para comprobar el borde del encuadre."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Si estás junto al teléfono, levanta una mano. La cámara tendría que verte. Solo una mano, Mateo."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "O da un paso hacia recepción, si el cable llega. La cámara está por encima del cartel amarillo. Te he visto hace un momento recoger el guante."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA NARRACIÓN",
+          "text": "Miré el encuadre donde había levantado la mano. Apreté el vaso de papel sin darme cuenta. El borde se dobló y el café empezó a quemarme los dedos."
+        },
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "Nada se mueve. El móvil de Mateo vibra sobre el mostrador. Vera ve la fotografía de su hija y levanta el aparato sin contestar."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Te está llamando tu hija. Tienes el móvil aquí. Vuelve un momento y la llamas tú, ¿vale?"
+        },
+        {
+          "kind": "voice",
+          "speaker": "CENTRALITA CON LA VOZ DE MATEO",
+          "text": "Entendido.",
+          "replay_id": "r_entendido_1"
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA NARRACIÓN",
+          "text": "Preparé dos cafés. Me pareció una manera de asegurarme de que iba a volver."
+        },
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "El primer café llena el vaso; Vera deja el segundo a medio preparar porque sigue pendiente del monitor. La llamada del móvil termina. Queda una notificación de llamada perdida."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Voy a colgar. Me marcas cuando estés en el mostrador. No, eso no tiene sentido. Me estás oyendo mal. Ven aquí."
+        },
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "Cuelga, vuelve a marcar. El piloto no abandona el ámbar. La risa grabada de Mateo se oye antes de la frase."
+        },
+        {
+          "kind": "voice",
+          "speaker": "CENTRALITA CON LA VOZ DE MATEO",
+          "text": "Vas a despertar a todo el hotel.",
+          "replay_id": "r_risa_1"
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "¿Qué?"
+        },
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "Vera permanece inmóvil. No ha hecho ningún ruido. Mira el bolígrafo bajo el mostrador y vuelve al auricular. Su dedo se queda suspendido sobre espera."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "No te he dicho nada gracioso. Mateo, necesito que dejes lo que estés haciendo."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA NARRACIÓN",
+          "text": "La risa volvió. Con la misma inhalación corta, en el mismo sitio."
+        }
+      ],
+      "shot_beats": [
+        {
+          "seconds": 7,
+          "visual_action": "Preparar una petición ordinaria y comprobar la hora.",
+          "sound": "Termo, vaso y lápiz; sin voces adicionales.",
+          "dialogue": false
+        },
+        {
+          "seconds": 8,
+          "visual_action": "Aumentar brillo y examinar los extremos del monitor.",
+          "sound": "Botón, zumbido suave de pantalla.",
+          "dialogue": false
+        },
+        {
+          "seconds": 8,
+          "visual_action": "Móvil que vibra; Vera lo levanta; la llamada termina sin respuesta.",
+          "sound": "Vibración diferenciada del timbre interno.",
+          "dialogue": false
+        },
+        {
+          "seconds": 7,
+          "visual_action": "Plano alternado de bolígrafo inmóvil y dedo sobre espera.",
+          "sound": "Respiración de Vera; la repetición está incluida en los bloques de voz.",
+          "dialogue": false
+        }
+      ],
+      "spoken_word_count": 199,
+      "narration_word_count": 54,
+      "planned_words_per_minute": 134.2,
+      "shot_beats_scope": "Estos intervalos son exclusivamente de acción sin diálogo y suman action_seconds. No constituyen el despiece completo. La cobertura de todas las intervenciones está en dialogue_coverage; su duración se incluye en voice_seconds.",
+      "dialogue_coverage": [
+        {
+          "voice_block_numbers": [
+            2,
+            4,
+            6,
+            9,
+            10,
+            13,
+            17,
+            20,
+            22
+          ],
+          "speaker_group": "VERA",
+          "visual_coverage": "Preguntas de Vera en primeros planos progresivamente más cercanos; mano sobre monitor o móvil."
+        },
+        {
+          "voice_block_numbers": [
+            3,
+            5,
+            7,
+            14,
+            19
+          ],
+          "speaker_group": "CENTRALITA",
+          "visual_coverage": "Mostrar auricular, piloto y reacción de Vera. La risa tiene el mismo comienzo que la de la secuencia tres."
+        },
+        {
+          "voice_block_numbers": [
+            11,
+            15,
+            23
+          ],
+          "speaker_group": "NARRACIÓN",
+          "visual_coverage": "Dos cafés, vaso deformado y bolígrafo inmóvil, según el texto."
+        }
+      ]
+    },
+    {
+      "number": 6,
+      "title": "Las palabras y la orden",
+      "location": "Recepción / reconstrucción del archivo",
+      "target_seconds": 105,
+      "voice_seconds": 65,
+      "action_seconds": 40,
+      "blocks": [
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "Vera acerca el auricular. Se oye un pequeño corte de cinta digital, sin efecto de monstruo. La respuesta es su propia voz."
+        },
+        {
+          "kind": "voice",
+          "speaker": "CENTRALITA CON LA VOZ DE VERA",
+          "text": "Retira la cuña y cierra la puerta. Todo en orden. Puedes seguir.",
+          "replay_id": "r_orden_1"
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "No. Yo no he dicho eso."
+        },
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "Mira el parte. Pone el dedo sobre MANTENER ABIERTA. Pasa la hoja: MANILLA INTERIOR RETIRADA. La frase ya no es una rareza: puede haber causado un accidente."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA NARRACIÓN",
+          "text": "Había dicho todas aquellas palabras. Pero no sobre la misma puerta."
+        },
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "Reconstrucción explícita, rótulo discreto DURANTE LA ESPERA. Volvemos al distribuidor y al auricular en la mano de Mateo. Reutilizar el mismo vestuario y posiciones de la secuencia cuatro. No es un salto temporal sobrenatural."
+        },
+        {
+          "kind": "voice",
+          "speaker": "CENTRALITA CON LA VOZ DE VERA",
+          "text": "Retira la cuña y cierra la puerta.",
+          "replay_id": "r_orden_durante_espera_a"
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "¿Ya la repararon?"
+        },
+        {
+          "kind": "voice",
+          "speaker": "CENTRALITA CON LA VOZ DE VERA",
+          "text": "Todo en orden. Puedes seguir.",
+          "replay_id": "r_orden_durante_espera_b"
+        },
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "Estas tres intervenciones caben dentro de los ocho segundos. Después Mateo apoya el auricular, entra, aparta dos cajas y toma la cuña. Cierra para que el agua del patio no siga entrando. Al girarse descubre el hueco donde esperaba la manilla. Intenta tirar, empuja sin éxito y golpea la puerta. El agua del sumidero continúa saliendo dentro. Sus golpes no llegan a recepción."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Vera. La manilla. Vera, abre desde fuera. Estoy en el archivo."
+        },
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "Fuera, el teléfono abandonado devuelve una frase tranquilizadora. Está demasiado lejos de su boca para que esto sea una conversación normal."
+        },
+        {
+          "kind": "voice",
+          "speaker": "CENTRALITA CON LA VOZ DE VERA",
+          "text": "Todo en orden. Puedes seguir.",
+          "replay_id": "r_orden_2"
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "No está en orden. No puedo abrir. ¿Me estás oyendo?"
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "El teléfono se ha quedado fuera. Vera, estoy a un metro del teléfono. No puedo cogerlo. Ven al archivo. No me hables por la línea, ven aquí."
+        },
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "Regreso al presente: Vera mira el monitor vacío. Ya no busca una figura. Mira la dirección del corredor."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "La puerta del archivo. La cuña era para dejar abierta la del archivo."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA NARRACIÓN",
+          "text": "Él creyó que yo había encontrado una actualización del parte. Yo creí que estaba escuchando una respuesta. Entre las dos cosas, una puerta se cerró."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Mateo, no hagas caso de esa voz. Voy a encontrarte."
+        }
+      ],
+      "shot_beats": [
+        {
+          "seconds": 8,
+          "visual_action": "Reverso del parte y dedo en la advertencia.",
+          "sound": "Papel y respiración.",
+          "dialogue": false
+        },
+        {
+          "seconds": 17,
+          "visual_action": "Reconstrucción posterior a los ocho segundos: cajas, cuña retirada y puerta cerrada.",
+          "sound": "Arrastre de cartón y cierre corriente; nada mueve la puerta por sí solo.",
+          "dialogue": false
+        },
+        {
+          "seconds": 9,
+          "visual_action": "Mateo busca una manilla inexistente, prueba el borde y golpea.",
+          "sound": "Metal suelto, madera y agua.",
+          "dialogue": false
+        },
+        {
+          "seconds": 6,
+          "visual_action": "Volver al monitor; Vera mira por primera vez hacia el corredor real.",
+          "sound": "Lluvia sin música.",
+          "dialogue": false
+        }
+      ],
+      "spoken_word_count": 145,
+      "narration_word_count": 36,
+      "planned_words_per_minute": 133.8,
+      "shot_beats_scope": "Estos intervalos son exclusivamente de acción sin diálogo y suman action_seconds. No constituyen el despiece completo. La cobertura de todas las intervenciones está en dialogue_coverage; su duración se incluye en voice_seconds.",
+      "dialogue_coverage": [
+        {
+          "voice_block_numbers": [
+            3,
+            17,
+            19
+          ],
+          "speaker_group": "VERA",
+          "visual_coverage": "Vera presente en recepción para sus negaciones; el corte al pasado queda rotulado."
+        },
+        {
+          "voice_block_numbers": [
+            8,
+            11,
+            14,
+            15
+          ],
+          "speaker_group": "MATEO",
+          "visual_coverage": "Reconstrucción: Mateo pregunta con auricular; después de entrar habla a través de la puerta, sin teléfono en la mano."
+        },
+        {
+          "voice_block_numbers": [
+            2,
+            7,
+            9,
+            13
+          ],
+          "speaker_group": "CENTRALITA",
+          "visual_coverage": "La orden se oye en receptor. Durante la reconstrucción, la voz de Vera no implica un plano de Vera hablándola de nuevo."
+        },
+        {
+          "voice_block_numbers": [
+            5,
+            18
+          ],
+          "speaker_group": "NARRACIÓN",
+          "visual_coverage": "Parte, cuña y puerta, con cortes precisos a las acciones descritas."
+        }
+      ]
+    },
+    {
+      "number": 7,
+      "title": "El ruido que no vuelve a ocurrir",
+      "location": "Recepción",
+      "target_seconds": 112,
+      "voice_seconds": 72,
+      "action_seconds": 40,
+      "blocks": [
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Voy a preguntarte una cosa. No me digas que todo está bien. Dime qué tienes delante."
+        },
+        {
+          "kind": "voice",
+          "speaker": "CENTRALITA CON LA VOZ DE MATEO",
+          "text": "Si el agua sube, te aviso.",
+          "replay_id": "r_aviso_2"
+        },
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "Reproducir BOLI_01 exactamente, seguido de la risa original. Vera se agacha y recoge el bolígrafo. Lo sostiene a la vista del espectador mientras los dos impactos vuelven por el auricular. El objeto no toca nada."
+        },
+        {
+          "kind": "voice",
+          "speaker": "CENTRALITA CON LA VOZ DE MATEO",
+          "text": "Vas a despertar a todo el hotel.",
+          "replay_id": "r_risa_2"
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA NARRACIÓN",
+          "text": "Uno grave. Otro agudo. El segundo llegaba un poco antes de lo que esperaba. Era la misma caída. Lo estaba viendo: el bolígrafo no se había movido."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Voy a tocar la campanilla. Dime cuántas veces."
+        },
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "Un toque, una espera y cuatro muy seguidos. La cámara conserva la mano y la campanilla en plano. La secuencia no coincide con el código de señales del juego."
+        },
+        {
+          "kind": "voice",
+          "speaker": "CENTRALITA CON LA VOZ DE MATEO",
+          "text": "Entendido. El patio cerrado. El archivo abierto.",
+          "replay_id": "r_reparto_1"
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "La alfombra es verde.",
+          "recording_id": "v_alfombra"
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Mateo, repite eso. Solo esa frase. Si eres tú, repítela con tu voz."
+        },
+        {
+          "kind": "voice",
+          "speaker": "CENTRALITA CON LA VOZ DE VERA",
+          "text": "La alfombra es verde.",
+          "replay_id": "r_alfombra_1"
+        },
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "Es la toma de Vera recién capturada, no la de Mateo. Ella mira la alfombra, que es oscura, y aparta el auricular de su boca."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Eso lo acabo de decir yo."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA NARRACIÓN",
+          "text": "Podía aprender de cada palabra que entraba por el micrófono. Una pregunta nueva le daba otra frase. Ni siquiera necesitaba acertar: bastaba con que sonara como alguien que me estaba atendiendo."
+        },
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "Vera abre el pequeño listado de extensiones, localiza SERVICIO y sigue su línea con un dedo. El piloto ámbar continúa fijo. El móvil personal de Mateo vibra de nuevo. Ella lo gira para ver la fotografía de su hija, luego busca su propio móvil."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "No sé quién está en esa línea. No sé qué es. Pero Mateo no está aquí."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA NARRACIÓN",
+          "text": "Dejé de preguntarle al teléfono dónde estaba. El teléfono ya me había contestado demasiadas veces."
+        }
+      ],
+      "shot_beats": [
+        {
+          "seconds": 12,
+          "visual_action": "Recoger el bolígrafo y mantenerlo quieto frente al auricular.",
+          "sound": "Dos reproducciones exactas de BOLI_01; las risas habladas están en voz.",
+          "dialogue": false
+        },
+        {
+          "seconds": 8,
+          "visual_action": "Campanilla: uno, pausa y cuatro toques.",
+          "sound": "Solo campanilla y ambiente.",
+          "dialogue": false
+        },
+        {
+          "seconds": 9,
+          "visual_action": "Observar alfombra real, apartar el auricular y sostener la respiración.",
+          "sound": "Silencio después de la frase repetida.",
+          "dialogue": false
+        },
+        {
+          "seconds": 11,
+          "visual_action": "Seguir la extensión en la ficha; distinguir dos móviles; coger el propio.",
+          "sound": "Papel, vibración y cremallera del bolsillo.",
+          "dialogue": false
+        }
+      ],
+      "spoken_word_count": 160,
+      "narration_word_count": 73,
+      "planned_words_per_minute": 133.3,
+      "shot_beats_scope": "Estos intervalos son exclusivamente de acción sin diálogo y suman action_seconds. No constituyen el despiece completo. La cobertura de todas las intervenciones está en dialogue_coverage; su duración se incluye en voice_seconds.",
+      "dialogue_coverage": [
+        {
+          "voice_block_numbers": [
+            1,
+            6,
+            9,
+            10,
+            13,
+            16
+          ],
+          "speaker_group": "VERA",
+          "visual_coverage": "Vera plantea pruebas al teléfono; mostrar su boca en la frase de la alfombra."
+        },
+        {
+          "voice_block_numbers": [
+            2,
+            4,
+            8,
+            11
+          ],
+          "speaker_group": "CENTRALITA",
+          "visual_coverage": "Mantener la boca de Vera cerrada en la repetición inmediata de su frase. Plano del bolígrafo quieto durante BOLI_01."
+        },
+        {
+          "voice_block_numbers": [
+            5,
+            14,
+            17
+          ],
+          "speaker_group": "NARRACIÓN",
+          "visual_coverage": "Bolígrafo, alfombra y móvil proporcionan cobertura concreta a cada conclusión."
+        }
+      ]
+    },
+    {
+      "number": 8,
+      "title": "Fuera del mostrador",
+      "location": "Recepción y corredor",
+      "target_seconds": 134,
+      "voice_seconds": 89,
+      "action_seconds": 45,
+      "blocks": [
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "Vera llama a emergencias desde su móvil personal. La conversación de la otra persona nunca se oye. No interviene un tercer intérprete. La dirección se comunica durante un breve corte a los accesos, sin texto inteligible ni dirección real de otro establecimiento."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA NARRACIÓN",
+          "text": "Di la dirección del hotel. Expliqué lo que sabía, no lo que había contestado el teléfono."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Mi compañero puede estar encerrado en un archivo de servicio. Hay una puerta averiada y está entrando agua por un desagüe. Su móvil se ha quedado aquí, cargando. No puedo contactar con él por la línea interna."
+        },
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "Escucha la respuesta en su móvil. Mira hacia el corredor antes de responder."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "No lo veo. La cámara no cubre el archivo. Voy hasta el distribuidor para localizarlo. La entrada de la calle va a quedar abierta y dejaré encendida la luz de recepción."
+        },
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "Deja el móvil en altavoz y lo guarda en un bolsillo alto. Abre la entrada, retira la alfombrilla húmeda del paso y regresa para coger la linterna. La centralita queda descolgada, recogiendo únicamente lo que llegue a su micrófono."
+        },
+        {
+          "kind": "voice",
+          "speaker": "CENTRALITA CON LA VOZ DE VERA",
+          "text": "Un momento, por favor. Estoy aquí. Le escucho.",
+          "replay_id": "r_espera_presencia"
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Sí, sigo en la llamada. Eso que se oye es la línea del hotel. Mi teléfono está bien."
+        },
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "La linterna no enciende al primer intento. Vera comprueba el interruptor y vuelve a probar: luz. Coge el parte de reparación; deja el de llamadas. Ve los cafés a medio preparar. No se detiene a recogerlos."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "He abierto la entrada. Desde recepción, el corredor de servicio queda al fondo. Primero voy a comprobar si puedo oírlo desde el lado seco."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Llevo mi móvil. Si pierdo la señal, la entrada seguirá abierta. El otro teléfono, el que está sonando, no es este. No lo estoy utilizando para hablar con ustedes."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA NARRACIÓN",
+          "text": "Detrás del mostrador sabía qué hacer con las manos. Fuera, no. Me llevé el papel porque al menos era algo que no iba a cambiar de respuesta."
+        },
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "Se detiene en el umbral del corredor, escucha y orienta la linterna. La voz interna disminuye con la distancia."
+        },
+        {
+          "kind": "voice",
+          "speaker": "CENTRALITA CON LA VOZ DE VERA",
+          "text": "Estoy aquí. Le escucho.",
+          "replay_id": "r_presencia_2"
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Mateo, voy hacia servicio."
+        }
+      ],
+      "shot_beats": [
+        {
+          "seconds": 10,
+          "visual_action": "Comunicar la dirección mientras se muestran la entrada y el paso al corredor.",
+          "sound": "Voz de Vera no inteligible en ese fragmento; no voz de emergencias.",
+          "dialogue": false
+        },
+        {
+          "seconds": 12,
+          "visual_action": "Abrir entrada, apartar alfombrilla y dejar iluminado el mostrador.",
+          "sound": "Pestillo, tela mojada y lluvia exterior.",
+          "dialogue": false
+        },
+        {
+          "seconds": 10,
+          "visual_action": "Probar linterna, distinguir los partes y coger el correcto.",
+          "sound": "Interruptor, papel y respiración.",
+          "dialogue": false
+        },
+        {
+          "seconds": 13,
+          "visual_action": "Recorrer el primer tramo, detenerse y escuchar fuera del campo de la cámara.",
+          "sound": "Pasos; la voz de recepción se aleja físicamente.",
+          "dialogue": false
+        }
+      ],
+      "spoken_word_count": 198,
+      "narration_word_count": 43,
+      "planned_words_per_minute": 133.5,
+      "shot_beats_scope": "Estos intervalos son exclusivamente de acción sin diálogo y suman action_seconds. No constituyen el despiece completo. La cobertura de todas las intervenciones está en dialogue_coverage; su duración se incluye en voice_seconds.",
+      "dialogue_coverage": [
+        {
+          "voice_block_numbers": [
+            3,
+            5,
+            8,
+            10,
+            11,
+            15
+          ],
+          "speaker_group": "VERA",
+          "visual_coverage": "Vera habla a su móvil personal; su boca y la pantalla distinguen esa conversación de la centralita."
+        },
+        {
+          "voice_block_numbers": [
+            7,
+            14
+          ],
+          "speaker_group": "CENTRALITA",
+          "visual_coverage": "Copias solo desde el auricular de recepción dejado abierto; la fuente se aleja cuando Vera camina."
+        },
+        {
+          "voice_block_numbers": [
+            2,
+            12
+          ],
+          "speaker_group": "NARRACIÓN",
+          "visual_coverage": "Parte en la mano y salida del espacio donde se sentía segura."
+        }
+      ]
+    },
+    {
+      "number": 9,
+      "title": "Una persona detrás de la madera",
+      "location": "Distribuidor, exterior del archivo",
+      "target_seconds": 164,
+      "voice_seconds": 124,
+      "action_seconds": 40,
+      "blocks": [
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "El teléfono de servicio permanece apoyado y descolgado. Del receptor sale una voz tranquila de Mateo. Vera no lo levanta. Ilumina el marco de la puerta, la cuña apartada y el agua que se filtra bajo la hoja. Se queda en el tramo seco."
+        },
+        {
+          "kind": "voice",
+          "speaker": "CENTRALITA CON LA VOZ DE MATEO",
+          "text": "Estoy en la puerta.",
+          "replay_id": "r_puerta_3"
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Mateo, soy Vera. Estoy delante del archivo. Si me oyes, toca la puerta."
+        },
+        {
+          "kind": "voice",
+          "speaker": "CENTRALITA CON LA VOZ DE MATEO",
+          "text": "Todo el hotel.",
+          "replay_id": "r_hotel_cortado"
+        },
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "Vera mira al altavoz por el giro involuntario que provoca esa voz. Después vuelve a la madera. Un golpe tenue llega desde el interior. Apoya la palma y da dos nudillazos separados. Le responden más arriba. Cambia de altura, arrastra una uña por la pintura y espera: del otro lado llega un roce nuevo, desde el punto correspondiente."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Eso. Aquí, donde estoy tocando. No necesito que grites. Te oigo por la puerta."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "No cierres. Vera, no cierres otra vez."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Estoy fuera. La puerta ya está cerrada. Voy a intentar abrir desde este lado."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Me dijiste que quitara la cuña."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Te dije que quitaras la del patio. La del archivo tenía que quedar puesta."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Te lo pregunté. Te pregunté si ya la habían reparado. Dijiste que podía seguir."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Esa respuesta no la di yo. Estaba buscando el plano."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "¿Has estado hablando conmigo todo este rato?"
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Creía que sí."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Yo no. Desde que entré solo he dado golpes. Al principio pensé que no los oías por la lluvia. Luego que te habías ido."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Estoy aquí."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Eso también lo ha dicho el teléfono."
+        },
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "Vera no responde con otra garantía. Golpea suavemente el borde a la altura de su mano. Mateo contesta desde dentro. La respuesta es débil pero deliberada."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Ahora te oigo a ti. Cuéntame qué hay a tu lado."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Cajas. Una estantería. El agua me ha mojado las botas. La linterna sigue encendida."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "¿Te has caído? ¿Puedes mantenerte de pie?"
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Estoy de pie. No me he hecho daño. Pero la puerta no tiene manilla. Lo he descubierto después de cerrarla."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Estoy viendo el aviso. La quitaron para repararla. Voy a probar la de fuera. Primero aparta la mano del borde."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Ya está apartada. No vuelvas a dejarme con el teléfono."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "No lo estoy usando. Te hablo desde esta puerta."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "El agua ha dejado de sonar igual. Antes goteaba; ahora corre por el suelo."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Desde aquí también la oigo. No voy a pedirte que te alejes para mirar. Quédate donde podamos hablarnos."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Hay una balda fija detrás. Puedo apoyarme sin apartarme de ti."
+        }
+      ],
+      "shot_beats": [
+        {
+          "seconds": 10,
+          "visual_action": "Comparar auricular, cuña y filtración; localizar la respiración real.",
+          "sound": "Voz del receptor a un lado; golpes en madera al otro.",
+          "dialogue": false
+        },
+        {
+          "seconds": 15,
+          "visual_action": "Intercambio irregular de nudillos y roce, cambiando de altura.",
+          "sound": "Respuestas físicas nuevas, sin música.",
+          "dialogue": false
+        },
+        {
+          "seconds": 8,
+          "visual_action": "Vera conserva la palma en la madera, responde al miedo sin hablar.",
+          "sound": "Dos golpes y respiración real.",
+          "dialogue": false
+        },
+        {
+          "seconds": 7,
+          "visual_action": "Mateo ilumina el hueco de manilla; Vera examina el aviso desde fuera.",
+          "sound": "Linterna que toca madera y agua bajo las botas.",
+          "dialogue": false
+        }
+      ],
+      "spoken_word_count": 276,
+      "narration_word_count": 0,
+      "planned_words_per_minute": 133.5,
+      "shot_beats_scope": "Estos intervalos son exclusivamente de acción sin diálogo y suman action_seconds. No constituyen el despiece completo. La cobertura de todas las intervenciones está en dialogue_coverage; su duración se incluye en voice_seconds.",
+      "dialogue_coverage": [
+        {
+          "voice_block_numbers": [
+            3,
+            6,
+            8,
+            10,
+            12,
+            14,
+            16,
+            19,
+            21,
+            23,
+            25,
+            27
+          ],
+          "speaker_group": "VERA",
+          "visual_coverage": "Vera al lado exterior: eje de cámara constante, mirada dirigida a madera y no al teléfono."
+        },
+        {
+          "voice_block_numbers": [
+            7,
+            9,
+            11,
+            13,
+            15,
+            17,
+            20,
+            22,
+            24,
+            26,
+            28
+          ],
+          "speaker_group": "MATEO",
+          "visual_coverage": "Primeros planos interiores de Mateo junto a la puerta, sin simular espacio compartido todavía."
+        },
+        {
+          "voice_block_numbers": [
+            2,
+            4
+          ],
+          "speaker_group": "CENTRALITA",
+          "visual_coverage": "Teléfono de servicio fuera de foco, en ubicación visible. La copia nunca mueve manos ni responde en la madera."
+        }
+      ]
+    },
+    {
+      "number": 10,
+      "title": "Dos lados de la puerta",
+      "location": "Archivo y distribuidor",
+      "target_seconds": 158,
+      "voice_seconds": 118,
+      "action_seconds": 40,
+      "blocks": [
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Hay agua por encima del tobillo. Las cajas se han abierto. Desde aquí solo veo el agujero donde estaba la manilla y unos tornillos en un recipiente."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Por fuera sí tiene manilla. Voy a bajarla. Dime si ves moverse el picaporte."
+        },
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "Vera acciona la manilla. El picaporte se retira. Tira hacia el distribuidor; la esquina inferior queda trabada. No empuja desde fuera. La hoja abre hacia Vera en todos los planos."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Se ha movido. La pieza ha entrado en la puerta."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Entonces no está cerrada con llave. Algo la está sujetando abajo."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Abre hacia ti. Desde aquí puedo empujar. Dime cuándo.",
+          "recording_id": "m_cuando"
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Espera. Tengo que sostener la manilla para que no vuelva el picaporte. Todavía no empujes."
+        },
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "La voz de Mateo llega también al micrófono del auricular abandonado, muy cerca de la puerta. Establecerlo con un encuadre que reúna teléfono y rendija. La anomalía podrá repetir Dime cuándo después."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Veo tu linterna. Déjala ahí. Necesito que ilumine el borde, no mi cara."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "La pongo sobre las cajas. Ya tengo las manos libres."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "El picaporte está fuera. La esquina roza el suelo. Es lo que decía el parte. Ya estaba así antes de que empezara a entrar el agua."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "La puerta pesa. Si la levantamos un poco desde el lado de la manilla quizá deje de rozar."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Voy a tirar despacio. Si se mueve, no pongas los dedos en el borde."
+        },
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "Se abre una rendija y la hoja vuelve a su posición al perder Vera el agarre. Entra una bocanada de aire. Mateo acerca la cara, sin introducirla en la abertura."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "¿Qué está pasando con nuestras voces?"
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Repite cosas que dijimos por el teléfono. Incluso el ruido de mi bolígrafo. No sé cómo. No puedo decirte otra cosa."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "La oigo por debajo de tu voz. Me cuesta saber a cuál estoy contestando."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "A esta. La que está al otro lado de la madera. Voy a decir por mi móvil que ya te he localizado."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Está detrás de la puerta del archivo. Está de pie y me responde. No hay manilla interior. Desde fuera el pestillo abre, pero la hoja se atasca abajo. Estoy junto a él."
+        },
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "Vera escucha en el móvil, asiente y lo conserva con ella. No se oye una hora estimada de llegada. El teléfono interno devuelve una risa; Mateo deja de hablar."
+        }
+      ],
+      "shot_beats": [
+        {
+          "seconds": 10,
+          "visual_action": "Accionar manilla exterior y mostrar retirada del picaporte.",
+          "sound": "Herraje sin efecto sobrenatural.",
+          "dialogue": false
+        },
+        {
+          "seconds": 12,
+          "visual_action": "Primer tirón: rendija breve y esquina que sigue trabada.",
+          "sound": "Madera y entrada de aire.",
+          "dialogue": false
+        },
+        {
+          "seconds": 9,
+          "visual_action": "Mateo recoloca linterna sobre cajas; Vera inspecciona el borde iluminado.",
+          "sound": "Cartón mojado y pequeños pasos.",
+          "dialogue": false
+        },
+        {
+          "seconds": 9,
+          "visual_action": "Aviso por móvil; ambas personas escuchan la risa interna y se quedan quietas.",
+          "sound": "Risa grabada sin palabras nuevas; luego lluvia.",
+          "dialogue": false
+        }
+      ],
+      "spoken_word_count": 262,
+      "narration_word_count": 0,
+      "planned_words_per_minute": 133.2,
+      "shot_beats_scope": "Estos intervalos son exclusivamente de acción sin diálogo y suman action_seconds. No constituyen el despiece completo. La cobertura de todas las intervenciones está en dialogue_coverage; su duración se incluye en voice_seconds.",
+      "dialogue_coverage": [
+        {
+          "voice_block_numbers": [
+            2,
+            5,
+            7,
+            9,
+            11,
+            13,
+            16,
+            18,
+            19
+          ],
+          "speaker_group": "VERA",
+          "visual_coverage": "Vera exterior con manilla; para emergencia, introducir móvil personal sin cambiar de eje."
+        },
+        {
+          "voice_block_numbers": [
+            1,
+            4,
+            6,
+            10,
+            12,
+            15,
+            17
+          ],
+          "speaker_group": "MATEO",
+          "visual_coverage": "Mateo interior iluminado por su linterna sobre las cajas; puede mover labios y cambiar posición."
+        }
+      ]
+    },
+    {
+      "number": 11,
+      "title": "Una señal que podamos sentir",
+      "location": "Ambos lados de la puerta",
+      "target_seconds": 194,
+      "voice_seconds": 144,
+      "action_seconds": 50,
+      "blocks": [
+        {
+          "kind": "voice",
+          "speaker": "CENTRALITA CON LA VOZ DE MATEO",
+          "text": "Dime cuándo.",
+          "replay_id": "r_cuando_1"
+        },
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "La frase sale del teléfono apoyado, no de detrás de la puerta. Vera gira la cabeza; Mateo contiene la respiración. Ella levanta el auricular solo para colocarlo correctamente en su soporte."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Acaba de repetir lo que has dicho ahora. El teléfono estaba escuchándonos."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Pues no le digas nada más."
+        },
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "Vera cuelga. La voz se corta. Al cabo de unos segundos empieza un timbre de llamada. No vuelve a oírse ninguna voz por ese receptor colgado."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Ya está colgado. Si suena, lo dejamos sonar."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "¿Sigues ahí?"
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Sí. Voy a abrir la rendija despacio. Si puedes, acerca una mano, pero no la metas hasta que deje de mover la puerta."
+        },
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "Vera abre unos milímetros. Mateo acerca la mano. Contactan sin que la hoja se mueva. Él aprieta y ella responde. Un pequeño movimiento pellizca un nudillo de Vera; retiran ambos las manos antes de seguir."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Tú ves dónde puedes apoyarte. Dime cómo lo hacemos."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Hay una estantería fija detrás de mí. Puedo apoyar la espalda y empujar con las piernas. Tú levanta un poco el lado de la manilla y tira hacia el pasillo."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "¿Y cómo sabemos cuándo empezar? El teléfono acaba de decir exactamente eso."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Nos damos la mano cuando estemos preparados. Un apretón. Después apartamos los dedos y hacemos el esfuerzo. No te dejaré sola tirando."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Tiras de mi mano para empezar. Después sacamos los dedos."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "No. No tiro de ti. Solo aprieto. La mano avisa; no la usamos para abrir. Y si digo para, paras."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Un apretón. Apartamos las manos del borde. Yo levanto y tiro; tú empujas. Si dices para, paro."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Eso. Déjame encontrar dónde poner los pies."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Si tienes que parar, dilo aunque yo ya haya empezado."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Y tú lo mismo. No puedo verte la cara. Si algo no funciona, necesito que me lo digas."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Me cuesta apoyar el pie izquierdo. Hay agua junto al marco."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Cambia de sitio. Yo todavía no estoy empujando."
+        },
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "Mateo prueba el apoyo de las botas y aparta una carpeta flotante. Vera busca una posición estable fuera de la zona encharcada. El timbre interrumpe la concentración; ninguno lo atiende."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Cuando mi hija era pequeña no quería bajar al garaje conmigo. Me hacía ir hablando desde la rampa."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "¿Por qué me lo cuentas ahora?"
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Porque desde que oigo mi voz ahí no quiero abrir la boca. Y si me callo, voy a quedarme quieto."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "¿Qué le decías?"
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Que faltaba leche. Que el coche estaba sucio. Cosas de fuera. Si me callaba, preguntaba si seguía siendo yo."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Fuera hay dos cafés. Los he dejado enfriar."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "El mío seguro que está mejor que el tuyo."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "El tuyo ni siquiera lo he terminado."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Entonces tenemos algo pendiente."
+        },
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "Se buscan de nuevo las manos. Contacto, apretón, retirada visible de todos los dedos. La cámara comprueba las posiciones antes de iniciar el esfuerzo."
+        }
+      ],
+      "shot_beats": [
+        {
+          "seconds": 7,
+          "visual_action": "Colgar por completo; verificar el soporte; primer timbre sin voz.",
+          "sound": "Corte limpio de audio y timbre.",
+          "dialogue": false
+        },
+        {
+          "seconds": 10,
+          "visual_action": "Abrir rendija, contacto de manos y retirada al pellizcarse.",
+          "sound": "Respiración, roce de piel y madera.",
+          "dialogue": false
+        },
+        {
+          "seconds": 11,
+          "visual_action": "Mateo encuentra apoyo y aparta una carpeta; Vera coloca los pies.",
+          "sound": "Agua, papel y botas.",
+          "dialogue": false
+        },
+        {
+          "seconds": 10,
+          "visual_action": "Un intento de colocación se interrumpe por un resbalón; vuelven a ajustarse.",
+          "sound": "Timbre fuera de campo, estante firme y respiración.",
+          "dialogue": false
+        },
+        {
+          "seconds": 12,
+          "visual_action": "Señal táctil, dedos retirados y posiciones comprobadas antes del esfuerzo.",
+          "sound": "Sin música; la espera tiene un objetivo visible.",
+          "dialogue": false
+        }
+      ],
+      "spoken_word_count": 321,
+      "narration_word_count": 0,
+      "planned_words_per_minute": 133.8,
+      "shot_beats_scope": "Estos intervalos son exclusivamente de acción sin diálogo y suman action_seconds. No constituyen el despiece completo. La cobertura de todas las intervenciones está en dialogue_coverage; su duración se incluye en voice_seconds.",
+      "dialogue_coverage": [
+        {
+          "voice_block_numbers": [
+            3,
+            6,
+            8,
+            10,
+            12,
+            14,
+            16,
+            18,
+            20,
+            24,
+            26,
+            28,
+            30
+          ],
+          "speaker_group": "VERA",
+          "visual_coverage": "Vera mira primero el teléfono y luego la rendija; tras colgar, sus diálogos son directos."
+        },
+        {
+          "voice_block_numbers": [
+            4,
+            7,
+            11,
+            13,
+            15,
+            17,
+            19,
+            21,
+            23,
+            25,
+            27,
+            29,
+            31
+          ],
+          "speaker_group": "MATEO",
+          "visual_coverage": "Mateo responde desde dentro y busca apoyo; mantener pequeños movimientos durante el recuerdo de su hija."
+        },
+        {
+          "voice_block_numbers": [
+            1
+          ],
+          "speaker_group": "CENTRALITA",
+          "visual_coverage": "Dime cuándo solo antes de colgar. Después, ningún plano ni sonido sugiere palabras desde un receptor colgado."
+        }
+      ]
+    },
+    {
+      "number": 12,
+      "title": "La puerta",
+      "location": "Archivo, distribuidor y peldaño seco",
+      "target_seconds": 152,
+      "voice_seconds": 102,
+      "action_seconds": 50,
+      "blocks": [
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "Primer intento. Mateo empuja desde dentro y Vera tira levantando el lado del herraje. La madera cruje pero apenas avanza. Aflojan y recolocan los pies. No sostener una sola imagen durante todo el esfuerzo."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "He perdido el apoyo. Espera, voy a mover el pie. No tires todavía."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "No estoy tirando. Tengo la manilla abajo, nada más."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Ahora estoy bien. Volvemos a avisarnos."
+        },
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "Contacto de manos, señal y retirada de dedos. En el segundo esfuerzo salen hojas empapadas por el hueco lateral. En el tercero el herraje resbala en la mano de Vera y le abre un corte pequeño en la palma."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "¡Para!"
+        },
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "Mateo deja de empujar de inmediato. Vera se separa unos centímetros sin soltar la puerta del todo. Mira la sangre; no hay primer plano gráfico."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "¿Qué ha pasado? ¿Te he pillado la mano?"
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Me he cortado con la manilla. No estabas tocándome. Estoy bien."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "No me digas eso. Dime si puedes agarrarla."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Con esta mano, no igual que antes. Me duele."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Podemos esperar a que lleguen. No tienes que sacarme tú sola."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "¿Cómo está el agua?"
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Sigue entrando. Pero estoy de pie. Puedo respirar. No te vayas de la puerta."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "No me voy. Si esperamos, esperamos aquí. Voy a envolver la manilla con el paño."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Antes dime dónde estás apoyada. No quiero que al abrir te caigas hacia atrás."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Tengo el peldaño detrás de mí. Puedo moverme hacia un lado si cede."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Yo voy a salir por el hueco, despacio. No intentes levantarme. Puedo caminar."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Si no sale en este intento, paramos. Nos quedamos hablando hasta que lleguen."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "De acuerdo. Eso sí lo he oído."
+        },
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "Vera usa el paño del uniforme como protección del herraje, sin describirlo como una cura médica. Respira y cambia el agarre. Mateo sitúa mejor las botas. Vuelven a comprobarse mediante contacto y retiran los dedos."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "¿Me has notado?"
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Sí. Ya he sacado la mano."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "La mía también está fuera del borde."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Vamos."
+        },
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "Empujan y tiran coordinados. La esquina se libera. La puerta abre hacia el distribuidor y ambos pierden el equilibrio. Sale agua, una carpeta deshecha y Mateo. No aparece sombra ni criatura. Vera cae de rodillas; Mateo se apoya en el marco y después en ella. Se trasladan al peldaño seco del corredor."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Mateo. Mírame. ¿Te has dado en la cabeza?"
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "No. Me has abrazado tan fuerte que no podía respirar."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Perdona."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "No te he pedido que te apartes. Solo que aflojes un poco."
+        },
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "Vera afloja. Mateo se quita las gafas torcidas y ve la mano de ella. Los dos recuperan el aire. El timbre cesa sin golpe musical."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Tu mano."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Ya la he visto."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Yo no. Déjame verla."
+        }
+      ],
+      "shot_beats": [
+        {
+          "seconds": 11,
+          "visual_action": "Primer intento sin avance: espalda, botas, herraje y esquina.",
+          "sound": "Crujidos con respiración real.",
+          "dialogue": false
+        },
+        {
+          "seconds": 10,
+          "visual_action": "Nuevo apoyo, señal táctil, dedos retirados y segundo intento.",
+          "sound": "Agua y papel escapando por el hueco.",
+          "dialogue": false
+        },
+        {
+          "seconds": 7,
+          "visual_action": "Resbalón y corte; Mateo frena; Vera examina la palma.",
+          "sound": "Grito breve incluido en voz; luego respiración.",
+          "dialogue": false
+        },
+        {
+          "seconds": 10,
+          "visual_action": "Paño, agarre reajustado, contacto y retirada clara de dedos.",
+          "sound": "Tela y timbre distante.",
+          "dialogue": false
+        },
+        {
+          "seconds": 12,
+          "visual_action": "Apertura, salida de agua y traslado al peldaño seco.",
+          "sound": "Madera liberada, caída ordinaria y recuperación del aire.",
+          "dialogue": false
+        }
+      ],
+      "spoken_word_count": 227,
+      "narration_word_count": 0,
+      "planned_words_per_minute": 133.5,
+      "shot_beats_scope": "Estos intervalos son exclusivamente de acción sin diálogo y suman action_seconds. No constituyen el despiece completo. La cobertura de todas las intervenciones está en dialogue_coverage; su duración se incluye en voice_seconds.",
+      "dialogue_coverage": [
+        {
+          "voice_block_numbers": [
+            3,
+            6,
+            9,
+            11,
+            13,
+            15,
+            17,
+            19,
+            23,
+            25,
+            27,
+            29,
+            33
+          ],
+          "speaker_group": "VERA",
+          "visual_coverage": "Vera exterior en esfuerzo y después en peldaño. El grito Para es real y Mateo se detiene."
+        },
+        {
+          "voice_block_numbers": [
+            2,
+            4,
+            8,
+            10,
+            12,
+            14,
+            16,
+            18,
+            20,
+            22,
+            24,
+            28,
+            30,
+            32,
+            34
+          ],
+          "speaker_group": "MATEO",
+          "visual_coverage": "Mateo pasa de interior a distribuidor de forma continua al liberarse la puerta."
+        }
+      ]
+    },
+    {
+      "number": 13,
+      "title": "El parte",
+      "location": "Recepción al final de la noche",
+      "target_seconds": 124,
+      "voice_seconds": 94,
+      "action_seconds": 30,
+      "blocks": [
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "Las luces de la ayuda se reflejan en el cristal de la entrada. No añadir personajes ni voces de emergencia al reparto. Corte de tiempo: acceso de servicio señalizado, mano de Vera vendada y Mateo con una manta sobre los hombros. La centralita lleva una nota FUERA DE SERVICIO y está desconectada para revisión, sin daños."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA NARRACIÓN",
+          "text": "Cuando llegó la ayuda expliqué una puerta averiada y agua entrando en el archivo. Revisaron a Mateo y me vendaron la mano. Después vino alguien a comprobar la línea. No encontró otro auricular abierto ni un sistema que grabara nuestras conversaciones. Dejó la centralita desconectada para revisarla con calma. No dijo que fuera imposible. Dijo que no sabía qué había ocurrido."
+        },
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "Vera escribe con la izquierda. El primer renglón dice FALLO DE COMUNICACIÓN. Lo mira, traza una línea sobre él y empieza una relación de hechos. Mateo acerca su silla, conservando la manta."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "¿Quieres que escriba yo?"
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Puedo. Voy despacio, pero puedo. ¿Te acuerdas de la pregunta exacta que hiciste?"
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Pregunté si ya la habían reparado. Quería saber si podía cerrarla. Oí tu voz decir que todo estaba en orden."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Y yo te había dejado en espera."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Pon las dos cosas. También que yo cerré sin mirar por dentro."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "No sabías que habían quitado la manilla. Eso estaba en el reverso. Lo leí después de que salieras y no te lo dije."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Entonces pon eso también."
+        },
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "Vera añade la información. Mateo lee. La mano con la que sostiene el papel tiembla; él la apoya sobre la mesa para terminar."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "No puedo escribir qué era."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "No lo sabemos. Escribe lo que pasó."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Una voz repitió una orden cortada. El teléfono de servicio estaba descolgado cuando te encontré. Tú no estabas hablando por él."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Eso sí puedo firmarlo."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Te he llamado muchas veces."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Lo sé. Te oía por el teléfono de fuera. Pensaba que si me quedaba callado un momento quizá pudieras oír mis golpes."
+        },
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "Vera deja de escribir. Le acerca el papel sin añadir otra explicación. Mateo firma y devuelve el bolígrafo. Vera firma debajo."
+        }
+      ],
+      "shot_beats": [
+        {
+          "seconds": 7,
+          "visual_action": "Reflejos de ayuda y salto temporal a ambos atendidos.",
+          "sound": "Ambiente exterior sin diálogo adicional.",
+          "dialogue": false
+        },
+        {
+          "seconds": 6,
+          "visual_action": "Nota y conexión retirada de la centralita; corredor señalizado.",
+          "sound": "Silencio real del teléfono.",
+          "dialogue": false
+        },
+        {
+          "seconds": 10,
+          "visual_action": "Escribir con la izquierda, corregir un renglón y añadir el reverso.",
+          "sound": "Bolígrafo sobre papel.",
+          "dialogue": false
+        },
+        {
+          "seconds": 7,
+          "visual_action": "Mateo estabiliza la mano, firma y pasa el bolígrafo.",
+          "sound": "Papel, manta y sillas.",
+          "dialogue": false
+        }
+      ],
+      "spoken_word_count": 208,
+      "narration_word_count": 61,
+      "planned_words_per_minute": 132.8,
+      "shot_beats_scope": "Estos intervalos son exclusivamente de acción sin diálogo y suman action_seconds. No constituyen el despiece completo. La cobertura de todas las intervenciones está en dialogue_coverage; su duración se incluye en voice_seconds.",
+      "dialogue_coverage": [
+        {
+          "voice_block_numbers": [
+            5,
+            7,
+            9,
+            12,
+            14,
+            16
+          ],
+          "speaker_group": "VERA",
+          "visual_coverage": "Vera escribe con la izquierda; diálogo presencial al leer el informe."
+        },
+        {
+          "voice_block_numbers": [
+            4,
+            6,
+            8,
+            10,
+            13,
+            15,
+            17
+          ],
+          "speaker_group": "MATEO",
+          "visual_coverage": "Mateo sentado a su lado, con manta y manos aún temblorosas."
+        },
+        {
+          "voice_block_numbers": [
+            2
+          ],
+          "speaker_group": "NARRACIÓN",
+          "visual_coverage": "Reflejos de ayuda y elipsis a vendaje/registro; no se requieren voces ni rostros adicionales."
+        }
+      ]
+    },
+    {
+      "number": 14,
+      "title": "Una llamada de verdad",
+      "location": "Recepción, junto a la ventana",
+      "target_seconds": 70,
+      "voice_seconds": 50,
+      "action_seconds": 20,
+      "blocks": [
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "El móvil personal de Mateo vibra junto al cargador. Su hija vuelve a llamar. No suena ningún teléfono interno. Él se acerca, ve las llamadas perdidas y se quita las gafas antes de contestar."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Hola. Sí, he visto que llamabas."
+        },
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "Escucha. La hija no tiene voz audible. Vera, a una distancia respetuosa, recoge los dos cafés viejos."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "No, no estaba durmiendo. He tenido una noche horrible. ¿Tienes un rato?"
+        },
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "Mateo se sienta junto a la ventana y empieza a hablar en voz baja. Vera pone dos vasos limpios. Él cubre el micrófono y la mira."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "¿Te duele mucho?"
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Sí. Sobre todo cuando intento no moverla."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Déjame hacer el café."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Habla con tu hija. El café puede esperar."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Ha llamado cuatro veces. Yo pensaba que si dejaba el móvil aquí iba a oírlo mejor."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Lo he oído. Creía que estabas a punto de volver."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Ahora ya he vuelto. Te guardo este sitio."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "El mío, con poca azúcar."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA",
+          "text": "Ya lo sé."
+        },
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "Mateo vuelve a su llamada. Vera mide el azúcar con la mano buena y se sienta frente a él. No imitar con gestos una conversación sobrenatural."
+        },
+        {
+          "kind": "voice",
+          "speaker": "MATEO",
+          "text": "Estoy con Vera. Ella también está bien. Bueno, tiene la mano vendada. Te lo cuento desde el principio."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA NARRACIÓN",
+          "text": "Lo esperé junto a la ventana. La centralita no volvió a sonar."
+        },
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "Luz de mañana y dos cafés nuevos. Mantener una respuesta humana imperfecta, no una última amenaza. Fundido a negro: aquí termina la ficción."
+        }
+      ],
+      "shot_beats": [
+        {
+          "seconds": 6,
+          "visual_action": "Móvil personal que vibra y Mateo que lo desconecta del cargador.",
+          "sound": "Vibración familiar, distinta de la centralita.",
+          "dialogue": false
+        },
+        {
+          "seconds": 9,
+          "visual_action": "Retirar cafés viejos, colocar dos nuevos y preparar el azúcar con una mano.",
+          "sound": "Vasos y cuchara.",
+          "dialogue": false
+        },
+        {
+          "seconds": 5,
+          "visual_action": "Los dos sentados; fundido final sin timbre.",
+          "sound": "Conversación no inteligible y calle al amanecer.",
+          "dialogue": false
+        }
+      ],
+      "spoken_word_count": 112,
+      "narration_word_count": 12,
+      "planned_words_per_minute": 134.4,
+      "shot_beats_scope": "Estos intervalos son exclusivamente de acción sin diálogo y suman action_seconds. No constituyen el despiece completo. La cobertura de todas las intervenciones está en dialogue_coverage; su duración se incluye en voice_seconds.",
+      "dialogue_coverage": [
+        {
+          "voice_block_numbers": [
+            7,
+            9,
+            11,
+            14
+          ],
+          "speaker_group": "VERA",
+          "visual_coverage": "Vera prepara café, contesta a Mateo y se sienta; conversación presencial separada del móvil."
+        },
+        {
+          "voice_block_numbers": [
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            13,
+            16
+          ],
+          "speaker_group": "MATEO",
+          "visual_coverage": "Mateo al móvil personal, escucha en silencio y habla con su hija fuera de campo sonoro."
+        },
+        {
+          "voice_block_numbers": [
+            17
+          ],
+          "speaker_group": "NARRACIÓN",
+          "visual_coverage": "Los dos cafés y la ventana para el cierre."
+        }
+      ]
+    },
+    {
+      "number": 15,
+      "title": "Tu turno en el hotel",
+      "location": "Cierre editorial separado de la ficción",
+      "target_seconds": 35,
+      "voice_seconds": 23,
+      "action_seconds": 12,
+      "blocks": [
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "Tras el negro, rótulo OTRO MISTERIO DEL MISMO HOTEL. El cambio de tratamiento deja claro que empieza la invitación al juego. Mostrar la recepción, los dos puestos y una ficha pública, sin documentos que revelen soluciones."
+        },
+        {
+          "kind": "voice",
+          "speaker": "VERA CIERRE EDITORIAL",
+          "text": "Vuelve al Hotel Medianoche. Esta vez, tú atiendes recepción. Candela llama desde la suite catorce y tres visitantes tienen llaves de su puerta. Investiga ese otro misterio a solas o con otra persona en el turno de noche. Tienes el enlace en la descripción. La Última Pieza. Historias que puedes vivir."
+        },
+        {
+          "kind": "action",
+          "speaker": null,
+          "text": "Cartela: HOTEL MEDIANOCHE · CASO INCLUIDO EN LA SUSCRIPCIÓN. URL legible: laultimapieza.es/valdemar/02/. No dibujar un botón que parezca clicable. El enlace real se añadirá a la descripción. Marca y créditos breves sobre un fondo estable."
+        }
+      ],
+      "shot_beats": [
+        {
+          "seconds": 4,
+          "visual_action": "Introducir el rótulo que separa relato y juego.",
+          "sound": "Cambio suave a música editorial.",
+          "dialogue": false
+        },
+        {
+          "seconds": 8,
+          "visual_action": "Mantener enlace, marca y créditos legibles.",
+          "sound": "Cierre musical, sin timbre de terror.",
+          "dialogue": false
+        }
+      ],
+      "spoken_word_count": 51,
+      "narration_word_count": 0,
+      "planned_words_per_minute": 133.0,
+      "shot_beats_scope": "Estos intervalos son exclusivamente de acción sin diálogo y suman action_seconds. No constituyen el despiece completo. La cobertura de todas las intervenciones está en dialogue_coverage; su duración se incluye en voice_seconds.",
+      "dialogue_coverage": [
+        {
+          "voice_block_numbers": [
+            2
+          ],
+          "speaker_group": "CIERRE EDITORIAL",
+          "visual_coverage": "Voz editorial de Vera sobre ficha pública, puestos y marca; no representar continuación de la ficción."
+        }
+      ]
+    }
+  ],
+  "timing": {
+    "total_target_seconds": 1800,
+    "total_target": "30:00",
+    "cta_seconds": 35,
+    "spoken_word_count": 2874,
+    "narration_word_count": 310,
+    "voice_seconds": 1291,
+    "action_seconds": 509,
+    "middle_scenes_average_words_per_minute": 133.61,
+    "method": "Voz y acción sin diálogo son ventanas mutuamente excluyentes. Cada secuencia se ajusta al recuento de su texto; los intervalos de acción se reservan para movimientos, escucha, decisiones y consecuencias visibles. El habla puede coincidir con gestos de coverage, pero estos no se vuelven a sumar como acción sin diálogo.",
+    "estimate_notice": "Treinta minutos es un objetivo de montaje, no una duración grabada o garantizada. Grabar primero las tomas reales, medirlas y ajustar por acciones visibles. No ralentizar la locución ni mantener una imagen quieta para rellenar diferencias.",
+    "per_sequence": [
+      {
+        "number": 1,
+        "title": "Mi propia voz",
+        "words": 15,
+        "voice_seconds": 7,
+        "action_seconds": 10,
+        "target_seconds": 17,
+        "words_per_minute": 128.6
+      },
+      {
+        "number": 2,
+        "title": "La guardia",
+        "words": 230,
+        "voice_seconds": 103,
+        "action_seconds": 32,
+        "target_seconds": 135,
+        "words_per_minute": 134.0
+      },
+      {
+        "number": 3,
+        "title": "Lo que sí dijimos",
+        "words": 221,
+        "voice_seconds": 99,
+        "action_seconds": 40,
+        "target_seconds": 139,
+        "words_per_minute": 133.9
+      },
+      {
+        "number": 4,
+        "title": "Ocho segundos",
+        "words": 249,
+        "voice_seconds": 112,
+        "action_seconds": 30,
+        "target_seconds": 142,
+        "words_per_minute": 133.4
+      },
+      {
+        "number": 5,
+        "title": "Una voz disponible",
+        "words": 199,
+        "voice_seconds": 89,
+        "action_seconds": 30,
+        "target_seconds": 119,
+        "words_per_minute": 134.2
+      },
+      {
+        "number": 6,
+        "title": "Las palabras y la orden",
+        "words": 145,
+        "voice_seconds": 65,
+        "action_seconds": 40,
+        "target_seconds": 105,
+        "words_per_minute": 133.8
+      },
+      {
+        "number": 7,
+        "title": "El ruido que no vuelve a ocurrir",
+        "words": 160,
+        "voice_seconds": 72,
+        "action_seconds": 40,
+        "target_seconds": 112,
+        "words_per_minute": 133.3
+      },
+      {
+        "number": 8,
+        "title": "Fuera del mostrador",
+        "words": 198,
+        "voice_seconds": 89,
+        "action_seconds": 45,
+        "target_seconds": 134,
+        "words_per_minute": 133.5
+      },
+      {
+        "number": 9,
+        "title": "Una persona detrás de la madera",
+        "words": 276,
+        "voice_seconds": 124,
+        "action_seconds": 40,
+        "target_seconds": 164,
+        "words_per_minute": 133.5
+      },
+      {
+        "number": 10,
+        "title": "Dos lados de la puerta",
+        "words": 262,
+        "voice_seconds": 118,
+        "action_seconds": 40,
+        "target_seconds": 158,
+        "words_per_minute": 133.2
+      },
+      {
+        "number": 11,
+        "title": "Una señal que podamos sentir",
+        "words": 321,
+        "voice_seconds": 144,
+        "action_seconds": 50,
+        "target_seconds": 194,
+        "words_per_minute": 133.8
+      },
+      {
+        "number": 12,
+        "title": "La puerta",
+        "words": 227,
+        "voice_seconds": 102,
+        "action_seconds": 50,
+        "target_seconds": 152,
+        "words_per_minute": 133.5
+      },
+      {
+        "number": 13,
+        "title": "El parte",
+        "words": 208,
+        "voice_seconds": 94,
+        "action_seconds": 30,
+        "target_seconds": 124,
+        "words_per_minute": 132.8
+      },
+      {
+        "number": 14,
+        "title": "Una llamada de verdad",
+        "words": 112,
+        "voice_seconds": 50,
+        "action_seconds": 20,
+        "target_seconds": 70,
+        "words_per_minute": 134.4
+      },
+      {
+        "number": 15,
+        "title": "Tu turno en el hotel",
+        "words": 51,
+        "voice_seconds": 23,
+        "action_seconds": 12,
+        "target_seconds": 35,
+        "words_per_minute": 133.0
+      }
+    ]
+  },
+  "audio_sources": {
+    "v_presencia": {
+      "sequence": 1,
+      "block": 2,
+      "speaker": "VERA",
+      "text": "Estoy aquí. Le escucho.",
+      "performance_note": "Conservar el roce de manga junto al micrófono y la respiración al final de la toma. La copia reutiliza ambos sonidos idénticos."
+    },
+    "m_patio": {
+      "sequence": 3,
+      "block": 2,
+      "speaker": "MATEO",
+      "text": "Estoy en la puerta del patio. Hay una cuña aquí también. ¿La dejo para el personal de mañana?",
+      "performance_note": "Grabar la frase íntegra limpia; los fragmentos se cortan de esta toma."
+    },
+    "v_puertas": {
+      "sequence": 3,
+      "block": 3,
+      "speaker": "VERA",
+      "text": "Cuando termines fuera, retira la cuña y cierra la puerta. La del archivo no la toques. Esa tiene que quedarse abierta.",
+      "performance_note": "Grabar la frase íntegra limpia; los fragmentos se cortan de esta toma."
+    },
+    "m_reparto": {
+      "sequence": 3,
+      "block": 4,
+      "speaker": "MATEO",
+      "text": "Entendido. El patio cerrado. El archivo abierto. Si el agua sube, te aviso.",
+      "performance_note": "Grabar la frase íntegra limpia; los fragmentos se cortan de esta toma."
+    },
+    "m_risa": {
+      "sequence": 3,
+      "block": 10,
+      "speaker": "MATEO",
+      "text": "Vas a despertar a todo el hotel.",
+      "performance_note": "Mateo suelta una risa breve y toma una inhalación corta antes de la frase. Grabar risa, inhalación y palabras como una única toma continua por el teléfono de servicio descolgado. Las repeticiones usan esta misma toma."
+    },
+    "v_orden": {
+      "sequence": 3,
+      "block": 13,
+      "speaker": "VERA",
+      "text": "Todo en orden. Puedes seguir.",
+      "performance_note": "Grabar la frase íntegra limpia; los fragmentos se cortan de esta toma."
+    },
+    "v_espera": {
+      "sequence": 4,
+      "block": 14,
+      "speaker": "VERA",
+      "text": "Un momento, por favor.",
+      "performance_note": "Grabar la frase íntegra limpia; los fragmentos se cortan de esta toma."
+    },
+    "v_alfombra": {
+      "sequence": 7,
+      "block": 9,
+      "speaker": "VERA",
+      "text": "La alfombra es verde.",
+      "performance_note": "Grabar la frase íntegra limpia; los fragmentos se cortan de esta toma."
+    },
+    "m_cuando": {
+      "sequence": 10,
+      "block": 6,
+      "speaker": "MATEO",
+      "text": "Abre hacia ti. Desde aquí puedo empujar. Dime cuándo.",
+      "performance_note": "Grabar la frase íntegra limpia; los fragmentos se cortan de esta toma."
+    }
+  },
+  "echo_edit_list": [
+    {
+      "replay_id": "r_presencia_1",
+      "sequence": 1,
+      "block": 4,
+      "text": "Estoy aquí. Le escucho.",
+      "source_fragments": [
+        {
+          "recording_id": "v_presencia",
+          "literal_fragment": "Estoy aquí. Le escucho."
+        }
+      ],
+      "edit_rule": "Recortar las tomas originales indicadas. No volver a sintetizar la frase. Conservar las discontinuidades del empalme cuando correspondan."
+    },
+    {
+      "replay_id": "r_aviso_1",
+      "sequence": 4,
+      "block": 18,
+      "text": "Entendido. Si el agua sube, te aviso.",
+      "source_fragments": [
+        {
+          "recording_id": "m_reparto",
+          "literal_fragment": "Entendido."
+        },
+        {
+          "recording_id": "m_reparto",
+          "literal_fragment": "Si el agua sube, te aviso."
+        }
+      ],
+      "edit_rule": "Recortar las tomas originales indicadas. No volver a sintetizar la frase. Conservar las discontinuidades del empalme cuando correspondan."
+    },
+    {
+      "replay_id": "r_puerta_1",
+      "sequence": 5,
+      "block": 3,
+      "text": "Estoy en la puerta.",
+      "source_fragments": [
+        {
+          "recording_id": "m_patio",
+          "literal_fragment": "Estoy en la puerta."
+        }
+      ],
+      "edit_rule": "Recortar las tomas originales indicadas. No volver a sintetizar la frase. Conservar las discontinuidades del empalme cuando correspondan."
+    },
+    {
+      "replay_id": "r_archivo_1",
+      "sequence": 5,
+      "block": 5,
+      "text": "El archivo abierto. Si el agua sube, te aviso.",
+      "source_fragments": [
+        {
+          "recording_id": "m_reparto",
+          "literal_fragment": "El archivo abierto. Si el agua sube, te aviso."
+        }
+      ],
+      "edit_rule": "Recortar las tomas originales indicadas. No volver a sintetizar la frase. Conservar las discontinuidades del empalme cuando correspondan."
+    },
+    {
+      "replay_id": "r_puerta_2",
+      "sequence": 5,
+      "block": 7,
+      "text": "Estoy en la puerta.",
+      "source_fragments": [
+        {
+          "recording_id": "m_patio",
+          "literal_fragment": "Estoy en la puerta."
+        }
+      ],
+      "edit_rule": "Recortar las tomas originales indicadas. No volver a sintetizar la frase. Conservar las discontinuidades del empalme cuando correspondan."
+    },
+    {
+      "replay_id": "r_entendido_1",
+      "sequence": 5,
+      "block": 14,
+      "text": "Entendido.",
+      "source_fragments": [
+        {
+          "recording_id": "m_reparto",
+          "literal_fragment": "Entendido."
+        }
+      ],
+      "edit_rule": "Recortar las tomas originales indicadas. No volver a sintetizar la frase. Conservar las discontinuidades del empalme cuando correspondan."
+    },
+    {
+      "replay_id": "r_risa_1",
+      "sequence": 5,
+      "block": 19,
+      "text": "Vas a despertar a todo el hotel.",
+      "source_fragments": [
+        {
+          "recording_id": "m_risa",
+          "literal_fragment": "Vas a despertar a todo el hotel."
+        }
+      ],
+      "edit_rule": "Recortar las tomas originales indicadas. No volver a sintetizar la frase. Conservar las discontinuidades del empalme cuando correspondan."
+    },
+    {
+      "replay_id": "r_orden_1",
+      "sequence": 6,
+      "block": 2,
+      "text": "Retira la cuña y cierra la puerta. Todo en orden. Puedes seguir.",
+      "source_fragments": [
+        {
+          "recording_id": "v_puertas",
+          "literal_fragment": "retira la cuña y cierra la puerta."
+        },
+        {
+          "recording_id": "v_orden",
+          "literal_fragment": "Todo en orden. Puedes seguir."
+        }
+      ],
+      "edit_rule": "Recortar las tomas originales indicadas. No volver a sintetizar la frase. Conservar las discontinuidades del empalme cuando correspondan."
+    },
+    {
+      "replay_id": "r_orden_durante_espera_a",
+      "sequence": 6,
+      "block": 7,
+      "text": "Retira la cuña y cierra la puerta.",
+      "source_fragments": [
+        {
+          "recording_id": "v_puertas",
+          "literal_fragment": "retira la cuña y cierra la puerta."
+        }
+      ],
+      "edit_rule": "Recortar las tomas originales indicadas. No volver a sintetizar la frase. Conservar las discontinuidades del empalme cuando correspondan."
+    },
+    {
+      "replay_id": "r_orden_durante_espera_b",
+      "sequence": 6,
+      "block": 9,
+      "text": "Todo en orden. Puedes seguir.",
+      "source_fragments": [
+        {
+          "recording_id": "v_orden",
+          "literal_fragment": "Todo en orden. Puedes seguir."
+        }
+      ],
+      "edit_rule": "Recortar las tomas originales indicadas. No volver a sintetizar la frase. Conservar las discontinuidades del empalme cuando correspondan."
+    },
+    {
+      "replay_id": "r_orden_2",
+      "sequence": 6,
+      "block": 13,
+      "text": "Todo en orden. Puedes seguir.",
+      "source_fragments": [
+        {
+          "recording_id": "v_orden",
+          "literal_fragment": "Todo en orden. Puedes seguir."
+        }
+      ],
+      "edit_rule": "Recortar las tomas originales indicadas. No volver a sintetizar la frase. Conservar las discontinuidades del empalme cuando correspondan."
+    },
+    {
+      "replay_id": "r_aviso_2",
+      "sequence": 7,
+      "block": 2,
+      "text": "Si el agua sube, te aviso.",
+      "source_fragments": [
+        {
+          "recording_id": "m_reparto",
+          "literal_fragment": "Si el agua sube, te aviso."
+        }
+      ],
+      "edit_rule": "Recortar las tomas originales indicadas. No volver a sintetizar la frase. Conservar las discontinuidades del empalme cuando correspondan."
+    },
+    {
+      "replay_id": "r_risa_2",
+      "sequence": 7,
+      "block": 4,
+      "text": "Vas a despertar a todo el hotel.",
+      "source_fragments": [
+        {
+          "recording_id": "m_risa",
+          "literal_fragment": "Vas a despertar a todo el hotel."
+        }
+      ],
+      "edit_rule": "Recortar las tomas originales indicadas. No volver a sintetizar la frase. Conservar las discontinuidades del empalme cuando correspondan."
+    },
+    {
+      "replay_id": "r_reparto_1",
+      "sequence": 7,
+      "block": 8,
+      "text": "Entendido. El patio cerrado. El archivo abierto.",
+      "source_fragments": [
+        {
+          "recording_id": "m_reparto",
+          "literal_fragment": "Entendido. El patio cerrado. El archivo abierto."
+        }
+      ],
+      "edit_rule": "Recortar las tomas originales indicadas. No volver a sintetizar la frase. Conservar las discontinuidades del empalme cuando correspondan."
+    },
+    {
+      "replay_id": "r_alfombra_1",
+      "sequence": 7,
+      "block": 11,
+      "text": "La alfombra es verde.",
+      "source_fragments": [
+        {
+          "recording_id": "v_alfombra",
+          "literal_fragment": "La alfombra es verde."
+        }
+      ],
+      "edit_rule": "Recortar las tomas originales indicadas. No volver a sintetizar la frase. Conservar las discontinuidades del empalme cuando correspondan."
+    },
+    {
+      "replay_id": "r_espera_presencia",
+      "sequence": 8,
+      "block": 7,
+      "text": "Un momento, por favor. Estoy aquí. Le escucho.",
+      "source_fragments": [
+        {
+          "recording_id": "v_espera",
+          "literal_fragment": "Un momento, por favor."
+        },
+        {
+          "recording_id": "v_presencia",
+          "literal_fragment": "Estoy aquí. Le escucho."
+        }
+      ],
+      "edit_rule": "Recortar las tomas originales indicadas. No volver a sintetizar la frase. Conservar las discontinuidades del empalme cuando correspondan."
+    },
+    {
+      "replay_id": "r_presencia_2",
+      "sequence": 8,
+      "block": 14,
+      "text": "Estoy aquí. Le escucho.",
+      "source_fragments": [
+        {
+          "recording_id": "v_presencia",
+          "literal_fragment": "Estoy aquí. Le escucho."
+        }
+      ],
+      "edit_rule": "Recortar las tomas originales indicadas. No volver a sintetizar la frase. Conservar las discontinuidades del empalme cuando correspondan."
+    },
+    {
+      "replay_id": "r_puerta_3",
+      "sequence": 9,
+      "block": 2,
+      "text": "Estoy en la puerta.",
+      "source_fragments": [
+        {
+          "recording_id": "m_patio",
+          "literal_fragment": "Estoy en la puerta."
+        }
+      ],
+      "edit_rule": "Recortar las tomas originales indicadas. No volver a sintetizar la frase. Conservar las discontinuidades del empalme cuando correspondan."
+    },
+    {
+      "replay_id": "r_hotel_cortado",
+      "sequence": 9,
+      "block": 4,
+      "text": "Todo el hotel.",
+      "source_fragments": [
+        {
+          "recording_id": "m_risa",
+          "literal_fragment": "todo el hotel."
+        }
+      ],
+      "edit_rule": "Recortar las tomas originales indicadas. No volver a sintetizar la frase. Conservar las discontinuidades del empalme cuando correspondan."
+    },
+    {
+      "replay_id": "r_cuando_1",
+      "sequence": 11,
+      "block": 1,
+      "text": "Dime cuándo.",
+      "source_fragments": [
+        {
+          "recording_id": "m_cuando",
+          "literal_fragment": "Dime cuándo."
+        }
+      ],
+      "edit_rule": "Recortar las tomas originales indicadas. No volver a sintetizar la frase. Conservar las discontinuidades del empalme cuando correspondan."
+    }
+  ],
+  "sound_sources": [
+    {
+      "id": "BOLI_01",
+      "sequence": 3,
+      "capture": "Caída real del bolígrafo contra la base metálica: un golpe grave y otro agudo, irregulares, más el rodamiento. El auricular de Vera está abierto. Registrar una toma limpia y reutilizarla exactamente en la secuencia siete."
+    },
+    {
+      "id": "RISA_MATEO_01",
+      "sequence": 3,
+      "capture": "La risa breve e inhalación pertenecen a la misma toma m_risa. No grabar risas nuevas para las copias de las secuencias cinco, siete o diez."
+    },
+    {
+      "id": "ROCE_VERA_01",
+      "sequence": 1,
+      "capture": "Roce de manga y respiración de v_presencia; la copia inicial conserva la misma huella acústica."
+    }
+  ],
+  "continuity_rules": [
+    "La anomalía solo reproduce o recorta palabras y sonidos que ya han llegado esa noche a un micrófono interno abierto. Puede incorporar una frase recién dicha, como La alfombra es verde. No produce respuestas originales con una voz que no haya pronunciado esas palabras.",
+    "Ninguna llamada llega del futuro ni de otra época. La secuencia seis es una reconstrucción audiovisual rotulada del mismo incidente, no un viaje temporal.",
+    "La entidad no desplaza personas, no mueve objetos y no acciona la puerta. Mateo entra y cierra porque interpreta una orden auténtica fuera de contexto.",
+    "La puerta del archivo abre hacia el distribuidor, donde está Vera. Ella levanta y tira desde fuera; Mateo empuja desde dentro. El picaporte se retira, pero la esquina ya rozaba antes de la inundación. El agua no hincha una puerta nueva en pocos minutos.",
+    "El teléfono de servicio queda fuera del archivo y descolgado. Capta la conversación junto a la puerta, incluido Dime cuándo. Vera lo cuelga en la secuencia once; después solo se oye timbrar, nunca hablar por el receptor colgado.",
+    "El móvil de Vera y el de Mateo permanecen fuera del alcance de la anomalía. Emergencias y la hija no tienen intervenciones audibles ni requieren actores adicionales.",
+    "Vera conoce el detalle de la manilla retirada después de que Mateo abandona recepción; él solo conoce el aviso de mantener abierta la puerta y cree que una confirmación posterior actualiza ese aviso.",
+    "Los dedos se retiran del borde antes de cualquier esfuerzo. La señal táctil se da con la puerta quieta. El corte final se produce en el herraje exterior, no por mantener la mano atrapada mientras ambos empujan.",
+    "La relación espacial requiere tomas distintas: recepción, distribuidor y archivo. Las acciones de cerrar, extraer una cuña, girar el herraje y liberar la puerta necesitan estados visibles; no sustituirlas por zooms sobre una imagen.",
+    "Tras el rescate se conserva el hotel y se desconecta temporalmente la centralita para revisión. No hay último timbre ni amenaza pendiente que obligue a jugar para conocer el final."
+  ],
+  "game_connection": {
+    "label": "Otro misterio del mismo hotel",
+    "public_title": "Hotel Medianoche",
+    "url": "https://www.laultimapieza.es/valdemar/02/",
+    "access": "Caso incluido en la suscripción, primer bloque de Código Valdemar. La muestra pública de recepción no equivale al caso completo gratuito.",
+    "continuity": "Vera, Mateo y este incidente son creación original para la serie, durante otra guardia de fecha abierta. No se reescribe el caso de Candela ni se atribuyen a él las reglas telefónicas del episodio.",
+    "spoiler_boundary": "Solo se utiliza la premisa pública de Candela en suite 14 y tres visitantes con llaves. No se muestran de forma legible fechas, fotografías, testimonios o marcas que resuelven el juego.",
+    "experience": "En el juego, una persona ocupa Recepción y otra El turno de noche; a solas se alternan perspectivas. El vídeo no promete que los jugadores generen las llamadas de Vera y Mateo."
+  },
+  "handoff": "Guion audiovisual íntegro, 15 secuencias, cobertura de diálogo, intervalos de acción sin voz y lista de tomas para ecos. Pendientes locución, estados visuales, animación, montaje y verificación de duración real."
+}

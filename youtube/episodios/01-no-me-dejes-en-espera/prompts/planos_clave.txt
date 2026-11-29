@@ -1,0 +1,200 @@
+PLANOS CLAVE — COPIAR POR SEPARADO
+Fotograma = composición. Movimiento = animación de esa composición. No generar la película completa con una sola instrucción.
+
+P01 — Detalle de la centralita — Gen-4.5
+Secuencia 01; objetivo 2 s
+REFERENCIAS: Vera_recepcion_16x9.png
+FOTOGRAMA:
+Compose a close insert of the same black wired telephone switchboard on the mahogany reception counter, with the amber pilot and Vera's left hand about to lift the receiver. Keep the camera on the same side of the counter.
+MOVIMIENTO O INTERPRETACIÓN:
+Locked camera. Her left hand lifts the receiver smoothly from its cradle. The coiled cable follows the hand with natural weight. End with the empty cradle visible.
+MONTAJE: El timbre y el contacto se añaden en montaje. Componer primero el inserto; no animar directamente el plano general como si ya fuera un detalle.
+
+P02 — La frase original — Character Script to Video (web)
+Secuencia 01; objetivo 3 s
+REFERENCIAS: Vera_recepcion_16x9.png
+FOTOGRAMA:
+Use the exact Vera identity, costume and reception. Medium close shot, receiver in left hand at left ear, cup below the chin in right hand, lips unobstructed.
+MOVIMIENTO O INTERPRETACIÓN:
+Use the approved audio file for Estoy aquí. Le escucho. Her professional delivery is calm and understated.
+MONTAJE: La imagen y el audio propio son las entradas. Capturar respiración y roce como fuente; no pedir al modelo de acción que invente la locución.
+
+P03 — El sorbo y el eco — Gen-4.5
+Secuencia 01; objetivo 4 s
+REFERENCIAS: Vera_recepcion_16x9.png
+FOTOGRAMA:
+Keep Vera, the phone, hands, cup, cable and reception identical to the preceding frame.
+MOVIMIENTO O INTERPRETACIÓN:
+Locked close shot. The woman lifts her ivory cup to her lips and takes a slow sip. While her lips remain occupied, her eyes focus sharply toward the receiver. The receiver stays at her left ear.
+MONTAJE: Añadir el eco exacto del audio P02. La boca no debe articular durante la repetición. Para el Short usar Vera_cafe_9x16.png y composición vertical.
+
+P04 — Reconocer la voz — Gen-4.5
+Secuencia 01; objetivo 5 s
+REFERENCIAS: Vera_recepcion_16x9.png
+FOTOGRAMA:
+Use the accepted final frame of P03 so that hands, cable and cup match.
+MOVIMIENTO O INTERPRETACIÓN:
+The woman slowly lowers the cup just below her lips and stops. Her gaze shifts to the black receiver in her left hand. Her mouth stays closed while she listens. Very subtle camera push in.
+MONTAJE: Narración fuera de campo. Usar el último fotograma aceptado de P03, no resetear la taza.
+
+P05 — Título del cuento — Editor
+Secuencia 01; objetivo 3 s
+REFERENCIAS: Sin imagen generada
+FOTOGRAMA:
+Fondo negro, título centrado NO ME DEJES EN ESPERA, tipografía sobria marfil y márgenes amplios.
+MOVIMIENTO O INTERPRETACIÓN:
+Corte limpio a negro; entrada discreta del título. Mantener tres segundos con el final de la respiración y la lluvia.
+MONTAJE: Se crea en montaje. Este rótulo no consume créditos de generación de vídeo.
+
+P06 — El móvil se queda — Gen-4.5
+Secuencia 02; objetivo 6 s
+REFERENCIAS: Vera_recepcion_16x9.png + Mateo_archivo_16x9.png
+FOTOGRAMA:
+Compose an insert at the same reception counter. Mateo's work jacket sleeve is visible as he places his personal phone beside a charger. Vera is softly out of focus behind the counter.
+MOVIMIENTO O INTERPRETACIÓN:
+Mateo places his phone face up on the counter and plugs in the cable. He leaves the phone in place as his hand moves away. Locked camera.
+MONTAJE: La pantalla de llamadas se compone en el editor; no confiar texto legible al generador.
+
+P07 — Puerta abierta — Gen-4.5
+Secuencia 02; objetivo 7 s
+REFERENCIAS: Mateo_archivo_16x9.png
+FOTOGRAMA:
+Keep the exact outward-opening archive door, corridor, Mateo and wedge from the reference. Frame his shoes and the lower edge of the door.
+MOVIMIENTO O INTERPRETACIÓN:
+Mateo checks the wooden wedge with the toe of his shoe, then steps back. The door stays open. A small flashlight beam moves across the worn lower corner.
+MONTAJE: Establecer bisagras y esquina que roza. No enseñar manilla interior funcional.
+
+P08 — La caída única — Gen-4.5
+Secuencia 03; objetivo 4 s
+REFERENCIAS: Vera_recepcion_16x9.png
+FOTOGRAMA:
+Compose a close insert of Vera's writing hand, one pen, the metallic edge of the black switchboard and the floor below. Her other hand holds the receiver off hook.
+MOVIMIENTO O INTERPRETACIÓN:
+A pen slips from her fingers, strikes the metal edge once, falls to the floor and stops. The camera tilts down just enough to keep the pen in frame.
+MONTAJE: Revisar física. Si la caída falla, montar mano, impacto y suelo en tres tomas breves. Crear un único sonido de dos impactos para todas las repeticiones.
+
+P09 — La orden correcta — Character Script to Video (web)
+Secuencia 03; objetivo 6 s
+REFERENCIAS: Vera_recepcion_16x9.png
+FOTOGRAMA:
+Vera speaks into the lower capsule of the telephone. One clear face in frame, cup now on counter.
+MOVIMIENTO O INTERPRETACIÓN:
+Use only the approved fragment Cuando termines fuera, retira la cuña y cierra la puerta. Calm and precise reception delivery. The instruction about leaving the archive open follows in a separate dialogue shot.
+MONTAJE: Conservar el contexto completo en la toma original. La orden falsa se construye por recorte de audio, nunca con una nueva lectura.
+
+P10 — Los ocho segundos — Gen-4.5
+Secuencia 04; objetivo 8 s
+REFERENCIAS: Vera_recepcion_16x9.png
+FOTOGRAMA:
+Close overhead view of Vera's hands searching a small maintenance folder on the same counter, receiver still off hook at the edge.
+MOVIMIENTO O INTERPRETACIÓN:
+Her fingers turn two paper sheets, stop at a folded maintenance sketch and flatten it. The camera remains steady and the action unfolds in real time.
+MONTAJE: Insertar rótulos y texto legible después. Los ocho segundos no requieren un reloj sobrenatural.
+
+P11 — La puerta se cierra — Gen-4.5
+Secuencia 06; objetivo 8 s
+REFERENCIAS: Mateo_archivo_16x9.png
+FOTOGRAMA:
+Interior reverse view of the same archive door, with consistent hinges. Mateo has just set the service handset outside. The exterior wedge is within his reach across the threshold.
+MOVIMIENTO O INTERPRETACIÓN:
+Mateo reaches across the threshold, removes the wedge and pulls the wooden door toward the frame. He turns toward the archive shelves as the door settles closed.
+MONTAJE: Reconstrucción DURANTE LA ESPERA. La entidad no mueve objetos. Mantener apertura hacia el distribuidor y no generar una mano que atraviese la hoja.
+
+P12 — El bolígrafo inmóvil — Gen-4.5
+Secuencia 07; objetivo 6 s
+REFERENCIAS: Vera_recepcion_16x9.png
+FOTOGRAMA:
+Compose an exact match of the pen's accepted resting position on the floor. Vera and her receiver are blurred in the upper background.
+MOVIMIENTO O INTERPRETACIÓN:
+Locked close shot of the pen lying completely still. In the soft background Vera slowly turns her head toward the receiver. The pen remains stationary throughout.
+MONTAJE: El sonido repite la caída; la imagen no. Usar el mismo objeto y posición aceptados en P08.
+
+P13 — La prueba nueva — Character Script to Video (web)
+Secuencia 07; objetivo 6 s
+REFERENCIAS: Vera_recepcion_16x9.png
+FOTOGRAMA:
+One face, Vera at reception with microphone close to mouth; preserve costume, gaze and cable.
+MOVIMIENTO O INTERPRETACIÓN:
+Use the exact approved audio La alfombra es verde. Then hold a silent listening reaction with lips closed.
+MONTAJE: La respuesta es la misma toma de Vera, no voz de Mateo. Separar toma hablada y reacción si la herramienta mueve los labios durante el eco.
+
+P14 — Salir del mostrador — Gen-4.5
+Secuencia 08; objetivo 8 s
+REFERENCIAS: Vera_recepcion_16x9.png
+FOTOGRAMA:
+Compose a medium-wide shot of Vera leaving the reception counter toward the service corridor. She carries a flashlight and folded paper; her personal phone sits in a high shirt pocket.
+MOVIMIENTO O INTERPRETACIÓN:
+Vera steps out from behind the counter, pauses at the corridor entrance and directs her flashlight toward the floor ahead. Slow restrained tracking movement.
+MONTAJE: No poner el móvil personal en manos de la entidad. Mantener dos utilerías, linterna y parte.
+
+P15 — Dos procedencias — Gen-4.5
+Secuencia 09; objetivo 6 s
+REFERENCIAS: Mateo_archivo_16x9.png + Vera_recepcion_16x9.png
+FOTOGRAMA:
+Compose Vera in the service distributor outside the closed archive door. The abandoned service handset lies clearly separated from the door. Show the same corridor geometry and raised dry step.
+MOVIMIENTO O INTERPRETACIÓN:
+Vera looks down at the abandoned receiver, then turns toward a physical knock from the wooden door. The camera follows her gaze without crossing the doorway axis.
+MONTAJE: Voz grabada desde auricular y golpes desde madera se mezclan como fuentes distintas.
+
+P16 — La respuesta física — Gen-4.5
+Secuencia 09; objetivo 6 s
+REFERENCIAS: Mateo_archivo_16x9.png + Vera_recepcion_16x9.png
+FOTOGRAMA:
+Close view of Vera's hand against the outside of the same wooden archive door. Keep exterior brass handle and door edge as established.
+MOVIMIENTO O INTERPRETACIÓN:
+Vera taps the wood twice with her knuckles, waits and lays her palm flat against the door to feel a response. Locked frame.
+MONTAJE: Contraplano separado de Mateo por dentro. No convertir los golpes en un código del juego.
+
+P17 — La señal táctil — Gen-4.5
+Secuencia 11; objetivo 5 s
+REFERENCIAS: Vera_recepcion_16x9.png + Mateo_archivo_16x9.png
+FOTOGRAMA:
+Compose a close detail of a narrow safe gap at the side of the archive door and the fingertips of the two characters, with the door completely stationary.
+MOVIMIENTO O INTERPRETACIÓN:
+Their fingertips briefly press together through the still gap, then both hands fully withdraw. The door remains motionless until all fingers are out.
+MONTAJE: Toma exclusiva para la señal. Cortar antes de la apertura y comprobar todos los dedos.
+
+P18 — La tela y la manilla — Gen-4.5
+Secuencia 12; objetivo 6 s
+REFERENCIAS: Vera_recepcion_16x9.png
+FOTOGRAMA:
+Close detail on Vera's sleeve and a folded cloth around the external archive handle. Only a discreet trace on her palm; no graphic injury.
+MOVIMIENTO O INTERPRETACIÓN:
+Vera wraps the cloth firmly around the handle, adjusts her grip and braces her feet. The brass handle turns and stays depressed.
+MONTAJE: La manilla exterior retrae el pestillo. El atasco está en la esquina inferior, no en una cerradura mágica.
+
+P19 — La apertura — Gen-4.5
+Secuencia 12; objetivo 8 s
+REFERENCIAS: Vera_recepcion_16x9.png + Mateo_archivo_16x9.png
+FOTOGRAMA:
+Compose a medium shot from the distributor: Vera outside, closed archive door in front, no hands in the gap. Preserve the established hinge direction.
+MOVIMIENTO O INTERPRETACIÓN:
+Vera lifts and pulls the door outward toward the corridor. The lower corner scrapes over the threshold, the gap widens and Mateo becomes visible inside, braced against a fixed shelf.
+MONTAJE: Si no mantiene física creíble, dividir agarre, esquina y salida en tomas. No aceptar una puerta que cambie de forma o abra hacia dentro.
+
+P20 — Fuera del agua — Gen-4.5
+Secuencia 12; objetivo 7 s
+REFERENCIAS: Vera_recepcion_16x9.png + Mateo_archivo_16x9.png
+FOTOGRAMA:
+Compose both characters seated at the established raised dry step away from the archive threshold. Clothes are wet below the knees; Vera has the cloth around her hand.
+MOVIMIENTO O INTERPRETACIÓN:
+Both characters are already seated on the established dry step. Mateo steadies his breathing and adjusts his wet sleeve while Vera stays beside him. They remain seated throughout the shot. The camera stays at their eye level.
+MONTAJE: No presentar el suelo inundado como seco en el siguiente corte.
+
+P21 — La llamada de verdad — Character Script to Video (web)
+Secuencia 14; objetivo 8 s
+REFERENCIAS: Mateo_archivo_16x9.png + Vera_recepcion_16x9.png
+FOTOGRAMA:
+Compose Mateo alone in a medium close-up by the reception window at dawn. Same glasses and jacket, tired but safe. His personal mobile is at his ear.
+MOVIMIENTO O INTERPRETACIÓN:
+Use the approved fragment No, no estaba durmiendo. He tenido una noche horrible. ¿Tienes un rato? Deliver it with a small hesitation and quiet relief.
+MONTAJE: No se oye a la hija. La conversación termina la historia; no añadir timbre de amenaza.
+
+P22 — Dos cafés nuevos — Gen-4.5
+Secuencia 14; objetivo 6 s
+REFERENCIAS: Vera_recepcion_16x9.png
+FOTOGRAMA:
+Same reception counter in soft dawn light, two clean ivory cups and Vera's familiar shirt sleeves.
+MOVIMIENTO O INTERPRETACIÓN:
+Vera places two freshly prepared coffees side by side. Her hand rests briefly on the counter before moving away. Hold on the cups.
+MONTAJE: Cierre visual resuelto. CTA del otro misterio se añade después como salida editorial.

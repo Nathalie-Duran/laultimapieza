@@ -1,0 +1,391 @@
+{
+  "researched_at": "2026-11-29",
+  "scope": "Investigación interna; no se abrió navegador, contrató cuenta ni compraron créditos.",
+  "recommendation": {
+    "primary": "Runway para generar planos y mantener un banco de referencias; DaVinci Resolve para montaje, mezcla, subtítulos y versiones verticales.",
+    "basis": "Inferencia de adecuación al proyecto: referencias de dos personajes y espacio, generación por planos, integración MCP documentada y derechos comerciales explícitos. No es una afirmación de superioridad visual absoluta.",
+    "pipeline": [
+      "Referencias separadas de Vera, Mateo y hotel",
+      "Gen-4 Image References compone un fotograma con hasta tres referencias",
+      "Gen-4.5 Image to Video anima ese fotograma en planos de 2–10 segundos",
+      "Locución principal y diálogos en pistas separadas, con reutilización exacta del audio de la centralita",
+      "Montaje y mezcla final en DaVinci; Shorts derivados del material aceptado"
+    ],
+    "constraints": [
+      "No confundir tres referencias de Gen-4 Image con tres entradas directas a Gen-4.5: este último documenta texto o texto + una imagen.",
+      "El plan no garantiza continuidad perfecta de manos, utilería, dirección de puerta o aspecto entre planos.",
+      "Generar y revisar centenares de planos sigue requiriendo decisiones; no se obtiene una película terminada de 30 minutos con un solo prompt.",
+      "MCP permite usar créditos de la cuenta Runway; no prueba que el conector esté ya instalado o autenticado en esta sesión.",
+      "La API Runway tiene créditos y facturación separados de los planes de la app; MCP sí usa el saldo de la app."
+    ]
+  },
+  "runway": {
+    "currency": "USD; no se ha hecho conversión a EUR",
+    "tax": "Los términos dicen que se cobran impuestos cuando corresponde. Los importes aquí son tarifas publicadas, no total de checkout español con IVA confirmado.",
+    "monthly_plans": [
+      {
+        "name": "Standard",
+        "monthly_usd": 15,
+        "credits": 625,
+        "gen45_theoretical_seconds": 52.083333333333336
+      },
+      {
+        "name": "Pro",
+        "monthly_usd": 35,
+        "credits": 2250,
+        "gen45_theoretical_seconds": 187.5
+      },
+      {
+        "name": "Max",
+        "monthly_usd": 95,
+        "credits": 9500,
+        "gen45_theoretical_seconds": 791.6666666666666
+      }
+    ],
+    "annual_warning": "12 / 28 / 76 USD son equivalentes mensuales con facturación anual. La página actual también muestra descuentos de Black Friday del primer año; no se deben presentar como cuotas mensuales sin permanencia.",
+    "discontinued": "Unlimited no se vende desde 2026-06-01; clientes heredados pasan a Max el 2026-11-30. Max no incluye Explore Mode.",
+    "topups": {
+      "usd_per_credit": 0.01,
+      "minimum_credit_purchase": 1000,
+      "note": "La fuente confirma compra mínima, no el tamaño exacto de todos los paquetes disponibles; checkout puede redondear el desembolso."
+    },
+    "gen45": {
+      "credits_per_second": 12,
+      "duration_seconds_min": 2,
+      "duration_seconds_max": 10,
+      "native_resolution": "720p",
+      "aspect_ratios": "16:9; Image to Video también 9:16, 1:1, 4:3, 3:4, 21:9",
+      "fps": [
+        24,
+        25
+      ],
+      "prores_or_png_surcharge_credits_per_second": 5,
+      "note": "Costes inferiores calculados para MP4 normal, sin recargo ProRes/PNG/HDR."
+    },
+    "references": {
+      "model": "Gen-4 Image",
+      "maximum_references": 3,
+      "cost_1080p_image_credits": 8,
+      "cost_720p_image_credits": 5
+    },
+    "editing": "Final Cut de Agent permite ordenar, recortar, dividir y exportar vídeos, separar audio y detectar cortes; su timeline todavía no admite imágenes. Stitch Videos concatena hasta 60 minutos. Para una pieza híbrida con imágenes, voz y sonido, el montaje final en DaVinci evita depender de esa limitación.",
+    "audio": "La plataforma anuncia TTS, música y efectos. No se ha verificado aquí una voz española concreta ni un compromiso de reproducción literal de diálogo en Gen-4.5. Conviene mantener las voces y ecos en pistas independientes.",
+    "commercial": "Runway permite uso comercial, incluidos YouTube monetizado y Shorts; no exige acreditación. Los derechos de terceros en materiales aportados no desaparecen.",
+    "character_script_to_video": {
+      "inputs_verified": "Admite imagen propia del personaje y archivo de audio propio; también texto con voz seleccionada. El modo Audio permite subir o arrastrar el archivo. Es adecuado como paso previsto para usar el audio de ElevenLabs en primeros planos con boca visible.",
+      "credits_per_second": null,
+      "pricing_status": "NO VERIFICADO para la aplicación Character Script to Video: la ayuda oficial dice que consume créditos, pero no publica una tarifa; la tabla de Academy no incluye una entrada con ese nombre. No trasladar la tarifa de Characters Live ni la de una API a esta app.",
+      "legacy_lip_sync": "Lip Sync standalone fue retirado el 27 de mayo de 2026; la tabla oficial indica Act Two como alternativa. Character Script to Video es otra app vigente que admite imagen y audio propios.",
+      "source_url": "https://help.runwayml.com/hc/en-us/articles/51285026291219-Character-Script-to-Video",
+      "source_ref": "turn394843339view0"
+    },
+    "max_monthly_price_verification": {
+      "amount_usd": 95,
+      "status": "Corroborado en el contenido indexado de la página oficial general de precios, no solo en la migración de clientes Unlimited. La apertura actual devuelve únicamente la opción anual/promoción y no se ha operado el selector mensual ni un checkout.",
+      "evidence": "La página oficial general indexada muestra Max: 95 USD y 76 USD/mes con pago anual, ahorro 228 USD/año y 9.500 créditos/mes. Una página de selección de planes de app.runwayml.com indexada cuatro días antes repite 95/76. El artículo Max plan details confirma prestaciones y créditos, pero NO contiene precio.",
+      "current_checkout_confirmed": false,
+      "pricing_url": "https://runway.com/pricing",
+      "search_refs": [
+        "turn694187331search0",
+        "turn746711735search0",
+        "turn526303818search0"
+      ],
+      "max_details_url": "https://help.runwayml.com/hc/en-us/articles/52067870667411-Max-plan-details",
+      "max_details_ref": "turn394843339view1"
+    }
+  },
+  "cost_model": {
+    "note": "Escenarios aritméticos, no presupuesto cerrado. Asumen 30 minutos completos de vídeo generado aceptado, todo el metraje de cada intento aprovechable, sin montaje, voces, imágenes, impuestos, comisiones de cambio ni nuevos planos para Shorts. 'Tres intentos' significa tres generaciones totales por plano, no tres regeneraciones adicionales.",
+    "formula": "créditos = segundos finales de vídeo generado × intentos totales × 12 / fracción aprovechable",
+    "runway_gen45_full_30_minutes": [
+      {
+        "total_attempts_per_shot": 1,
+        "generated_seconds": 1800,
+        "credits": 21600,
+        "max_plan_usd": 95,
+        "additional_credits": 12100,
+        "additional_credit_value_usd": 121,
+        "total_tariff_value_usd": 216
+      },
+      {
+        "total_attempts_per_shot": 3,
+        "generated_seconds": 5400,
+        "credits": 64800,
+        "max_plan_usd": 95,
+        "additional_credits": 55300,
+        "additional_credit_value_usd": 553,
+        "total_tariff_value_usd": 648
+      },
+      {
+        "total_attempts_per_shot": 3,
+        "usable_fraction": 0.8,
+        "generated_seconds": 6750,
+        "credits": 81000,
+        "total_tariff_value_usd": 810
+      }
+    ],
+    "shorts": "Si los Shorts son recortes y reencuadres del episodio, no añaden segundos de generación. Cuatro Shorts con 30 segundos nuevos cada uno, a tres intentos, añadirían 4.320 créditos (=43,20 USD de créditos), aparte del resto del trabajo.",
+    "hybrid_example": "Si el montaje de 30 minutos incluye solo 180 segundos de planos generados, a tres intentos serían 6.480 créditos de vídeo. Los otros 27 minutos serían imágenes animadas en edición u otro metraje, y debe describirse así. Este formato no equivale a 30 minutos de nueva animación generada."
+  },
+  "google_flow": {
+    "spain_available": true,
+    "euro_monthly_prices": {
+      "status": "No confirmados en fuente pública accesible: la página oficial localizada en España devuelve los campos de precio en blanco.",
+      "do_not_quote": "No usar 21,99/274,99 EUR históricos ni convertir las etiquetas Ultra $100/$200 de la ayuda en un precio español."
+    },
+    "current_credits": {
+      "daily": 50,
+      "plus_monthly": 200,
+      "pro_monthly": 1000,
+      "ultra_100_label_monthly": 10000,
+      "ultra_200_label_monthly": 25000,
+      "daily_note": "Los créditos diarios no se acumulan; no son saldo disponible completo el primer día. Los mensuales sin usar tampoco se trasladan."
+    },
+    "models": {
+      "omni_flash_1_2": {
+        "normal_seconds": [
+          3,
+          10
+        ],
+        "subscriber_max_seconds": 15,
+        "cost_720p_first_10_seconds": 3,
+        "cost_720p_each_second_11_to_15": 6,
+        "cost_360p_first_10_seconds": 1,
+        "cost_360p_each_second_11_to_15": 2,
+        "extensions_seconds": [
+          3,
+          10
+        ]
+      },
+      "veo_3_1_lite": {
+        "durations_seconds": [
+          4,
+          6,
+          8
+        ],
+        "resolution": "720p",
+        "credits_per_clip_non_ultra": 10,
+        "credits_per_clip_ultra": 5,
+        "ingredients_duration_seconds": 8,
+        "does_not_support": [
+          "Video-to-video",
+          "Extend"
+        ]
+      },
+      "retiring": "Veo 3.1 Fast, Veo 3.1 Quality y Omni Flash 1.1 se retiran de Flow el 2026-12-05. Veo Extend se retiró el 2026-11-05. No construir un nuevo flujo a largo plazo sobre ellos."
+    },
+    "thirty_minute_credit_math": [
+      {
+        "model": "Omni Flash 1.2 720p, clips <=10s",
+        "one_attempt": 5400,
+        "three_total_attempts": 16200
+      },
+      {
+        "model": "Veo 3.1 Lite, clips 8s, no Ultra",
+        "clips_final": 225,
+        "one_attempt": 2250,
+        "three_total_attempts": 6750
+      },
+      {
+        "model": "Veo 3.1 Lite, clips 8s, Ultra",
+        "clips_final": 225,
+        "one_attempt": 1125,
+        "three_total_attempts": 3375
+      }
+    ],
+    "continuity": "Ingredientes/referencias, fotogramas de inicio/final y personajes nombrados permiten orientar continuidad. Omni ofrece referencia de voz en generaciones que usan Ingredients; no equivale a garantía de pronunciación literal ni continuidad perfecta.",
+    "editing": "Scenebuilder ordena, recorta, previsualiza y descarga secuencias. La extensión se hace con Omni Flash 1.2. Edición generativa trabaja segmentos cortos, no una película completa de 30 minutos.",
+    "regional_restrictions": "En el Espacio Económico Europeo, incluidos usuarios en España, no están disponibles la edición de vídeos subidos ni Avatars. No confundir crear desde imágenes con editar un vídeo subido.",
+    "commercial": "La FAQ comercial remite a los términos completos y aclara que Google no reclama la propiedad del contenido original generado. No es una garantía de derechos sobre materiales de terceros.",
+    "watermark": "Todas las salidas tienen SynthID invisible. La FAQ actual permite controlar la marca visible, con excepciones obligatorias en India, Corea del Sur y Vietnam para ciertos planes; no documenta obligación equivalente para España."
+  },
+  "sources": [
+    {
+      "key": "runway_character_script_to_video",
+      "url": "https://help.runwayml.com/hc/en-us/articles/51285026291219-Character-Script-to-Video",
+      "refs": [
+        "turn394843339view0"
+      ],
+      "supports": "Imagen propia + audio propio confirmados; consume créditos pero esta ayuda no publica coste por segundo."
+    },
+    {
+      "key": "runway_lip_sync_deprecated",
+      "url": "https://help.runwayml.com/hc/en-us/articles/40213860628371-Deprecated-Standalone-Tools",
+      "refs": [
+        "turn223886102view1"
+      ],
+      "supports": "Lip Sync retirado el 27 de mayo de 2026; alternativa oficial Act Two."
+    },
+    {
+      "key": "runway_model_credit_table",
+      "url": "https://academy.runwayml.com/models-pricing",
+      "refs": [
+        "turn526303818view0"
+      ],
+      "supports": "Tabla general de créditos; no se encontró una entrada Character Script to Video. Characters Live es un producto distinto."
+    },
+    {
+      "key": "runway_max_details",
+      "url": "https://help.runwayml.com/hc/en-us/articles/52067870667411-Max-plan-details",
+      "refs": [
+        "turn394843339view1"
+      ],
+      "supports": "9.500 créditos y traslado de saldo un mes; no publica precio mensual."
+    },
+    {
+      "key": "runway_prices",
+      "url": "https://runway.com/pricing",
+      "refs": [
+        "turn694187331search0",
+        "turn364832064view2",
+        "turn746711735search1"
+      ],
+      "supports": "Mensual 15/35/95; anual 12/28/76; créditos y modelos. Página actual con promo anual BF."
+    },
+    {
+      "key": "runway_credits",
+      "url": "https://help.runwayml.com/hc/en-us/articles/15124877443219-How-do-credits-work",
+      "refs": [
+        "turn144795854view1"
+      ],
+      "supports": "Saldo mensual, mínimo topup1000, facturación API separada."
+    },
+    {
+      "key": "runway_topup_value",
+      "url": "https://help.runwayml.com/hc/en-us/articles/23987639973267-Will-unused-credits-carry-over-after-my-billing-day",
+      "refs": [
+        "turn758921965view0"
+      ],
+      "supports": "0,01 USD/crédito; mínimo10USD; topups no caducan."
+    },
+    {
+      "key": "runway_max_transition",
+      "url": "https://help.runwayml.com/hc/en-us/articles/52068047744019-Unlimited-plan-is-switching-to-Max",
+      "refs": [
+        "turn758921965view1"
+      ],
+      "supports": "Max95USDmes,9500créditos; retiradaUnlimited."
+    },
+    {
+      "key": "runway_gen45",
+      "url": "https://help.runwayml.com/hc/en-us/articles/46974685288467-Creating-with-Gen-4-5",
+      "refs": [
+        "turn364832064view3"
+      ],
+      "supports": "12cr/s;2–10s;720p; formatos yfps."
+    },
+    {
+      "key": "runway_references",
+      "url": "https://help.runwayml.com/hc/en-us/articles/40042718905875-Creating-with-Gen-4-Image-References",
+      "refs": [
+        "turn581542474search0"
+      ],
+      "supports": "Hasta3referenciasen generación de imagen."
+    },
+    {
+      "key": "runway_image_cost",
+      "url": "https://help.runwayml.com/hc/en-us/articles/37053594806419-Creating-with-Gen-4-Image",
+      "refs": [
+        "turn581542474search1"
+      ],
+      "supports": "8cr1080p;5cr720p."
+    },
+    {
+      "key": "runway_editor",
+      "url": "https://help.runwayml.com/hc/en-us/articles/52685547867667-Trimming-and-Assembling-Clips-in-Studio",
+      "refs": [
+        "turn181225670view1"
+      ],
+      "supports": "FinalCutAgent, edición, sinimágenesactualmente."
+    },
+    {
+      "key": "runway_stitch",
+      "url": "https://help.runwayml.com/hc/en-us/articles/51322758699411-Stitch-Videos",
+      "refs": [
+        "turn758921965search0"
+      ],
+      "supports": "Concatenaciónhasta60min."
+    },
+    {
+      "key": "runway_mcp",
+      "url": "https://help.runwayml.com/hc/en-us/articles/51931843164691-Connecting-to-Runway-MCP",
+      "refs": [
+        "turn746711735view0"
+      ],
+      "supports": "MCPusa créditos de app; compatibleChatGPT."
+    },
+    {
+      "key": "runway_commercial",
+      "url": "https://help.runwayml.com/hc/en-us/articles/18927776141715-Usage-rights",
+      "refs": [
+        "turn181225670view0"
+      ],
+      "supports": "Uso comercialyYouTube permitidos; noacreditaciónobligatoria."
+    },
+    {
+      "key": "runway_taxes",
+      "url": "https://runway.com/terms-ofuse",
+      "refs": [
+        "turn694187331search1"
+      ],
+      "supports": "Impuestoscuandoaplicables, no asumirIVAincluido."
+    },
+    {
+      "key": "flow_prices_spain",
+      "url": "https://one.google.com/intl/es_es/about/google-ai-plans/",
+      "refs": [
+        "turn364832064view1"
+      ],
+      "supports": "Página localizadaEspaña; preciosnovisiblesenextracción."
+    },
+    {
+      "key": "flow_credits",
+      "url": "https://support.google.com/flow/answer/16526234?hl=en",
+      "refs": [
+        "turn144795854view0"
+      ],
+      "supports": "Créditos, costeOmni/Lite, retirada modelos."
+    },
+    {
+      "key": "flow_features",
+      "url": "https://support.google.com/flow/answer/16352836?hl=en",
+      "refs": [
+        "turn581542474view1"
+      ],
+      "supports": "Duraciones, formatos, referencias, extensiones."
+    },
+    {
+      "key": "flow_creation",
+      "url": "https://support.google.com/flow/answer/16353334?hl=en",
+      "refs": [
+        "turn104464824view1"
+      ],
+      "supports": "Ingredients, referenciasvoces, personajes."
+    },
+    {
+      "key": "flow_editing",
+      "url": "https://support.google.com/flow/answer/16935718?hl=en",
+      "refs": [
+        "turn104464824view0"
+      ],
+      "supports": "Scenebuilder, edicionescortas, limitaciones."
+    },
+    {
+      "key": "flow_regions",
+      "url": "https://support.google.com/flow/answer/16353544",
+      "refs": [
+        "turn181225670view2"
+      ],
+      "supports": "España yrestriccionesEEE."
+    },
+    {
+      "key": "flow_terms_watermark",
+      "url": "https://support.google.com/flow/answer/16353333?hl=en",
+      "refs": [
+        "turn746711735view1",
+        "turn758921965search6"
+      ],
+      "supports": "Uso comercial sujeto términos; SynthID ymarca visible."
+    }
+  ]
+}

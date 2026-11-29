@@ -1,0 +1,35 @@
+LA ÚLTIMA PIEZA — EPISODIO 01
+NO ME DEJES EN ESPERA — KIT DE PRODUCCIÓN V2
+29 de noviembre de 2026
+
+ESTADO
+Guiones, referencias y preparación de producción. No contiene voces grabadas ni un MP4 terminado. No se han contratado plataformas ni publicado vídeos.
+
+EMPEZAR AQUÍ
+Abrir La_Ultima_Pieza_E01_No_me_dejes_en_espera.docx. Contiene todo el guion, los cuatro Shorts y las decisiones de producción.
+
+CARPETAS
+01_guion: guion audiovisual completo en TXT y JSON.
+02_shorts: cuatro guiones de 36, 35, 39, 42 segundos.
+03_referencias_visuales: Vera, Mateo, encuadre vertical y miniatura, en PNG nativo.
+04_prompts: 22 planos clave con composición, movimiento y notas de montaje.
+05_voces: textos por secuencia/personaje, índice de bloques y banco de ecos.
+06_plan_y_fuentes: plan, métricas e investigación oficial de plataformas.
+
+REALIZACIÓN
+Primera y única conexión inicial propuesta: Runway para vídeo, voces y ensamblaje.
+Conexión mediante OAuth con la cuenta normal, sin API key; todavía está pendiente.
+ElevenLabs Creator es opcional si la voz de Runway no encaja. DaVinci Resolve gratuito es opcional para el acabado.
+La integración MCP consume créditos web, incluidos reintentos; Unlimited/Explore no se aplica a las generaciones mediante MCP.
+El guion tiene 2.874 palabras pronunciadas. Objetivo 30:00; no es duración medida.
+La centralita copia tomas exactas. Nunca generar por separado las voces repetidas.
+Comprobar boca, manos, cable, cuña, sentido de apertura y nivel de agua en cada plano.
+Un PNG no sustituye un plano de acción. Los prompts no equivalen a vídeos generados.
+
+LANZAMIENTO
+Día0: largo. Días1/4/8/12: Shorts. Es un plan relativo; no hay nada programado.
+Vincular el vídeo completo real antes de usar la CTA de Shorts.
+El episodio resuelve su historia. El enlace del juego invita a otro caso del mismo hotel.
+
+CONDICIONES
+Precios consultados el29/11/2026 en USD; checkout español y costes de sincronización pendientes de verificar. No prometer generación ilimitada, presupuesto cerrado ni viralidad.

@@ -1,0 +1,448 @@
+{
+  "project": "La Última Pieza · No me dejes en espera",
+  "status": "Guiones completos y planificación relativa. No se han generado ni publicado vídeos.",
+  "source": {
+    "file": "/workspace/scratch/9f67a4bcdb3d/pilot_work/pilot_script.json",
+    "scope": "Adaptaciones breves exclusivamente de las escenas del cuento. Las locuciones editoriales condensan hechos presentes en el guion; ninguna repetición de la centralita inventa una frase.",
+    "excluded": "No se muestra el rescate, la apertura de la puerta, la llegada de ayuda ni la conversación final de Mateo con su hija.",
+    "audiovisual_version": "/workspace/scratch/9f67a4bcdb3d/production_work/episode_v2.json",
+    "check_scope": "Contraste de frases fuente, micrófonos, ruido y acciones con la versión audiovisual 2.0; no se han generado tomas reales.",
+    "continuity_review": "Cerrada frente a episode_v2.json: frases, roce, risa, inhalación, caída y rodamiento tienen tomas fuente previas. Las duraciones siguen siendo objetivos hasta producir el audio y el montaje."
+  },
+  "format": {
+    "orientation": "9:16",
+    "canvas_px": {
+      "width": 1080,
+      "height": 1920
+    },
+    "composition": "Componer o generar cada plano para vertical. Mantener rostro, auricular y acción decisiva dentro del encuadre desde el origen. No confiar el resultado al recorte automático de una versión horizontal.",
+    "subtitles": "Subtitular todas las frases. Reservar espacio propio para subtítulos y para la interfaz de Shorts; comprobar el encuadre final en la previsualización de publicación. No cubrir labios, bolígrafo, campanilla, manos ni auricular cuando constituyen la prueba.",
+    "disclosure": "Rótulo discreto FICCIÓN ORIGINAL · LA ÚLTIMA PIEZA durante los primeros segundos. El cierre se distingue mediante una cartela de estilo limpio y la voz editorial; no rotular instrucciones de producción. No presentar los hechos como una grabación real.",
+    "sound_rule": "Las voces repetidas proceden de la misma toma grabada para el episodio, con respiración y ruido originales. Se permiten cortes de palabras completas ya captadas por un teléfono interno descolgado; no sintetizar frases nuevas ni repetirlas con otra interpretación.",
+    "delivery": "Los tiempos son objetivos de montaje. Las pausas corresponden a acciones precisas. Ajustar la interpretación y medir el archivo final antes de publicar, manteniendo cada corto entre 35 y 50 segundos.",
+    "cta_gate": "Cada cierre con vídeo relacionado se utiliza solo después de que el episodio completo exista, esté accesible y se haya vinculado realmente al Short. Si todavía no existe, se conserva el corto como borrador. No dibujar botones falsos ni inventar una URL.",
+    "handset_anatomy": "En el teléfono de mano, la cápsula inferior junto a la boca contiene el micrófono; la superior junto al oído reproduce la voz. Mostrar la cápsula de la boca próxima a quien habla cuando se captura una frase. En las repeticiones, la voz sale por la cápsula de escucha. El cable no graba, el soporte no habla y un teléfono colgado no capta nuevas frases para la anomalía.",
+    "recording_scope": "El banco de voces de la anomalía solo incluye diálogo y sonidos de la acción que llegan a un micrófono interno descolgado esa misma noche. La narración retrospectiva, las preguntas editoriales, la música y la CTA quedan fuera del banco. Los roces físicos captados pueden repetirse con la toma, aunque nadie los haya pronunciado."
+  },
+  "publication_plan": {
+    "mode": "Plan relativo, sin programación ni publicación ejecutadas.",
+    "anchor": "Día 0 = publicación del episodio completo No me dejes en espera.",
+    "entries": [
+      {
+        "relative_day": 0,
+        "asset": "Episodio completo",
+        "action": "Publicar el largo con su desenlace y la invitación a otro misterio del Hotel Medianoche. Comprobar su acceso antes de activar los Shorts."
+      },
+      {
+        "relative_day": 1,
+        "asset": "short_01",
+        "action": "Era mi voz. Añadir el episodio real como vídeo relacionado antes de publicar."
+      },
+      {
+        "relative_day": 4,
+        "asset": "short_02",
+        "action": "El bolígrafo. Añadir el episodio real como vídeo relacionado antes de publicar."
+      },
+      {
+        "relative_day": 8,
+        "asset": "short_03",
+        "action": "La respuesta equivocada. Añadir el episodio real como vídeo relacionado antes de publicar."
+      },
+      {
+        "relative_day": 12,
+        "asset": "short_04",
+        "action": "Dos lados de una llamada. Añadir el episodio real como vídeo relacionado antes de publicar."
+      }
+    ],
+    "role_of_game": "Los Shorts conducen al cuento completo. El largo presenta después otro caso jugable del mismo hotel. Ningún corto promete salvar a Mateo en la web ni ofrece el caso del hotel como gratuito."
+  },
+  "shorts": [
+    {
+      "id": "short_01",
+      "title": "Era mi voz",
+      "seconds": 36,
+      "shots": [
+        {
+          "start": 0,
+          "end": 3,
+          "visual": "Plano vertical medio de Vera en recepción. Se ve la boca frente a la cápsula inferior del auricular, que contiene el micrófono, y la cápsula superior junto al oído. Su boca se mueve al hablar. La taza queda apoyada delante de ella. Rótulo pequeño: FICCIÓN ORIGINAL · LA ÚLTIMA PIEZA.",
+          "voice": "Estoy aquí. Le escucho.",
+          "speaker": "VERA",
+          "sound": "Grabar la toma v_presencia con una respiración breve y un roce de manga junto al micrófono. Lluvia tenue; sin música encima."
+        },
+        {
+          "start": 3,
+          "end": 7,
+          "visual": "Vera aparta de la boca la cápsula inferior del auricular y bebe café con la mano libre. Mantener sus labios ocupados por la taza y la cápsula de escucha en el mismo plano. La voz repetida sale de la cápsula superior; sus ojos se detienen al oírla.",
+          "voice": "Estoy aquí. Le escucho.",
+          "speaker": "CENTRALITA CON LA VOZ DE VERA",
+          "sound": "Reproducir exactamente v_presencia, incluida la respiración y el roce. Filtrar solo su procedencia por el auricular; no cambiar palabras, duración ni interpretación."
+        },
+        {
+          "start": 7,
+          "end": 11,
+          "visual": "Vera deja la taza sobre el mostrador, cambia la mirada del micrófono a Mateo y le acerca el auricular. La acción se completa en plano; no sostener un rostro inmóvil.",
+          "voice": "",
+          "speaker": "SIN VOZ",
+          "sound": "Taza apoyada, gotas del paraguas y un leve roce del cable. La grabación anterior ha terminado."
+        },
+        {
+          "start": 11,
+          "end": 16,
+          "visual": "Contraplano vertical de Mateo frente al mostrador. Tras sacudir el paraguas en la papelera, toma el auricular que le ofrece Vera; ya no hay voz. Lo deja en su soporte y responde. Esta conversación sucede fuera de un micrófono interno activo.",
+          "voice": "A veces se cruzan las líneas.",
+          "speaker": "MATEO",
+          "sound": "Usar la frase humana de la escena 02. Gotas del paraguas, apoyo del auricular y voz sin filtro telefónico."
+        },
+        {
+          "start": 16,
+          "end": 22,
+          "visual": "Comparación editorial, identificada como ANTES y DESPUÉS: primero se repite brevemente el plano en que Vera habla; después, el plano en que bebe mientras habla el teléfono. Son planos del mismo incidente ya mostrado, no una nueva llamada. Los encuadres son verticales independientes.",
+          "voice": "",
+          "speaker": "SIN VOZ NUEVA",
+          "sound": "Comparar dos reproducciones de v_presencia, con una pausa breve entre ellas. Usar el mismo roce de manga en ambas; no sumar una tercera intervención de la entidad dentro de la ficción."
+        },
+        {
+          "start": 22,
+          "end": 27,
+          "visual": "Regresar al presente del corto: Vera recoge del soporte el auricular que Mateo acaba de apoyar y examina la cápsula de la boca. No se oye una nueva voz. La taza y el paraguas permanecen donde estaban. Completar el gesto de comprobación mientras termina la narración.",
+          "voice": "La misma frase. La misma respiración. Incluso el roce de mi manga.",
+          "speaker": "VERA NARRACIÓN",
+          "sound": "Bajar la lluvia. Ningún teléfono nuevo ni ruido de una presencia fuera de plano."
+        },
+        {
+          "start": 27,
+          "end": 31,
+          "visual": "Cartela editorial sobre el auricular desenfocado: ¿QUÉ HARÍAS ANTES DE CONTESTAR OTRA VEZ? El cambio de composición separa la pregunta de la ficción.",
+          "voice": "¿Qué habrías hecho antes de contestar otra vez?",
+          "speaker": "VERA · CIERRE EDITORIAL",
+          "sound": "El ambiente de ficción se desvanece. Voz editorial clara."
+        },
+        {
+          "start": 31,
+          "end": 36,
+          "visual": "Cartela limpia: NO ME DEJES EN ESPERA · EPISODIO COMPLETO EN EL VÍDEO RELACIONADO. Marca La Última Pieza. No incluir una dirección ni un botón dibujado.",
+          "voice": "La historia completa está en el vídeo relacionado.",
+          "speaker": "VERA · CIERRE EDITORIAL",
+          "sound": "Final musical breve y discreto. Sin un último timbre que añada otro suceso."
+        }
+      ],
+      "caption": "Ficción original · La Última Pieza. Vera deja de hablar. Su voz continúa en el teléfono. ¿Qué habrías hecho antes de contestar otra vez? No me dejes en espera: episodio completo en el vídeo relacionado.",
+      "cta": "La historia completa está en el vídeo relacionado.",
+      "production_notes": [
+        "Fuentes: escenas 01 y 02 de la versión audiovisual. El corto resuelve su pequeño misterio al comparar la misma toma y reconocer el mismo roce.",
+        "La comparación ANTES/DESPUÉS es un recurso editorial explícito, no dos llamadas adicionales.",
+        "Conservar un plano donde se vean simultáneamente labios cerrados u ocupados y auricular. Crear ese plano en 9:16; un recorte que oculte la boca destruiría la prueba.",
+        "Mateo no se transforma ni aparece en dos lugares a la vez. Su presencia en recepción pertenece a la escena inicial.",
+        "Usar la CTA y el caption solo tras publicar y vincular el episodio real.",
+        "Montaje compacto: las pausas permiten comparar una prueba o ejecutar una acción. No ralentizar la locución ni mantener un rostro inmóvil para completar la duración prevista."
+      ]
+    },
+    {
+      "id": "short_02",
+      "title": "El bolígrafo",
+      "seconds": 35,
+      "shots": [
+        {
+          "start": 0,
+          "end": 3,
+          "visual": "Primerísimo plano vertical: a Vera se le cae el bolígrafo contra la base metálica de la centralita; después rueda bajo el mostrador hasta quedar quieto. Su mano sigue sosteniendo el auricular descolgado. Rótulo discreto: FICCIÓN ORIGINAL · LA ÚLTIMA PIEZA. Gancho editorial: SOLO SE CAYÓ UNA VEZ, sin tapar el bolígrafo.",
+          "voice": "",
+          "speaker": "SIN VOZ",
+          "sound": "Usar BOLI_01: impacto grave, impacto agudo y rodamiento originales. El micrófono interno descolgado recoge toda la toma. No grabar una caída distinta para el Short."
+        },
+        {
+          "start": 3,
+          "end": 7,
+          "visual": "Contraplano de Mateo con el teléfono de servicio al oído. Se ríe una sola vez antes de hablar; después se dispone a continuar su ronda.",
+          "voice": "Vas a despertar a todo el hotel.",
+          "speaker": "MATEO",
+          "sound": "Usar la toma completa m_risa: risa breve, inhalación y Vas a despertar a todo el hotel. Debe grabarse como una única actuación original en la llamada de servicio, sin música encima."
+        },
+        {
+          "start": 7,
+          "end": 11,
+          "visual": "Rótulo de transición: MINUTOS DESPUÉS. Plano fijo del mismo bolígrafo en el mismo punto del suelo. Al fondo, Vera vuelve a sostener el auricular. No mover el objeto.",
+          "voice": "Minutos después, el bolígrafo seguía en el suelo.",
+          "speaker": "VERA NARRACIÓN",
+          "sound": "Lluvia y tono leve de la línea. No introducir golpes físicos nuevos."
+        },
+        {
+          "start": 11,
+          "end": 17,
+          "visual": "Mantener el plano del bolígrafo completamente inmóvil mientras Vera, desenfocada detrás, se vuelve hacia el auricular. El espectador debe ver que nada cae.",
+          "voice": "Vas a despertar a todo el hotel.",
+          "speaker": "CENTRALITA CON LA VOZ DE MATEO",
+          "sound": "Reproducir por el auricular BOLI_01 y después la toma completa m_risa, con su inhalación y frase. Copiar las tomas fuente; no reinterpretar la risa ni volver a dejar caer el objeto."
+        },
+        {
+          "start": 17,
+          "end": 20,
+          "visual": "Vera se agacha, recoge el bolígrafo y lo deja en la palma abierta. Subir con su mano hasta su cara, manteniendo el auricular en la otra. El objeto permanece quieto.",
+          "voice": "",
+          "speaker": "SIN VOZ",
+          "sound": "La grabación termina. Se oye el roce real de su manga y el movimiento de la mano, sin repetir el golpe una tercera vez."
+        },
+        {
+          "start": 20,
+          "end": 26,
+          "visual": "Plano vertical del auricular frente al rostro de Vera. Ella mira hacia el corredor, no hacia el móvil. El corto se queda en ese descubrimiento; no muestra dónde está Mateo.",
+          "voice": "Yo creía que hablaba con Mateo. Estaba escuchando algo que ya había ocurrido.",
+          "speaker": "VERA NARRACIÓN",
+          "sound": "Zumbido discreto de la línea y lluvia."
+        },
+        {
+          "start": 26,
+          "end": 30,
+          "visual": "Cartela editorial: ¿QUÉ SONIDO TE HABRÍA HECHO DESCONFIAR? El bolígrafo y la base metálica quedan como fondo desenfocado.",
+          "voice": "¿Cuál de esos sonidos te habría hecho desconfiar?",
+          "speaker": "VERA · CIERRE EDITORIAL",
+          "sound": "Transición limpia a voz editorial."
+        },
+        {
+          "start": 30,
+          "end": 35,
+          "visual": "Cartela: NO ME DEJES EN ESPERA · EPISODIO COMPLETO EN EL VÍDEO RELACIONADO. Marca La Última Pieza; sin URL ni falso botón.",
+          "voice": "La historia completa está en el vídeo relacionado.",
+          "speaker": "VERA · CIERRE EDITORIAL",
+          "sound": "Cierre musical suave; sin nuevos ruidos del bolígrafo."
+        }
+      ],
+      "caption": "Ficción original · La Última Pieza. El bolígrafo no se había movido. Los dos golpes y la risa volvieron exactamente igual. ¿Cuál de esos sonidos te habría hecho desconfiar? Episodio completo en el vídeo relacionado.",
+      "cta": "La historia completa está en el vídeo relacionado.",
+      "production_notes": [
+        "Fuentes: escenas 03, 05 y 07. La repetición acústica es el desenlace del corto; no se muestran ni el encierro ni el rescate.",
+        "Mantener idénticos bolígrafo, base de metal, ropa, manos y posición del objeto. La inmovilidad debe ser observable, no afirmada solo por la narración.",
+        "La caída original y su repetición deben conservar el orden y la forma del sonido. Los efectos de sonido no se recrean por separado para cada aparición.",
+        "El encuadre vertical debe incluir el bolígrafo entero y suficiente superficie inmóvil alrededor para permitir compararlo.",
+        "Usar la CTA y el caption solo tras publicar y vincular el episodio real.",
+        "Montaje compacto: las pausas permiten comparar una prueba o ejecutar una acción. No ralentizar la locución ni mantener un rostro inmóvil para completar la duración prevista."
+      ]
+    },
+    {
+      "id": "short_03",
+      "title": "La respuesta equivocada",
+      "seconds": 39,
+      "shots": [
+        {
+          "start": 0,
+          "end": 4,
+          "visual": "Vera en primer plano vertical. Se ve la cápsula inferior del auricular junto a su boca. Dice una frase nueva para poner a prueba al interlocutor. Rótulos discretos: FICCIÓN ORIGINAL · LA ÚLTIMA PIEZA y CONTESTÓ LA VOZ EQUIVOCADA; ninguno tapa los labios.",
+          "voice": "La alfombra es verde.",
+          "speaker": "VERA",
+          "sound": "Usar la toma v_alfombra de la escena 07, captada por el micrófono interno descolgado. Dejar la respiración original."
+        },
+        {
+          "start": 4,
+          "end": 10,
+          "visual": "Sin abandonar el plano ni cambiar de auricular, Vera formula la petición a Mateo. Tras hablar, cierra la boca y espera.",
+          "voice": "Mateo, repite eso. Solo esa frase. Si eres tú, repítela con tu voz.",
+          "speaker": "VERA",
+          "sound": "Usar la petición humana exacta de la versión audiovisual. Ambiente bajo de recepción."
+        },
+        {
+          "start": 10,
+          "end": 14,
+          "visual": "La boca de Vera permanece cerrada. La voz llega por la cápsula superior del mismo auricular. Subtítulo de procedencia cuando se reconoce: VOZ DE VERA POR TELÉFONO.",
+          "voice": "La alfombra es verde.",
+          "speaker": "CENTRALITA CON LA VOZ DE VERA",
+          "sound": "Reproducir exactamente v_alfombra, pronunciada en el primer plano. No crear una toma con la voz de Mateo ni cambiar su interpretación."
+        },
+        {
+          "start": 14,
+          "end": 18,
+          "visual": "Vera gira el auricular para mirar la cápsula del micrófono y vuelve a hablar, esta vez con desconcierto.",
+          "voice": "Eso lo acabo de decir yo.",
+          "speaker": "VERA",
+          "sound": "Usar la respuesta humana de la escena 07. La centralita no añade otra frase."
+        },
+        {
+          "start": 18,
+          "end": 23,
+          "visual": "Vera mira un instante hacia la alfombra oscura y aparta el micrófono de su boca. Su mano baja lentamente el auricular unos centímetros. Se completa una acción de comprobación y retirada; no congelar la expresión.",
+          "voice": "",
+          "speaker": "SIN VOZ",
+          "sound": "Roce real del cable y respiración en recepción. No repetir ese sonido desde el teléfono."
+        },
+        {
+          "start": 23,
+          "end": 29,
+          "visual": "Vera deja de interrogar al teléfono. El móvil personal de Mateo vibra junto al cargador; ella lo gira y ve la fotografía de la hija en la llamada entrante. Mira hacia el corredor y busca su propio móvil. Son acciones de la escena 07; no contesta la llamada ni se oye a la hija.",
+          "voice": "Cada nueva prueba le daba otra grabación.",
+          "speaker": "VERA NARRACIÓN",
+          "sound": "Vibración breve del móvil personal, diferenciada del timbre interno. La narración queda fuera del banco que puede copiar la entidad. Ninguna voz sale del móvil."
+        },
+        {
+          "start": 29,
+          "end": 34,
+          "visual": "Cambio a cartela editorial: ¿SEGUIRÍAS HACIENDO PREGUNTAS? El auricular queda desenfocado detrás.",
+          "voice": "¿Seguirías haciendo preguntas si cada prueba le enseñara tu voz?",
+          "speaker": "VERA · CIERRE EDITORIAL",
+          "sound": "Voz editorial clara, sin efecto telefónico."
+        },
+        {
+          "start": 34,
+          "end": 39,
+          "visual": "Cartela final: NO ME DEJES EN ESPERA · EPISODIO COMPLETO EN EL VÍDEO RELACIONADO. Marca La Última Pieza; sin URL ni falso botón.",
+          "voice": "La historia completa está en el vídeo relacionado.",
+          "speaker": "VERA · CIERRE EDITORIAL",
+          "sound": "Cierre discreto, sin una nueva repetición de la frase."
+        }
+      ],
+      "caption": "Ficción original · La Última Pieza. Vera le pide a Mateo que repita una frase nueva. El teléfono se la devuelve con la voz de ella. ¿Seguirías haciendo preguntas si cada prueba le enseñara tu voz? Episodio completo en el vídeo relacionado.",
+      "cta": "La historia completa está en el vídeo relacionado.",
+      "production_notes": [
+        "Fuente: escena 07 de la versión audiovisual. Se conserva la petición exacta a Mateo, seguida de una respuesta con la voz de Vera.",
+        "v_alfombra es una sola toma: frase, respiración y ruido captados. El eco reutiliza esa toma; no se sintetiza de nuevo.",
+        "La entidad no utiliza la voz de Mateo para esas palabras: él no las ha pronunciado dentro de la red interna.",
+        "Conservar labios inmóviles durante la repetición. La cápsula de escucha permanece visible para identificar de dónde viene el sonido.",
+        "La alfombra continúa oscura, como en la versión audiovisual. No cambia de color y no se convierte en una prueba del juego.",
+        "El final ofrece una sola conclusión: cada prueba da otra grabación. La pregunta y la CTA son editoriales y quedan fuera del banco de audio de la anomalía.",
+        "Usar la CTA y el caption solo tras publicar y vincular el episodio real.",
+        "No ralentizar la locución ni mantener un rostro inmóvil para completar el tiempo; conservar las acciones de observación y retirada."
+      ]
+    },
+    {
+      "id": "short_04",
+      "title": "Dos lados de una llamada",
+      "seconds": 42,
+      "shots": [
+        {
+          "start": 0,
+          "end": 4,
+          "visual": "Mateo aparece al teléfono de servicio con la puerta del patio al fondo. Rótulos pequeños: ANTES y FICCIÓN ORIGINAL · LA ÚLTIMA PIEZA. Su boca y el auricular están visibles. Gancho editorial en un espacio libre: DOS VOCES. UN SOLO MATEO.",
+          "voice": "Estoy en la puerta del patio.",
+          "speaker": "MATEO",
+          "sound": "Usar la toma original m_patio de la escena 03. Dejar limpia la frase para poder recortar su comienzo."
+        },
+        {
+          "start": 4,
+          "end": 7,
+          "visual": "Corte temporal marcado DESPUÉS. Vera llega al distribuidor. En primer término, el auricular abandonado junto al suelo; a dos pasos, la puerta cerrada del archivo. Componer la profundidad específicamente para 9:16.",
+          "voice": "Encontré el auricular abandonado.",
+          "speaker": "VERA NARRACIÓN",
+          "sound": "Lluvia amortiguada, respiración baja desde el archivo. El móvil personal no habla con la voz de la entidad."
+        },
+        {
+          "start": 7,
+          "end": 10,
+          "visual": "Primer plano del teléfono descolgado, claramente separado de Vera y de la puerta del archivo. No mostrar a Mateo tocándolo en este tiempo de la acción.",
+          "voice": "Estoy en la puerta.",
+          "speaker": "CENTRALITA CON LA VOZ DE MATEO",
+          "sound": "Recortar Estoy en la puerta de m_patio. No grabar una versión nueva ni añadir Todo el hotel, que este corto no ha establecido como toma anterior."
+        },
+        {
+          "start": 10,
+          "end": 16,
+          "visual": "Vera gira hacia la puerta cerrada del archivo y apoya la mano sobre la madera. Habla hacia la puerta, no hacia el teléfono. Mantener el auricular fuera de foco a un lado para fijar las dos procedencias.",
+          "voice": "Mateo, soy Vera. Estoy delante del archivo. Si me oyes, toca la puerta.",
+          "speaker": "VERA",
+          "sound": "Voz física de Vera en el distribuidor. La centralita queda por debajo de la voz principal, sin añadir palabras."
+        },
+        {
+          "start": 16,
+          "end": 20,
+          "visual": "Plano detalle de los nudillos de Vera: dos golpes separados en la zona baja de la puerta. Cortar al otro lado de esa misma hoja: los nudillos de Mateo responden más arriba. La puerta no se abre.",
+          "voice": "",
+          "speaker": "SIN VOZ",
+          "sound": "Dos golpes reales de Vera y dos respuestas físicas de Mateo, con timbres distintos por altura y lado. No tratarlos como una clave numérica del juego."
+        },
+        {
+          "start": 20,
+          "end": 24,
+          "visual": "Vera arrastra una uña sobre la pintura. En el contraplano interior, Mateo repite el gesto después de escucharlo. Mantener la orientación de bisagras y marco; no mostrar la manilla reparada ni el mecanismo del rescate.",
+          "voice": "",
+          "speaker": "SIN VOZ",
+          "sound": "Roce físico nuevo de Vera y respuesta de Mateo. No reproducir estos roces desde el auricular."
+        },
+        {
+          "start": 24,
+          "end": 29,
+          "visual": "Primer plano de Vera junto a la puerta. Su atención se queda en la madera y deja de volver al teléfono. Se ha localizado una respuesta humana, pero todavía no sabemos cómo saldrá Mateo.",
+          "voice": "Detrás de la puerta, alguien respondía a cada sonido nuevo.",
+          "speaker": "VERA NARRACIÓN",
+          "sound": "Respiración real detrás de la puerta. El teléfono no añade frases nuevas."
+        },
+        {
+          "start": 29,
+          "end": 33,
+          "visual": "La sombra de Mateo permanece al otro lado de la puerta. Un plano de Vera escuchando identifica visualmente que la voz viene de allí; no utilizar un plano del auricular durante esta frase.",
+          "voice": "No cierres. Vera, no cierres otra vez.",
+          "speaker": "MATEO REAL · DETRÁS DE LA PUERTA",
+          "sound": "Usar la interpretación física de Mateo de la escena 09, amortiguada por la madera. No es una grabación de la centralita."
+        },
+        {
+          "start": 33,
+          "end": 37,
+          "visual": "Cambio a cartela editorial: ¿A CUÁL DE LAS DOS VOCES HABRÍAS SEGUIDO? Separar visualmente teléfono y puerta; no mostrar la apertura ni el rescate.",
+          "voice": "¿A cuál de las dos voces habrías seguido?",
+          "speaker": "VERA · CIERRE EDITORIAL",
+          "sound": "Voz editorial sin filtro telefónico."
+        },
+        {
+          "start": 37,
+          "end": 42,
+          "visual": "Cartela final: NO ME DEJES EN ESPERA · EPISODIO COMPLETO EN EL VÍDEO RELACIONADO. Marca La Última Pieza. No mostrar una puerta abierta, ambulancias ni el amanecer.",
+          "voice": "La historia completa está en el vídeo relacionado.",
+          "speaker": "VERA · CIERRE EDITORIAL",
+          "sound": "Cierre discreto; la ficción termina aquí sin sonidos de apertura ni rescate."
+        }
+      ],
+      "caption": "Ficción original · La Última Pieza. La voz de Mateo salía del teléfono. Sus golpes llegaban desde detrás de una puerta. ¿A cuál de las dos voces habrías seguido? No me dejes en espera: episodio completo en el vídeo relacionado.",
+      "cta": "La historia completa está en el vídeo relacionado.",
+      "production_notes": [
+        "Fuentes: escena 03 para establecer la grabación original; escena 09 para el auricular abandonado y la respuesta física. El corte ANTES/DESPUÉS hace explícito el cambio temporal.",
+        "El descubrimiento de que Mateo responde físicamente es el desenlace autónomo de este corto. No se revela cómo abren la puerta ni qué sucede después.",
+        "Las dos procedencias de voz deben ser inequívocas: filtro y primer plano del auricular para la grabación; madera, respiración y reacción de Vera para Mateo real.",
+        "No presentar a Mateo duplicado físicamente. La imagen del primer plano ocurre antes; después solo está detrás de la puerta.",
+        "Preparar planos verticales de cada lado de la puerta. No cortar automáticamente una composición horizontal con ambos personajes; se perderían el marco, las manos o la procedencia del sonido.",
+        "La prueba física es una interacción nueva, no un acertijo que exija introducir un código.",
+        "Usar la CTA y el caption solo tras publicar y vincular el episodio real.",
+        "Montaje compacto: las pausas permiten comparar una prueba o ejecutar una acción. No ralentizar la locución ni mantener un rostro inmóvil para completar la duración prevista."
+      ]
+    }
+  ],
+  "audio_master_map": [
+    {
+      "id": "v_presencia",
+      "source_scene": 1,
+      "content": "Estoy aquí. Le escucho. + respiración y roce de manga captados",
+      "use": [
+        "short_01"
+      ]
+    },
+    {
+      "id": "BOLI_01",
+      "source_scene": 3,
+      "content": "Impacto grave, impacto agudo y rodamiento originales del bolígrafo; misma toma de la escena 03.",
+      "use": [
+        "short_02"
+      ]
+    },
+    {
+      "id": "m_risa",
+      "source_scene": 3,
+      "content": "Risa e inhalación originales de Mateo + Vas a despertar a todo el hotel.",
+      "use": [
+        "short_02"
+      ]
+    },
+    {
+      "id": "v_alfombra",
+      "source_scene": 7,
+      "content": "La alfombra es verde. + respiración original",
+      "use": [
+        "short_03"
+      ]
+    },
+    {
+      "id": "m_patio",
+      "source_scene": 3,
+      "content": "Estoy en la puerta del patio. Hay una cuña aquí también. ¿La dejo para el personal de mañana?",
+      "use": [
+        "short_04"
+      ],
+      "cut_rule": "Usar la primera frase para el recuerdo ANTES; extraer solo Estoy en la puerta para el eco DESPUÉS."
+    }
+  ]
+}

@@ -1,0 +1,266 @@
+{
+  "fecha_fuentes": "2026-11-29",
+  "descripcion": "Los 43 archivos del kit final, copiados una sola vez sin modificar su contenido. Las fuentes históricas describen el estado de la preparación; el estado operativo vigente está en docs/continuidad.md.",
+  "archivos_fuente": 43,
+  "bytes_fuentes": 13989868,
+  "archivos": [
+    {
+      "origen_kit": "01_guion/guion_audiovisual_v2.json",
+      "ruta": "episodios/01-no-me-dejes-en-espera/guion/guion_audiovisual_v2.json",
+      "bytes": 117669,
+      "sha256": "9ccbc6dce9d389a853c8160b0342e8c6d969379fc538295cc6000ea4d1412bee"
+    },
+    {
+      "origen_kit": "01_guion/guion_audiovisual_v2.txt",
+      "ruta": "episodios/01-no-me-dejes-en-espera/guion/guion_audiovisual_v2.txt",
+      "bytes": 34052,
+      "sha256": "fff4198d0b6401c6087dd9684a5ee38d5153f20ed15f8af38f4e2bd3aa154527"
+    },
+    {
+      "origen_kit": "02_shorts/cuatro_shorts.json",
+      "ruta": "episodios/01-no-me-dejes-en-espera/shorts/cuatro_shorts.json",
+      "bytes": 29192,
+      "sha256": "295e207894df939ea8fc4328a5d692f801f8d93fcdcc9b9d2abb753df04f053f"
+    },
+    {
+      "origen_kit": "02_shorts/cuatro_shorts.txt",
+      "ruta": "episodios/01-no-me-dejes-en-espera/shorts/cuatro_shorts.txt",
+      "bytes": 14556,
+      "sha256": "e7826362742adff5d1f3d3104028a7238e52bc0fafe51c2101e3b225591ac10f"
+    },
+    {
+      "origen_kit": "03_referencias_visuales/Mateo_archivo_16x9.png",
+      "ruta": "episodios/01-no-me-dejes-en-espera/referencias/Mateo_archivo_16x9.png",
+      "bytes": 2031798,
+      "sha256": "0feaefb5e8b533e391c78c635f033fdf71a164e953644ef0b94dd4128575a194"
+    },
+    {
+      "origen_kit": "03_referencias_visuales/Miniatura_ERA_MI_VOZ.png",
+      "ruta": "episodios/01-no-me-dejes-en-espera/referencias/Miniatura_ERA_MI_VOZ.png",
+      "bytes": 2063222,
+      "sha256": "552cb64ef240827f6f52aa2d18bda0b91f1564459c29fdcb44a620d444281226"
+    },
+    {
+      "origen_kit": "03_referencias_visuales/Vera_cafe_9x16.png",
+      "ruta": "episodios/01-no-me-dejes-en-espera/referencias/Vera_cafe_9x16.png",
+      "bytes": 1974706,
+      "sha256": "57bc477fc61967cc94cad1b6684db894c180f1c752a3dd32d3256c45b9ea5089"
+    },
+    {
+      "origen_kit": "03_referencias_visuales/Vera_recepcion_16x9.png",
+      "ruta": "episodios/01-no-me-dejes-en-espera/referencias/Vera_recepcion_16x9.png",
+      "bytes": 1856524,
+      "sha256": "431fbc4c4edcf6b74f9d1686558e1c3d0c166c496108c91a8fc16764a0baa4ff"
+    },
+    {
+      "origen_kit": "04_prompts/planos_clave.json",
+      "ruta": "episodios/01-no-me-dejes-en-espera/prompts/planos_clave.json",
+      "bytes": 14241,
+      "sha256": "fe72c57076ee33e83d649cb71043a8d49bd255f3e7b61e8a61b87efa006edc73"
+    },
+    {
+      "origen_kit": "04_prompts/planos_clave.txt",
+      "ruta": "episodios/01-no-me-dejes-en-espera/prompts/planos_clave.txt",
+      "bytes": 12773,
+      "sha256": "63f753b4e603316966ba0f272053e1fbaee708bcdcaa226a69fd9b794a13d2d7"
+    },
+    {
+      "origen_kit": "05_voces/LEER_ANTES_DE_GRABAR.txt",
+      "ruta": "episodios/01-no-me-dejes-en-espera/voces/LEER_ANTES_DE_GRABAR.txt",
+      "bytes": 469,
+      "sha256": "55d7fdbdd13e2aacf26d82dbf7a975dc9dadf2abac2c9ec9647fd69e69397d5d"
+    },
+    {
+      "origen_kit": "05_voces/S01_VERA.txt",
+      "ruta": "episodios/01-no-me-dejes-en-espera/voces/S01_VERA.txt",
+      "bytes": 60,
+      "sha256": "420b3bfb2dd03c1dddec786c4ff9e7bce6c0e82e9b1ac7de19c5ef9a4c14afc3"
+    },
+    {
+      "origen_kit": "05_voces/S02_MATEO.txt",
+      "ruta": "episodios/01-no-me-dejes-en-espera/voces/S02_MATEO.txt",
+      "bytes": 806,
+      "sha256": "df9374c37be6fca92612ba7c49543546f585c976bc038e6705c1d2ee18dc9168"
+    },
+    {
+      "origen_kit": "05_voces/S02_VERA.txt",
+      "ruta": "episodios/01-no-me-dejes-en-espera/voces/S02_VERA.txt",
+      "bytes": 516,
+      "sha256": "110f89a5f2eca4fa681347e42c72dcd8e98d3f15d11c1a7296fe8b190927ac14"
+    },
+    {
+      "origen_kit": "05_voces/S03_MATEO.txt",
+      "ruta": "episodios/01-no-me-dejes-en-espera/voces/S03_MATEO.txt",
+      "bytes": 716,
+      "sha256": "b5b76f59de1c6b61a7d1d045bc794423c0012eb66e46b8ed06a992056033ad68"
+    },
+    {
+      "origen_kit": "05_voces/S03_VERA.txt",
+      "ruta": "episodios/01-no-me-dejes-en-espera/voces/S03_VERA.txt",
+      "bytes": 573,
+      "sha256": "9332e187dae0e74e81a3393ade0c1339e234971025fe5325744945306af557e2"
+    },
+    {
+      "origen_kit": "05_voces/S04_MATEO.txt",
+      "ruta": "episodios/01-no-me-dejes-en-espera/voces/S04_MATEO.txt",
+      "bytes": 726,
+      "sha256": "f4c6f3f945c65dd64b69c630638d3ec1cf4104712a4790516a27b07903237670"
+    },
+    {
+      "origen_kit": "05_voces/S04_VERA.txt",
+      "ruta": "episodios/01-no-me-dejes-en-espera/voces/S04_VERA.txt",
+      "bytes": 615,
+      "sha256": "54685238f10ef30c0c914662e686ef5102e2debac8613534eaa72cd600f34059"
+    },
+    {
+      "origen_kit": "05_voces/S05_VERA.txt",
+      "ruta": "episodios/01-no-me-dejes-en-espera/voces/S05_VERA.txt",
+      "bytes": 991,
+      "sha256": "9c6f361f4aa4889fde94c5949625c463ed380aaf8f83ec333a580d9c9d8e57ff"
+    },
+    {
+      "origen_kit": "05_voces/S06_MATEO.txt",
+      "ruta": "episodios/01-no-me-dejes-en-espera/voces/S06_MATEO.txt",
+      "bytes": 285,
+      "sha256": "572c5be6b1c979d1d9e01d4d69d8d6038cfd708052415063fb17227b73fadd35"
+    },
+    {
+      "origen_kit": "05_voces/S06_VERA.txt",
+      "ruta": "episodios/01-no-me-dejes-en-espera/voces/S06_VERA.txt",
+      "bytes": 375,
+      "sha256": "eb006865e5a095dd66e47fa5224404c527b1c90f63bbc39fe388cdffb9d17714"
+    },
+    {
+      "origen_kit": "05_voces/S07_VERA.txt",
+      "ruta": "episodios/01-no-me-dejes-en-espera/voces/S07_VERA.txt",
+      "bytes": 789,
+      "sha256": "db95199c1b3ef3488d444d2385cc6b1e66dc5ede5cd609b6e896f7cbea8ea951"
+    },
+    {
+      "origen_kit": "05_voces/S08_VERA.txt",
+      "ruta": "episodios/01-no-me-dejes-en-espera/voces/S08_VERA.txt",
+      "bytes": 1061,
+      "sha256": "73d400f1681fd88b96eed1a2cb04d75a5b8ace4b16e97b6db6664ceb3a91f07e"
+    },
+    {
+      "origen_kit": "05_voces/S09_MATEO.txt",
+      "ruta": "episodios/01-no-me-dejes-en-espera/voces/S09_MATEO.txt",
+      "bytes": 765,
+      "sha256": "070e35ba0f4ecceba8a4f0f069739e249c1ff51e701a61c02df8a517d5d13619"
+    },
+    {
+      "origen_kit": "05_voces/S09_VERA.txt",
+      "ruta": "episodios/01-no-me-dejes-en-espera/voces/S09_VERA.txt",
+      "bytes": 761,
+      "sha256": "53529dc5c5aad3e35871ce5864cbae642dbffb1a41b395ddcb7be0284760a896"
+    },
+    {
+      "origen_kit": "05_voces/S10_MATEO.txt",
+      "ruta": "episodios/01-no-me-dejes-en-espera/voces/S10_MATEO.txt",
+      "bytes": 518,
+      "sha256": "fc7aa99f26d43c4c4b373dd0681468b1f2ff02bd37940eef37c47487b9f0a6cc"
+    },
+    {
+      "origen_kit": "05_voces/S10_VERA.txt",
+      "ruta": "episodios/01-no-me-dejes-en-espera/voces/S10_VERA.txt",
+      "bytes": 913,
+      "sha256": "bfa01e125d9f90324476d78e404a512cc59e85310a630574661aa72dc08f5e36"
+    },
+    {
+      "origen_kit": "05_voces/S11_MATEO.txt",
+      "ruta": "episodios/01-no-me-dejes-en-espera/voces/S11_MATEO.txt",
+      "bytes": 1016,
+      "sha256": "27b4c731ddc1ea9f4d189b607976e4823501fc7b092744d973951befdca44b1f"
+    },
+    {
+      "origen_kit": "05_voces/S11_VERA.txt",
+      "ruta": "episodios/01-no-me-dejes-en-espera/voces/S11_VERA.txt",
+      "bytes": 791,
+      "sha256": "3e6da5f610e784632af186661ce34e1b36b2284a15a5fc34ef0f13f525a24653"
+    },
+    {
+      "origen_kit": "05_voces/S12_MATEO.txt",
+      "ruta": "episodios/01-no-me-dejes-en-espera/voces/S12_MATEO.txt",
+      "bytes": 741,
+      "sha256": "d6be295209b856ba81f84ff33ea805df6d16a4c87e2b50c7c090233d6c5ff236"
+    },
+    {
+      "origen_kit": "05_voces/S12_VERA.txt",
+      "ruta": "episodios/01-no-me-dejes-en-espera/voces/S12_VERA.txt",
+      "bytes": 540,
+      "sha256": "530491f77943a5122ccd63396ce83fd99c85d403478b4edc3a1243b4f95685a0"
+    },
+    {
+      "origen_kit": "05_voces/S13_MATEO.txt",
+      "ruta": "episodios/01-no-me-dejes-en-espera/voces/S13_MATEO.txt",
+      "bytes": 419,
+      "sha256": "5c22bca5e248ef2f2297fbf0fabc62648bef875060801cc5e2673cceb279f56c"
+    },
+    {
+      "origen_kit": "05_voces/S13_VERA.txt",
+      "ruta": "episodios/01-no-me-dejes-en-espera/voces/S13_VERA.txt",
+      "bytes": 815,
+      "sha256": "0854ec9c05359383c98af5d4c5b448f22c8dc137b9e41162a4bfc69675cb65f7"
+    },
+    {
+      "origen_kit": "05_voces/S14_MATEO.txt",
+      "ruta": "episodios/01-no-me-dejes-en-espera/voces/S14_MATEO.txt",
+      "bytes": 416,
+      "sha256": "88ab7bdd7425790714c2afa344373c665959e76066e25994564c99eefc63620d"
+    },
+    {
+      "origen_kit": "05_voces/S14_VERA.txt",
+      "ruta": "episodios/01-no-me-dejes-en-espera/voces/S14_VERA.txt",
+      "bytes": 217,
+      "sha256": "2dfa1ae4e4a4831e02393342e7948f7a9bfe685b20daa84cf1f854c6bcc11f61"
+    },
+    {
+      "origen_kit": "05_voces/S15_VERA.txt",
+      "ruta": "episodios/01-no-me-dejes-en-espera/voces/S15_VERA.txt",
+      "bytes": 306,
+      "sha256": "d419afc3a4c6c2dbac2467c0816d15307accbdf2e71dc82fa84437f23445cc5b"
+    },
+    {
+      "origen_kit": "05_voces/indice_de_grabacion.json",
+      "ruta": "episodios/01-no-me-dejes-en-espera/voces/indice_de_grabacion.json",
+      "bytes": 43011,
+      "sha256": "a2cf47086c4ee78eebb6549fdc33d359a8a1b4a6a01a75d3da3d57f3124dd687"
+    },
+    {
+      "origen_kit": "05_voces/tomas_fuente_y_ecos.json",
+      "ruta": "episodios/01-no-me-dejes-en-espera/voces/tomas_fuente_y_ecos.json",
+      "bytes": 12652,
+      "sha256": "ff92dba3fb553bac4882d9d634cac11df78f36c3e244dac6f2364d4a3180fabc"
+    },
+    {
+      "origen_kit": "06_plan_y_fuentes/investigacion_plataformas.json",
+      "ruta": "episodios/01-no-me-dejes-en-espera/produccion/historico/investigacion_plataformas_2026-11-29.json",
+      "bytes": 17692,
+      "sha256": "a3c5a20314192f17379e416673042230c6de278ee3abc573478f7af6ccc2bf90"
+    },
+    {
+      "origen_kit": "06_plan_y_fuentes/metricas.json",
+      "ruta": "episodios/01-no-me-dejes-en-espera/produccion/metricas.json",
+      "bytes": 711,
+      "sha256": "6e8d63c45fe0f5557a2ed5275cee675045d90239f185684a076fab61928f7aab"
+    },
+    {
+      "origen_kit": "06_plan_y_fuentes/plan_produccion.json",
+      "ruta": "episodios/01-no-me-dejes-en-espera/produccion/historico/plan_produccion_2026-11-29.json",
+      "bytes": 30012,
+      "sha256": "4ae93dbbbe58ef1aaa9e1979d9b5dd91d9d03d4ca82a9da0dc08afc37cc443cc"
+    },
+    {
+      "origen_kit": "LEEME.txt",
+      "ruta": "episodios/01-no-me-dejes-en-espera/produccion/historico/LEEME_2026-11-29.txt",
+      "bytes": 2060,
+      "sha256": "2126a6ed4c47eeb6b8b0f5eb38a9b692a5786a9c8fe495ab8771f8a6d03e73c3"
+    },
+    {
+      "origen_kit": "La_Ultima_Pieza_E01_No_me_dejes_en_espera.docx",
+      "ruta": "entregables/La_Ultima_Pieza_E01_No_me_dejes_en_espera.docx",
+      "bytes": 5718797,
+      "sha256": "3d291f46b14413163107fe20a652d229aa2b21056519e84c54eb61cf38e25143"
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+# Credenciales y autenticación local
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+token*.json
+secrets.json
+secrets/
+.secrets/
+.runway/
+browser-profile/
+
+# Entornos, cachés y archivos temporales
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+node_modules/
+.cache/
+*.log
+*.tmp
+*.bak
+~$*
+.DS_Store
+Thumbs.db
+
+# Medios generados y exportaciones grandes
+# Los PNG de referencias y el DOCX final sí se versionan.
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.avi
+*.mxf
+*.wav
+*.mp3
+*.aac
+*.m4a
+*.flac
+*.ogg
+media/
+**/renders/
+**/exportaciones/
+**/material_generado/
+
+# Empaquetados redundantes y revisiones de maquetación
+*.zip
+qa/
+qa_release/

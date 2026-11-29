@@ -1,0 +1,33 @@
+{
+  "spoken_words": 2874,
+  "narration_words": 310,
+  "target_seconds": 1800,
+  "voice_seconds": 1291,
+  "action_seconds": 509,
+  "new_episode_voice_characters_including_spaces": 14934,
+  "short_voice_characters_before_reuse_deduplication": 1061,
+  "voice_budget_character_upper_estimate": 15995,
+  "shorts": [
+    {
+      "id": "short_01",
+      "title": "Era mi voz",
+      "seconds": 36
+    },
+    {
+      "id": "short_02",
+      "title": "El bolígrafo",
+      "seconds": 35
+    },
+    {
+      "id": "short_03",
+      "title": "La respuesta equivocada",
+      "seconds": 39
+    },
+    {
+      "id": "short_04",
+      "title": "Dos lados de una llamada",
+      "seconds": 42
+    }
+  ],
+  "prompt_count": 22
+}

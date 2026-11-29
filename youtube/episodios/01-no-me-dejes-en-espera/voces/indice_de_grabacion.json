@@ -1,0 +1,1485 @@
+[
+  {
+    "file": "S01_VERA.txt",
+    "sequence": 1,
+    "character": "VERA",
+    "blocks": [
+      {
+        "block": 2,
+        "speaker": "VERA",
+        "recording_id": "v_presencia",
+        "text": "Estoy aquí. Le escucho."
+      },
+      {
+        "block": 6,
+        "speaker": "VERA NARRACIÓN",
+        "recording_id": null,
+        "text": "Yo tenía la boca llena de café."
+      }
+    ]
+  },
+  {
+    "file": "S02_VERA.txt",
+    "sequence": 2,
+    "character": "VERA",
+    "blocks": [
+      {
+        "block": 2,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Era mi voz. La misma frase que acababa de decir."
+      },
+      {
+        "block": 4,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Por el teléfono. Con mi respiración también."
+      },
+      {
+        "block": 6,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "No sabía que el turno incluía hablar conmigo misma."
+      },
+      {
+        "block": 10,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "¿Y si te encuentro sentado?"
+      },
+      {
+        "block": 12,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Archivo de servicio. Puerta en reparación. Mantener abierta. ¿Es esta tu letra?"
+      },
+      {
+        "block": 14,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Si necesitas cambiar el recorrido, me avisas."
+      },
+      {
+        "block": 16,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Tiene anotaciones de varios turnos. Voy a separar lo que sigue pendiente. Si encuentro una corrección, te la leo entera."
+      },
+      {
+        "block": 19,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Prometido."
+      },
+      {
+        "block": 21,
+        "speaker": "VERA NARRACIÓN",
+        "recording_id": null,
+        "text": "Él no había visto el reverso. Yo todavía no se lo había dicho."
+      }
+    ]
+  },
+  {
+    "file": "S02_MATEO.txt",
+    "sequence": 2,
+    "character": "MATEO",
+    "blocks": [
+      {
+        "block": 3,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "¿La has oído desde aquí o por el teléfono?"
+      },
+      {
+        "block": 5,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "A veces se cruzan las líneas. Si vuelve a pasar, apuntamos la extensión y dejamos esa toma fuera de servicio."
+      },
+      {
+        "block": 7,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "Es la tercera noche. Todavía pueden sorprendernos."
+      },
+      {
+        "block": 9,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "Si llama mi hija, contesta. No le digas que estoy sentado; cree que aquí solo me siento."
+      },
+      {
+        "block": 11,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "Estoy supervisando. El cable negro carga mejor. El otro se suelta cuando pasas junto a él."
+      },
+      {
+        "block": 13,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "La del turno anterior. Roza abajo. Han puesto una cuña y el carpintero vuelve por la mañana. Yo miro el patio y el desagüe. Tú te quedas con las llamadas."
+      },
+      {
+        "block": 15,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "¿Ese parte es el de hoy? Ayer había una hoja sin firma. No quiero cerrar algo que otro haya dejado abierto por una razón."
+      },
+      {
+        "block": 17,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "Vale. Yo no tengo una copia allí abajo."
+      },
+      {
+        "block": 18,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "Si tarda en desaguar, te describo dónde sube. No me mandes por un plano viejo."
+      }
+    ]
+  },
+  {
+    "file": "S03_VERA.txt",
+    "sequence": 3,
+    "character": "VERA",
+    "blocks": [
+      {
+        "block": 3,
+        "speaker": "VERA",
+        "recording_id": "v_puertas",
+        "text": "Cuando termines fuera, retira la cuña y cierra la puerta. La del archivo no la toques. Esa tiene que quedarse abierta."
+      },
+      {
+        "block": 5,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "¿La del archivo está cerca del teléfono de servicio?"
+      },
+      {
+        "block": 7,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Déjame comprobar el parte antes de que entres al archivo."
+      },
+      {
+        "block": 11,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Son dos bolígrafos y ninguno trabaja."
+      },
+      {
+        "block": 13,
+        "speaker": "VERA",
+        "recording_id": "v_orden",
+        "text": "Todo en orden. Puedes seguir."
+      },
+      {
+        "block": 15,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "No te entretengas fuera. Está entrando agua bajo la puerta de la calle."
+      },
+      {
+        "block": 17,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Estoy buscando el cartel amarillo."
+      },
+      {
+        "block": 19,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Ya lo veo. No sé cómo encuentras las cosas sin estar aquí."
+      },
+      {
+        "block": 22,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Debajo del parte. Espera, no, llevas uno. El otro lo tienes en el bolsillo de la chaqueta."
+      }
+    ]
+  },
+  {
+    "file": "S03_MATEO.txt",
+    "sequence": 3,
+    "character": "MATEO",
+    "blocks": [
+      {
+        "block": 2,
+        "speaker": "MATEO",
+        "recording_id": "m_patio",
+        "text": "Estoy en la puerta del patio. Hay una cuña aquí también. ¿La dejo para el personal de mañana?"
+      },
+      {
+        "block": 4,
+        "speaker": "MATEO",
+        "recording_id": "m_reparto",
+        "text": "Entendido. El patio cerrado. El archivo abierto. Si el agua sube, te aviso."
+      },
+      {
+        "block": 6,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "Al lado. Desde este auricular la toco con el pie. Si necesitas que mire algo, me quedo aquí."
+      },
+      {
+        "block": 8,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "Sigo fuera. Te espero."
+      },
+      {
+        "block": 10,
+        "speaker": "MATEO",
+        "recording_id": "m_risa",
+        "text": "Vas a despertar a todo el hotel."
+      },
+      {
+        "block": 12,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "Déjalos supervisando. ¿Cierro entonces la del patio?"
+      },
+      {
+        "block": 14,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "Patio. Archivo abierto. Voy al patio primero y vuelvo al teléfono."
+      },
+      {
+        "block": 16,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "¿Has puesto algo para que nadie resbale?"
+      },
+      {
+        "block": 18,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "Detrás del paragüero. Lo cambiaron de sitio porque tapaba la salida."
+      },
+      {
+        "block": 20,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "Las pierdo siempre en los mismos sitios."
+      },
+      {
+        "block": 21,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "Ya. La lluvia viene de lado. ¿Has visto dónde dejé los guantes?"
+      },
+      {
+        "block": 23,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "Cierto. No se lo cuentes a mi hija."
+      }
+    ]
+  },
+  {
+    "file": "S04_VERA.txt",
+    "sequence": 4,
+    "character": "VERA",
+    "blocks": [
+      {
+        "block": 2,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "¿Sale de una tubería o de la rejilla?"
+      },
+      {
+        "block": 4,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "No las muevas todavía. Voy a buscar el croquis."
+      },
+      {
+        "block": 6,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Aquí hay tres carpetas. Una pone mantenimiento, pero dentro solo hay recibos."
+      },
+      {
+        "block": 8,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "La fecha de ese plano no puede ser. Esto es de una caldera que ya no está."
+      },
+      {
+        "block": 10,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "No lo decidas todavía. ¿Puedes ver si hay otro desagüe al otro lado?"
+      },
+      {
+        "block": 12,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Pues quédate fuera. Estoy intentando distinguir tu puerta en este papel."
+      },
+      {
+        "block": 14,
+        "speaker": "VERA",
+        "recording_id": "v_espera",
+        "text": "Un momento, por favor."
+      },
+      {
+        "block": 17,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Mateo, ya estoy. No encuentro la llave. Vuelve y lo miramos juntos."
+      },
+      {
+        "block": 19,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "No, te estoy diciendo que vuelvas. Deja las cajas. ¿Me has oído?"
+      },
+      {
+        "block": 21,
+        "speaker": "VERA NARRACIÓN",
+        "recording_id": null,
+        "text": "Pensé que ya había empezado a moverse. Le di un minuto."
+      }
+    ]
+  },
+  {
+    "file": "S04_MATEO.txt",
+    "sequence": 4,
+    "character": "MATEO",
+    "blocks": [
+      {
+        "block": 1,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "El sumidero del archivo devuelve agua. No mucha, pero viene con fuerza. ¿En el parte dice dónde está la llave de paso?"
+      },
+      {
+        "block": 3,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "De la rejilla. Está detrás de las cajas. Hay una línea de agua entrando desde el patio también."
+      },
+      {
+        "block": 5,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "Puedo describirte la pared. La tubería gira a la izquierda y desaparece detrás de una balda. Estoy fuera; no he pasado de la cuña."
+      },
+      {
+        "block": 7,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "Dime qué buscas y miro desde la puerta. Hay una etiqueta azul a la altura de mi hombro."
+      },
+      {
+        "block": 9,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "Vera, el agua está llegando a las primeras cajas. ¿Las aparto hacia el fondo o las saco aquí?"
+      },
+      {
+        "block": 11,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "Desde fuera, no. Puedo alumbrar el fondo, pero las cajas me tapan el suelo."
+      },
+      {
+        "block": 13,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "Puedo ayudarte si me dices qué estás viendo."
+      },
+      {
+        "block": 15,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "No me dejes en espera. Desde aquí no puedo ver si..."
+      }
+    ]
+  },
+  {
+    "file": "S05_VERA.txt",
+    "sequence": 5,
+    "character": "VERA",
+    "blocks": [
+      {
+        "block": 2,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Mateo, ¿dónde estás?"
+      },
+      {
+        "block": 4,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "¿En qué puerta? ¿La del patio o la del archivo?"
+      },
+      {
+        "block": 6,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Escúchame. ¿Has entrado o estás fuera? No veo tu linterna."
+      },
+      {
+        "block": 9,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Si estás junto al teléfono, levanta una mano. La cámara tendría que verte. Solo una mano, Mateo."
+      },
+      {
+        "block": 10,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "O da un paso hacia recepción, si el cable llega. La cámara está por encima del cartel amarillo. Te he visto hace un momento recoger el guante."
+      },
+      {
+        "block": 11,
+        "speaker": "VERA NARRACIÓN",
+        "recording_id": null,
+        "text": "Miré el encuadre donde había levantado la mano. Apreté el vaso de papel sin darme cuenta. El borde se dobló y el café empezó a quemarme los dedos."
+      },
+      {
+        "block": 13,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Te está llamando tu hija. Tienes el móvil aquí. Vuelve un momento y la llamas tú, ¿vale?"
+      },
+      {
+        "block": 15,
+        "speaker": "VERA NARRACIÓN",
+        "recording_id": null,
+        "text": "Preparé dos cafés. Me pareció una manera de asegurarme de que iba a volver."
+      },
+      {
+        "block": 17,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Voy a colgar. Me marcas cuando estés en el mostrador. No, eso no tiene sentido. Me estás oyendo mal. Ven aquí."
+      },
+      {
+        "block": 20,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "¿Qué?"
+      },
+      {
+        "block": 22,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "No te he dicho nada gracioso. Mateo, necesito que dejes lo que estés haciendo."
+      },
+      {
+        "block": 23,
+        "speaker": "VERA NARRACIÓN",
+        "recording_id": null,
+        "text": "La risa volvió. Con la misma inhalación corta, en el mismo sitio."
+      }
+    ]
+  },
+  {
+    "file": "S06_VERA.txt",
+    "sequence": 6,
+    "character": "VERA",
+    "blocks": [
+      {
+        "block": 3,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "No. Yo no he dicho eso."
+      },
+      {
+        "block": 5,
+        "speaker": "VERA NARRACIÓN",
+        "recording_id": null,
+        "text": "Había dicho todas aquellas palabras. Pero no sobre la misma puerta."
+      },
+      {
+        "block": 17,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "La puerta del archivo. La cuña era para dejar abierta la del archivo."
+      },
+      {
+        "block": 18,
+        "speaker": "VERA NARRACIÓN",
+        "recording_id": null,
+        "text": "Él creyó que yo había encontrado una actualización del parte. Yo creí que estaba escuchando una respuesta. Entre las dos cosas, una puerta se cerró."
+      },
+      {
+        "block": 19,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Mateo, no hagas caso de esa voz. Voy a encontrarte."
+      }
+    ]
+  },
+  {
+    "file": "S06_MATEO.txt",
+    "sequence": 6,
+    "character": "MATEO",
+    "blocks": [
+      {
+        "block": 8,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "¿Ya la repararon?"
+      },
+      {
+        "block": 11,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "Vera. La manilla. Vera, abre desde fuera. Estoy en el archivo."
+      },
+      {
+        "block": 14,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "No está en orden. No puedo abrir. ¿Me estás oyendo?"
+      },
+      {
+        "block": 15,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "El teléfono se ha quedado fuera. Vera, estoy a un metro del teléfono. No puedo cogerlo. Ven al archivo. No me hables por la línea, ven aquí."
+      }
+    ]
+  },
+  {
+    "file": "S07_VERA.txt",
+    "sequence": 7,
+    "character": "VERA",
+    "blocks": [
+      {
+        "block": 1,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Voy a preguntarte una cosa. No me digas que todo está bien. Dime qué tienes delante."
+      },
+      {
+        "block": 5,
+        "speaker": "VERA NARRACIÓN",
+        "recording_id": null,
+        "text": "Uno grave. Otro agudo. El segundo llegaba un poco antes de lo que esperaba. Era la misma caída. Lo estaba viendo: el bolígrafo no se había movido."
+      },
+      {
+        "block": 6,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Voy a tocar la campanilla. Dime cuántas veces."
+      },
+      {
+        "block": 9,
+        "speaker": "VERA",
+        "recording_id": "v_alfombra",
+        "text": "La alfombra es verde."
+      },
+      {
+        "block": 10,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Mateo, repite eso. Solo esa frase. Si eres tú, repítela con tu voz."
+      },
+      {
+        "block": 13,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Eso lo acabo de decir yo."
+      },
+      {
+        "block": 14,
+        "speaker": "VERA NARRACIÓN",
+        "recording_id": null,
+        "text": "Podía aprender de cada palabra que entraba por el micrófono. Una pregunta nueva le daba otra frase. Ni siquiera necesitaba acertar: bastaba con que sonara como alguien que me estaba atendiendo."
+      },
+      {
+        "block": 16,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "No sé quién está en esa línea. No sé qué es. Pero Mateo no está aquí."
+      },
+      {
+        "block": 17,
+        "speaker": "VERA NARRACIÓN",
+        "recording_id": null,
+        "text": "Dejé de preguntarle al teléfono dónde estaba. El teléfono ya me había contestado demasiadas veces."
+      }
+    ]
+  },
+  {
+    "file": "S08_VERA.txt",
+    "sequence": 8,
+    "character": "VERA",
+    "blocks": [
+      {
+        "block": 2,
+        "speaker": "VERA NARRACIÓN",
+        "recording_id": null,
+        "text": "Di la dirección del hotel. Expliqué lo que sabía, no lo que había contestado el teléfono."
+      },
+      {
+        "block": 3,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Mi compañero puede estar encerrado en un archivo de servicio. Hay una puerta averiada y está entrando agua por un desagüe. Su móvil se ha quedado aquí, cargando. No puedo contactar con él por la línea interna."
+      },
+      {
+        "block": 5,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "No lo veo. La cámara no cubre el archivo. Voy hasta el distribuidor para localizarlo. La entrada de la calle va a quedar abierta y dejaré encendida la luz de recepción."
+      },
+      {
+        "block": 8,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Sí, sigo en la llamada. Eso que se oye es la línea del hotel. Mi teléfono está bien."
+      },
+      {
+        "block": 10,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "He abierto la entrada. Desde recepción, el corredor de servicio queda al fondo. Primero voy a comprobar si puedo oírlo desde el lado seco."
+      },
+      {
+        "block": 11,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Llevo mi móvil. Si pierdo la señal, la entrada seguirá abierta. El otro teléfono, el que está sonando, no es este. No lo estoy utilizando para hablar con ustedes."
+      },
+      {
+        "block": 12,
+        "speaker": "VERA NARRACIÓN",
+        "recording_id": null,
+        "text": "Detrás del mostrador sabía qué hacer con las manos. Fuera, no. Me llevé el papel porque al menos era algo que no iba a cambiar de respuesta."
+      },
+      {
+        "block": 15,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Mateo, voy hacia servicio."
+      }
+    ]
+  },
+  {
+    "file": "S09_VERA.txt",
+    "sequence": 9,
+    "character": "VERA",
+    "blocks": [
+      {
+        "block": 3,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Mateo, soy Vera. Estoy delante del archivo. Si me oyes, toca la puerta."
+      },
+      {
+        "block": 6,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Eso. Aquí, donde estoy tocando. No necesito que grites. Te oigo por la puerta."
+      },
+      {
+        "block": 8,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Estoy fuera. La puerta ya está cerrada. Voy a intentar abrir desde este lado."
+      },
+      {
+        "block": 10,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Te dije que quitaras la del patio. La del archivo tenía que quedar puesta."
+      },
+      {
+        "block": 12,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Esa respuesta no la di yo. Estaba buscando el plano."
+      },
+      {
+        "block": 14,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Creía que sí."
+      },
+      {
+        "block": 16,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Estoy aquí."
+      },
+      {
+        "block": 19,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Ahora te oigo a ti. Cuéntame qué hay a tu lado."
+      },
+      {
+        "block": 21,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "¿Te has caído? ¿Puedes mantenerte de pie?"
+      },
+      {
+        "block": 23,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Estoy viendo el aviso. La quitaron para repararla. Voy a probar la de fuera. Primero aparta la mano del borde."
+      },
+      {
+        "block": 25,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "No lo estoy usando. Te hablo desde esta puerta."
+      },
+      {
+        "block": 27,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Desde aquí también la oigo. No voy a pedirte que te alejes para mirar. Quédate donde podamos hablarnos."
+      }
+    ]
+  },
+  {
+    "file": "S09_MATEO.txt",
+    "sequence": 9,
+    "character": "MATEO",
+    "blocks": [
+      {
+        "block": 7,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "No cierres. Vera, no cierres otra vez."
+      },
+      {
+        "block": 9,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "Me dijiste que quitara la cuña."
+      },
+      {
+        "block": 11,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "Te lo pregunté. Te pregunté si ya la habían reparado. Dijiste que podía seguir."
+      },
+      {
+        "block": 13,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "¿Has estado hablando conmigo todo este rato?"
+      },
+      {
+        "block": 15,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "Yo no. Desde que entré solo he dado golpes. Al principio pensé que no los oías por la lluvia. Luego que te habías ido."
+      },
+      {
+        "block": 17,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "Eso también lo ha dicho el teléfono."
+      },
+      {
+        "block": 20,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "Cajas. Una estantería. El agua me ha mojado las botas. La linterna sigue encendida."
+      },
+      {
+        "block": 22,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "Estoy de pie. No me he hecho daño. Pero la puerta no tiene manilla. Lo he descubierto después de cerrarla."
+      },
+      {
+        "block": 24,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "Ya está apartada. No vuelvas a dejarme con el teléfono."
+      },
+      {
+        "block": 26,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "El agua ha dejado de sonar igual. Antes goteaba; ahora corre por el suelo."
+      },
+      {
+        "block": 28,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "Hay una balda fija detrás. Puedo apoyarme sin apartarme de ti."
+      }
+    ]
+  },
+  {
+    "file": "S10_VERA.txt",
+    "sequence": 10,
+    "character": "VERA",
+    "blocks": [
+      {
+        "block": 2,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Por fuera sí tiene manilla. Voy a bajarla. Dime si ves moverse el picaporte."
+      },
+      {
+        "block": 5,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Entonces no está cerrada con llave. Algo la está sujetando abajo."
+      },
+      {
+        "block": 7,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Espera. Tengo que sostener la manilla para que no vuelva el picaporte. Todavía no empujes."
+      },
+      {
+        "block": 9,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Veo tu linterna. Déjala ahí. Necesito que ilumine el borde, no mi cara."
+      },
+      {
+        "block": 11,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "El picaporte está fuera. La esquina roza el suelo. Es lo que decía el parte. Ya estaba así antes de que empezara a entrar el agua."
+      },
+      {
+        "block": 13,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Voy a tirar despacio. Si se mueve, no pongas los dedos en el borde."
+      },
+      {
+        "block": 16,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Repite cosas que dijimos por el teléfono. Incluso el ruido de mi bolígrafo. No sé cómo. No puedo decirte otra cosa."
+      },
+      {
+        "block": 18,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "A esta. La que está al otro lado de la madera. Voy a decir por mi móvil que ya te he localizado."
+      },
+      {
+        "block": 19,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Está detrás de la puerta del archivo. Está de pie y me responde. No hay manilla interior. Desde fuera el pestillo abre, pero la hoja se atasca abajo. Estoy junto a él."
+      }
+    ]
+  },
+  {
+    "file": "S10_MATEO.txt",
+    "sequence": 10,
+    "character": "MATEO",
+    "blocks": [
+      {
+        "block": 1,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "Hay agua por encima del tobillo. Las cajas se han abierto. Desde aquí solo veo el agujero donde estaba la manilla y unos tornillos en un recipiente."
+      },
+      {
+        "block": 4,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "Se ha movido. La pieza ha entrado en la puerta."
+      },
+      {
+        "block": 6,
+        "speaker": "MATEO",
+        "recording_id": "m_cuando",
+        "text": "Abre hacia ti. Desde aquí puedo empujar. Dime cuándo."
+      },
+      {
+        "block": 10,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "La pongo sobre las cajas. Ya tengo las manos libres."
+      },
+      {
+        "block": 12,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "La puerta pesa. Si la levantamos un poco desde el lado de la manilla quizá deje de rozar."
+      },
+      {
+        "block": 15,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "¿Qué está pasando con nuestras voces?"
+      },
+      {
+        "block": 17,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "La oigo por debajo de tu voz. Me cuesta saber a cuál estoy contestando."
+      }
+    ]
+  },
+  {
+    "file": "S11_VERA.txt",
+    "sequence": 11,
+    "character": "VERA",
+    "blocks": [
+      {
+        "block": 3,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Acaba de repetir lo que has dicho ahora. El teléfono estaba escuchándonos."
+      },
+      {
+        "block": 6,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Ya está colgado. Si suena, lo dejamos sonar."
+      },
+      {
+        "block": 8,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Sí. Voy a abrir la rendija despacio. Si puedes, acerca una mano, pero no la metas hasta que deje de mover la puerta."
+      },
+      {
+        "block": 10,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Tú ves dónde puedes apoyarte. Dime cómo lo hacemos."
+      },
+      {
+        "block": 12,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "¿Y cómo sabemos cuándo empezar? El teléfono acaba de decir exactamente eso."
+      },
+      {
+        "block": 14,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Tiras de mi mano para empezar. Después sacamos los dedos."
+      },
+      {
+        "block": 16,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Un apretón. Apartamos las manos del borde. Yo levanto y tiro; tú empujas. Si dices para, paro."
+      },
+      {
+        "block": 18,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Si tienes que parar, dilo aunque yo ya haya empezado."
+      },
+      {
+        "block": 20,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Me cuesta apoyar el pie izquierdo. Hay agua junto al marco."
+      },
+      {
+        "block": 24,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "¿Por qué me lo cuentas ahora?"
+      },
+      {
+        "block": 26,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "¿Qué le decías?"
+      },
+      {
+        "block": 28,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Fuera hay dos cafés. Los he dejado enfriar."
+      },
+      {
+        "block": 30,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "El tuyo ni siquiera lo he terminado."
+      }
+    ]
+  },
+  {
+    "file": "S11_MATEO.txt",
+    "sequence": 11,
+    "character": "MATEO",
+    "blocks": [
+      {
+        "block": 4,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "Pues no le digas nada más."
+      },
+      {
+        "block": 7,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "¿Sigues ahí?"
+      },
+      {
+        "block": 11,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "Hay una estantería fija detrás de mí. Puedo apoyar la espalda y empujar con las piernas. Tú levanta un poco el lado de la manilla y tira hacia el pasillo."
+      },
+      {
+        "block": 13,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "Nos damos la mano cuando estemos preparados. Un apretón. Después apartamos los dedos y hacemos el esfuerzo. No te dejaré sola tirando."
+      },
+      {
+        "block": 15,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "No. No tiro de ti. Solo aprieto. La mano avisa; no la usamos para abrir. Y si digo para, paras."
+      },
+      {
+        "block": 17,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "Eso. Déjame encontrar dónde poner los pies."
+      },
+      {
+        "block": 19,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "Y tú lo mismo. No puedo verte la cara. Si algo no funciona, necesito que me lo digas."
+      },
+      {
+        "block": 21,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "Cambia de sitio. Yo todavía no estoy empujando."
+      },
+      {
+        "block": 23,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "Cuando mi hija era pequeña no quería bajar al garaje conmigo. Me hacía ir hablando desde la rampa."
+      },
+      {
+        "block": 25,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "Porque desde que oigo mi voz ahí no quiero abrir la boca. Y si me callo, voy a quedarme quieto."
+      },
+      {
+        "block": 27,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "Que faltaba leche. Que el coche estaba sucio. Cosas de fuera. Si me callaba, preguntaba si seguía siendo yo."
+      },
+      {
+        "block": 29,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "El mío seguro que está mejor que el tuyo."
+      },
+      {
+        "block": 31,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "Entonces tenemos algo pendiente."
+      }
+    ]
+  },
+  {
+    "file": "S12_VERA.txt",
+    "sequence": 12,
+    "character": "VERA",
+    "blocks": [
+      {
+        "block": 3,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "No estoy tirando. Tengo la manilla abajo, nada más."
+      },
+      {
+        "block": 6,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "¡Para!"
+      },
+      {
+        "block": 9,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Me he cortado con la manilla. No estabas tocándome. Estoy bien."
+      },
+      {
+        "block": 11,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Con esta mano, no igual que antes. Me duele."
+      },
+      {
+        "block": 13,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "¿Cómo está el agua?"
+      },
+      {
+        "block": 15,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "No me voy. Si esperamos, esperamos aquí. Voy a envolver la manilla con el paño."
+      },
+      {
+        "block": 17,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Tengo el peldaño detrás de mí. Puedo moverme hacia un lado si cede."
+      },
+      {
+        "block": 19,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Si no sale en este intento, paramos. Nos quedamos hablando hasta que lleguen."
+      },
+      {
+        "block": 23,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Sí. Ya he sacado la mano."
+      },
+      {
+        "block": 25,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Vamos."
+      },
+      {
+        "block": 27,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Mateo. Mírame. ¿Te has dado en la cabeza?"
+      },
+      {
+        "block": 29,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Perdona."
+      },
+      {
+        "block": 33,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Ya la he visto."
+      }
+    ]
+  },
+  {
+    "file": "S12_MATEO.txt",
+    "sequence": 12,
+    "character": "MATEO",
+    "blocks": [
+      {
+        "block": 2,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "He perdido el apoyo. Espera, voy a mover el pie. No tires todavía."
+      },
+      {
+        "block": 4,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "Ahora estoy bien. Volvemos a avisarnos."
+      },
+      {
+        "block": 8,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "¿Qué ha pasado? ¿Te he pillado la mano?"
+      },
+      {
+        "block": 10,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "No me digas eso. Dime si puedes agarrarla."
+      },
+      {
+        "block": 12,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "Podemos esperar a que lleguen. No tienes que sacarme tú sola."
+      },
+      {
+        "block": 14,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "Sigue entrando. Pero estoy de pie. Puedo respirar. No te vayas de la puerta."
+      },
+      {
+        "block": 16,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "Antes dime dónde estás apoyada. No quiero que al abrir te caigas hacia atrás."
+      },
+      {
+        "block": 18,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "Yo voy a salir por el hueco, despacio. No intentes levantarme. Puedo caminar."
+      },
+      {
+        "block": 20,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "De acuerdo. Eso sí lo he oído."
+      },
+      {
+        "block": 22,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "¿Me has notado?"
+      },
+      {
+        "block": 24,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "La mía también está fuera del borde."
+      },
+      {
+        "block": 28,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "No. Me has abrazado tan fuerte que no podía respirar."
+      },
+      {
+        "block": 30,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "No te he pedido que te apartes. Solo que aflojes un poco."
+      },
+      {
+        "block": 32,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "Tu mano."
+      },
+      {
+        "block": 34,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "Yo no. Déjame verla."
+      }
+    ]
+  },
+  {
+    "file": "S13_VERA.txt",
+    "sequence": 13,
+    "character": "VERA",
+    "blocks": [
+      {
+        "block": 2,
+        "speaker": "VERA NARRACIÓN",
+        "recording_id": null,
+        "text": "Cuando llegó la ayuda expliqué una puerta averiada y agua entrando en el archivo. Revisaron a Mateo y me vendaron la mano. Después vino alguien a comprobar la línea. No encontró otro auricular abierto ni un sistema que grabara nuestras conversaciones. Dejó la centralita desconectada para revisarla con calma. No dijo que fuera imposible. Dijo que no sabía qué había ocurrido."
+      },
+      {
+        "block": 5,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Puedo. Voy despacio, pero puedo. ¿Te acuerdas de la pregunta exacta que hiciste?"
+      },
+      {
+        "block": 7,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Y yo te había dejado en espera."
+      },
+      {
+        "block": 9,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "No sabías que habían quitado la manilla. Eso estaba en el reverso. Lo leí después de que salieras y no te lo dije."
+      },
+      {
+        "block": 12,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "No puedo escribir qué era."
+      },
+      {
+        "block": 14,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Una voz repitió una orden cortada. El teléfono de servicio estaba descolgado cuando te encontré. Tú no estabas hablando por él."
+      },
+      {
+        "block": 16,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Te he llamado muchas veces."
+      }
+    ]
+  },
+  {
+    "file": "S13_MATEO.txt",
+    "sequence": 13,
+    "character": "MATEO",
+    "blocks": [
+      {
+        "block": 4,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "¿Quieres que escriba yo?"
+      },
+      {
+        "block": 6,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "Pregunté si ya la habían reparado. Quería saber si podía cerrarla. Oí tu voz decir que todo estaba en orden."
+      },
+      {
+        "block": 8,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "Pon las dos cosas. También que yo cerré sin mirar por dentro."
+      },
+      {
+        "block": 10,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "Entonces pon eso también."
+      },
+      {
+        "block": 13,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "No lo sabemos. Escribe lo que pasó."
+      },
+      {
+        "block": 15,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "Eso sí puedo firmarlo."
+      },
+      {
+        "block": 17,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "Lo sé. Te oía por el teléfono de fuera. Pensaba que si me quedaba callado un momento quizá pudieras oír mis golpes."
+      }
+    ]
+  },
+  {
+    "file": "S14_VERA.txt",
+    "sequence": 14,
+    "character": "VERA",
+    "blocks": [
+      {
+        "block": 7,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Sí. Sobre todo cuando intento no moverla."
+      },
+      {
+        "block": 9,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Habla con tu hija. El café puede esperar."
+      },
+      {
+        "block": 11,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Lo he oído. Creía que estabas a punto de volver."
+      },
+      {
+        "block": 14,
+        "speaker": "VERA",
+        "recording_id": null,
+        "text": "Ya lo sé."
+      },
+      {
+        "block": 17,
+        "speaker": "VERA NARRACIÓN",
+        "recording_id": null,
+        "text": "Lo esperé junto a la ventana. La centralita no volvió a sonar."
+      }
+    ]
+  },
+  {
+    "file": "S14_MATEO.txt",
+    "sequence": 14,
+    "character": "MATEO",
+    "blocks": [
+      {
+        "block": 2,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "Hola. Sí, he visto que llamabas."
+      },
+      {
+        "block": 4,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "No, no estaba durmiendo. He tenido una noche horrible. ¿Tienes un rato?"
+      },
+      {
+        "block": 6,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "¿Te duele mucho?"
+      },
+      {
+        "block": 8,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "Déjame hacer el café."
+      },
+      {
+        "block": 10,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "Ha llamado cuatro veces. Yo pensaba que si dejaba el móvil aquí iba a oírlo mejor."
+      },
+      {
+        "block": 12,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "Ahora ya he vuelto. Te guardo este sitio."
+      },
+      {
+        "block": 13,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "El mío, con poca azúcar."
+      },
+      {
+        "block": 16,
+        "speaker": "MATEO",
+        "recording_id": null,
+        "text": "Estoy con Vera. Ella también está bien. Bueno, tiene la mano vendada. Te lo cuento desde el principio."
+      }
+    ]
+  },
+  {
+    "file": "S15_VERA.txt",
+    "sequence": 15,
+    "character": "VERA",
+    "blocks": [
+      {
+        "block": 2,
+        "speaker": "VERA CIERRE EDITORIAL",
+        "recording_id": null,
+        "text": "Vuelve al Hotel Medianoche. Esta vez, tú atiendes recepción. Candela llama desde la suite catorce y tres visitantes tienen llaves de su puerta. Investiga ese otro misterio a solas o con otra persona en el turno de noche. Tienes el enlace en la descripción. La Última Pieza. Historias que puedes vivir."
+      }
+    ]
+  }
+]

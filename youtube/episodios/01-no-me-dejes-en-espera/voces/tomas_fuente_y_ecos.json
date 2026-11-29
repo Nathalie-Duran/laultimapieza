@@ -1,0 +1,358 @@
+{
+  "audio_sources": {
+    "v_presencia": {
+      "sequence": 1,
+      "block": 2,
+      "speaker": "VERA",
+      "text": "Estoy aquí. Le escucho.",
+      "performance_note": "Conservar el roce de manga junto al micrófono y la respiración al final de la toma. La copia reutiliza ambos sonidos idénticos."
+    },
+    "m_patio": {
+      "sequence": 3,
+      "block": 2,
+      "speaker": "MATEO",
+      "text": "Estoy en la puerta del patio. Hay una cuña aquí también. ¿La dejo para el personal de mañana?",
+      "performance_note": "Grabar la frase íntegra limpia; los fragmentos se cortan de esta toma."
+    },
+    "v_puertas": {
+      "sequence": 3,
+      "block": 3,
+      "speaker": "VERA",
+      "text": "Cuando termines fuera, retira la cuña y cierra la puerta. La del archivo no la toques. Esa tiene que quedarse abierta.",
+      "performance_note": "Grabar la frase íntegra limpia; los fragmentos se cortan de esta toma."
+    },
+    "m_reparto": {
+      "sequence": 3,
+      "block": 4,
+      "speaker": "MATEO",
+      "text": "Entendido. El patio cerrado. El archivo abierto. Si el agua sube, te aviso.",
+      "performance_note": "Grabar la frase íntegra limpia; los fragmentos se cortan de esta toma."
+    },
+    "m_risa": {
+      "sequence": 3,
+      "block": 10,
+      "speaker": "MATEO",
+      "text": "Vas a despertar a todo el hotel.",
+      "performance_note": "Mateo suelta una risa breve y toma una inhalación corta antes de la frase. Grabar risa, inhalación y palabras como una única toma continua por el teléfono de servicio descolgado. Las repeticiones usan esta misma toma."
+    },
+    "v_orden": {
+      "sequence": 3,
+      "block": 13,
+      "speaker": "VERA",
+      "text": "Todo en orden. Puedes seguir.",
+      "performance_note": "Grabar la frase íntegra limpia; los fragmentos se cortan de esta toma."
+    },
+    "v_espera": {
+      "sequence": 4,
+      "block": 14,
+      "speaker": "VERA",
+      "text": "Un momento, por favor.",
+      "performance_note": "Grabar la frase íntegra limpia; los fragmentos se cortan de esta toma."
+    },
+    "v_alfombra": {
+      "sequence": 7,
+      "block": 9,
+      "speaker": "VERA",
+      "text": "La alfombra es verde.",
+      "performance_note": "Grabar la frase íntegra limpia; los fragmentos se cortan de esta toma."
+    },
+    "m_cuando": {
+      "sequence": 10,
+      "block": 6,
+      "speaker": "MATEO",
+      "text": "Abre hacia ti. Desde aquí puedo empujar. Dime cuándo.",
+      "performance_note": "Grabar la frase íntegra limpia; los fragmentos se cortan de esta toma."
+    }
+  },
+  "echo_edit_list": [
+    {
+      "replay_id": "r_presencia_1",
+      "sequence": 1,
+      "block": 4,
+      "text": "Estoy aquí. Le escucho.",
+      "source_fragments": [
+        {
+          "recording_id": "v_presencia",
+          "literal_fragment": "Estoy aquí. Le escucho."
+        }
+      ],
+      "edit_rule": "Recortar las tomas originales indicadas. No volver a sintetizar la frase. Conservar las discontinuidades del empalme cuando correspondan."
+    },
+    {
+      "replay_id": "r_aviso_1",
+      "sequence": 4,
+      "block": 18,
+      "text": "Entendido. Si el agua sube, te aviso.",
+      "source_fragments": [
+        {
+          "recording_id": "m_reparto",
+          "literal_fragment": "Entendido."
+        },
+        {
+          "recording_id": "m_reparto",
+          "literal_fragment": "Si el agua sube, te aviso."
+        }
+      ],
+      "edit_rule": "Recortar las tomas originales indicadas. No volver a sintetizar la frase. Conservar las discontinuidades del empalme cuando correspondan."
+    },
+    {
+      "replay_id": "r_puerta_1",
+      "sequence": 5,
+      "block": 3,
+      "text": "Estoy en la puerta.",
+      "source_fragments": [
+        {
+          "recording_id": "m_patio",
+          "literal_fragment": "Estoy en la puerta."
+        }
+      ],
+      "edit_rule": "Recortar las tomas originales indicadas. No volver a sintetizar la frase. Conservar las discontinuidades del empalme cuando correspondan."
+    },
+    {
+      "replay_id": "r_archivo_1",
+      "sequence": 5,
+      "block": 5,
+      "text": "El archivo abierto. Si el agua sube, te aviso.",
+      "source_fragments": [
+        {
+          "recording_id": "m_reparto",
+          "literal_fragment": "El archivo abierto. Si el agua sube, te aviso."
+        }
+      ],
+      "edit_rule": "Recortar las tomas originales indicadas. No volver a sintetizar la frase. Conservar las discontinuidades del empalme cuando correspondan."
+    },
+    {
+      "replay_id": "r_puerta_2",
+      "sequence": 5,
+      "block": 7,
+      "text": "Estoy en la puerta.",
+      "source_fragments": [
+        {
+          "recording_id": "m_patio",
+          "literal_fragment": "Estoy en la puerta."
+        }
+      ],
+      "edit_rule": "Recortar las tomas originales indicadas. No volver a sintetizar la frase. Conservar las discontinuidades del empalme cuando correspondan."
+    },
+    {
+      "replay_id": "r_entendido_1",
+      "sequence": 5,
+      "block": 14,
+      "text": "Entendido.",
+      "source_fragments": [
+        {
+          "recording_id": "m_reparto",
+          "literal_fragment": "Entendido."
+        }
+      ],
+      "edit_rule": "Recortar las tomas originales indicadas. No volver a sintetizar la frase. Conservar las discontinuidades del empalme cuando correspondan."
+    },
+    {
+      "replay_id": "r_risa_1",
+      "sequence": 5,
+      "block": 19,
+      "text": "Vas a despertar a todo el hotel.",
+      "source_fragments": [
+        {
+          "recording_id": "m_risa",
+          "literal_fragment": "Vas a despertar a todo el hotel."
+        }
+      ],
+      "edit_rule": "Recortar las tomas originales indicadas. No volver a sintetizar la frase. Conservar las discontinuidades del empalme cuando correspondan."
+    },
+    {
+      "replay_id": "r_orden_1",
+      "sequence": 6,
+      "block": 2,
+      "text": "Retira la cuña y cierra la puerta. Todo en orden. Puedes seguir.",
+      "source_fragments": [
+        {
+          "recording_id": "v_puertas",
+          "literal_fragment": "retira la cuña y cierra la puerta."
+        },
+        {
+          "recording_id": "v_orden",
+          "literal_fragment": "Todo en orden. Puedes seguir."
+        }
+      ],
+      "edit_rule": "Recortar las tomas originales indicadas. No volver a sintetizar la frase. Conservar las discontinuidades del empalme cuando correspondan."
+    },
+    {
+      "replay_id": "r_orden_durante_espera_a",
+      "sequence": 6,
+      "block": 7,
+      "text": "Retira la cuña y cierra la puerta.",
+      "source_fragments": [
+        {
+          "recording_id": "v_puertas",
+          "literal_fragment": "retira la cuña y cierra la puerta."
+        }
+      ],
+      "edit_rule": "Recortar las tomas originales indicadas. No volver a sintetizar la frase. Conservar las discontinuidades del empalme cuando correspondan."
+    },
+    {
+      "replay_id": "r_orden_durante_espera_b",
+      "sequence": 6,
+      "block": 9,
+      "text": "Todo en orden. Puedes seguir.",
+      "source_fragments": [
+        {
+          "recording_id": "v_orden",
+          "literal_fragment": "Todo en orden. Puedes seguir."
+        }
+      ],
+      "edit_rule": "Recortar las tomas originales indicadas. No volver a sintetizar la frase. Conservar las discontinuidades del empalme cuando correspondan."
+    },
+    {
+      "replay_id": "r_orden_2",
+      "sequence": 6,
+      "block": 13,
+      "text": "Todo en orden. Puedes seguir.",
+      "source_fragments": [
+        {
+          "recording_id": "v_orden",
+          "literal_fragment": "Todo en orden. Puedes seguir."
+        }
+      ],
+      "edit_rule": "Recortar las tomas originales indicadas. No volver a sintetizar la frase. Conservar las discontinuidades del empalme cuando correspondan."
+    },
+    {
+      "replay_id": "r_aviso_2",
+      "sequence": 7,
+      "block": 2,
+      "text": "Si el agua sube, te aviso.",
+      "source_fragments": [
+        {
+          "recording_id": "m_reparto",
+          "literal_fragment": "Si el agua sube, te aviso."
+        }
+      ],
+      "edit_rule": "Recortar las tomas originales indicadas. No volver a sintetizar la frase. Conservar las discontinuidades del empalme cuando correspondan."
+    },
+    {
+      "replay_id": "r_risa_2",
+      "sequence": 7,
+      "block": 4,
+      "text": "Vas a despertar a todo el hotel.",
+      "source_fragments": [
+        {
+          "recording_id": "m_risa",
+          "literal_fragment": "Vas a despertar a todo el hotel."
+        }
+      ],
+      "edit_rule": "Recortar las tomas originales indicadas. No volver a sintetizar la frase. Conservar las discontinuidades del empalme cuando correspondan."
+    },
+    {
+      "replay_id": "r_reparto_1",
+      "sequence": 7,
+      "block": 8,
+      "text": "Entendido. El patio cerrado. El archivo abierto.",
+      "source_fragments": [
+        {
+          "recording_id": "m_reparto",
+          "literal_fragment": "Entendido. El patio cerrado. El archivo abierto."
+        }
+      ],
+      "edit_rule": "Recortar las tomas originales indicadas. No volver a sintetizar la frase. Conservar las discontinuidades del empalme cuando correspondan."
+    },
+    {
+      "replay_id": "r_alfombra_1",
+      "sequence": 7,
+      "block": 11,
+      "text": "La alfombra es verde.",
+      "source_fragments": [
+        {
+          "recording_id": "v_alfombra",
+          "literal_fragment": "La alfombra es verde."
+        }
+      ],
+      "edit_rule": "Recortar las tomas originales indicadas. No volver a sintetizar la frase. Conservar las discontinuidades del empalme cuando correspondan."
+    },
+    {
+      "replay_id": "r_espera_presencia",
+      "sequence": 8,
+      "block": 7,
+      "text": "Un momento, por favor. Estoy aquí. Le escucho.",
+      "source_fragments": [
+        {
+          "recording_id": "v_espera",
+          "literal_fragment": "Un momento, por favor."
+        },
+        {
+          "recording_id": "v_presencia",
+          "literal_fragment": "Estoy aquí. Le escucho."
+        }
+      ],
+      "edit_rule": "Recortar las tomas originales indicadas. No volver a sintetizar la frase. Conservar las discontinuidades del empalme cuando correspondan."
+    },
+    {
+      "replay_id": "r_presencia_2",
+      "sequence": 8,
+      "block": 14,
+      "text": "Estoy aquí. Le escucho.",
+      "source_fragments": [
+        {
+          "recording_id": "v_presencia",
+          "literal_fragment": "Estoy aquí. Le escucho."
+        }
+      ],
+      "edit_rule": "Recortar las tomas originales indicadas. No volver a sintetizar la frase. Conservar las discontinuidades del empalme cuando correspondan."
+    },
+    {
+      "replay_id": "r_puerta_3",
+      "sequence": 9,
+      "block": 2,
+      "text": "Estoy en la puerta.",
+      "source_fragments": [
+        {
+          "recording_id": "m_patio",
+          "literal_fragment": "Estoy en la puerta."
+        }
+      ],
+      "edit_rule": "Recortar las tomas originales indicadas. No volver a sintetizar la frase. Conservar las discontinuidades del empalme cuando correspondan."
+    },
+    {
+      "replay_id": "r_hotel_cortado",
+      "sequence": 9,
+      "block": 4,
+      "text": "Todo el hotel.",
+      "source_fragments": [
+        {
+          "recording_id": "m_risa",
+          "literal_fragment": "todo el hotel."
+        }
+      ],
+      "edit_rule": "Recortar las tomas originales indicadas. No volver a sintetizar la frase. Conservar las discontinuidades del empalme cuando correspondan."
+    },
+    {
+      "replay_id": "r_cuando_1",
+      "sequence": 11,
+      "block": 1,
+      "text": "Dime cuándo.",
+      "source_fragments": [
+        {
+          "recording_id": "m_cuando",
+          "literal_fragment": "Dime cuándo."
+        }
+      ],
+      "edit_rule": "Recortar las tomas originales indicadas. No volver a sintetizar la frase. Conservar las discontinuidades del empalme cuando correspondan."
+    }
+  ],
+  "sound_sources": [
+    {
+      "id": "BOLI_01",
+      "sequence": 3,
+      "capture": "Caída real del bolígrafo contra la base metálica: un golpe grave y otro agudo, irregulares, más el rodamiento. El auricular de Vera está abierto. Registrar una toma limpia y reutilizarla exactamente en la secuencia siete."
+    },
+    {
+      "id": "RISA_MATEO_01",
+      "sequence": 3,
+      "capture": "La risa breve e inhalación pertenecen a la misma toma m_risa. No grabar risas nuevas para las copias de las secuencias cinco, siete o diez."
+    },
+    {
+      "id": "ROCE_VERA_01",
+      "sequence": 1,
+      "capture": "Roce de manga y respiración de v_presencia; la copia inicial conserva la misma huella acústica."
+    }
+  ]
+}
