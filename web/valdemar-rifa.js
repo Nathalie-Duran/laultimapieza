@@ -249,11 +249,30 @@
     return r;
   }
   function strips(m){
-    const r=el('div','shelf-paper');
-    for(const lineText of m.body.split('\n').filter(line=>line.startsWith('Tira '))){
-      const [n,frames,sound]=lineText.split('|').map(v=>v.trim()),row=el('div','strip');
-      row.append(el('strong',null,n),el('span','frames',frames),beats(sound));r.append(row);
+    const r=el('div','shelf-paper'),tools=el('div','tools'),desk=el('div','contact-desk');
+    const rows=m.body.split('\n').map(row=>row.trim()).filter(Boolean);
+    const strips=rows.filter(row=>row.startsWith('Tira ')).map(row=>row.split('|').map(cell=>cell.trim()));
+    const notes=rows.filter(row=>!row.startsWith('Tira '));
+    const contact=el('figure','contact'),caption=el('figcaption',null,notes.join(' '));
+    const square=caption.textContent.match(/ausencia en ([A-D][1-4])\b/i)?.[1];
+    if(square){
+      const grid=el('div','contact-grid');grid.setAttribute('aria-hidden','true');
+      for(let i=0;i<16;i++){
+        const cell=el('span',null,coord(i));if(coord(i)===square)cell.dataset.absence='true';
+        grid.append(cell);
+      }
+      contact.append(grid);
     }
+    if(notes.length){contact.append(caption);desk.append(contact);}
+    const strip=el('div','strip');strip.setAttribute('aria-live','polite');strip.setAttribute('aria-atomic','true');
+    function place(i){
+      const [name,frames,sound]=strips[i];
+      [...tools.children].forEach((button,j)=>button.setAttribute('aria-pressed',String(i===j)));
+      strip.replaceChildren(el('strong',null,name),el('span','frames',frames),beats(sound));
+    }
+    for(const [i,[name]] of strips.entries())tools.append(btn('tab',name,()=>place(i)));
+    if(strips.length){line(r,'Coloca una tira junto a la fotografía de la reanudación. Compara el primer hueco y la secuencia de sonidos.');desk.append(strip);place(0);}
+    r.append(tools,desk);
     return r;
   }
   function note(m){
