@@ -1,6 +1,6 @@
 # Mecánicas y coincidencias entre juegos
 
-[Volver al índice de guiones](README.md) · [Abrir las 351 filas del inventario](registro-pruebas.csv)
+[Volver al índice de guiones](README.md) · [Abrir las 357 filas del inventario](registro-pruebas.csv)
 
 ## Qué se compara
 
@@ -8,7 +8,7 @@ Cada fila tiene una técnica específica copiada de la ficha y una operación no
 
 Una coincidencia de **tipo específico** requiere el mismo texto tras ignorar mayúsculas, tildes, signos y espacios duplicados. Una coincidencia de **operación** exige la misma clave en dos juegos distintos. La cuenta por juego excluye repeticiones internas del mismo título. Las propuestas intervienen en la comparación para que una idea reservada siga visible al diseñar otra.
 
-Se han documentado **348 tipos específicos distintos**, distribuidos en **51 operaciones** y **10 familias**. Hay **3 tipos específicos** que reaparecen en juegos distintos y **46 operaciones** compartidas entre juegos. Estas cifras se pueden reproducir agrupando el CSV por tipo normalizado y clave de operación, respectivamente.
+Se han documentado **354 tipos específicos distintos**, distribuidos en **51 operaciones** y **10 familias**. Hay **3 tipos específicos** que reaparecen en juegos distintos y **46 operaciones** compartidas entre juegos. Estas cifras se pueden reproducir agrupando el CSV por tipo normalizado y clave de operación, respectivamente.
 
 ## Coincidencias de tipo específico
 
@@ -31,20 +31,31 @@ Estas comparaciones muestran qué exige realmente cada prueba. La condición de 
 
 ## Recuento por familia
 
-| Familia | Principales | Opcionales¹ | Variantes | Total | Juegos distintos |
-| --- | --- | --- | --- | --- | --- |
-| Documentación y reconstrucción de hechos | 63 | 1 | 4 | 68 | 41 |
-| Espacio, orientación y óptica | 36 | 12 | 15 | 63 | 32 |
-| Tiempo, secuencia y sincronización | 46 | 7 | 5 | 58 | 36 |
-| Observación y comparación de indicios | 29 | 3 | 2 | 34 | 24 |
-| Sonido, señales y códigos | 17 | 6 | 7 | 30 | 16 |
-| Medición y calibración | 14 | 6 | 4 | 24 | 15 |
-| Experimentos y causalidad | 11 | 2 | 8 | 21 | 14 |
-| Rutas y conexiones | 18 | 1 | 2 | 21 | 18 |
-| Inventario, transmisión y montaje | 11 | 4 | 1 | 16 | 11 |
-| Restricciones y recursos | 5 | 11 | 0 | 16 | 12 |
+| Familia | Principales | Opcionales¹ | Estaciones Sala de Ada | Variantes | Total | Juegos distintos |
+| --- | --- | --- | --- | --- | --- | --- |
+| Documentación y reconstrucción de hechos | 63 | 1 | 1 | 4 | 69 | 41 |
+| Espacio, orientación y óptica | 36 | 12 | 1 | 15 | 64 | 32 |
+| Tiempo, secuencia y sincronización | 46 | 7 | 0 | 5 | 58 | 36 |
+| Observación y comparación de indicios | 29 | 3 | 0 | 2 | 34 | 24 |
+| Sonido, señales y códigos | 17 | 6 | 1 | 7 | 31 | 16 |
+| Medición y calibración | 14 | 6 | 1 | 4 | 25 | 15 |
+| Experimentos y causalidad | 11 | 2 | 1 | 8 | 22 | 14 |
+| Rutas y conexiones | 18 | 1 | 0 | 2 | 21 | 18 |
+| Inventario, transmisión y montaje | 11 | 4 | 1 | 1 | 17 | 11 |
+| Restricciones y recursos | 5 | 11 | 0 | 0 | 16 | 12 |
 
 ¹ Incluye los retos opcionales, las misiones de la mansión y el instrumento adicional de la excavación.
+
+## Cómo se distinguen las estaciones del caso 01
+
+| Ref. | Estación | Operación normalizada | Mecánica específica | Condición de éxito |
+| --- | --- | --- | --- | --- |
+| 01-S01 | El archivo cifrado | Descifrar o acusar recibo de un mensaje | Descifrado con disco de sustitución y selección de un sobre por materia y costura | Se han fijado los aros, anotado «LINO AZUL» y abierto el sobre correcto. A completa la nota con «ATRIL». |
+| 01-S02 | El relojero de Valdemar | Calibrar una lectura con un patrón | Regulación de un péndulo por comparación de pulsos en una tira de registro | Con el regulador ajustado, las dos series marcan 0, 6 y 12. B levanta la nueva tira y certifica la coincidencia. |
+| 01-S03 | El museo de las sombras | Seguir procedencia, entrega o custodia | Reconstrucción de un préstamo mediante improntas de vitrina, catálogo y vale | Tras observar con ambas luces e identificar la lente, A consulta el vale 27 y registra el faro como destino. |
+| 01-S04 | Las cartas de Ada | Encajar o superponer fragmentos | Restauración de tres cartas por perfiles de rotura y anotación cruzada de lugar y momento | Las tres hojas están restauradas. A registra «Bajo la campana de cristal» y B registra «Antes de la campana del patio». Las dos anotaciones completan la ficha. |
+| 01-S05 | El jardín olvidado | Ensayar circulación de agua, presión o nivel | Aforo de dos bancales por trasvases y observación de la descarga por una mirilla | Ambos bancales están sondados y tienen sus volúmenes exactos. Durante la descarga, B observa por la mirilla que corresponde al testigo del ensayo. |
+| 01-S06 | El espejo imposible | Dirigir o reconstruir luz y sombras | Alineación de un espejo por desplazamiento de la mancha luminosa y lectura de un relieve | Las dos lecturas están registradas, A ha fijado el tope oblicuo y B abre el postigo de la roseta. |
 
 ## Diccionario de operaciones
 
@@ -61,7 +72,7 @@ La clave es estable y puede filtrarse directamente en el CSV. El ejemplo identif
 | espejo | Espacio, orientación y óptica | Invertir una vista o un eje | 8 | 0 | 7 | 03-P03 |
 | rotar | Espacio, orientación y óptica | Girar una pieza o un puntero | 7 | 0 | 7 | 09-X01 |
 | superponer | Espacio, orientación y óptica | Alinear dos capas por sus referencias | 9 | 5 | 11 | 01-P06 |
-| proyectar | Espacio, orientación y óptica | Dirigir o reconstruir luz y sombras | 5 | 6 | 8 | 17-V01 |
+| proyectar | Espacio, orientación y óptica | Dirigir o reconstruir luz y sombras | 6 | 6 | 9 | 01-S06 |
 | cuadricula | Espacio, orientación y óptica | Localizar por coordenadas o referencias cruzadas | 6 | 1 | 6 | 11-P01 |
 | desfase | Tiempo, secuencia y sincronización | Corregir una lectura aplicando un desfase | 12 | 1 | 12 | 05-P01 |
 | ventana | Tiempo, secuencia y sincronización | Comparar ventanas temporales o ciclos | 4 | 0 | 3 | 20-P02 |
@@ -76,26 +87,26 @@ La clave es estable y puede filtrarse directamente en el CSV. El ejemplo identif
 | escucha | Sonido, señales y códigos | Comparar señales o grabaciones | 9 | 0 | 8 | 04-P01 |
 | eco | Sonido, señales y códigos | Determinar el origen o retorno de un sonido | 3 | 3 | 5 | 19-P02 |
 | ritmo | Sonido, señales y códigos | Reconstruir un patrón rítmico | 6 | 0 | 6 | 04-X01 |
-| codigo | Sonido, señales y códigos | Descifrar o acusar recibo de un mensaje | 3 | 0 | 2 | 01-P08 |
+| codigo | Sonido, señales y códigos | Descifrar o acusar recibo de un mensaje | 4 | 0 | 2 | 01-P08 |
 | emision | Sonido, señales y códigos | Emitir una señal para que otro puesto actúe | 1 | 4 | 5 | 01-P07 |
 | frecuencia | Sonido, señales y códigos | Distinguir o sintonizar frecuencias | 1 | 0 | 1 | 23-P02 |
 | escala | Medición y calibración | Convertir medidas entre escalas | 4 | 1 | 4 | 20-P01 |
-| calibrar | Medición y calibración | Calibrar una lectura con un patrón | 5 | 1 | 4 | 01-P04 |
+| calibrar | Medición y calibración | Calibrar una lectura con un patrón | 6 | 1 | 4 | 01-P04 |
 | peso | Medición y calibración | Calcular tara, masa o equilibrio | 11 | 2 | 9 | 13-P04 |
 | ensamblar | Inventario, transmisión y montaje | Ensamblar piezas según su ajuste | 4 | 0 | 4 | 17-P01 |
-| fragmentos | Inventario, transmisión y montaje | Encajar o superponer fragmentos | 5 | 0 | 5 | 17-X01 |
+| fragmentos | Inventario, transmisión y montaje | Encajar o superponer fragmentos | 6 | 0 | 6 | 01-S04 |
 | intercambio | Inventario, transmisión y montaje | Intercambiar, transportar o entregar un objeto | 3 | 0 | 1 | 01-P09 |
 | manipular | Inventario, transmisión y montaje | Accionar un mecanismo por sus efectos | 2 | 1 | 3 | 10-V01 |
 | combinar | Inventario, transmisión y montaje | Combinar objetos para una acción posterior | 1 | 0 | 1 | 01-P03 |
 | documentos | Documentación y reconstrucción de hechos | Cotejar dos fuentes documentales | 21 | 1 | 21 | 01-P14 |
-| custodia | Documentación y reconstrucción de hechos | Seguir procedencia, entrega o custodia | 11 | 1 | 11 | 14-P03 |
+| custodia | Documentación y reconstrucción de hechos | Seguir procedencia, entrega o custodia | 12 | 1 | 12 | 01-S03 |
 | atribuir | Documentación y reconstrucción de hechos | Atribuir una marca, documento o acción | 6 | 0 | 6 | 06-P05 |
 | fechar | Documentación y reconstrucción de hechos | Datar por indicios o registros | 4 | 0 | 4 | 04-P02 |
 | informe | Documentación y reconstrucción de hechos | Elegir o redactar una conclusión respaldada | 10 | 0 | 10 | 02-P05 |
 | texto | Documentación y reconstrucción de hechos | Restituir un texto o inscripción | 4 | 0 | 4 | 08-P05 |
 | testigo | Documentación y reconstrucción de hechos | Obtener y contrastar un testimonio | 4 | 2 | 5 | 01-P02 |
 | archivo | Documentación y reconstrucción de hechos | Localizar un registro por sus referencias | 4 | 0 | 4 | 06-P01 |
-| caudal | Experimentos y causalidad | Ensayar circulación de agua, presión o nivel | 5 | 2 | 6 | 01-P05 |
+| caudal | Experimentos y causalidad | Ensayar circulación de agua, presión o nivel | 6 | 2 | 6 | 01-P05 |
 | ensayo | Experimentos y causalidad | Variar una condición y observar su efecto | 3 | 3 | 4 | 01-P10 |
 | vector | Experimentos y causalidad | Reconstruir un movimiento por fuerzas o derivas | 2 | 1 | 2 | 11-P03 |
 | relevo | Experimentos y causalidad | Transmitir una acción entre puestos | 3 | 2 | 5 | 17-P03 |
