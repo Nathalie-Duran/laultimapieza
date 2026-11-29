@@ -7,6 +7,11 @@
   "operacion_normalizada": "Reconocer un motivo por rasgos visibles",
   "tipo_especifico": "Lectura de marcas y colocación cruzada de medallones",
   "entrada": "El plano inicial indica el vestíbulo como destino.",
+  "navegacion": {
+    "acercarse": "Pulsa el llavero de pared en la vista del vestíbulo para abrir el mecanismo en primer plano.",
+    "volver": "Toca la imagen pequeña del vestíbulo para volver a la habitación.",
+    "plano": "El plano lateral señala dónde estás y permite recorrer las estancias abiertas."
+  },
   "carta": "En cualquiera de las dos casas se puede abrir el sobre de Ada, leer o escuchar la carta y ver la fotografía.",
   "fotografia": {
     "anverso": "Dos niños se dan la mano ante la verja.",
