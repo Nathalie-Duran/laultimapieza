@@ -832,7 +832,8 @@
           for(const card of shelf.querySelectorAll('.vhour-material'))card.setAttribute('name',group);
           const first=[...shelf.querySelectorAll('.vhour-material')].find(card=>!card.hidden);
           if(first)first.open=true;
-          const evidenceNodes=[head('h2',stage.title),el('p',stage.task,controller.screens?'case-consigna':'hotel-consigna'),shelf];
+          const evidenceGuide=el('p','En Evidencias puedes volver a consultar todas las pistas que has reunido para esta prueba. Compara sus detalles antes de responder.');
+          const evidenceNodes=[head('h2',stage.title),evidenceGuide,el('p',stage.task,controller.screens?'case-consigna':'hotel-consigna'),shelf];
           if(controller.screens&&stage.brief&&stage.brief!==stage.task)evidenceNodes.push(fold('Leer el encargo',el('p',stage.brief)));
           if(initial.hotel&&index===3&&controller.visitHotel)evidenceNodes.push(control('Volver a entrevistar a los testigos',controller.visitHotel,'vd-link'));
           if(feedback){const message=live();message.className='vhour-status vhour-solved';message.textContent=feedback;evidenceNodes.push(message);}

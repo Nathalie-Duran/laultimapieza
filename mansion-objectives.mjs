@@ -2,10 +2,10 @@
 // player confirmations and actual answers remain in the authenticated edition.
 const objectives = {
   escudo1: {
-    goal:'Abre el arco colocando sus cuatro escudos.',
-    A:['Lee los versos y coloca los dos escudos de la derecha.', 'Busca en el bordado cómo se describe a los dos primeros guardianes.', 'Cuenta esos rasgos a la otra casa. Usa su descripción del bronce para colocar los dos escudos de la derecha.'],
-    B:['Examina el bronce y coloca los dos escudos de la izquierda.', 'Fíjate en las marcas que dejaron los escudos en los últimos huecos.', 'Describe esas marcas. Usa los versos que te comuniquen para colocar los dos escudos de la izquierda.'],
-    together:'¿Qué figura ocupa cada hueco al leer el arco de izquierda a derecha?'
+    goal:'Devuelve los cuatro medallones a sus huecos para abrir el arco.',
+    A:['Examina el bordado y coloca los medallones III y IV.', 'Sigue el hilo desde su comienzo. Anota un rasgo de cada motivo y el orden en que aparecen.', 'Describe el recorrido a la otra casa. Pide a tu pareja las marcas del III y del IV y coloca los medallones que encajen.'],
+    B:['Examina el bronce y coloca los medallones I y II.', 'Compara las dos marcas de la placa. Anota un rasgo que distinga a cada una y la cifra que lleva.', 'Describe las marcas con sus cifras a la otra casa. Pide a tu pareja el orden de los motivos de la tela y coloca los dos primeros medallones.'],
+    together:'¿Qué rasgo permite reconocer cada guardián y qué marca fija su puesto en el arco?'
   },
   figura: {
     goal:'Reconstruye el recuerdo de Elías para completar la fotografía de su hermana.',
@@ -95,7 +95,7 @@ const objectives = {
 
 // One player can visit both houses, keeping each station's own controls.
 const soloActions={
-  escudo1:['Lee el bordado. Después de examinar las marcas de bronce en la casa abandonada, vuelve y coloca los dos escudos de la derecha.', 'Examina las marcas del bronce. Usa los versos que leíste en la casa habitada para colocar los dos escudos de la izquierda.'],
+  escudo1:['Guarda el orden de los motivos del bordado para I y II. Cambia a la casa abandonada, examina el bronce y vuelve aquí para colocar III y IV.', 'Guarda las marcas del bronce para III y IV. Consulta el bordado en la casa habitada y coloca aquí I y II en el orden que indica el hilo.'],
   figura:['Habla con Elías y recuerda el lugar que menciona. Mira el dibujo en la casa abandonada y vuelve para elegir la figura de papel.', 'Gira la fotografía para ver el dibujo y la dedicatoria. Completa el pie de foto con el lugar que recuerda Elías en la casa habitada.'],
   puerta:['Examina lo que encuentres junto a la campana. Con los materiales de los dos patios, prepara la sonda y usa la marca del otro pozo para ajustar la manivela.', 'Inspecciona el cajón del herrero y observa el saliente. Tras ajustar la manivela en la casa habitada, vuelve e intenta alcanzar la llave.'],
   agujaHoras:['Localiza la aguja corta. Consulta la marca del cristal en la otra casa y usa su numeral para ajustar el minutero.', 'Observa la marca de la aguja larga. Ajusta la aguja de las horas con la posición que viste en la esfera de la casa habitada.'],

@@ -23,7 +23,8 @@ export function createMansionNotebook(rooms,levels) {
       if(typeof value!=='string')continue;
       const [world,id]=value.split(':');
       const item=byId.get(id);
-      if(!item||item.from>state.current||(role!=='solo'&&world!==role))continue;
+      if(!item||item.from>state.current||!['A','B'].includes(world)||(role!=='solo'&&world!==role))continue;
+      if(['A','B'].includes(item.entry.role)&&item.entry.role!==world)continue;
       result.push({...item.entry,id,world,roomId:item.room});
     }
     return result;

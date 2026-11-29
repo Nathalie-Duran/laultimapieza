@@ -1,6 +1,7 @@
 import {ApiError} from './auth-provider.mjs';
 import {createMansionNotebook} from './mansion-notebook.mjs';
 import {mansionGuide} from './mansion-objectives.mjs';
+import {guardianEdition} from './mansion-guardians.mjs';
 import './web/motor-aventuras.js';
 
 const A='A', B='B', both='both';
@@ -21,7 +22,7 @@ export function createMansionRules(edition) {
     throw new ApiError(503,'Esta edición de la mansión todavía no está disponible.','MANSION_EDITION_UNAVAILABLE');
   }
   const {title:episodeTitle,chapters,letterEntry,conclusion,endingEntries,recordings:media,panelAnswers,panelHints,
-    rooms,objects,levels,hints,explanations,sideQuests}=edition;
+    rooms,objects,levels,hints,explanations,sideQuests}=guardianEdition(edition);
   const notebook=createMansionNotebook(rooms,levels);
   const assignments=new Map();
   for(const level of levels.filter(item=>item.contributions)){

@@ -86,7 +86,7 @@ async function view(number=1,role='solo',episode=simulatedEpisode(number,role),o
   document.createElement=tag=>new Node(tag);
   document.body=new Node('body');
   const window={MotorAventuras:globalThis.MotorAventuras};
-  for(const file of [...(options.blockEntry?['mesa-de-juego.js']:[]),'aventura-escena.js','mansion-puzzles.js','mansion-game.js'])
+  for(const file of [...(options.blockEntry?['mesa-de-juego.js']:[]),'aventura-escena.js',...(options.illustratedEvidence?['mansion-evidence.js']:[]),'mansion-puzzles.js','mansion-game.js'])
     runInNewContext(await readFile(new URL('../web/'+file,import.meta.url),'utf8'),{window,document,sessionStorage:options.storage});
   const calls=[],sections=[],host=new Node('div');
   document.body.append(host);
@@ -301,7 +301,7 @@ function houseCard(guide,house){
   return cards[0];
 }
 
-function playableMap(initialStage=1){
+function playableMap(initialStage=1,prepare){
   const edition=structuredClone(mansionFixture);
   const keys=['vestibulo','salon','patio','estudio','galeria','invernadero','tunel','laboratorio'];
   const roomIds=new Map(edition.rooms.map(([id],index)=>[id,keys[index]]));
@@ -311,6 +311,7 @@ function playableMap(initialStage=1){
   first.controls=['A','B'].map(role=>({id:'ficha'+role,type:'code',label:'Ficha '+role,role}));
   first.solution={fichaA:'roble',fichaB:'pino'};
   first.contributions=Object.fromEntries(['A','B'].map(role=>[role,{controlIds:['ficha'+role],objective:'Examina tu ficha.'}]));
+  prepare?.(edition);
   const engine=createMansionRules(edition),record={};
   startMansion(record).current=initialStage;
   function as(role){
@@ -325,6 +326,171 @@ function playableMap(initialStage=1){
   return {record,as};
 }
 
+function guardianGame(){
+  const animals=['ciervo','búho','cuervo','lobo'];
+  return playableMap(1,edition=>{
+    const stage=edition.levels[0];
+    stage.title='Los cuatro guardianes';
+    stage.controls=animals.map((_,index)=>({id:'escudo'+(index+1),type:'select',label:'Posición '+(index+1),
+      options:animals.map(value=>({value,label:value}))}));
+    // Synthetic test arrangement and notes, independent of the private edition.
+    stage.solution=Object.fromEntries(stage.controls.map((field,i)=>[field.id,animals[i]]));
+    stage.contributions={
+      A:{objective:'Coloca los dos de la derecha.',controlIds:['escudo3','escudo4']},
+      B:{objective:'Coloca los dos de la izquierda.',controlIds:['escudo1','escudo2']}
+    };
+    stage.evidence=[{role:'A',title:'Bordado del vestíbulo',text:'Tejido de ensayo.'},
+      {role:'B',title:'Grabado de bronce',text:'Metal de ensayo.'}];
+  });
+}
+
+test('los cuatro huecos identifican sus casas y únicamente se envían las dos posiciones propias al confirmar',async()=>{
+  const game=guardianGame(),a=await view(1,'A',game.as('A')),b=await view(1,'B',game.as('B'));
+  for(const [ui,role,ids,values] of [[a,'A',[3,4],['cuervo','lobo']],[b,'B',[1,2],['ciervo','búho']]]){
+    await ui.enter();
+    const form=()=>ui.host.querySelector('.guardian-form');
+    const slot=id=>form().querySelectorAll('.guardian-slot').find(node=>node.dataset.field==='escudo'+id);
+    const medal=value=>form().querySelectorAll('.guardian-medal').find(node=>node.dataset.value===value);
+    const click=node=>{node.focus();return node.events.click();};
+    assert.deepEqual(form().querySelectorAll('.guardian-numeral').map(node=>node.textContent),['I','II','III','IV']);
+    const houses=form().querySelectorAll('.guardian-house');
+    assert.match(houses[0].textContent,/casa abandonada/i);assert.match(houses[1].textContent,/casa habitada/i);
+    for(const [index,house] of houses.entries()){
+      assert.equal(house.dataset.own,String(role===(index===0?'B':'A')));
+      for(const node of house.querySelectorAll('.guardian-slot')){
+        const own=ids.includes(Number(node.dataset.field.slice(-1)));
+        assert.equal(node.dataset.movable,String(own));assert.equal(typeof node.events.click,own?'function':'undefined');
+        if(!own)assert.equal(node.querySelector('img'),undefined);
+      }
+    }
+    const [first,second]=ids;
+    assert.equal(form().querySelector('.guardian-latch').disabled,true);
+    click(slot(first));const chip=medal(values[1]);click(chip);
+    assert.equal(slot(first).attrs['aria-pressed'],'true');assert.equal(ui.document.activeElement,chip);
+    assert.equal(chip.isConnected,true);assert.equal(form().querySelector('.guardian-latch').disabled,true);
+    click(slot(second));click(medal(values[0]));
+    assert.equal(form().querySelector('.guardian-latch').disabled,false);
+    const beforeMoves=ui.calls.length,revision=game.record.mansion.revision;
+    const originalPiece=slot(second).querySelector('.guardian-relief').src;
+    click(slot(first));click(medal(values[0]));
+    assert.equal(slot(first).querySelector('.guardian-relief').src,originalPiece);
+    assert.equal(slot(second).querySelector('.guardian-relief'),undefined);
+    assert.equal(slot(second).dataset.filled,'false');
+    assert.equal(form().querySelector('.guardian-latch').disabled,true);
+    const announcement=form().querySelector('.guardian-announcement');
+    assert.equal(announcement.attrs.role,'status');
+    assert.match(announcement.textContent,new RegExp(values[0],'i'));
+    const numerals=['I','II','III','IV'];
+    assert.match(announcement.textContent,new RegExp('\\b'+numerals[second-1]+'\\b'));
+    assert.match(announcement.textContent,new RegExp('\\b'+numerals[first-1]+'\\b'));
+    form().events.submit({preventDefault(){}});await new Promise(resolve=>setImmediate(resolve));
+    assert.equal(ui.calls.length,beforeMoves);assert.equal(game.record.mansion.revision,revision);
+    click(slot(second));click(medal(values[1]));
+    const rendered=ids.map(id=>slot(id).querySelector('.guardian-relief').src);
+    assert.notEqual(rendered[0],rendered[1]);
+    await ui.click('Evidencias');await ui.click('Escenario');
+    assert.deepEqual(ids.map(id=>slot(id).querySelector('.guardian-relief').src),rendered);
+    assert.equal(slot(second).attrs['aria-pressed'],'true');
+    assert.ok(!ui.calls.some(input=>input.op==='solve'));
+    const latch=form().querySelector('.guardian-latch');
+    assert.equal(latch.disabled,false);assert.match(latch.textContent,role==='A'?/III.*IV/:/I.*II/);
+    form().events.submit({preventDefault(){}});await new Promise(resolve=>setImmediate(resolve));
+    const sends=ui.calls.filter(input=>input.op==='solve');
+    assert.equal(sends.length,1);assert.deepEqual(Object.keys(sends[0].answers).sort(),ids.map(n=>'escudo'+n));
+    assert.equal(sends[0].world,role);
+    if(role==='A'){
+      assert.equal(game.record.mansion.current,1);
+      assert.match(form().querySelector('.guardian-confirmed').textContent,/pareja/i);
+      b.handle.update(game.as('B').state());
+    }
+  }
+  assert.equal(game.record.mansion.current,2);
+});
+
+test('un borrador anterior con el mismo animal en dos huecos se recupera con una sola pieza antes de poder confirmar',async()=>{
+  for(const role of ['A','B']){
+    const episode=guardianGame().as(role),{document}=await view(1,role,episode);
+    const window={MotorAventuras:globalThis.MotorAventuras};
+    runInNewContext(await readFile(new URL('../web/mansion-puzzles.js',import.meta.url),'utf8'),{window,document});
+    const stage=episode.state().stage,own=stage.controls.map(field=>field.id),draft={guardianSeat:own[1]};
+    for(const id of own)draft[id]='ciervo';
+    const answers=[];
+    const result=window.MansionPuzzles.render({stage,world:role,mode:'duo',draft,actions:[],inventory:[],submit:value=>answers.push(value)});
+    const form=result.querySelector('.guardian-form');
+    const movable=form.querySelectorAll('.guardian-slot').filter(slot=>slot.dataset.movable==='true');
+    assert.equal(movable.filter(slot=>slot.querySelector('.guardian-relief')).length,1);
+    assert.equal(own.filter(id=>draft[id]==='ciervo').length,1);
+    assert.equal(form.querySelector('.guardian-latch').disabled,true);
+    form.events.submit({preventDefault(){}});assert.equal(answers.length,0);
+  }
+});
+
+test('el bordado y el bronce se muestran por casa y la anotación guardada conserva el dibujo al retomar',async()=>{
+  for(const [role,art,other] of [['A','bordado','bronce'],['B','bronce','bordado']]){
+    const game=guardianGame(),episode=game.as(role);
+    const original=episode.state(),[clue]=original.stage.evidence;
+    assert.equal(clue.role,role);
+    const image='/mansion-indicio-'+art+'.svg',foreign='/mansion-indicio-'+other+'.svg';
+    assert.equal(clue.image,image);assert.ok(clue.imageAlt?.trim());
+    const text=clue.text+' '+clue.imageAlt;
+    if(role==='A')assert.match(text,/primero.*despu[eé]s|izquierda a derecha/i);
+    else assert.match(text,/\bIII\b.*\bIV\b/);
+    assert.doesNotMatch(text,/\b(cuervo|lobo|búho|ciervo)\b/i);
+    const asset=await readFile(new URL('../web'+image,import.meta.url),'utf8');
+    assert.match(asset,/<svg\b/);assert.match(asset,/<desc [^>]*>[^<]+<\/desc>/);
+    assert.ok(!JSON.stringify(original).includes(foreign));
+    assert.equal(original.notebook.length,0);
+    const ui=await view(1,role,episode);await ui.enter();
+    const exam=ui.host.querySelector('.mansion-clue-entry');
+    assert.ok(exam.textContent.includes(clue.title));await exam.events.click();
+    const inspected=ui.host.querySelector('.mansion-inspection');
+    assert.ok(ui.host.querySelector('.mansion-stage').contains(inspected));
+    assert.ok(inspected.nodes().some(node=>node.tag==='img'&&node.src===image&&node.alt?.trim()));
+    assert.ok(!ui.host.nodes().some(node=>node.src===foreign));
+    await inspected.nodes().find(node=>node.tag==='button'&&node.textContent.includes('arco')).events.click();
+    assert.ok(ui.host.querySelector('.guardian-form'));
+    ui.handle.destroy();
+    const resumed=await view(1,role,game.as(role),{resumed:true});
+    await resumed.click('Evidencias');
+    const card=resumed.host.querySelector('.mansion-notebook-pages').querySelector('.mansion-note-sheet');
+    assert.ok(card.textContent.includes(clue.title));
+    assert.ok(card.nodes().some(node=>node.tag==='img'&&node.src===image&&node.alt?.trim()));
+    assert.equal(episode.state().notebook[0].id,clue.id);
+    assert.ok(!resumed.host.nodes().some(node=>node.src===foreign));
+    assert.equal(game.as(role==='A'?'B':'A').state().notebook.length,0);
+  }
+});
+
+test('en solitario los guardianes conservan una bandeja independiente por casa y el cuaderno recupera los IDs de la partida anterior',async()=>{
+  const game=guardianGame(),episode=game.as('solo');
+  const original=episode.state().stage.evidence,byRole=Object.fromEntries(original.map(entry=>[entry.role,entry]));
+  game.record.mansion.discoveries=['A:'+byRole.A.id,'B:'+byRole.B.id];
+  const ui=await view(1,'solo',episode,{resumed:true});await ui.enter();
+  const form=()=>ui.host.querySelector('.guardian-form');
+  const own=()=>form().querySelectorAll('.guardian-slot').filter(slot=>slot.dataset.movable==='true');
+  const set=(field,value)=>{
+    const slot=own().find(slot=>slot.dataset.field===field);assert.ok(slot);slot.events.click();
+    form().querySelectorAll('.guardian-medal').find(medal=>medal.dataset.value===value).events.click();
+  };
+  set('escudo3','cuervo');
+  await ui.click('Casa abandonada');
+  assert.deepEqual(own().map(slot=>slot.dataset.field),['escudo1','escudo2']);
+  assert.ok(own().every(slot=>!slot.querySelector('img')));
+  set('escudo1','ciervo');
+  await ui.click('Casa habitada');
+  assert.match(own()[0].querySelector('img').src,/guardian-cuervo/);
+  assert.equal(own()[1].querySelector('img'),undefined);
+  assert.doesNotMatch(form().textContent,/tu pareja/i);
+  await ui.click('Evidencias');
+  const pages=()=>ui.host.querySelector('.mansion-notebook-pages');
+  assert.ok(pages().nodes().some(node=>node.src==='/mansion-indicio-bordado.svg'));
+  assert.ok(!pages().nodes().some(node=>node.src==='/mansion-indicio-bronce.svg'));
+  await ui.click('Casa abandonada');
+  assert.ok(pages().nodes().some(node=>node.src==='/mansion-indicio-bronce.svg'));
+  assert.ok(!pages().nodes().some(node=>node.src==='/mansion-indicio-bordado.svg'));
+  assert.ok(!ui.calls.some(input=>input.op==='observe'||input.op==='solve'));
+});
+
 function mapDoor(ui,id){
   return ui.host.querySelectorAll('.mansion-room').find(node=>node.dataset.room===id);
 }
@@ -332,6 +498,95 @@ function mapDoor(ui,id){
 function location(ui){
   return ui.host.querySelector('.mansion-game').dataset.location;
 }
+
+test('la guía señala Evidencias una vez al resolver y en el cuaderno, y distingue las dos casas de las ayudas',async()=>{
+  for(const role of ['A','B','solo']){
+    const episode=playableMap(2).as(role);
+    const ui=await view(2,role,episode,{blockEntry:true});
+    await ui.enter();
+    function check(selector){
+      const list=ui.host.querySelectorAll('.mansion-evidence-guide');
+      assert.equal(list.length,1);
+      const message=ui.host.querySelector(selector).querySelector('.mansion-evidence-guide');
+      assert.equal(message,list[0]);
+      assert.match(message.textContent,/Evidencias.*por estancia.*todas las pistas.*para resolver/i);
+      assert.match(message.textContent,/Mis observaciones/);
+      assert.match(message.textContent,/Pistas.*ayuda opcional/);
+      if(role==='solo')assert.match(message.textContent,/Casa habitada y Casa abandonada/);
+      else{
+        assert.ok(message.textContent.toLowerCase().includes(role==='A'?'casa habitada':'casa abandonada'));
+        assert.match(message.textContent,/tu pareja/);
+      }
+    }
+    check('.mansion-stage-guide');
+    await ui.click('Evidencias');check('.mansion-notebook');
+    await ui.click('Inventario');assert.equal(ui.host.querySelector('.mansion-evidence-guide'),undefined);
+  }
+});
+
+test('escuchar a Elías o girar la fotografía inscribe únicamente la lectura revelada, sin desmontar el mecanismo',async()=>{
+  for(const [role,illustrated] of [['A',false],['B',true],['B',false]]){
+    const game=playableMap(2),episode=game.as(role),ui=await view(2,role,episode,{illustratedEvidence:illustrated});
+    await ui.enter();
+    const puzzle=ui.host.querySelector('.mansion-puzzle'),input=puzzle.querySelector('.mansion-code');
+    input.value='borrador';input.events.input();
+    assert.equal(episode.state().notebook.length,0);
+    const label=role==='A'?'Hablar con Elías':'Girar la fotografía';
+    const turn=puzzle.nodes().find(node=>node.tag==='button'&&node.textContent===label);
+    turn.focus();await turn.events.click();
+    assert.equal(ui.host.querySelector('.mansion-puzzle'),puzzle);
+    assert.equal(ui.document.activeElement,turn);assert.equal(input.value,'borrador');
+    await turn.events.click();await turn.events.click();
+    assert.equal(ui.calls.filter(call=>call.op==='observe').length,1);
+    await ui.click('Evidencias');
+    assert.ok(ui.host.querySelector('.mansion-notebook-pages').textContent.includes('Sample observation 2 from room '+role));
+    const other=role==='A'?'B':'A';
+    assert.doesNotMatch(ui.host.querySelector('.mansion-notebook-pages').textContent,new RegExp('room '+other));
+    assert.equal(game.as(other).state().notebook.length,0);
+    ui.handle.destroy();
+    const resumed=await view(2,role,episode);await resumed.click('Evidencias');
+    assert.equal(resumed.host.querySelectorAll('.mansion-note-copy').filter(node=>node.textContent.includes('Sample observation 2')).length,1);
+  }
+});
+
+test('una copia del acta entra en Evidencias sólo al abrirla y queda disponible tras cambiar de pestaña',async()=>{
+  const game=playableMap(14,edition=>edition.levels[13].evidence.push({role:'A',title:'Segunda inscripción',text:'Otra lectura reservada.'}));
+  const episode=game.as('A'),ui=await view(14,'A',episode);
+  await ui.enter();
+  const puzzle=ui.host.querySelector('.mansion-puzzle');
+  const copies=puzzle.nodes().filter(node=>node.tag==='details'&&node.className==='mansion-reference');
+  assert.equal(copies.length,2);assert.ok(copies.every(node=>!node.open));
+  const selected=copies[0];
+  selected.open=true;await selected.events.toggle();
+  assert.equal(ui.host.querySelector('.mansion-puzzle'),puzzle);
+  await ui.click('Evidencias');
+  const notes=ui.host.querySelector('.mansion-notebook-pages');
+  assert.match(notes.textContent,/Sample observation 14 from room A/);assert.doesNotMatch(notes.textContent,/Otra lectura reservada/);
+  assert.equal(game.as('B').state().notebook.length,0);
+  await ui.click('Escenario');
+  const reopened=ui.host.querySelector('.mansion-puzzle').nodes().filter(node=>node.tag==='details'&&node.className==='mansion-reference');
+  assert.equal(reopened[0].open,true);assert.equal(reopened[1].open,false);
+  await reopened[0].events.toggle();assert.equal(ui.calls.filter(call=>call.op==='observe').length,1);
+});
+
+test('la lectura confirmada se guarda antes de entregar la prueba aunque el jugador responda sin esperar',async()=>{
+  const game=playableMap(2),source=game.as('A'),ops=[];
+  let release;
+  const episode={state:source.state,async act(input){
+    ops.push(input.op);
+    if(input.op==='observe')await new Promise(resolve=>{release=resolve;});
+    return source.act(input);
+  }};
+  const ui=await view(2,'A',episode);await ui.enter();
+  const clue=ui.host.querySelector('.mansion-puzzle').nodes().find(node=>node.tag==='button'&&node.textContent==='Hablar con Elías');
+  const reading=clue.events.click();
+  await submitCode(ui,'test-2');
+  assert.ok(release);assert.equal(game.record.mansion.current,2);assert.ok(!ops.includes('solve'));
+  release();await reading;await new Promise(resolve=>setImmediate(resolve));
+  assert.ok(ops.indexOf('observe')<ops.indexOf('solve'));
+  assert.equal(game.record.mansion.current,3);assert.equal(location(ui),'map');
+  await ui.click('Evidencias');assert.match(ui.host.querySelector('.mansion-notebook-pages').textContent,/Sample observation 2 from room A/);
+});
 
 async function submitCode(ui,value){
   const puzzle=ui.host.querySelector('.mansion-puzzle'),input=puzzle.querySelector('.mansion-code');

@@ -32,76 +32,102 @@
     return image;
   }
 
-  function guardianLock(fields,draft,stage,world,submit) {
-    const form=el('form','guardian-form'),arch=el('div','guardian-arch'),sockets=el('div','guardian-sockets');
+  function guardianLock(fields,draft,stage,world,mode,submit) {
+    const form=el('form','guardian-form'),arch=el('div','guardian-arch');
     const seats=new Map(fields.map(field=>[field.id,field]));
+    const houses={B:{title:'Casa abandonada',start:0,pair:'I y II'},A:{title:'Casa habitada',start:2,pair:'III y IV'}};
+    const own=houses[world],other=houses[world==='A'?'B':'A'];
     const done=stage.contributions?.[world]?.done===true;
     const chosen=field=>field.options.find(option=>option.value===draft[field.id]);
+    const number=field=>roman[Number(field.id.slice(-1))-1];
+    const placedCount=()=>new Set(fields.filter(chosen).map(field=>draft[field.id])).size;
+    function otherPosition(field,value){
+      return fields.find(seat=>seat!==field&&draft[seat.id]===value);
+    }
+    const preferred=seats.get(draft.guardianSeat)||fields[0];
+    const duplicate=chosen(preferred)&&otherPosition(preferred,draft[preferred.id]);
+    if(duplicate)delete draft[duplicate.id];
     let active=seats.get(draft.guardianSeat)||fields.find(field=>!chosen(field))||fields[0];
     const note=el('p','guardian-announcement');note.setAttribute('role','status');
-    const caption=el('div','guardian-sides');
-    for(const side of ['B','A']){
-      const label=el('span','guardian-side',side==='B'?'Casa abandonada':'Casa habitada');
-      if(side===world)label.dataset.own='true';
-      caption.append(label);
-    }
-    arch.setAttribute('role','group');arch.setAttribute('aria-label','Los cuatro engastes del arco, de izquierda a derecha');
+    const instructions=el('p','guardian-instructions');
+    if(!done)instructions.append(el('strong',null,'Coloca los medallones de '+own.pair+'. '),
+      el('span',null,'Hay un solo medallón de cada animal. Pulsa una de tus posiciones y elige el animal que deduzcas de las evidencias. Revisa ambas antes de confirmar.'));
+    arch.setAttribute('role','group');arch.setAttribute('aria-label','Posiciones del arco, de izquierda a derecha');
     const slotViews=[];
-    for(let i=0;i<4;i++){
-      const id='escudo'+(i+1),field=seats.get(id);
-      const fixed=field?done:stage.contributions?.[i<2?'B':'A']?.done;
-      const slot=field&&!done?button('',()=>{active=field;draft.guardianSeat=id;draw();},'guardian-slot'):el('div','guardian-slot');
-      slot.dataset.field=id;slot.dataset.movable=String(Boolean(field&&!done));
-      const bezel=el('span','guardian-bezel'),number=el('span','guardian-numeral',roman[i]),status=el('span','guardian-setting');
-      const face=el('span','guardian-face');bezel.append(face);slot.append(bezel,number,status);sockets.append(slot);
-      slotViews.push({slot,field,face,status,fixed});
+    for(const side of ['B','A']){
+      const house=houses[side],group=el('section','guardian-house'),sockets=el('div','guardian-sockets');
+      group.dataset.own=String(side===world);
+      const who=side===world?'Tus posiciones':mode==='duo'?'Posiciones de tu pareja':'Posiciones de la otra casa';
+      group.append(el('h4','guardian-house-name',house.title),el('p','guardian-house-owner',who),sockets);
+      for(let i=house.start;i<house.start+2;i++){
+        const id='escudo'+(i+1),field=side===world?seats.get(id):null;
+        const fixed=stage.contributions?.[side]?.done===true;
+        const slot=field&&!fixed?button('',()=>{active=field;draft.guardianSeat=id;note.textContent='';draw();},'guardian-slot'):el('div','guardian-slot');
+        slot.dataset.field=id;slot.dataset.movable=String(Boolean(field&&!fixed));
+        const face=el('span','guardian-face'),status=el('span','guardian-setting');
+        face.setAttribute('aria-hidden','true');
+        slot.append(el('span','guardian-numeral',roman[i]),face,status);sockets.append(slot);
+        slotViews.push({slot,field,face,status,fixed});
+      }
+      arch.append(group);
     }
-    arch.append(sockets,caption);form.append(arch);
+    if(!done)form.append(instructions);
+    form.append(arch);
     const bench=el('fieldset','guardian-bench'),legend=el('legend','guardian-legend'),tray=el('div','guardian-tray');
     bench.append(legend,tray);
-    const latch=el('button','guardian-latch','Encajar mis escudos');latch.type='submit';
+    const latch=el('button','guardian-latch','Confirmar posiciones '+own.pair);latch.type='submit';
     const footer=el('div','guardian-footer'),count=el('span','guardian-count');footer.append(count,latch);
     if(done){
-      const message=el('p','guardian-confirmed','Tus escudos han quedado fijos. Falta encajar los de la otra casa.');
+      const waiting=mode==='solo'?'Cambia a '+other.title+' para completar '+other.pair+'.':
+        mode==='duo'?'Falta que tu pareja confirme '+other.pair+' en '+other.title+'.':'Las posiciones '+other.pair+' se confirman en '+other.title+'.';
+      const message=el('p','guardian-confirmed','Tus posiciones '+own.pair+' están confirmadas. '+waiting);
       message.setAttribute('role','status');form.append(message);
-    }else form.append(bench,footer,note);
+    }else{
+      form.append(bench,note,footer);
+      if(mode==='solo'&&!stage.contributions?.[world==='A'?'B':'A']?.done){
+        form.append(el('p','guardian-next-house','Para trabajar en '+other.pair+', cambia a '+other.title+'.'));
+      }
+    }
+    const chips=new Map();
+    let trayField;
     function draw(){
       for(const {slot,field,face,status,fixed} of slotViews){
         const selection=field&&!done?chosen(field):null;
         slot.dataset.filled=String(Boolean(selection));slot.dataset.fixed=String(Boolean(fixed));
         face.replaceChildren();
         if(selection)face.append(guardianMedal(selection));
-        status.textContent=fixed?'Fijado':selection?selection.label:field?'Libre':'Otra casa';
+        status.textContent=fixed?'Confirmada':selection?selection.label:field?'Vacía':'Pendiente';
         if(slot.dataset.movable==='true'){
           slot.setAttribute('aria-pressed',String(field===active));
-          slot.setAttribute('aria-label',field.label+' · '+(selection?selection.label:'Sin ajustar'));
+          slot.setAttribute('aria-label','Editar posición '+number(field)+' · '+status.textContent);
         }
       }
       if(done)return;
-      const placed=fields.filter(chosen).length;
+      const placed=placedCount();
       count.textContent=placed+' de '+fields.length+' colocados';
       latch.disabled=placed!==fields.length||stage.ready===false;
-      legend.textContent='Elige la figura del '+active.label.toLocaleLowerCase('es');
-      tray.replaceChildren();
-      for(const option of active.options){
-        const chip=button('',()=>{
-          const edited=active;
-          draft[edited.id]=option.value;
-          active=fields.find(field=>!chosen(field))||edited;draft.guardianSeat=active.id;
-          draw();
-          note.textContent=edited.label+' · '+option.label+'. '+(active===edited?'Puedes probar el cierre o cambiar las figuras.':legend.textContent+'.');
-          if(active!==edited)tray.firstElementChild?.focus({preventScroll:true});
-          else tray.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
-        },'guardian-medal');
-        chip.dataset.value=option.value;
-        chip.setAttribute('aria-label','Colocar '+option.label.toLocaleLowerCase('es')+' en '+active.label.toLocaleLowerCase('es'));
-        chip.setAttribute('aria-pressed',String(draft[active.id]===option.value));
-        chip.append(guardianMedal(option),el('span','guardian-animal',option.label));tray.append(chip);
+      legend.textContent='Elige un medallón para la posición '+number(active);
+      if(trayField!==active){
+        trayField=active;tray.replaceChildren();chips.clear();
+        for(const option of active.options){
+          const chip=button('',()=>{
+            const from=otherPosition(active,option.value);
+            if(from)delete draft[from.id];
+            draft[active.id]=option.value;draft.guardianSeat=active.id;draw();
+            const next=fields.find(field=>!chosen(field));
+            note.textContent=from?'Has movido '+option.label.toLocaleLowerCase('es')+' de la posición '+number(from)+' a la posición '+number(active)+'. La posición '+number(from)+' queda vacía.':
+              option.label+' en la posición '+number(active)+'. '+(next?'Pulsa la posición '+number(next)+' para completarla.':'Revisa las dos posiciones y confirma tu elección.');
+          },'guardian-medal');
+          chip.dataset.value=option.value;
+          chip.setAttribute('aria-label','Colocar '+option.label.toLocaleLowerCase('es')+' en la posición '+number(active));
+          chip.append(guardianMedal(option),el('span','guardian-animal',option.label));tray.append(chip);chips.set(option.value,chip);
+        }
       }
+      for(const [value,chip] of chips)chip.setAttribute('aria-pressed',String(draft[active.id]===value));
     }
     form.addEventListener('submit',event=>{
       event.preventDefault();
-      if(done||stage.ready===false||!fields.every(chosen))return;
+      if(done||stage.ready===false||placedCount()!==fields.length)return;
       submit(Object.fromEntries(fields.map(field=>[field.id,draft[field.id]])));
     });
     draw();return form;
@@ -350,7 +376,7 @@
     section.append(instruction,choices);
     return section;
   }
-  function render({stage,draft,actions,submit,perform,world,inventory,mission}) {
+  function render({stage,draft,actions,submit,perform,world,mode,inventory,mission,onRead}) {
     const [kind,title,symbol]=mission?['mission','Resolver la misión','◇']:mechanisms[Number(stage.number)-1]||['mesa',stage.title,'◇'];
     const box=el('section','mansion-puzzle');box.dataset.kind=kind;
     const heading=el('h3','mansion-puzzle-title',title);heading.tabIndex=-1;
@@ -359,7 +385,7 @@
     const fields=(stage.controls||[]).filter(field=>!field.role||field.role==='both'||field.role===world);
     if(kind==='escudos' && fields.length && fields.every(field=>/^escudo[1-4]$/.test(field.id)&&field.options?.length&&field.options.every(option=>guardianArt.has(option.value)))){
       heading.textContent='Los cuatro guardianes';
-      box.append(guardianLock(fields,draft,stage,world,submit));return box;
+      box.append(guardianLock(fields,draft,stage,world,mode,submit));return box;
     }
     if(contribution?.objective)box.append(el('p','mansion-role-objective',contribution.objective));
     const realWell=kind==='pozo'&&Number.isInteger(stage.wellDepth);
@@ -367,7 +393,7 @@
     const plates=kind==='fotografias'?(window.MansionEvidence?.plates(draft,world,stage.evidence)??spatialPhoto(draft,world,stage.evidence)):null;
     if(plates)box.append(plates.node);
     if(kind==='guardian'&&world==='B'&&window.MansionEvidence?.portrait){
-      box.append(window.MansionEvidence.portrait(draft,stage.evidence));
+      box.append(window.MansionEvidence.portrait(draft,stage.evidence,onRead));
     }else if(kind==='guardian'||mission&&stage.id==='nox'){
       const image=el('img','mansion-character');
       image.src=kind==='guardian'?(world==='A'?'/mansion-elias.webp':'/mansion-photo.webp'):'/mansion-nox.webp';
@@ -375,11 +401,13 @@
       image.style.cssText='display:block;width:min(100%,24rem);max-height:14rem;object-fit:cover';box.append(image);
       if(kind==='guardian'){
         const notes=el('div','mansion-reference');notes.hidden=!draft.turned;
-        for(const clue of (stage.evidence||[]).filter(item=>item.role===world))notes.append(el('p',null,clue.text));
+        const clues=(stage.evidence||[]).filter(item=>item.role===world);
+        for(const clue of clues)notes.append(el('p',null,clue.text));
         const label=world==='B'?'Girar la fotografía':'Hablar con Elías';
         const inspect=button(label,()=>{
           draft.turned=!draft.turned;notes.hidden=!draft.turned;image.hidden=world==='B'&&draft.turned;
           inspect.setAttribute('aria-expanded',String(draft.turned));inspect.textContent=draft.turned?'Volver a la escena':label;
+          if(draft.turned)return Promise.all(clues.map(clue=>onRead?.(clue)));
         });
         inspect.setAttribute('aria-expanded',String(Boolean(draft.turned)));image.hidden=world==='B'&&Boolean(draft.turned);
         if(draft.turned)inspect.textContent='Volver a la escena';
@@ -388,8 +416,16 @@
     }
     if(kind==='acta'){
       const evidence=(stage.evidence||[]).filter(clue=>clue.role===world);
-      for(const clue of evidence){
-        const copy=el('details','mansion-reference');copy.open=true;copy.append(el('summary',null,clue.title));
+      const openCopies=draft.openCopies||={};
+      for(const [index,clue] of evidence.entries()){
+        const key=clue.id||String(index);
+        const copy=el('details','mansion-reference');copy.append(el('summary',null,clue.title));
+        copy.open=Boolean(openCopies[key]);
+        copy.addEventListener('toggle',()=>{
+          if(!copy.isConnected)return;
+          openCopies[key]=copy.open;
+          if(copy.open)return onRead?.(clue);
+        });
         const parts=clue.text.split(/\s+(?=Copia (?:azul|ocre))/i);
         for(const part of parts)copy.append(el('blockquote',null,part));box.append(copy);
       }

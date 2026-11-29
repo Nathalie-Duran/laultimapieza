@@ -8,7 +8,7 @@
     return node;
   }
 
-  function portrait(draft, evidence) {
+  function portrait(draft, evidence, onRead) {
     const card = element('section', 'mansion-evidence-portrait');
     const clue = (evidence || []).find(item => item.role === 'B');
     const picture = element('figure', 'mansion-evidence-paper');
@@ -34,7 +34,10 @@
       turn.textContent = back ? 'Ver el anverso' : 'Girar la fotografía';
       turn.setAttribute('aria-expanded', String(back));
     }
-    turn.addEventListener('click', () => { draft.turned = !draft.turned; redraw(); });
+    turn.addEventListener('click', () => {
+      draft.turned = !draft.turned;redraw();
+      if(draft.turned&&clue)return onRead?.(clue);
+    });
     picture.append(image, inscription);
     card.append(picture, turn, transcript);
     redraw();
