@@ -307,6 +307,10 @@
     function marker(text,name,info,slot){
       const control=button('',()=>actions(name,info),'ae-marker');
       control.dataset.action=name;
+      if(world==='valdemar'&&[3,4,7,8,9,10].includes(caseId)){
+        control.dataset.hotspot=String(slot+1);
+        control.setAttribute('aria-label',text);
+      }
       if(name==='material')control.dataset.material=info;
       control.style.setProperty('--x',points[slot][0]+'%');control.style.setProperty('--y',points[slot][1]+'%');
       const icon=el('span','ae-glyph',slot===0?style.symbol:['','⌕','◈','↗','▧'][slot]);icon.setAttribute('aria-hidden','true');
@@ -320,8 +324,10 @@
           item.append(button(text,()=>actions('journal',index),'ae-stop'));
         }else if(index===state.current&&phase){const active=button(text,()=>actions('inspect'),'ae-stop');active.setAttribute('aria-current','step');item.append(active);}
         else {const future=el('span','ae-stop',text);future.setAttribute('aria-label',text+' · etapa futura');item.append(future);}
-        if(caseId===6){const status=el('small','auction-stop-state',index===state.current&&phase?'En curso':index<state.current?'Investigada':'Por descubrir');item.append(status);}
-        desk?.routeStop(item,index,state.current);
+        if(world==='valdemar'&&caseId>=3&&caseId<=6){
+          list.classList.add('ae-route-photos');
+          window.ArchivoObjetos?.routeStop?.(item,index,state.current,window.EscenasDeCaso?.[caseId]?.(index));
+        }else desk?.routeStop(item,index,state.current);
         list.append(item);
       }
       instrumentBody.append(list);
@@ -342,9 +348,14 @@
     }else instrumentBody.append(el('p',null,'Las pruebas ya resueltas están en el cuaderno de la investigación.'));
     if(!phase){markers.append(marker(data.progress?.choice?'Tu desenlace':'Abrir la resolución','ending',null,0));return;}
     markers.append(marker(style.inspect,'inspect',null,0));
+    const illustrated=world==='valdemar'&&caseId>=3&&caseId<=12;
     const materialSlots=desk?[1,2,4]:[1,2];
-    for(const [i,item] of visible.slice(0,materialSlots.length).entries()){
-      markers.append(marker((formats[item.kind]||'Examinar')+' · '+item.label,'material',item.id,materialSlots[i]));
+    const sources=illustrated?visible:visible.slice(0,materialSlots.length);
+    for(const [i,item] of sources.entries()){
+      const point=marker((formats[item.kind]||'Examinar')+' · '+item.label,'material',item.id,materialSlots[i]??4);
+      // Las fuentes adicionales se consultan desde la lista sin superponer más rótulos a la fotografía.
+      point.hidden=i>=materialSlots.length;
+      markers.append(point);
     }
     markers.append(marker(caseId===3?trainActions[state.current]:caseId===4?radioActions[state.current]:caseId===6?window.Subasta.acciones[state.current]:caseId===5?window.ConsejoIsla.acciones[state.current]:desk?.action(state.current)||'Resolver la etapa','decision',null,3));
   }
@@ -524,6 +535,15 @@
     controls.setAttribute('aria-label','Acciones de la partida');
     for(const key of ['resolver','desenlace','extra'])controls.append(buttonFor(key));
     for(const tab of tabs.children)tab.className='mansion-tab';
+    if(options.world==='valdemar'&&options.id<=12){
+      const show=navigation.show;
+      navigation.show=(key,focus)=>{
+        if(!show(key,focus))return false;
+        const sceneTab=buttonFor('escenario');
+        sceneTab.setAttribute('aria-current',key==='resolver'||key==='desenlace'?'location':'false');
+        return true;
+      };
+    }
     status.hidden=true;
     shell.append(host,controls);
     const bind=navigation.bind;
@@ -557,11 +577,14 @@
       for(const marker of markers.querySelectorAll('button')){
         const label=marker.querySelector('.ae-marker-label')?.textContent||marker.textContent;
         const item=button('',()=>marker.click(),'mansion-marker mansion-find');
+        if(marker.dataset.hotspot&&!marker.hidden)item.dataset.hotspot=marker.dataset.hotspot;
         let thumbnail=desk?.toolThumbnail(marker.dataset.action,marker.dataset.material,options.read().hour.current);
         if(!thumbnail){
           thumbnail=el('img','mansion-find-photo');
           const objectArt=options.id===3?window.TrenArte:options.id===4?window.RadioArte:options.id===5?window.ConsejoIsla:options.id===6?window.Subasta:null;
-          const artwork=objectArt?.objeto(marker.dataset.action,marker.dataset.material,options.read().hour.current);
+          const source=marker.dataset.action==='material'&&window.ArchivoObjetos?.materialPhoto?.(options.id,marker.dataset.material,options.read().hour.current);
+          if(source)thumbnail.dataset.materialPhoto='true';
+          const artwork=source||objectArt?.objeto(marker.dataset.action,marker.dataset.material,options.read().hour.current);
           thumbnail.src=artwork || photo.querySelector('img').src;
           thumbnail.alt='';
           if(!artwork)thumbnail.style.objectPosition=marker.style.getPropertyValue('--x')+' '+marker.style.getPropertyValue('--y');

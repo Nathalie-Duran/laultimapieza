@@ -32,7 +32,7 @@
   ]);
   const src = key => '/herencias-' + key + '.webp';
   function setPhoto(image, key, alt) {
-    if (!image) return;
+    if (!image || image.dataset.materialPhoto) return;
     if (image.getAttribute('src') !== src(key)) image.src = src(key);
     if (image.alt !== alt) image.alt = alt;
   }
@@ -71,7 +71,7 @@
     }
     const empty = /\b0\s+(?:pruebas?|objetos?)\b/i.test(summary?.textContent || '');
     if (explore && empty && !bag.querySelector('.hc-first-visit')) {
-      note(explore.parentElement, 'Explora el lugar para recoger tu primera prueba de la casa.', 'hc-first-visit');
+      note(explore.parentElement, 'Explora el lugar para recoger tu primer objeto de la casa.', 'hc-first-visit');
     }
     const held = bag.querySelector('.inventario-objetos .inventario-ficha')?.parentElement;
     if (held && !held.parentElement.querySelector('.hc-combine-guide')) {

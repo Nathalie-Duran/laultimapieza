@@ -254,7 +254,7 @@
       if(shelf.dataset.roleFilter!==mode)shelfFilters.get(shelf)?.(role);
     }
   }
-  function proofShelf(items,state,assignedRole) {
+  function proofShelf(items,state,assignedRole,caseId) {
     const shelf=el('div',null,'vhour-shelf');
     const tools=el('div',null,'vhour-shelf-tools');
     const heading=el('h4',null,'vhour-shelf-title');
@@ -263,7 +263,9 @@
     const visibleFor=(item,role)=>!role || item.role==null || item.role==='AB' || item.role===role || item.role===(role==='A'?1:2);
     const records=items.filter(item=>visibleFor(item,fixedRole)).map(item=>({item,card:material(item,state)}));
     const filters=el('div',null,'vhour-filter');
-    filters.setAttribute('aria-label','Filtrar las pruebas por papel');
+    const noun=caseId>=1&&caseId<=12?'evidencia':'prueba';
+    filters.setAttribute('role','group');
+    filters.setAttribute('aria-label','Filtrar las '+noun+'s por papel');
     const buttons=[];
     function select(requestedRole) {
       const role=fixedRole || requestedRole;
@@ -280,11 +282,11 @@
         if(first)first.card.open=true;
       }
       shelf.dataset.visibleCount=stack.dataset.visibleCount=String(visible);
-      const count=visible===1?'Una prueba':visible+' pruebas';
+      const count=visible===1?'Una '+noun:visible+' '+noun+'s';
       heading.textContent=fixedRole?roleNames[fixedRole]+' · '+count:count;
     }
     if(!fixedRole && items.some(m=>['A','B',1,2].includes(m.role))) {
-      for (const [role,label] of [['','Todas las pruebas'],['A','Papel 1'],['B','Papel 2']]){
+      for (const [role,label] of [['','Todas las '+noun+'s'],['A','Papel 1'],['B','Papel 2']]){
         const b=control(label,()=>select(role));b.dataset.vhourRole=role||'all';buttons.push({role,button:b});filters.append(b);
       }
       tools.append(filters);
@@ -712,7 +714,7 @@
     function stageShelf(stage,index){
       const sources=window.ValdemarMesa?.materials?.(controller.caseId,index,controller.sample)||[];
       const displayStage=sources.length?{...stage,materials:[...(stage.materials||[]),...sources]}:stage;
-      const shelf=proofShelf(displayStage.materials||[],state,controller.role);
+      const shelf=proofShelf(displayStage.materials||[],state,controller.role,controller.caseId);
       illustrateShelf({stage:displayStage,index,caseId:controller.caseId,role:controller.role,shelf,controller,
         renderRecording:item=>recording(item,state)});
       return shelf;

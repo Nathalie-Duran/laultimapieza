@@ -325,6 +325,22 @@
 .vd-player .vhour-recording .vhour-listen[aria-pressed=true] {background:#eedee0;border-color:#835566}
 .vd-player .vhour-recording .vhour-fold {margin-block:.55rem 0;border:0;border-top:1px solid #c6beaf;background:transparent;padding:.3rem 0 0}
 .vd-player .vhour-recording .vhour-fold>summary {min-height:2.75rem;line-height:1.45;padding:.65rem 0;color:#513d43}
+#valdemar-player :is([data-vd-case="05"],[data-vd-case="06"],[data-vd-case="07"],[data-vd-case="08"],[data-vd-case="11"]) .vhour-material .vhour-recording .vhour-fold {
+  background:#f3eddf;color:#292f2a;border:1px solid #9d9079;border-radius:.3rem;padding:0 .75rem;
+}
+#valdemar-player :is([data-vd-case="05"],[data-vd-case="06"],[data-vd-case="07"],[data-vd-case="08"],[data-vd-case="11"]) .vhour-recording .vhour-fold > summary {
+  display:list-item;color:#392e26;min-height:44px;padding:.65rem 0;line-height:1.45;text-decoration:underline;text-underline-offset:.14em;
+}
+#valdemar-player .vhour-recording .vhour-fold :is(.vhour-prose,.ve-tip) {color:inherit}
+#valdemar-player #case-vista-evidencias .vhour-material :is(.ve-paper,.ve-slip) .ve-original {color:inherit}
+#valdemar-player #case-vista-evidencias :is(.fc-frame-data,.fc-person,.jv-copy,.hc-notice,.hc-terminals .hc-btn,.bq-paper,.bq-slide,.bq-dining,.rifa-medal) small {color:inherit}
+#valdemar-player .vhour-recording .vhour-fold :is(summary,button):focus-visible {outline:3px solid #79531c;outline-offset:1px}
+#valdemar-player :is([data-vd-case="03"],[data-vd-case="04"],[data-vd-case="05"],[data-vd-case="12"]) .vhour-material-name :is(small,.vhour-role) {
+  font-size:.78rem;line-height:1.35;
+}
+#valdemar-player [data-case-ui][data-case-view="evidencias"]:has(.mj-objective-dock:not([hidden]) .mj-objective:not([hidden]) .mj-goal:not([hidden])) #case-vista-evidencias>.case-consigna {
+  display:none;
+}
 .vd-player .vhour-index>input[type=search] {
   padding:.62rem .8rem;border:1px solid #758e84;color:#21372e;background:#fffdfa;min-inline-size:0;
 }

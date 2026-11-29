@@ -372,7 +372,7 @@ function updatePageTitle(route){
   if(route==='valdemar'||route==='valdemar-jugar'){
     const item=window.ValdemarCatalog.get(seasonId());
     if(item){
-      const section=item.id<=4?(route==='valdemar'?' · Ficha':' · Jugar'):'';
+      const section=route==='valdemar'?' · Ficha':' · Jugar';
       label=item.title+section+' · '+window.Colecciones.seasons[0].name;
     }
   }
@@ -519,6 +519,17 @@ window.addEventListener('hashchange',event=>{
   if($('#modal').open)close();
   const [oldRoute,oldQuery]=new URL(event.oldURL).hash.split('?');
   const [route,query]=location.hash.split('?');
+  if(route==='#valdemar-jugar'&&oldRoute===route&&!accountLoading&&document.getElementById('valdemar-player')){
+    const previous=new URLSearchParams(oldQuery),next=new URLSearchParams(query);
+    previous.delete('seccion');next.delete('seccion');
+    if(previous.toString()===next.toString()){
+      const id=seasonId();
+      window.ValdemarPlayer.render(id,window.GameAccountBridge,{catalogHref:'#casos?mes='+Math.ceil(id/4),resume:resumeCaseRequested()});
+      const crumb=window.Colecciones?.breadcrumb?.('valdemar-jugar',id);
+      if(crumb)$('#breadcrumb').innerHTML=crumb;
+      return;
+    }
+  }
   sealEntryPending = true;
   render();
   if(online && seasonAccountPages.has(route))window.GameAccountBridge.refreshSeasonAccess().catch(()=>{});

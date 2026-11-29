@@ -15,7 +15,17 @@
     [/cuaderno|libro|diario|registro manuscrito/i,1]
   ];
   const formats={audio:'audio',visual:'lamina',web:'web',ledger:'registro',testimony:'testimonio',text:'documento'};
-  function thumbnail(item){
+  function materialPhoto(caseId,id,index){
+    if(!id)return null;
+    const specific=window.ArteDeEvidencias?.(caseId,id,index);
+    if(specific)return specific;
+    if(String(id).startsWith('anexo-'))return null;
+    const art=caseId===3?window.TrenArte:caseId===4?window.RadioArte:null;
+    return art?.objeto('material',id,index)||null;
+  }
+  function thumbnail(item,caseId,index){
+    const src=item.canCollect!==false&&materialPhoto(caseId,item.id,index);
+    if(src)return picture(src,'inventario-miniatura');
     const image=document.createElement('span');
     image.className='archivo-objeto';
     image.setAttribute('aria-hidden','true');
@@ -32,6 +42,27 @@
     }
     return image;
   }
+  function picture(src, className) {
+    const img = document.createElement('img');
+    img.src = src;
+    img.alt = '';
+    img.className = className;
+    img.decoding = 'async';
+    return img;
+  }
+
+  function routeStop(slot, index, current, view) {
+    const control = slot.firstElementChild;
+    if (!control || !view) return;
+    const title = document.createElement('strong');
+    title.textContent = control.textContent;
+    const progress = document.createElement('small');
+    progress.textContent = index === current ? 'En curso' : index < current ? 'Investigada' : 'Por descubrir';
+    const text = document.createElement('span');
+    text.append(title, progress);
+    control.replaceChildren(picture(view, 'sala-route-photo'), text);
+  }
+
   const desksByCase = new Map();
   function registerDesk(caseId,config) {
     const {prefix,phases} = config;
@@ -39,14 +70,6 @@
     const scene = index => phases[index] && '/' + prefix + '-escena-' + (index + 1) + '.webp';
     const object = id => items.has(id) ? '/' + prefix + '-objeto-' + id + '.webp' : null;
 
-    function picture(src, className) {
-      const img = document.createElement('img');
-      img.src = src;
-      img.alt = '';
-      img.className = className;
-      img.decoding = 'async';
-      return img;
-    }
     function toolThumbnail(action, id, index) {
       if (action === 'decision') {
         const sign = document.createElement('span');
@@ -58,23 +81,11 @@
       const image = action === 'material' ? object(id) : scene(index) || scene(4);
       return image ? picture(image, 'mansion-find-photo') : null;
     }
-    function routeStop(slot, index, current) {
-      const control = slot.firstElementChild;
-      const view = scene(index);
-      if (!control || !view) return;
-      const title = document.createElement('strong');
-      title.textContent = control.textContent;
-      const progress = document.createElement('small');
-      progress.textContent = index === current ? 'En curso' : index < current ? 'Investigada' : 'Por descubrir';
-      const text = document.createElement('span');
-      text.append(title, progress);
-      control.replaceChildren(picture(view, 'sala-route-photo'), text);
-    }
     function openBag(summary, body, room, count, role) {
       const name = document.createElement('strong');
       name.textContent = config.bag;
       const tally = document.createElement('span');
-      tally.textContent = count + (count === 1 ? ' prueba guardada' : ' pruebas guardadas');
+      tally.textContent = count + (count === 1 ? ' objeto guardado' : ' objetos guardados');
       summary.replaceChildren(name, tally);
       const location = document.createElement('section');
       location.className = 'sala-inventory-room';
@@ -88,8 +99,8 @@
       if (!room.visited) {
         const hint = document.createElement('p');
         hint.textContent = role === 'A' || role === 'B'
-          ? 'Explora esta sala para recoger las pruebas de tu carpeta.'
-          : 'Explora esta sala para recoger las pruebas de las dos carpetas.';
+          ? 'Explora esta sala para recoger los objetos de tu carpeta.'
+          : 'Explora esta sala para recoger los objetos de las dos carpetas.';
         controls.append(hint);
       }
       location.append(controls);
@@ -102,7 +113,7 @@
     }
     const theme = Object.freeze({
       route:config.route, opening:config.opening, objectsTitle:config.objectsTitle, openingPhoto:config.openingPhoto,
-      action:index=>phases[index]?.action, toolThumbnail, routeStop, openBag, thumbnail
+      action:index=>phases[index]?.action, toolThumbnail, routeStop:(slot,index,current)=>routeStop(slot,index,current,scene(index)), openBag, thumbnail
     });
     desksByCase.set(caseId,theme);
     window.EscenasDeCaso ||= {};
@@ -170,5 +181,5 @@
     const resources=Promise.all([...sheets.map(file=>load(file,true)),...scripts.map(file=>load(file,false))]);
     return caseId===12 ? resources.then(()=>load('oficina-evidencias',false)) : resources;
   }
-  window.ArchivoObjetos=Object.freeze({thumbnail,open,registerDesk,desk:id=>desksByCase.get(id)});
+  window.ArchivoObjetos=Object.freeze({thumbnail,materialPhoto,routeStop,open,registerDesk,desk:id=>desksByCase.get(id)});
 })();

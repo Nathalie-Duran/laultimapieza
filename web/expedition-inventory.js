@@ -7,7 +7,8 @@
     node.className = 'vhour-fold expedition-inventory';
     const summary = document.createElement('summary');
     const desk = window.ArchivoObjetos?.desk?.(caseId);
-    const thumbnail = item => desk?.thumbnail(item) || window.ArchivoObjetos?.thumbnail(item);
+    const valdemar = caseId >= 2 && caseId <= 12;
+    const thumbnail = (item,index) => desk?.thumbnail(item) || window.ArchivoObjetos?.thumbnail(item,caseId,index);
     const body = document.createElement('div');
     const status = document.createElement('p');
     status.setAttribute('role', 'status');
@@ -79,7 +80,7 @@
       if (!model) return;
       const room = model.rooms.find(room => room.index === selectedRoom);
       const count = model.rooms.reduce((total, room) => total + room.items.filter(item => item.held).length, 0);
-      summary.textContent = 'Explorar e inventario · ' + count + (count === 1 ? ' prueba guardada' : ' pruebas guardadas');
+      summary.textContent = 'Explorar e inventario · ' + count + (valdemar ? (count === 1 ? ' objeto guardado' : ' objetos guardados') : (count === 1 ? ' prueba guardada' : ' pruebas guardadas'));
       body.replaceChildren();
       if (!room) return;
       let controls=desk ? desk.openBag(summary,body,room,count,model.role) : body;
@@ -89,10 +90,10 @@
         const site=element('section','');site.className='rail-bag-stop';
         const placePhoto=element('img','');placePhoto.alt='';placePhoto.src=caseId===6?window.Subasta.escena(room.index):caseId===5?window.ConsejoIsla.escena(room.index):caseId===4?'/investigacion-radio-'+(room.index+1)+'.webp':room.index===0?'/billetes-del-recetario.svg':'/investigacion-tren-'+(room.index+1)+'.webp';
         controls=element('div','');controls.className='rail-bag-controls';controls.append(element('h3',room.place));site.append(placePhoto,controls);
-        const tray=element('section','');tray.className='rail-bag-tray';tray.append(element('h3','Objetos guardados'));
-        const gathered=model.rooms.flatMap(r=>r.items.filter(i=>i.held && (!i.role||i.role==='AB'||!['A','B'].includes(model.role)||i.role===model.role)));
-        if(!gathered.length){const empty=element('p','Explora el lugar y recoge tu primera prueba.');empty.className='rail-bag-empty';tray.append(empty);}
-        else {const list=element('ul','');for(const obj of gathered){const li=element('li','');const pic=window.ArchivoObjetos?.thumbnail(obj);if(pic)li.append(pic);li.append(element('span',obj.label));list.append(li);}tray.append(list);}
+        const tray=element('section','');tray.className='rail-bag-tray';tray.append(element('h3',model.role?'Objetos de tu carpeta':'Objetos guardados'));
+        const gathered=model.rooms.flatMap(r=>r.items.filter(i=>i.held&&(!model.role||!i.role||i.role==='AB'||i.role===model.role)).map(item=>({item,index:r.index})));
+        if(!gathered.length){const empty=element('p','Explora el lugar y recoge tu primer objeto.');empty.className='rail-bag-empty';tray.append(empty);}
+        else {const list=element('ul','');for(const {item,index} of gathered){const li=element('li','');const pic=thumbnail(item,index);if(pic)li.append(pic);li.append(element('span',item.label));list.append(li);}tray.append(list);}
         desk.append(site,tray);body.append(desk);
       }
       const label = element('label', 'Lugar de investigación ');
@@ -177,19 +178,19 @@
       const loose=element('div','');
       loose.className='inventario-objetos';
       for (const item of visibleItems.filter(item => !item.held && item.canCollect)) {
-        const collect=button('Recoger ' + item.label, () => act({operation:'collect', item:item.id}, 'Prueba guardada.'));
-        const image=thumbnail(item);
+        const collect=button('Recoger ' + item.label, () => act({operation:'collect', item:item.id}, valdemar ? 'Objeto guardado.' : 'Prueba guardada.'));
+        const image=thumbnail(item,room.index);
         if(image)collect.prepend(image);
         loose.append(collect);
       }
       if(loose.childElementCount)body.append(loose);
       const held = visibleItems.filter(item => item.held);
       if (!held.length) {
-        body.append(element('p', room.items.length ? 'Recoge una prueba para guardarla en tu inventario.' : 'Tu compañero puede recoger las pruebas de este lugar.'));
+        body.append(element('p', room.items.length ? (valdemar ? 'Recoge un objeto para guardarlo en tu inventario.' : 'Recoge una prueba para guardarla en tu inventario.') : 'Tu compañero puede recoger los materiales de este lugar.'));
         return;
       }
       const field = document.createElement('fieldset');
-      field.append(element('legend', 'Pruebas recogidas en este lugar'));
+      field.append(element('legend', valdemar ? 'Objetos recogidos en este lugar' : 'Pruebas recogidas en este lugar'));
       const collection=element('div','');
       collection.className='inventario-objetos';
       field.append(collection);
@@ -213,7 +214,7 @@
           picks = tick.checked ? [...picks, item.id] : picks.filter(id => id !== item.id);
           ready();
         });
-        const image=thumbnail(item);
+        const image=thumbnail(item,room.index);
         if(image)name.append(image);
         name.append(tick, document.createTextNode(' ' + item.label));
         line.append(name); collection.append(line);
@@ -255,8 +256,9 @@
     }
     function startExploring() {
       const room = model?.rooms.find(room => room.index === current);
-      if (!room || (room.visited && (!room.instrument || room.instrumentSolved))) return false;
-      selectRoom(current);
+      if (!room) return false;
+      if (selectedRoom !== current) selectRoom(current);
+      if (room.visited && (!room.instrument || room.instrumentSolved)) return false;
       node.open = true;
       const target = body.querySelector('[data-visit-room]') || body.querySelector('.vd-taller h4') || summary;
       target.focus({preventScroll:true});

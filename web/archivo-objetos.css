@@ -42,6 +42,10 @@
   background:#172121 url("/archivo-objetos.webp") var(--archivo-x,0%) var(--archivo-y,0%)/400% 300% no-repeat;
 }
 .archivo-objeto.archivo-formato {background-position:center;background-size:cover}
+.expedition-inventory .inventario-miniatura { width:3.5rem;height:3.25rem;flex:0 0 auto;object-fit:cover;border-radius:.3rem; }
+.expedition-inventory .rail-bag-tray .inventario-miniatura { width:2.65rem;height:2.5rem; }
+#valdemar-player .expedition-inventory .instrument-table .instrument-native-picker:focus-within { display:grid;grid-template-columns:minmax(0,1fr);max-inline-size:100%;margin-inline:0;white-space:normal; }
+#valdemar-player .expedition-inventory .instrument-native-picker:focus-within select { inline-size:100%;max-inline-size:100%;min-inline-size:0;box-sizing:border-box; }
 .expedition-inventory .inventario-ficha details {margin:.7rem 0 0}
 .expedition-inventory .inventario-ficha label:has(:checked) {color:#ffe29b}
 .archivo-pistas>.archivo-pista {display:flex;flex-direction:column;gap:.6rem;margin:0}

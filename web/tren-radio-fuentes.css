@@ -40,3 +40,23 @@
 .trf-scale{width:28%;height:1rem;border:1px solid #829082;background:repeating-linear-gradient(90deg,#aace9c 0 4px,#354e3f 4px 6px)}
 .trf-readout{position:absolute;bottom:.35rem;left:3%;right:3%;text-align:center;color:#deedda;font:600 .79rem/1.2 system-ui;letter-spacing:.04em}
 @media(forced-colors:active){.trf-tab[aria-pressed=true]{outline:3px double Highlight}.trf-quote,.trf-paper,.trf-figure{border:1px solid CanvasText}}
+
+#valdemar-player :is([data-vd-case="03"],[data-vd-case="04"]) #case-vista-evidencias :is(.rail-evidence-spread,.vhour-material)>.tr-object-photo {
+  box-sizing:border-box;align-self:start;justify-self:center;width:min(100%,20rem);height:auto;
+  min-height:0;max-height:14rem;aspect-ratio:4/3;object-fit:contain;background:#242d28;
+}
+#valdemar-player [data-vd-case="03"] #case-vista-evidencias .letter-exhibit {
+  align-self:start;inline-size:100%;block-size:clamp(12.5rem,30vw,15rem);min-height:0;
+}
+#valdemar-player [data-vd-case="03"] #case-vista-evidencias .trf-source {color:#362d23;background:#efe4cf}
+#valdemar-player [data-vd-case="03"] #case-vista-evidencias .trf-source :is(summary,p,.vhour-evidence-body) {color:inherit}
+@media(min-width:721px){
+  #valdemar-player :is([data-vd-case="03"],[data-vd-case="04"]) #case-vista-evidencias .rail-evidence-spread {
+    grid-template-columns:minmax(0,min(38%,20rem)) minmax(0,1fr);
+  }
+}
+@media(max-width:720px){
+  #valdemar-player :is([data-vd-case="03"],[data-vd-case="04"]) #case-vista-evidencias .tr-object-photo {
+    max-height:10.5rem;
+  }
+}

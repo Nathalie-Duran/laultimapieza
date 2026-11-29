@@ -263,7 +263,10 @@
   "jefa": "mansion-cuaderno-libro",
   "matriz": "instrumento-panel",
   "final-a": "inventario-ada-bobinab",
-  "final-b": "mansion-cuaderno-tarjeta"
+  "final-b": "mansion-cuaderno-tarjeta",
+  "anexo-audio": "oficina-objeto-oido",
+  "anexo-visual": "inventario-ada-bobinaa",
+  "anexo-text": "c87-registro"
 };
   function radioArt(action,id,index){
     if(action==='material' && radioMaterials[id])return '/'+radioMaterials[id]+'.webp';

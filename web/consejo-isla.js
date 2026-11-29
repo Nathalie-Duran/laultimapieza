@@ -1,9 +1,8 @@
 (() => {
   'use strict';
   const acciones=['Sincronizar los relojes','Trazar la visibilidad','Cotejar los testimonios','Distribuir el presupuesto','Preparar el acta'];
-  const fotos=['valdemar-art-05.webp','atlas-puerto.webp','marea-quieta.jpg','c87-registro.webp','mansion-cuaderno-libro.webp'];
   const herramientas=['mansion-instrument-reloj.webp','hotel-carpeta-reverso-plano.webp','inventario-ada-lentea.webp','c87-fichero.webp','mansion-cuaderno-carta.webp'];
-  const escena=i=>'/'+(fotos[i]||fotos[0]);
+  const escena=i=>'/valdemar-lector-5-'+(i+1)+'.webp';
   function material(id,label=''){
     const text=id+' '+label;
     if(/radio|cinta|audio|canal cuatro/i.test(text))return '/c87-magnetofono.webp';
@@ -53,9 +52,10 @@
   }
   function montar({form,field,stage,index,controller,submit}){const box=el('section',null,'isla-bench');const head=el('header');head.style.setProperty('--isla-photo',"url('"+escena(index)+"')");head.append(el('h4',acciones[index]));box.append(head);const tools=el('div',null,'isla-tools');box.append(tools);form.insertBefore(box,field);if(index===0)clock(tools);else if(index===1)chart(tools);else if(index===3)budget(tools);else comparison(tools,stage,index);const readings=stage.islandDesk?workbench(tools,stage.islandDesk):()=>[];relay(box,field,submit,stage,index,controller);return readings;}
   window.ConsejoIsla={acciones,escena,objeto,montar};
+  window.EscenasDeCaso ||= {};window.EscenasDeCaso[5]=escena;
   window.ArchivosDeCaso ||= {};window.ArchivosDeCaso[5]=({shelf,stage})=>{for(const c of shelf.querySelectorAll('.vhour-material')){const m=stage.materials.find(v=>String(v.id)===c.dataset.material),thumb=c.querySelector('.vhour-format-photo');if(m&&thumb){thumb.style.backgroundImage="url('"+material(m.id,m.label)+"')";thumb.classList.add('isla-thumb');}}};
 
-  const auctionPhotos=['subasta-lotes-amalia.jpg','inventario-ada-lentea.webp','c87-magnetofono.webp','c87-fichero.webp','mansion-pista-cuaderno.webp'];
+  const auctionPhotos=['subasta-lotes-amalia.jpg','valdemar-lector-6-2.webp','valdemar-lector-6-3.webp','valdemar-lector-6-4.webp','valdemar-lector-6-5.webp'];
   const auctionScene=i=>'/'+auctionPhotos[i];
   function auctionArt(id,label=''){
     const text=id+' '+label;

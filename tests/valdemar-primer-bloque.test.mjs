@@ -15,33 +15,65 @@ function page(bridge) {
 }
 const header=html=>html.match(/<header class="vd-file-hero">([\s\S]*?)<\/header>/)[1];
 
-test('las cuatro rutas públicas ofrecen una misma ficha con foto propia, duración, modos, acceso y regreso',async()=>{
+test('las doce fichas comparten la portada, los modos y los accesos sin mezclar sus fotos o prólogos',async()=>{
   const {catalog}=page(),photos=new Set();
-  const shelf=catalog.list({});
-  for(const id of ids){
-    const item=catalog.get(id),html=catalog.detail(id),hero=header(html);
-    assert.equal(catalog.path(id),'/valdemar/0'+id+'/');
-    assert.ok(hero.includes('Código Valdemar · Bloque 1'));
+  for(const item of catalog.items){
+    const {id,month}=item,html=catalog.detail(id),hero=header(html),code=String(id).padStart(2,'0');
+    const shelf=catalog.list({month});
+    assert.equal(catalog.path(id),'/valdemar/'+code+'/');
+    assert.ok(hero.includes('Código Valdemar · Bloque '+month+' · Juego '+code));
     assert.ok(hero.includes('<h1 tabindex="-1">'+item.title+'</h1>'));
     assert.ok(hero.includes(item.question)&&hero.includes(item.coverAlt));
     assert.equal(item.duration,id===1?'75–90 min':'60 min');
     assert.ok(hero.includes(item.duration+' estimados')&&hero.includes('A solas o en pareja'));
     assert.ok(hero.includes('class="vd-cta" href="/#planes">Ver la suscripción</a>'));
-    assert.ok(hero.includes('/cinta-87.html?caso=0'+id));
-    assert.ok(html.includes('href="/#casos?mes=1">Volver al bloque 1</a>'));
+    assert.ok(hero.includes('/cinta-87.html?caso='+code));
+    assert.ok(html.includes('href="/#casos?mes='+month+'">Volver al bloque '+month+'</a>'));
+    assert.ok(html.includes('href="/#mapa?mes='+month+'&amp;lugar='+id+'"'));
+    assert.ok(html.includes('href="/#como-se-juega"')&&html.includes('href="/#perfil"'));
     assert.ok(html.includes(item.roleA)&&html.includes(item.roleB));
     assert.ok(!html.includes('data-vd-play=')&&!hero.includes('Atender la llamada')&&!hero.includes('Abrir la carta'));
-    assert.ok(shelf.includes(item.image)&&shelf.includes(item.duration)&&shelf.includes(catalog.path(id)));
+    assert.ok(shelf.includes(item.image)&&shelf.includes(catalog.path(id)));
+    assert.ok(shelf.includes(item.duration)&&shelf.includes(item.coverAlt)&&shelf.includes('class="vd-block-shelf"'));
     const bytes=await readFile(new URL('../web'+item.image,import.meta.url));
     assert.equal(bytes.toString('ascii',0,4),'RIFF');
     assert.equal(bytes.toString('ascii',8,12),'WEBP');
     photos.add(item.image);
   }
-  assert.equal(photos.size,ids.length);
+  assert.equal(photos.size,12);
   assert.equal((catalog.detail(2).match(/Atender la llamada/g)||[]).length,1);
   assert.equal((catalog.detail(1).match(/Abrir la carta de Ada/g)||[]).length,1);
   assert.ok(catalog.detail(1).includes('id="carta-de-ada"'));
   assert.ok(catalog.mansionCover().includes('/valdemar/01/?carta=1'));
+  for(const item of catalog.items){
+    const html=catalog.detail(item.id);
+    assert.equal(html.includes('class="vd-club-sample"'),item.id===11);
+    assert.equal(html.includes('class="vd-office-slip"'),item.id===12);
+    assert.equal(html.includes('id="carta-de-ada"'),item.id===1);
+    assert.equal(html.includes('data-vd-offhook'),item.id===2);
+  }
+});
+
+test('las doce portadas distinguen el acceso bloqueado y las partidas nuevas, en curso, terminadas y heredadas',()=>{
+  const {catalog}=page();
+  for(const {id} of catalog.items){
+    const available={availableCases:[id],completed:[]},base='/#valdemar-jugar?id='+id;
+    const cases=[
+      [{canPlay:true,seasonAccess:{availableCases:[]}},'/#suscripcion','Ver mi suscripción'],
+      [{seasonAccess:available},base,'Jugar'],
+      [{seasonAccess:available,games:[{id,mode:'duo',current:0}]},base+'&amp;retomar=1','Continuar'],
+      [{seasonAccess:available,games:[{id,current:2}]},base+'&amp;retomar=1','Continuar'],
+      [{seasonAccess:{...available,completed:[id]}},base,'Ver mi desenlace'],
+      [{seasonAccess:available,games:[{id,finished:true}]},base,'Ver mi desenlace'],
+      [{seasonAccess:{...available,completed:[id]},games:[{id,edition:'legacy',finished:true}]},base,'Jugar']
+    ];
+    for(const [viewer,href,label] of cases){
+      const hero=header(catalog.detail(id,viewer));
+      const cta=hero.match(/<a class="vd-cta" href="([^"]+)"[^>]*>([^<]+)<\/a>/);
+      assert.deepEqual(cta?.slice(1),[href,label]);
+      assert.equal((hero.match(/class="vd-cta"/g)||[]).length,1);
+    }
+  }
 });
 
 test('ficha y tarjeta respetan acceso por episodio, partidas nuevas, pausadas y terminadas',()=>{

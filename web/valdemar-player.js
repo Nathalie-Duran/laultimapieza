@@ -125,24 +125,40 @@
       if(typeof c.game?.mount!=='function' || (c.id===1 && typeof c.station!=='function')) throw new Error('Faltan los documentos de este expediente.');
     } finally {URL.revokeObjectURL(url);}
   }
-  function selectView(c,view,focus=false) {
+  function saveSection(c,section,how='push') {
+    if(how==='none'||!valid(c))return;
+    const [route,query]=location.hash.split('?');
+    const params=new URLSearchParams(query);
+    if(route!=='#valdemar-jugar'||Number(params.get('id'))!==c.id)return;
+    if(section==='extra')section='reto';
+    c.routeSection=section;
+    if(params.get('seccion')===section)return;
+    params.set('seccion',section);
+    const hash=route+'?'+params;
+    if(how==='replace')history.replaceState(history.state,'',hash);
+    else location.hash=hash;
+  }
+  function selectView(c,view,focus=false,how='push') {
     if(!valid(c) || c.blocked) return;
     if(c.navigation){
       const key={desk:'evidencias',hotel:'escenario',help:'pistas',game:'extra',ending:'desenlace'}[view]||view;
       if(!c.navigation.show(key,focus))return;
+      saveSection(c,key,how);
       if(c.view!==key){c.hourView?.pause();pauseAudio(c.frame);}
       c.view=key;c.frame.dataset.openExtra=String(key==='extra');
       if(key==='pistas')renderHelp(c);
       if(key==='extra'&&!c.gameMounted)mountGame(c);
       return;
     }
-      if(view==='game'&&c.view&&view!==c.view)c.scene?.rememberExtra(c.view);
+    if(view==='game'&&c.view&&view!==c.view)c.scene?.rememberExtra(c.view);
     if(view!==c.view)c.hourView?.pause();
     if(view==='help' && c.view!=='help'){
       c.helpFrom=c.view||'desk';
+      c.helpSection=c.deskSection;
       renderHelp(c);
     }
     c.view=view;
+    saveSection(c,{desk:'escenario',game:'reto',help:'pistas',ending:'desenlace',hotel:'escenario'}[view],how);
     c.frame.dataset.openExtra=String(view==='game');
     const game=view==='game', desk=view==='desk';
     if(!desk)pauseAudio(c.desk);
@@ -250,7 +266,7 @@
     const backLabel={game:'Volver al reto',hotel:'Volver a la recepción',ending:'Volver a la resolución',desk:'Volver al expediente'}[from];
     if(c.id===2)window.HotelCuaderno?.hints(body,c.data);
     envelope.append(element('h2',c.id===2?'Sobre de la gobernanta':'Sobre de ayuda'),body);
-    if(!c.navigation)envelope.append(button(backLabel,()=>selectView(c,from,true),'vd-link'));
+    if(!c.navigation)envelope.append(button(backLabel,()=>from==='desk'?legacySection(c,c.helpSection||'escenario',true):selectView(c,from,true),'vd-link'));
     help.replaceChildren(envelope);
     if(c.view==='help')c.scene?.returnFrom(help);
   }
@@ -354,7 +370,7 @@
         button('Volver a '+hour.stage.title,()=>selectView(c,'desk',true),'vd-primary'));
       return;
     }
-    if(progress?.deduced) {
+    if(progress?.deduced||progress?.choice) {
       if(progress.deduction)section.append(element('p',progress.deduction,'vd-clue'));
     } else {
       section.append(decisionButtons(story.hypotheses,story.challengePrompt || '¿Qué deducción explica las pruebas?','Contrastar mi hipótesis',(hypothesis,send,status)=>run(c,'deduction',async()=>{
@@ -425,11 +441,35 @@
   function initialView(c,section){
     if(section==='reto')return 'extra';
     if(['pistas','extra','inventario','escenario','evidencias'].includes(section))return section;
-    if(section==='resolver'&&c.data.hour.stage)return 'resolver';
+    if(['resolver','desenlace'].includes(section))return c.data.hour.stage?'resolver':'desenlace';
     if(!c.data.hour.stage)return 'desenlace';
-    if(c.id>=3)return 'escenario';
-    if(c.id===2 && c.data.hour.inventory?.shift)return 'resolver';
-    return 'evidencias';
+    if(c.id===2)return 'resolver';
+    return 'escenario';
+  }
+  function legacySection(c,section,focus=false,how='push',action,id){
+    const finished=c.data.progress?.choice||(c.resume&&c.data.hour&&!c.data.hour.stage);
+    const finalRequested=section==='desenlace'||((!section||section==='resolver')&&finished);
+    const view=['reto','extra'].includes(section)?'game':section==='pistas'?'help':finalRequested?'ending':'desk';
+    selectView(c,view,focus,view==='desk'?'none':how);
+    if(view!=='desk')return;
+    const kind=action||({inventario:'bag',evidencias:'evidence',resolver:'decision'})[section];
+    c.deskSection=kind?section:'escenario';
+    saveSection(c,c.deskSection,how);
+    if(kind)c.hourView?.open(kind,id);
+  }
+  function enablePanelKeys(nav){
+    nav.addEventListener('keydown',event=>{
+      if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key)||event.altKey||event.ctrlKey||event.metaKey)return;
+      const buttons=[...nav.querySelectorAll('button')].filter(button=>!button.hidden&&!button.disabled);
+      const index=buttons.indexOf(event.target);
+      if(index<0)return;
+      const count=buttons.length;
+      const next=event.key==='Home'?0:event.key==='End'?count-1:
+        (index+(event.key==='ArrowRight'?1:count-1))%count;
+      event.preventDefault();
+      buttons[next].click();
+      buttons[next].focus({preventScroll:true});
+    });
   }
   function hotelPanel(c,select){
     const shell=element('div',null,'hotel-partida'),host=element('div');
@@ -508,6 +548,8 @@
         image:catalogItem?.image||'/valdemar-art-'+String(c.id).padStart(2,'0')+'.webp',place:catalogItem?.place,
         alt:coverDescriptions[c.id-1],read:()=>c.data,actions,playerName:()=>c.bridge.playerName?.()});
     c.navigation=navigation;
+    const panelTabs=navigation.shell.querySelector(hotel?'.hotel-tabs':'.vd-block-tools');
+    if(panelTabs)enablePanelKeys(panelTabs);
     const screen=(key,cls)=>{const node=element('section',null,'vd-panel '+cls);navigation.bind(key,node);return node;};
     if(hotel){c.frame.dataset.hotelUi='true';c.hotel=screen('escenario','vhour vhour-hotel-panel');}
     c.desk=screen('evidencias',hotel?'vhour hotel-evidencias':'vhour');
@@ -551,7 +593,7 @@
     }
     const entry=blockEntry(c,{title:story.title,mode:c.modeControl});
     c.frame.replaceChildren(entry,navigation.shell);
-    let lastIndex=c.data.hour.current,role=c.data.partner?.role||null;
+    let lastIndex=c.data.hour.current,role=c.data.partner?.role||null,localAdvance=false;
     const controller={
       caseId:c.id,role,sample:c.data.sample,
       shareRadio:(index,radioSource,radioLine)=>request(c,'stage',{index,radioSource,radioLine}),
@@ -567,14 +609,16 @@
       },
       submit:(index,choice,sources)=>request(c,'stage',{index,choice,...(sources?{sources}:{})}),
       reload:async()=>{const latest=await request(c);c.data.progress=latest.progress;c.data.hour=latest.hour;return latest.hour;},
-      change:hour=>{c.data.hour=hour;renderEnding(c);},
+      change:hour=>{localAdvance=hour.current!==lastIndex;c.data.hour=hour;renderEnding(c);},
       onScene:hour=>{
         if(c.id===6 && hour.current!==lastIndex)baseFiles(role,hour.current);
         navigation.progress(hour);
         if(hour.current!==lastIndex){
-          const wasInvestigating=['resolver','evidencias'].includes(navigation.active);
           lastIndex=hour.current;
-          if(wasInvestigating)selectView(c,hour.stage?(hotel&&hour.inventory?.shift?'resolver':'evidencias'):'desenlace',true);
+          if(navigation.active==='resolver'&&(localAdvance||!hour.stage)){
+            selectView(c,hour.stage?(hotel?'resolver':'escenario'):'desenlace',localAdvance,'replace');
+          }
+          localAdvance=false;
         }
       }
     };
@@ -588,7 +632,7 @@
     if(hotel)c.legacyExplorer=window.AventuraEscena.mountExplorer(c.hotel,c.frame,c.id);
     renderEnding(c);updateWallet(c,c.data);c.modeControl.mount();
     c.routeSection=query.get('seccion');
-    selectView(c,initialView(c,c.routeSection));
+    selectView(c,initialView(c,c.routeSection),Boolean(c.routeSection&&c.data.mode),c.routeSection?'replace':'none');
     if(navigation.active==='evidencias'||navigation.active==='escenario')navigation.enter();
     const refreshRewards=async()=>{try{const latest=await request(c);if(valid(c))updateWallet(c,latest);}catch{}};
     for(const name of ['season-room-reward','mansion-arcade-reward','editorial-challenge-solved'])c.frame.addEventListener(name,refreshRewards);
@@ -639,9 +683,10 @@
         actions:(kind,id)=>{
             if(kind==='restore'){selectView(c,id);return id==='desk'?c.desk:id==='help'?c.help:id==='hotel'?c.hotel:c.ending;}
             if(kind==='hints'){selectView(c,'help',true);return;}
-          if(kind==='scene'){selectView(c,'desk');return;}
+          if(kind==='scene'){legacySection(c,'escenario');return;}
           if(kind==='ending'){selectView(c,'ending',true);return;}
-          selectView(c,'desk');c.hourView.open(kind,id);
+          const section={bag:'inventario',inspect:'inventario',journal:'evidencias',material:'evidencias',evidence:'evidencias',decision:'resolver'}[kind];
+          if(section)legacySection(c,section,false,'push',kind,id);
         }});
     }else {
       head.append(description,still);
@@ -661,6 +706,8 @@
     c.pair.append(c.gamePanel,c.desk);
     c.frame.replaceChildren(head,nav,c.pair,c.help,c.ending);
     c.scene?.attach();
+    const legacyTabs=c.frame.querySelector('.vd-block-tools');
+    if(legacyTabs)enablePanelKeys(legacyTabs);
     if(common){
       const legacy=c.id===1&&c.episode?.legacy;
       c.frame.prepend(blockEntry(c,{title:story.title,question:legacy?story.question:undefined,
@@ -678,11 +725,11 @@
     c.modeControl.mount();
     const ending=Boolean(c.data.progress?.choice || (c.resume && c.data.hour && !c.data.hour.stage));
     c.routeSection=new URLSearchParams(location.hash.split('?')[1]).get('seccion');
-    const sideRequested=c.routeSection==='reto';
+    const sideRequested=['reto','extra'].includes(c.routeSection);
     const pending=c.frame.dataset.playMode==='pending';
     const hintsRequested=c.routeSection==='pistas';
-    selectView(c,sideRequested?'game':hintsRequested?'help':ending?'ending':'desk',sideRequested||hintsRequested||c.resume&&(ending||pending));
-    if(c.resume&&!ending&&!sideRequested&&!hintsRequested&&!pending){
+    legacySection(c,c.routeSection,sideRequested||hintsRequested||c.resume&&(ending||pending),'none');
+    if(c.resume&&!ending&&!c.routeSection&&!pending){
       if(common&&c.id===1)c.frame.querySelector('.vd-block-entry h1').focus({preventScroll:true});
       else if(c.scene)c.scene.focus();else c.hourView?.enter();
     }
@@ -714,14 +761,10 @@
     function mountGame(state){
       c.mansionView?.destroy();
       c.mansionView=window.MansionGame.mount(game,{state,role:paper,names:data.names,act,arcadeHost,blockEntry:true,
-        resumed:c.resume||Boolean(data.mode&&!c.freshMode)||state.current>1||Boolean(state.ending),playerId:c.bridge.playerId?.(),explore:roomId=>act({op:'inspect',roomId})});
-      c.openArcade=()=>{
-        const drawer=arcadeHost.querySelector('.mansion-arcade-drawer');
-        if(drawer){drawer.open=true;const trigger=drawer.querySelector('summary');trigger?.focus();trigger?.scrollIntoView({block:'center'});}
-      };
+        resumed:c.resume||Boolean(data.mode&&!c.freshMode)||state.current>1||Boolean(state.ending),playerId:c.bridge.playerId?.(),
+        explore:roomId=>act({op:'inspect',roomId}),onSection:section=>saveSection(c,section)});
       c.routeSection=new URLSearchParams(location.hash.split('?')[1]).get('seccion');
-      if(c.routeSection==='reto')queueMicrotask(()=>{if(valid(c))c.openArcade();});
-      if(c.routeSection==='pistas')queueMicrotask(()=>{if(valid(c))c.mansionView.openHints();});
+      if(c.routeSection)queueMicrotask(()=>{if(valid(c))c.mansionView.openSection(c.routeSection,true);});
     }
     const story={roles:['Investiga la mansión habitada de Ada.','Explora las huellas que quedan en la mansión abandonada.']};
     const modeHost=element('div');
@@ -757,7 +800,7 @@
     });
     c.frame.replaceChildren(header,game,arcadeHost);
     c.modeControl.mount();
-    if(data.mansion&&c.routeSection!=='reto'&&c.routeSection!=='pistas'&&(c.resume||c.freshMode))header.querySelector('h1').focus({preventScroll:true});
+    if(data.mansion&&!c.routeSection&&(c.resume||c.freshMode))header.querySelector('h1').focus({preventScroll:true});
   }
   function showFailure(c,e) {
     c.modeControl?.destroy();
@@ -795,9 +838,10 @@
       const section=new URLSearchParams(location.hash.split('?')[1]).get('seccion');
       if(active.gamePanel && section!==active.routeSection){
         active.routeSection=section;
-        selectView(active,active.navigation?initialView(active,section):section==='reto'?'game':section==='pistas'?'help':'desk',true);
-      }else if(active.openArcade&&section!==active.routeSection){
-        active.routeSection=section;if(section==='reto')active.openArcade();else if(section==='pistas')active.mansionView?.openHints();
+        if(active.navigation)selectView(active,initialView(active,section),true,section?'replace':'none');
+        else legacySection(active,section,true,section?'replace':'none');
+      }else if(active.mansionView&&section!==active.routeSection){
+        active.routeSection=section;active.mansionView.openSection(section,true);
       }
       return;
     }

@@ -224,6 +224,10 @@
 [data-vd-case="11"] .rifa-written {min-width:0;color:#302a20;background:#f0e6cf}
 [data-vd-case="11"] .rifa-written>summary {display:list-item;cursor:pointer;min-height:44px;padding:.6rem .85rem;font-weight:650}
 [data-vd-case="11"] .rifa-written .vhour-table-wrap {max-width:100%;overflow-x:auto}
+#valdemar-player [data-vd-case="11"] .rifa-written :is(.vhour-prose,.vhour-evidence-body p) {color:#302a20}
+[data-vd-case="11"] .rifa-viewer .rifa-tile-label {
+  font-size:clamp(.75rem,2cqw,.9rem);line-height:1.12;max-inline-size:100%;overflow-wrap:anywhere;
+}
 [data-vd-case="11"] .rifa-viewer .rifa-tool,
 [data-vd-case="11"] .rifa-viewer .rifa-tab {min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
 @media (max-width:520px){

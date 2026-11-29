@@ -77,20 +77,20 @@
   }
   function cards(month,listing) {
     const games=listing?.games||items.filter(item=>item.month===month);
-    const firstBlock=month===1&&games[0]?.id===1;
+    const valdemarShelf=games.length>0&&!games[0].world;
     const contents='<div class="vd-cards">'+games.map(item=>{
       const local=(item.id-1)%12+1;
       const href=item.world?'/#'+item.world+'?lugar='+local+'&amp;seccion=ficha':path(item.id);
-      const photo=`<div class="vd-photo"><img src="${item.image||'/mundo-'+item.id+'.webp'}" alt="${firstBlock?esc(item.coverAlt):''}" width="764" height="508" loading="lazy" decoding="async"><span class="vd-location">${esc(item.place)}</span></div>`;
+      const photo=`<div class="vd-photo"><img src="${item.image||'/mundo-'+item.id+'.webp'}" alt="${valdemarShelf?esc(item.coverAlt):''}" width="764" height="508" loading="lazy" decoding="async"><span class="vd-location">${esc(item.place)}</span></div>`;
       const summary=`<h3>${esc(item.title)}</h3><p>${esc(item.question)}</p>`;
       if(!listing)return `<article class="vd-card"><a href="${href}" aria-label="Ver ${esc(item.title)}">${photo}<div class="vd-card-copy">${summary}<div class="vd-card-foot"><span>${item.duration} · A solas o en pareja</span><span class="vd-open" aria-hidden="true">→</span></div></div></a></article>`;
       const available=listing.allowed.has(item.id),recovered=listing.done.has(item.id);
       const extra=available?`<a class="vd-card-info" href="${href}" aria-label="Ver ficha de ${esc(item.title)}">Ficha</a>`:'';
-      const facts=[firstBlock?item.duration:'',recovered?'Pieza recuperada':listing.member&&!available?'Bloque pendiente':''].filter(Boolean);
+      const facts=[valdemarShelf?item.duration:'',recovered?'Pieza recuperada':listing.member&&!available?'Bloque pendiente':''].filter(Boolean);
       const mainAction=available?playLink(item,recovered,listing.progress,'vd-card-action'):`<a class="vd-card-action" href="${href}" aria-label="Ver ficha · ${esc(item.title)}">Ver ficha</a>`;
       return `<article class="vd-card"><div class="vd-card-layout">${photo}<div class="vd-card-copy">${summary}${facts.length?'<small class="vd-card-state">'+facts.join(' · ')+'</small>':''}<div class="vd-card-foot">${mainAction}${extra}</div></div></div></article>`;
     }).join('')+'</div>';
-    return listing?`<vd-block-progress${firstBlock?' class="vd-block-shelf"':''}${listing.progress?' data-progress-known':''}>${contents}</vd-block-progress>`:contents;
+    return listing?`<vd-block-progress${valdemarShelf?' class="vd-block-shelf"':''}${listing.progress?' data-progress-known':''}>${contents}</vd-block-progress>`:contents;
   }
   function home() {
     return `<section class="vd-section vd-home" aria-labelledby="shelf-title"><header class="vd-head"><div><p class="vd-label">Código Valdemar · Primer mes</p><h2 id="shelf-title" tabindex="-1">Cuatro historias para tu próxima noche.</h2></div><nav class="vd-route-links" aria-label="Explorar Código Valdemar"><a class="vd-textlink" href="/#casos">Ver los 12 juegos</a><a class="vd-textlink" href="/#mapa">Plano secreto</a></nav></header>${cards(1)}</section>`;
@@ -114,15 +114,11 @@
     const price=window.ClubAccess?.price;
     const intro=guest?'Abre una ficha para descubrir qué misterio te espera. La suscripción empieza con los cuatro primeros juegos de Código Valdemar. Cada temporada reúne doce.':'Elige una temporada para ver sus juegos. Abre una ficha o continúa una aventura disponible.';
     const actions=guest?`<nav class="vd-actions" aria-label="Suscripción y demo"><a class="vd-cta" href="${esc(offer.href)}">${esc(offer.label)}</a><a class="vd-textlink" href="/cinta-87.html" data-action="preview-open">Probar la demo sin cuenta</a></nav>`:'';
-    return `<section class="vd-section vd-list" data-catalog-world="${world}"><header class="vd-head"><div><h1>Juegos</h1><p class="vd-catalog-intro">${intro}</p><p class="vd-label">1–2 participantes${world==='mapa'&&month===1?'':' · ≈ 60 min por juego'}${guest&&price?' · '+esc(price)+' por persona al mes':''}</p>${actions}</div><nav class="vd-route-links" aria-label="Mapa y guía"><a class="vd-textlink" href="/#${map}">Ver el mapa de esta temporada ↗</a>${guest?'':'<a class="vd-textlink" href="/#como-se-juega">Cómo se juega</a>'}</nav></header>
+    return `<section class="vd-section vd-list" data-catalog-world="${world}"><header class="vd-head"><div><h1>Juegos</h1><p class="vd-catalog-intro">${intro}</p><p class="vd-label">1–2 participantes${world==='mapa'?'':' · ≈ 60 min por juego'}${guest&&price?' · '+esc(price)+' por persona al mes':''}</p>${actions}</div><nav class="vd-route-links" aria-label="Mapa y guía"><a class="vd-textlink" href="/#${map}">Ver el mapa de esta temporada ↗</a>${guest?'':'<a class="vd-textlink" href="/#como-se-juega">Cómo se juega</a>'}</nav></header>
       ${collections?.menu?.('casos')||''}
       <nav class="vd-months" aria-label="Bloques de ${esc(season.name)}">${[1,2,3].map(n=>`<a href="${esc(monthLink(n))}"${month===n?' aria-current="page"':''}>Bloque ${n} <small>${number((n-1)*4+1)}–${number(n*4)}</small></a>`).join('')}</nav>
       ${collections?.proximoBloque?.(games[0]?.id)||''}${cards(month,{games,done,allowed,progress:opts.games,member:!guest})}
       </section>`;
-  }
-  function entry(item,opts,unlocked) {
-    if(unlocked)return '<vd-block-progress'+(opts.games?' data-progress-known':'')+'>'+playLink(item,opts.completed?.includes(item.id),opts.games,'vd-cta')+'</vd-block-progress>';
-    return `<a class="vd-cta" href="${opts.canPlay?'/#suscripcion':'/#planes'}">${opts.canPlay?'Ver mi suscripción':'Ver la suscripción'}</a>`;
   }
   function hotelCall() {
     return `<section class="vd-sampler" aria-labelledby="vd-call-title"><div class="vd-sampler-intro"><p class="vd-label">Prueba gratis · 1 min</p><h2 id="vd-call-title">Recepción de noche</h2><p>Candela acaba de pedir una manta. Al colgar, suena la línea de servicio. Escucha el aviso y usa la guía para averiguar desde qué ala llega.</p></div>
@@ -162,39 +158,17 @@
   }
   const perspectives=[
     ['La casa habitada','La casa abandonada'],['Recepción','El turno de noche'],
-    ['Quien entrega la carta','Quien reconoce la letra'],['La mesa de sonido','El archivo de la radio']
+    ['Quien entrega la carta','Quien reconoce la letra'],['La mesa de sonido','El archivo de la radio'],
+    ['Puerto Norte','Cala Sur'],['El catálogo de lotes','Los antiguos dueños'],
+    ['El laboratorio','Los testigos de la playa'],['El archivo del jardín','El parque actual'],
+    ['Los recuerdos de Lucía','Los recorridos de Mara'],['La memoria familiar','La mesa de la boda'],
+    ['El cuaderno de Alba','Las copias de la tribuna'],['Sala del reloj','Ventanilla del archivo']
   ];
   function nearbyFiles(item) {
     const links=[get(item.id-1),get(item.id+1)].filter(Boolean).map(other=>
       `<a href="${path(other.id)}"><span>${other.id<item.id?'Expediente anterior':'Expediente siguiente'}</span><strong>${esc(other.title)}</strong></a>`
     ).join('');
     return `<nav class="vd-case-steps" aria-label="Otros expedientes de Código Valdemar">${links}</nav>`;
-  }
-  function firstBlockDetail(item,opts,unlocked) {
-    const roles=perspectives[item.id-1];
-    const finished=(opts.seasonAccess?.completed??opts.completed??[]).includes(item.id);
-    const mainAction=unlocked
-      ? playLink(item,finished,opts.games,'vd-cta')
-      : `<a class="vd-cta" href="${opts.canPlay?'/#suscripcion':'/#planes'}">${opts.canPlay?'Ver mi suscripción':'Ver la suscripción'}</a>`;
-    const demo=unlocked?'':`<a class="vd-textlink" href="/cinta-87.html?caso=${number(item.id)}">Probar la demo gratuita</a>`;
-    const extra=window.RetosTemporada?.acceso(item.id,unlocked)||'';
-    const sample=item.id===1?mansionLetter():item.id===2?hotelCall():'';
-    return `<article class="vd-detail vd-first-file">
-      <nav class="vd-route-links" aria-label="Explorar Código Valdemar"><a class="vd-back" href="/#casos?mes=1">Volver al bloque 1</a><a class="vd-back" href="/#mapa?mes=1&amp;lugar=${item.id}">Situar en el plano</a></nav>
-      <header class="vd-file-hero">
-        <figure class="vd-file-photo"><img src="${item.image}" alt="${esc(item.coverAlt)}" width="764" height="508" fetchpriority="high"><figcaption>${esc(item.place)}</figcaption></figure>
-        <div class="vd-file-intro"><p class="vd-label">Código Valdemar · Bloque 1</p>
-          <h1 tabindex="-1">${esc(item.title)}</h1><p class="vd-hook">${esc(item.question)}</p>
-          <ul class="vd-file-facts" aria-label="Datos del juego"><li>${item.duration} estimados</li><li>A solas o en pareja</li></ul>
-          <vd-block-progress${opts.games?' data-progress-known':''}><div class="vd-actions">${mainAction}${demo}</div></vd-block-progress>
-        </div>
-      </header>
-      <section class="vd-brief vd-file-roles" aria-labelledby="vd-file-roles-title"><div><h2 id="vd-file-roles-title">Las dos perspectivas</h2><p>A solas investigas desde ambos lados. En pareja, cada persona sigue uno y compartís lo que descubrís.</p><a class="vd-textlink" href="/#como-se-juega">Cómo se juega</a></div>
-        <ol><li><strong>${roles[0]}</strong>${esc(item.roleA)}</li><li><strong>${roles[1]}</strong>${esc(item.roleB)}</li></ol>
-      </section>
-      ${unlocked?'':window.Colecciones?.proximoBloque?.(item.id)||''}
-      ${sample}${extra}${window.Colecciones?.reliquiaDeJuego?.(item.id,opts.seasonAccess)||''}${nearbyFiles(item)}
-    </article>`;
   }
   function clubPrologue() {
     return `<section class="vd-club-prologue" aria-labelledby="vd-club-prologue-title">
@@ -217,21 +191,38 @@
       </summary><blockquote>«Vi encenderse la farola a las siete en punto. Desde el muelle tardé un cuarto de hora en llegar a esta ventanilla».</blockquote></details>
     </section>`;
   }
+  const casePrologues={1:mansionLetter,2:hotelCall,11:clubPrologue,12:officePrologue};
   function detail(id,opts={}) {
     const item=get(id);
     if(!item)return '<section class="vd-section"><h1>Historia no encontrada</h1><a class="vd-textlink" href="/#casos">Volver a los juegos</a></section>';
     const unlocked=access(item,opts);
-    if(item.id<=4)return firstBlockDetail(item,opts,unlocked);
-    const message=unlocked?(opts.fullyPaid?'Incluida en tus bloques abonados de Código Valdemar.':'Incluida en tu acceso.'):opts.canPlay?`Se abre en el mes ${item.month} de tu pase.`:`Incluida en el mes ${item.month} de tu temporada.`;
-    const cta=entry(item,opts,unlocked);
-    const demo=unlocked?'':`<a class="vd-textlink" href="/cinta-87.html?caso=${number(item.id)}">Probar gratis la demo de La cinta 87</a>`;
-    return `<article class="vd-detail"><nav class="vd-route-links" aria-label="Explorar Código Valdemar"><a class="vd-back" href="/#casos?mes=${item.month}">Volver a los juegos del bloque ${item.month}</a><a class="vd-back" href="/#mapa?mes=${item.month}&amp;lugar=${item.id}">Situar en el plano</a></nav>
-      <header class="vd-feature"><figure><img src="${item.image}" width="764" height="508" alt="${esc(item.coverAlt)}" fetchpriority="high"><figcaption>${esc(item.place)}</figcaption></figure>
-      <div class="vd-description"><p class="vd-label">Código Valdemar · Historia ${number(item.id)}</p><h1>${esc(item.title)}</h1><p class="vd-hook">${esc(item.question)}</p><p class="vd-format">≈ 60 min <span aria-hidden="true">/</span> 1–2 personas</p><div class="vd-actions">${cta}</div>${window.RetosTemporada?.acceso(item.id,unlocked)||''}${unlocked?'':'<p class="vd-availability">'+esc(message)+'</p>'}</div></header>
-      ${item.id===11?clubPrologue():item.id===12?officePrologue():''}
-      <section class="vd-brief"><div><h2>Los dos papeles</h2><details class="vd-modes-help"><summary>Cómo repartirse las pistas</summary><p>A solas puedes abrir ambas carpetas. En pareja, elegíos en vuestros perfiles y pulsad «En pareja» en el caso. Cada uno recibe una carpeta.</p><a class="vd-textlink" href="/#perfil">Ver mi compañero de juego</a></details></div><ol><li><strong>${item.id===12?'Papel 1 · Sala del reloj':'Papel 1'}</strong>${esc(item.roleA)}</li><li><strong>${item.id===12?'Papel 2 · Ventanilla del archivo':'Papel 2'}</strong>${esc(item.roleB)}</li></ol></section>
+    const roles=perspectives[item.id-1];
+    const finished=(opts.seasonAccess?.completed??opts.completed??[]).includes(item.id);
+    const mainAction=unlocked
+      ? playLink(item,finished,opts.games,'vd-cta')
+      : `<a class="vd-cta" href="${opts.canPlay?'/#suscripcion':'/#planes'}">${opts.canPlay?'Ver mi suscripción':'Ver la suscripción'}</a>`;
+    const demo=unlocked?'':`<a class="vd-textlink" href="/cinta-87.html?caso=${number(item.id)}">Probar la demo gratuita</a>`;
+    const extra=window.RetosTemporada?.acceso(item.id,unlocked)||'';
+    const sample=casePrologues[item.id]?.()||'';
+    const availability=opts.canPlay?`Se abre en el mes ${item.month} de tu pase.`:`Incluida en el mes ${item.month} de tu temporada.`;
+    return `<article class="vd-detail vd-case-file">
+      <nav class="vd-route-links" aria-label="Explorar Código Valdemar"><a class="vd-back" href="/#casos?mes=${item.month}">Volver al bloque ${item.month}</a><a class="vd-back" href="/#mapa?mes=${item.month}&amp;lugar=${item.id}">Situar en el plano</a></nav>
+      <header class="vd-file-hero">
+        <figure class="vd-file-photo"><img src="${item.image}" alt="${esc(item.coverAlt)}" width="764" height="508" fetchpriority="high"><figcaption>${esc(item.place)}</figcaption></figure>
+        <div class="vd-file-intro"><p class="vd-label">Código Valdemar · Bloque ${item.month} · Juego ${number(item.id)}</p>
+          <h1 tabindex="-1">${esc(item.title)}</h1><p class="vd-hook">${esc(item.question)}</p>
+          <ul class="vd-file-facts" aria-label="Datos del juego"><li>${item.duration} estimados</li><li>A solas o en pareja</li></ul>
+          <vd-block-progress${opts.games?' data-progress-known':''}><div class="vd-actions">${mainAction}${demo}</div></vd-block-progress>
+          ${unlocked?'':'<p class="vd-availability">'+esc(availability)+'</p>'}
+        </div>
+      </header>
+      <section class="vd-brief vd-file-roles" aria-labelledby="vd-file-roles-title"><div><h2 id="vd-file-roles-title">Las dos perspectivas</h2><p>A solas investigas con las dos perspectivas. En pareja, cada persona sigue una y comparte sus hallazgos.</p><a class="vd-textlink" href="/#como-se-juega">Cómo se juega</a>
+        <details class="vd-modes-help"><summary>Preparar la partida en pareja</summary><p>Elegíos en vuestros perfiles y seleccionad «En pareja» al entrar. Cada persona recibirá sus propias pistas.</p><a class="vd-textlink" href="/#perfil">Ver mi compañero de juego</a></details></div>
+        <ol><li><strong>${roles[0]}</strong>${esc(item.roleA)}</li><li><strong>${roles[1]}</strong>${esc(item.roleB)}</li></ol>
+      </section>
       ${unlocked?'':window.Colecciones?.proximoBloque?.(item.id)||''}
-      ${window.Colecciones?.reliquiaDeJuego?.(item.id,opts.seasonAccess)||''}${nearbyFiles(item)}${demo}</article>`;
+      ${sample}${extra}${window.Colecciones?.reliquiaDeJuego?.(item.id,opts.seasonAccess)||''}${nearbyFiles(item)}
+    </article>`;
   }
   window.ValdemarCatalog=Object.freeze({items:Object.freeze(items),get,path,access,home,list,detail,mansionCover});
 })();

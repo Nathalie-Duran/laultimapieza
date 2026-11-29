@@ -1,4 +1,42 @@
 .hc-bag,.hc-rooms,.hc-hints {--hc-gold:#dfbc83;--hc-border:#807254;--hc-cream:#fff0d7;--hc-panel:#202c26;min-width:0}
+#valdemar-player #hotel-vista-evidencias .hm-document:not(.hm-document-planta) {
+  grid-template-columns:minmax(0,15rem) minmax(0,1fr);
+}
+#valdemar-player #hotel-vista-evidencias .hm-document-planta .hm-document-plate {
+  display:grid;grid-template-columns:minmax(0,13rem) minmax(0,1fr);gap:.8rem;align-items:start;
+  min-height:0;padding:.8rem;
+}
+#valdemar-player #hotel-vista-evidencias .hm-document-planta .hm-document-heading {
+  grid-column:1/-1;grid-row:1;
+}
+#valdemar-player #hotel-vista-evidencias .hm-document-planta .hm-document-image {
+  position:static;grid-column:1;grid-row:2;z-index:auto;justify-self:center;object-fit:contain;
+  width:auto!important;max-width:100%!important;height:auto!important;max-height:9rem!important;
+}
+#valdemar-player #hotel-vista-evidencias .hm-document-planta .hm-viewer {
+  width:auto;max-width:none;align-self:start;margin:0;
+}
+@media(max-width:40rem) {
+  #valdemar-player #hotel-vista-evidencias .hm-document-planta .hm-document-plate {grid-template-columns:minmax(0,1fr)}
+  #valdemar-player #hotel-vista-evidencias .hm-document-planta .hm-document-image {max-height:6.5rem!important}
+}
+#valdemar-player #hotel-vista-evidencias .hm-document:not(.hm-document-planta) .hm-document-plate {
+  align-self:start;justify-self:center;width:min(100%,15rem);
+}
+#valdemar-player #hotel-vista-evidencias .hm-document:not(.hm-document-planta) .hm-document-image {
+  max-height:14rem!important;object-fit:contain;
+}
+#valdemar-player #hotel-vista-evidencias .hm-original {
+  background:#efe6d4;color:#322b21;padding:.4rem .85rem;
+}
+#valdemar-player #hotel-vista-evidencias .hm-original :is(p,summary) {color:inherit}
+#valdemar-player #hotel-vista-evidencias .hm-original summary:focus-visible {outline:3px solid #785125!important;outline-offset:1px}
+#valdemar-player #hotel-vista-pistas .hc-hints .hc-guidance h3 {color:var(--hc-cream)}
+@media(max-width:46rem){
+  #valdemar-player #hotel-vista-evidencias .hm-document:not(.hm-document-planta) {grid-template-columns:minmax(0,1fr)}
+  #valdemar-player #hotel-vista-evidencias .hm-document:not(.hm-document-planta) .hm-document-plate {width:min(100%,13rem)}
+  #valdemar-player #hotel-vista-evidencias .hm-document:not(.hm-document-planta) .hm-document-image {max-height:10.5rem!important}
+}
 .hc-rooms .hc-directory,.hc-bag,.hc-hints .hc-guidance {box-sizing:border-box;border:1px solid var(--hc-border);border-radius:.55rem;background:#202a25;color:var(--hc-cream)}
 .hc-directory {margin:.55rem 0 .9rem}
 .hc-directory>summary,.hc-testimonies>summary,.hc-solution>summary {cursor:pointer;color:#f5dab1;font-weight:650;min-height:44px;padding:.65rem .85rem;align-content:center}

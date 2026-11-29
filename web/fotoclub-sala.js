@@ -35,7 +35,7 @@
     return 'mesa';
   }
   function setImage(image, key, alt) {
-    if (!image) return;
+    if (!image || image.dataset.materialPhoto) return;
     const url = urlFor(key);
     if (image.getAttribute('src') !== url) image.src = url;
     if (image.alt !== alt) image.alt = alt;
@@ -68,7 +68,7 @@
       if (firstVisit && !visit.parentElement.querySelector('.fc-first-visit')) {
         const guide = document.createElement('p');
         guide.className = 'fc-first-visit';
-        guide.textContent = 'Explora el lugar y recoge una prueba para examinarla en tu carpeta.';
+        guide.textContent = 'Explora el lugar y recoge un objeto para examinarlo en tu carpeta.';
         visit.parentElement.prepend(guide);
       }
       for (const thumb of inventory.querySelectorAll('.inventario-objetos .archivo-objeto')) {

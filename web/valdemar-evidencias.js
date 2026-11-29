@@ -317,6 +317,32 @@
   "anexo-visual": "banco",
   "anexo-web": "antiguo"
 };
+  const islandMaterials={
+    radio:'c87-magnetofono',guardia:'mansion-pista-cuaderno',cabina:'fotoclub-prestamos',
+    carta:'valdemar-lector-5-2',negativos:'fotoclub-negativos',radiograma:'oficina-objeto-pasajeros',
+    turnos:'fotoclub-turnos',mara:'prueba-testimonio',metodo:'valdemar-lector-5-3',
+    ofertas:'subasta-recibos',reglas:'herencias-acta',vecinas:'fotoclub-grabadora',
+    orden:'club-objeto-copias',replicas:'c87-registro',deber:'fotoclub-carta',
+    'anexo-audio':'c87-caja-bobina','anexo-visual':'fotoclub-contactos'
+  };
+  const auctionMaterials={
+    giro:'subasta-placa-calibracion',voz:'oficina-objeto-oido',calcos:'valdemar-lector-6-2',
+    gestos:'prueba-testimonio',cortes:'c87-caja-bobina',partes:'c87-registro',
+    costes:'subasta-recibos',orden:'valdemar-subasta-lotes',encargo:'mansion-pista-carta',
+    acta:'herencias-acta',molde:'valdemar-lector-6-5',amalia:'club-objeto-editor'
+  };
+  const objectAlbums={
+    5:['',islandMaterials],6:['',auctionMaterials],7:['fotoclub-',photographicMaterials],
+    8:['jardin-',gardenMaterials],9:['herencias-',houseMaterials],10:['banquete-',banquetMaterials]
+  };
+  function objectImage(caseId,id,index){
+    const album=objectAlbums[caseId];
+    if(!album)return null;
+    if(Number(caseId)===6&&index===0&&Object.hasOwn(auctionArchive,id))return '/subasta-'+auctionArchive[id][0]+'.webp';
+    const [prefix,entries]=album;
+    return Object.hasOwn(entries,id)?'/'+prefix+entries[id]+'.webp':null;
+  }
+  window.ArteDeEvidencias=objectImage;
   function render({stage,index,caseId,shelf,renderRecording}){
     if(!stages[caseId]?.[index]||shelf.dataset.veExamined)return;
     shelf.dataset.veExamined='true';
@@ -326,16 +352,15 @@
       if(!item || !summary || !item.body?.trim())continue;
       const thumb=summary.querySelector('.vhour-format-photo');
       const lot = Number(caseId) === 6 && index === 0 && auctionArchive[item.id];
-      const photograph = Number(caseId) === 7 && photographicMaterials[item.id];
-      const gardenPhoto = Number(caseId) === 8 && gardenMaterials[item.id];
-      const housePhoto = Number(caseId) === 9 && houseMaterials[item.id];
-      const banquetPhoto = Number(caseId) === 10 && banquetMaterials[item.id];
       const office=Number(caseId)===12 && window.OficinaEvidencias?.describe(item.id);
-      const scene = office ? office.image : banquetPhoto ? '/banquete-' + banquetPhoto + '.webp' : housePhoto ? '/herencias-' + housePhoto + '.webp' : gardenPhoto ? '/jardin-' + gardenPhoto + '.webp' : photograph ? '/fotoclub-' + photograph + '.webp' : lot ? '/subasta-' + lot[0] + '.webp' : '/valdemar-lector-'+caseId+'-'+(index+1)+'.webp';
+      const image=office?.image||objectImage(caseId,item.id,index);
+      const scene=image||'/valdemar-lector-'+caseId+'-'+(index+1)+'.webp';
       if(thumb){thumb.classList.add('ve-thumb');thumb.style.backgroundImage='url("'+scene+'")';}
       const box=el('section','ve-desk'),header=el('header','ve-cover'),photo=el('img');
       box.dataset.case=String(caseId);box.dataset.form=item.kind;
-      photo.alt='';photo.src=scene;photo.loading='lazy';header.append(photo,el('h5','',office ? office.title : (banquetPhoto || housePhoto || gardenPhoto || photograph) ? (sourceNames[caseId][item.id] || item.label) : lot ? lot[1] : sourceNames[caseId][item.id]||stages[caseId][index]));box.append(header);
+      photo.alt='';photo.src=scene;photo.loading='lazy';
+      const caption=office?.title||lot?.[1]||sourceNames[caseId][item.id]||(image?item.label:stages[caseId][index]);
+      header.append(photo,el('h5','',caption));box.append(header);
       const body=el('div','ve-content'),original=[...card.children].filter(n=>n!==summary),lines=lineArray(item.body);
       if(office && window.OficinaEvidencias.render({body,lines,item,original,renderRecording})){
         body.dataset.interactiveEvidence='true';

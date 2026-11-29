@@ -72,14 +72,14 @@ async function view(number=1,role='solo',episode=simulatedEpisode(number,role)){
   const window={MotorAventuras:globalThis.MotorAventuras};
   for(const file of ['mansion-puzzles.js','mansion-game.js'])
     runInNewContext(await readFile(new URL('../web/'+file,import.meta.url),'utf8'),{window,document});
-  const calls=[],host=new Node('div');
-  const handle=window.MansionGame.mount(host,{state:episode.state(),role,act:async input=>{
+  const calls=[],sections=[],host=new Node('div');
+  const handle=window.MansionGame.mount(host,{state:episode.state(),role,onSection:key=>sections.push(key),act:async input=>{
     calls.push(input);
     return episode.act(input);
   }});
   function find(tag,text){const item=host.nodes().find(node=>node.tag===tag&&node.textContent===text);assert.ok(item,'Control '+text);return item;}
   const click=async text=>{await find('button',text).events.click();await Promise.resolve();};
-  return {host,calls,handle,click,find,document,open:()=>host.querySelector('.mansion-device-pin').events.click()};
+  return {host,calls,sections,handle,click,find,document,open:()=>host.querySelector('.mansion-device-pin').events.click()};
 }
 
 test('El escenario abre con su foto, ocho salas y navegación de teclado entre los cuatro paneles',async()=>{
@@ -95,6 +95,23 @@ test('El escenario abre con su foto, ocho salas y navegación de teclado entre l
   assert.equal(host.nodes().filter(x=>x.className==='mansion-card').length,4);
   find('button','Inventario').events.keydown({key:'End',preventDefault(){}});
   assert.equal(document.activeElement.textContent,'Pistas');
+});
+
+test('restaurar una sección de la mansión conserva las cuatro pestañas, el foco y las llaves',async()=>{
+  const {handle,click,find,document,sections,calls,host}=await view();
+  await click('Inventario');
+  find('button','Inventario').events.keydown({key:'ArrowRight',preventDefault(){}});
+  assert.deepEqual(sections,['inventario','evidencias']);
+  for(const [section,title] of [['pistas','Pistas'],['escenario','Escenario'],['inventario','Inventario']]){
+    handle.openSection(section,true);
+    assert.equal(document.activeElement.textContent,title);
+    assert.equal(document.activeElement.attrs['aria-selected'],'true');
+  }
+  const arcade=host.querySelector('.mansion-arcade-drawer');
+  handle.openSection('reto');assert.equal(arcade.open,true);
+  handle.openSection('pistas');assert.equal(arcade.open,false);
+  assert.deepEqual(sections,['inventario','evidencias']);
+  assert.deepEqual(calls,[]);
 });
 
 test('Las pistas solo se compran al confirmar el precio; después se pueden releer',async()=>{

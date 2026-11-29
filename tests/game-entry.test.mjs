@@ -7,6 +7,7 @@ const source = file => readFile(new URL('../web/' + file, import.meta.url), 'utf
 
 async function load(file) {
   const document = new EventTarget();
+  const observers=new Map();
   function createElement(tag) {
     return {
       tag, dataset:{}, attributes:{}, listeners:{}, children:[], isConnected:true,
@@ -28,6 +29,7 @@ async function load(file) {
       closest(selector){return this.matches(selector)?this:this.parentElement?.closest(selector);},
       setAttribute(key, value) { this.attributes[key] = value; },
       addEventListener(name, fn) { this.listeners[name] = fn; },
+      click(){this.listeners.click?.();},
       nodes() { return [this, ...this.children.flatMap(child => child.nodes())]; },
       contains(child) { return this.nodes().includes(child); },
       focus() { document.activeElement = this; },
@@ -51,8 +53,12 @@ async function load(file) {
   document.activeElement = document.body;
   const window = {ValdemarHour:{filterByRole() {}}, clearInterval() {}, setInterval() {}};
   if(file==='aventura-escena.js')runInNewContext(await source('mesa-de-juego.js'),{window,document});
-  runInNewContext(await source(file), {window, document, AbortController, queueMicrotask, MutationObserver:class {observe(){} disconnect(){}}});
-  return {window, document};
+  runInNewContext(await source(file), {window, document, AbortController, queueMicrotask, MutationObserver:class {
+    constructor(callback){this.callback=callback;}
+    observe(node){this.node=node;observers.set(node,this.callback);}
+    disconnect(){observers.delete(this.node);}
+  }});
+  return {window, document, observers};
 }
 
 test('Ambos jugadores montan un único selector y guardan la modalidad antes de entrar', async () => {
@@ -77,7 +83,7 @@ test('Ambos jugadores montan un único selector y guardan la modalidad antes de 
     const player = await source(name);
     assert.equal(player.match(/AventuraEscena\.caseNavigation\(/g)?.length, 1, name);
     assert.doesNotMatch(player, /modeControl\.change/, name);
-    assert.match(player, /c\.hour(?:View)?\.open\(kind,id\)/, name);
+    assert.match(player, /c\.hour(?:View)?\??\.open\(kind,id\)/, name);
   }
 });
 
@@ -164,6 +170,30 @@ test('En cada temporada las secciones se sustituyen al abrir un documento, volve
     scene.nodes().find(n=>n.dataset.action==='ending').listeners.click();active('desenlace');
     nav.destroy();
   }
+});
+
+test('las tres fuentes del tren se pueden abrir desde los objetos aunque solo dos aparezcan sobre la fotografía',async()=>{
+  const {window,document,observers}=await load('aventura-escena.js');
+  const frame=document.createElement('section'),opened=[];
+  frame.dataset.playMode='solo';
+  const materials=['sobre','horarios','billetes'].map(id=>({id,label:id,kind:'text',role:'AB'}));
+  const hour={current:0,stages:[{place:'Andén'}],stage:{title:'Equipaje',place:'Andén',materials}};
+  const navigation=window.AventuraEscena.caseNavigation(frame,()=>{},{
+    world:'valdemar',id:3,story:{title:'Tren'},image:'/tren.jpg',read:()=>({hour}),actions:(kind,id)=>opened.push([kind,id])
+  });
+  navigation.progress(hour);
+  const points=navigation.shell.querySelector('.ae-markers');
+  observers.get(points)();
+  const markers=points.children.filter(n=>n.dataset.action==='material');
+  assert.deepEqual(markers.map(n=>n.dataset.material),['sobre','horarios','billetes']);
+  assert.deepEqual(markers.filter(n=>!n.hidden).map(n=>n.dataset.material),['sobre','horarios']);
+  const shortcuts=navigation.shell.nodes().filter(n=>n.matches('.mansion-find'));
+  for(const {id} of materials){
+    const label=shortcuts.find(n=>n.querySelector('.mansion-find-label').textContent.endsWith(' · '+id));
+    assert.ok(label,id);label.click();
+    assert.deepEqual(opened.pop(),['material',id]);
+  }
+  navigation.destroy();
 });
 
 test('La escena cambia con la etapa, respeta el papel y conecta cada punto con su material',async()=>{

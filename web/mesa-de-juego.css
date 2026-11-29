@@ -22,6 +22,28 @@
 .mj-tutorial .mj-lesson {margin:0 0 .25rem;max-width:75ch;color:#f5eedf}
 .mesa-juego .mj-tool[aria-pressed=true] {border-color:#f0ce8b;box-shadow:inset 0 -3px #d8b778}
 @media(max-height:380px){.mj-objective-dock{position:relative;top:auto}}
+
+/* En Valdemar el objetivo precede a las cuatro vistas y viaja con la página. */
+#valdemar-player .vd-player[data-block-entry=true] :is(.mansion-game,.hotel-partida) > .mj-objective-dock {
+  position:static;
+}
+#valdemar-player .vd-player[data-block-entry=true] :is(.vd-block-tools,.hotel-tabs) > button {
+  min-inline-size:0;
+  min-block-size:2.75rem;
+}
+#valdemar-player .vd-player[data-block-entry=true] :is(.vd-block-tools,.hotel-tabs) > button:is([aria-selected=true],[aria-pressed=true]) {
+  border-block-end:2px solid currentColor;
+}
+#valdemar-player .vd-player[data-block-entry=true] :is(.vd-block-tools,.hotel-tabs) > button:focus-visible {
+  outline:3px solid currentColor;
+  outline-offset:-4px;
+}
+@media(max-width:44rem) {
+  #valdemar-player .vd-player[data-block-entry=true] :is(.vd-block-tools,.hotel-tabs) {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
 .mesa-juego[data-family="umbravia"] { --mj-dark:#1c302b }
 .mesa-juego[data-family="necropolis"] { --mj-dark:#382d25 }
 .mesa-juego[data-family="expedicion"] { --mj-dark:#203738 }

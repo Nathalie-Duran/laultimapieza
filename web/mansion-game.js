@@ -121,6 +121,14 @@
     host.replaceChildren(root);shared?.dockObjective?.(dock);
     const arcade=el('details','mansion-arcade-drawer');
     const summary=el('summary','season-room-door','Sala de juegos de Ada · 6 minijuegos');
+    const sections={scene:'escenario',bag:'inventario',evidence:'evidencias',hints:'pistas'};
+    let lastSection,restoringSection=false;
+    function currentSection(){
+      if(tab==='scene'&&state?.ending)return 'desenlace';
+      if(tab==='scene'&&activeDevice&&state?.stage?.room===roomId)return 'resolver';
+      return sections[tab];
+    }
+    summary.addEventListener('click',()=>options.onSection?.(arcade.open?currentSection():'reto'));
     const room=window.RetosTemporada?.puertaSala('mapa',true);
     if(room)summary.innerHTML=room;
     arcade.append(summary);
@@ -171,7 +179,11 @@
       if(speaking){window.speechSynthesis?.cancel();speaking=false;}
     }
     let speaking=false;
-    function switchTab(id){stopAudio();say('');missionSource=null;pendingHint=null;tab=id;draw();}
+    function switchTab(id){
+      const leavingArcade=arcade.open;
+      arcade.open=false;stopAudio();say('');missionSource=null;pendingHint=null;tab=id;draw();
+      if(leavingArcade&&!restoringSection)options.onSection?.(currentSection());
+    }
     function say(text,error=false){notice=text||'';noticeError=error;message.textContent=notice;message.dataset.error=String(error);}
     function focusTarget(selector){const target=panel.querySelector(selector);if(target){target.focus({preventScroll:true});target.scrollIntoView?.({block:'nearest'});}}
     const noteKey=(item,perspective)=>[perspective,item.id||item.title+'|'+item.text].join('|');
@@ -751,7 +763,7 @@
       if(tiers.some(tier=>!tier.text&&fundsKnown&&tier.cost>state.balance)){
         const vault=el('aside','mansion-hint-keys');
         vault.append(el('p',null,'La sala de Ada da llaves la primera vez que resuelves cada minijuego.'),
-          button('Conseguir llaves en la sala de Ada',()=>{arcade.open=true;summary.focus({preventScroll:true});summary.scrollIntoView?.({block:'center'});},'mansion-secondary'));
+          button('Conseguir llaves en la sala de Ada',()=>{arcade.open=true;options.onSection?.('reto');summary.focus({preventScroll:true});summary.scrollIntoView?.({block:'center'});},'mansion-secondary'));
         desk.append(vault);
       }
       panel.append(desk);
@@ -766,6 +778,21 @@
       if(tab==='scene')drawScene();else if(tab==='bag')drawBag();else if(tab==='evidence')drawEvidence();else drawHints();
       if(shared&&(tab!=='scene'||!state.stage))header.append(mesaHost);
       message.textContent=notice;message.dataset.error=String(noticeError);
+      const section=currentSection();
+      if(lastSection&&section!==lastSection&&!restoringSection&&!arcade.open)options.onSection?.(section);
+      lastSection=section;
+    }
+    function openSection(section,focus=false){
+      if(section==='reto'||section==='extra'){
+        arcade.open=true;
+        if(focus){summary.focus({preventScroll:true});summary.scrollIntoView?.({block:'center'});}
+        return;
+      }
+      const id=Object.keys(sections).find(key=>sections[key]===section)||'scene';
+      if(id==='scene')activeDevice=section==='resolver'&&Boolean(state.stage)&&roomId===state.stage.room;
+      restoringSection=true;
+      try{switchTab(id);}finally{restoringSection=false;}
+      if(focus)builtTabs.get(id).focus();
     }
     function update(value){
       const next=value?.mansion||value?.state||value;
@@ -774,7 +801,7 @@
     }
     function destroy(){disposed=true;requestId++;stopAudio();shared?.destroy();root.remove();}
     if(state)draw();
-    return {update,destroy,openHints(){switchTab('hints');builtTabs.get('hints').focus();}};
+    return {update,destroy,openSection,openHints(){switchTab('hints');builtTabs.get('hints').focus();}};
   }
   window.MansionGame=Object.freeze({mount});
 })();

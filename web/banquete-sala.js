@@ -32,7 +32,7 @@
   ]);
   const src = key => '/banquete-' + key + '.webp';
   function setPhoto(image, key, alt) {
-    if (!image) return;
+    if (!image || image.dataset.materialPhoto) return;
     if (image.getAttribute('src') !== src(key)) image.src = src(key);
     if (image.alt !== alt) image.alt = alt;
   }
@@ -71,7 +71,7 @@
     }
     const empty = /\b0\s+(?:pruebas?|objetos?)\b/i.test(summary?.textContent || '');
     if (explore && empty && !bag.querySelector('.bq-first-visit')) {
-      note(explore.parentElement, 'Explora el lugar para recoger tu primera prueba del banquete.', 'bq-first-visit');
+      note(explore.parentElement, 'Explora el lugar para recoger tu primer objeto del banquete.', 'bq-first-visit');
     }
     const held = bag.querySelector('.inventario-objetos .inventario-ficha')?.parentElement;
     if (held && !held.parentElement.querySelector('.bq-combine-guide')) {
