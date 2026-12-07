@@ -592,6 +592,10 @@ window.addEventListener('hashchange',event=>{
   const staysOnMap=['#mapa','#expedicion','#umbravia','#necropolis'].includes(route)&&oldRoute===route&&oldSection!=='ficha'&&newSection!=='ficha';
   if(staysOnMap||(sealRequested()&&document.getElementById('cipher-title'))||window.ClubAccess.renewalRequested?.())return;
   const main=$('#main');
+  if(route==='#desafios'&&oldRoute===route){
+    const choice=main.querySelector('[data-extra-season][aria-current="page"]');
+    if(choice){choice.focus({preventScroll:true});choice.scrollIntoView({block:'nearest'});return;}
+  }
   if(route==='#casos'&&oldRoute===route){
     const heading=main.querySelector('#catalog-season-title');
     if(heading){heading.focus({preventScroll:true});heading.scrollIntoView({block:'start'});return;}
