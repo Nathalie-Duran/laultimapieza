@@ -299,7 +299,7 @@
           '<span data-c87-offer-price>'+safe(price?' · '+price+' por persona, IVA incluido':'')+'</span></strong>'+
           '<span>Añade a tu pareja y ahorra un 50 % desde tu siguiente cuota. Ambos debéis elegiros en Mi cuenta y mantener vuestros pases activos.</span></div>'+
           '<div class="c87-next-links"><a class="c87-offer-link" data-c87-offer data-offer-kind="'+offer.kind+'" href="'+safe(offer.href)+'">'+safe(offer.label)+'</a>'+
-          '<a class="c87-member-link" href="/#casos"'+(member?' hidden':'')+'>Ya tengo un pase</a></div></div></section>';
+          '<a class="c87-member-link" href="/#archivo"'+(member?' hidden':'')+'>Ya tengo un pase</a></div></div></section>';
     }
     function endingPage(){
       const key=alternate?(state.ending==='emitir'?'custodiar':'emitir'):state.ending,ending=endings[key];

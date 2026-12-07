@@ -419,6 +419,8 @@
       const setup=element('details',null,'vd-block-mode'),summary=element('summary');
       const description=element('p',modeHelp||'A solas, investigas con los dos papeles. En pareja, cada persona abre su carpeta desde su cuenta y compartís los hallazgos.','vd-block-mode-note');
       setup.append(summary,mode.entry,description);copy.append(setup);
+      content.append(photoNode,copy);entry.append(nav,content);
+      const setPlaying=c.id>=2?window.AventuraEscena.playingHeader(entry):null;
       let previous;
       function sync(){
         const current=c.frame.dataset.playMode||'pending';
@@ -427,6 +429,7 @@
         setup.open=current==='pending';
         summary.textContent=current==='pending'?'Cómo quieres jugar':'Modalidad · '+(current==='duo'?'En pareja':'En solitario');
         description.hidden=current!=='pending';entry.dataset.state=current==='pending'?'entry':'playing';
+        setPlaying?.(current!=='pending');
         if(previous==='pending'&&current!=='pending'&&selecting)heading.focus({preventScroll:true});
         previous=current;
       }
@@ -434,7 +437,7 @@
       c.entryObserver.observe(c.frame,{attributes:true,attributeFilter:['data-play-mode']});
     }else entry.dataset.state='entry';
     if(locked)copy.append(locked);
-    content.append(photoNode,copy);entry.append(nav,content);
+    if(!mode){content.append(photoNode,copy);entry.append(nav,content);}
     c.frame.dataset.blockEntry='true';
     return entry;
   }
@@ -443,7 +446,6 @@
     if(['pistas','extra','inventario','escenario','evidencias'].includes(section))return section;
     if(['resolver','desenlace'].includes(section))return c.data.hour.stage?'resolver':'desenlace';
     if(!c.data.hour.stage)return 'desenlace';
-    if(c.id===2)return 'resolver';
     return 'escenario';
   }
   function legacySection(c,section,focus=false,how='push',action,id){
@@ -479,14 +481,19 @@
     tabs.setAttribute('aria-label','Panel de la aventura');
     const more=element('nav',null,'hotel-related');
     more.setAttribute('aria-label','Acciones de la partida');
-    shell.append(dock,tabs,host,more);
+    const lead=window.AventuraEscena.sceneLead(()=>{
+      if(destination!==active){select(destination,true);return;}
+      const pane=screens.get(active);
+      if(pane){pane.focus({preventScroll:true});pane.scrollIntoView({block:'start'});}
+    });
+    shell.append(tabs,lead.node,dock,host,more);
     mesa.dockObjective(dock);
     const screens=new Map(),buttons=new Map();
     function command(parent,label,run){
       const b=element('button',label);b.type='button';b.addEventListener('click',run);parent.append(b);return b;
     }
     for(const [key,label] of [['resolver','Escenario'],['inventario','Inventario'],['evidencias','Evidencias'],['pistas','Pistas']]){
-      buttons.set(key,command(tabs,label,()=>select(key==='resolver'&&!hour.stage?'desenlace':key,true)));
+      buttons.set(key,command(tabs,label,()=>select(key==='resolver'?(hour.stage?'escenario':'desenlace'):key,true)));
     }
     const back=command(more,'Volver al puesto',()=>select(hour.stage?'resolver':'desenlace',true));
     const explore=command(more,'Explorar las estancias',()=>select('escenario',true));
@@ -498,7 +505,7 @@
       'Recoge las tres declaraciones y contrasta el croquis con el recorte del rellano.',
       'Reconstruye el recado, devuelve los objetos a su casillero y llama a Candela.'
     ];
-    let hour=c.data.hour,active=null,saved=c.resume?'Partida recuperada':'',pending=0,failed=false;
+    let hour=c.data.hour,active=null,destination='resolver',saved=c.resume?'Partida recuperada':'',pending=0,failed=false;
     function update(){
       const stage=hour.stage,index=hour.current,shift=hour.inventory?.shift;
       const paired=c.frame.dataset.playMode==='duo',role=hour.inventory?.role||c.data.partner?.role;
@@ -512,6 +519,14 @@
         else if(index===3&&(hour.inventory?.hotel?.witnesses?.length||0)<3){target='escenario';objective=goals[index];}
       }
       const selected=['desenlace','escenario'].includes(active)?'resolver':active==='extra'?'pistas':active;
+      destination=target;
+      lead.node.hidden=active!=='escenario';
+      lead.update({
+        image:window.EscenasDeCaso?.[2]?.(index)||'/valdemar-hotel-lobby.webp',
+        step:stage?'Etapa '+(index+1)+' de '+hour.stages.length:'Investigación completada',
+        title:stage?.place||'Hotel Medianoche',goal:objective,
+        action:target==='escenario'?'Recorrer las estancias':target==='desenlace'?'Abrir el desenlace':shift&&!shift.opensAt&&role!=='B'?'Ir al teléfono de recepción':'Abrir el puesto de guardia'
+      });
       for(const [key,b] of buttons)b.setAttribute('aria-pressed',String(key===selected));
       back.hidden=active==='resolver'||active==='desenlace';
       explore.hidden=active!=='resolver';

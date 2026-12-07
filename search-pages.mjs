@@ -105,7 +105,7 @@ export function renderCatalogue(items){
       <p>Alguien ha extraviado la última emisión de Radio Valdemar. Escucha la cinta y compara las fichas del archivo. ¿En qué caja está el original?</p>
       <a class="boton tinta" href="/cinta-87.html"><span class="triangulo" aria-hidden="true"></span>Jugar la demo gratis</a><small>10–15 minutos · Sin registro</small></div>
     </div></section>
-    <section class="detalle marco" aria-labelledby="mas-titulo"><div class="detalle-titulo"><h2 id="mas-titulo">Sobre la suscripción</h2><a href="${subscriptionPage.path}">Ver todas las condiciones</a></div>
+    <section class="detalle marco" aria-labelledby="mas-titulo"><div class="detalle-titulo"><h2 id="mas-titulo">Sobre la suscripción</h2><a href="/condiciones.html">Ver todas las condiciones</a></div>
     <div class="detalles"><details><summary>¿Qué juegos se abren después?</summary><p>Cada cuota abre cuatro juegos más. Estos ocho completan la temporada Código Valdemar.</p>${sessionLinks}</details>
     <details><summary>¿Podemos jugar en pareja?</summary><p>En los juegos de la suscripción, cada persona entra con su cuenta y su propia suscripción. Comparad las pistas que veis en cada pantalla. En la demo podéis turnaros en un mismo dispositivo.</p><a href="${page.path}">Cómo jugar en pareja</a></details>
     <details><summary>¿Cómo se renueva la suscripción?</summary><p>La cuota es mensual. Puedes cancelar antes del siguiente cobro. Si completas las doce cuotas de las cuatro temporadas, la suscripción termina automáticamente.</p></details></div>

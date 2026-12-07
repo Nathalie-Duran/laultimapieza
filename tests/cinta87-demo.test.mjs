@@ -107,6 +107,7 @@ test('al terminar, cada portada enlaza a su ficha y la acción principal respeta
     assert.match(h.html,/¿Por qué aparecéis en la foto de Ada/);
     assert.ok(h.html.includes('data-offer-kind="'+(club.canPlay?'play':'subscription')+'" href="'+href+'">'+label+'</a>'));
     assert.ok(h.html.includes('<div class="c87-next-offer"'+(club.canPlay?' hidden':'')+'>'));
+    assert.ok(h.html.includes('class="c87-member-link" href="/#archivo"'));
     if(!club.canPlay)assert.match(h.html,/29,95 € por persona, IVA incluido/);
   }
 });
