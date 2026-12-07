@@ -201,7 +201,7 @@
     const root=el('section','mansion-game'), header=el('header','mansion-header'),tabs=el('div','mansion-tabs');
     const panel=el('div','mansion-panel'),message=el('p','mansion-status');
     const narrowMap=window.matchMedia?.('(max-width:879px)');
-    let compactMapOpen=false;
+    let compactMapOpen=false, directoryOpen=false;
     narrowMap?.addEventListener('change',placeRoomLocator);
     message.setAttribute('role','status');message.tabIndex=-1;
     root.setAttribute('aria-label','El secreto de los dos mundos');tabs.setAttribute('role','tablist');
@@ -283,6 +283,7 @@
       state=presentationState(next);
       if(advanced){
         stopAudio();onMap=true;tab='scene';roomId=state.stage?.room||roomId;
+        directoryOpen=false;
         mapArrival=state.rooms.find(room=>room.id===state.stage?.room)?.entry||state.journal?.findings?.at(-1)?.text||'';
         activeDevice=false;selectedEvidence=null;openMission=null;missionSource=null;pendingHint=null;
       }
@@ -759,9 +760,12 @@
       }
       return route;
     }
-    function areaAtlas(map,heading,route){
-      route.id='mansion-map-next';heading.setAttribute('aria-describedby',route.id);
-      const sheet=el('section','mansion-route-sheet');
+    function areaAtlas(count){
+      const sheet=el('details','mansion-route-sheet');
+      sheet.open=directoryOpen;
+      const summary=el('summary','mansion-directory-toggle');
+      summary.append(el('strong',null,'Mapa de la mansión'),el('span',null,count));
+      sheet.addEventListener('toggle',()=>{if(root.contains(sheet))directoryOpen=sheet.open;});
       const view=el('details','mansion-architect-plan'),art=el('img');
       art.src='/mansion-estancias-plano.webp';art.alt='Plano antiguo de las dos galerías de la mansión';art.loading='lazy';
       const drawing=el('div','mansion-floor-drawing'),doors=routeDoors(null);
@@ -782,10 +786,10 @@
         mark.style.setProperty('--wing-y',(index<4?36:77)+'%');mark.setAttribute('aria-pressed','false');
         drawing.append(mark);wingButtons.push(mark);
       });
-      reset.hidden=true;view.open=!narrowMap?.matches;
+      reset.hidden=true;
       view.append(el('summary',null,'Explorar el plano por zonas'),drawing,reset);
       view.addEventListener('toggle',()=>{if(!view.open)filter('');});
-      sheet.append(view,doors);map.append(heading,route,sheet);appendStory(map);return map;
+      sheet.append(summary,view,doors);return sheet;
     }
     function roomLocator(current){
       const locator=el('details','mansion-room-locator'),summary=el('summary','mansion-locator-heading');
@@ -814,19 +818,35 @@
       const heading=el('h2','mansion-map-heading');heading.id='mansion-map-title';heading.tabIndex=-1;
       const unlocked=state.rooms.filter(room=>room.unlocked).length;
       const count=unlocked+' de '+state.rooms.length+' estancias abiertas';
-      heading.append(el('span','mansion-map-heading-title','Mapa de la mansión'),el('span','mansion-map-count',count));
       const stage=state.stage,target=state.rooms.find(place=>place.id===stage?.room);
+      heading.textContent=target?.title||'Explora la mansión';
+      const card=el('div','mansion-next-room'),copy=el('div','mansion-next-copy');
+      copy.append(el('p','mansion-next-step',stage?'Prueba '+stage.number+' de '+(state.total||15):'Estancias abiertas'),heading);
       const names=options.names||state.names||{};
       const player=paired&&!options.editorialRolePreview?names[world]:!paired?options.playerName:'';
       const route=el('p','mansion-map-route');
-      route.append(el('strong',null,(typeof player==='string'&&player.trim()?player.trim()+' · ':'')+labels[world]+'. '));
+      route.id='mansion-map-next';heading.setAttribute('aria-describedby',route.id);
+      const actor=el('strong','mansion-route-actor',(typeof player==='string'&&player.trim()?player.trim()+' · ':'')+labels[world]+'. ');
+      route.append(actor);
       if(target){
         const firstVestibule=target.id==='vestibulo'&&stage.number===1&&state.journal;
         route.append(el('span',null,firstVestibule?'Entra en el vestíbulo y examina el llavero de la pared.':
           'Entra en '+target.title+' para jugar la prueba '+stage.number+' de '+(state.total||15)+' · '+stage.title+'.'));
       }
       if(target&&mapArrival)route.append(el('span','mansion-route-cause',' '+mapArrival));
-      return areaAtlas(map,heading,route);
+      copy.append(route);
+      if(target?.unlocked){
+        const enter=button('Explorar la estancia',()=>travel(target.id,!target.wing),'mansion-enter-current');
+        enter.setAttribute('aria-label','Explorar la estancia · '+target.title);
+        copy.append(enter);
+      }
+      card.append(copy);
+      const art=target&&scenePhoto(target.id,world,stage);
+      if(art){
+        const image=el('img','mansion-next-photo');image.src=art;image.alt='';image.width=800;image.height=500;
+        card.append(image);
+      }
+      map.append(card,areaAtlas(count));appendStory(map);return map;
     }
     function drawScene(){
       const stage=state.stage;
