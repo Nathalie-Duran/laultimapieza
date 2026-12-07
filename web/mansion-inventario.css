@@ -15,43 +15,37 @@
 .mansion-game .inventory-heading p,
 .mansion-game .inventory-mission-heading p { margin: .35rem 0 0; color: var(--house-muted); }
 .mansion-game .inventory-empty {
-  position: relative;
-  isolation: isolate;
   overflow: hidden;
   display: grid;
-  align-items: center;
-  min-height: clamp(14rem,24vw,21rem);
-  border: 1px solid #756444;
-  background: #191915;
+  grid-template-columns: minmax(0,1.4fr) minmax(0,1fr);
+  align-items: stretch;
+  border: 1px solid #655e47;
+  border-radius: .4rem;
+  background: #1c2520;
 }
 .mansion-game .inventory-empty-img {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
+  grid-area: 1 / 2;
+  align-self: stretch;
   width: 100%;
-  height: 100%;
+  height: 0;
+  min-height: 100%;
   object-fit: cover;
-  object-position: 65% 54%;
-}
-.mansion-game .inventory-empty::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(90deg,#171713 0%,#171713f5 19%,#171713d9 35%,#1817137a 50%,transparent 67%);
+  object-position: 70% 58%;
 }
 .mansion-game .inventory-empty-copy {
-  width: min(46%,27rem);
-  box-sizing: content-box;
-  padding: clamp(1.1rem,3vw,3rem);
+  grid-area: 1 / 1;
+  align-self: center;
+  padding: clamp(1rem,2.4vw,1.6rem);
 }
 .mansion-game .inventory-empty-copy h4 {
   margin: 0;
-  font: 400 clamp(1.55rem,3.6vw,2.85rem)/1.05 var(--house-serif);
+  font: 400 clamp(1.45rem,2.3vw,2rem)/1.12 var(--house-serif);
   color: #fff1d0;
   text-wrap: balance;
 }
-.mansion-game .inventory-empty-copy p { margin: .65rem 0 1rem; color: #ecdfc6; line-height: 1.5; }
+.mansion-game .inventory-empty-copy p { max-inline-size: 55ch; margin: .45rem 0 .85rem; color: #ecdfc6; line-height: 1.45; }
+.mansion-game .inventory-empty-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.mansion-game .inventory-empty-actions button { min-block-size: 2.75rem; margin: 0; }
 .mansion-game .inventory-shelf {
   display: grid;
   grid-template-columns: repeat(auto-fill,minmax(min(100%,13rem),1fr));
@@ -142,10 +136,9 @@
   .mansion-game .mansion-missions { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
 @media (max-width:650px) {
-  .mansion-game .inventory-empty { display: flex; flex-direction: column; align-items: stretch; }
-  .mansion-game .inventory-empty-img { position: static; width: 100%; aspect-ratio: 2.35; height: auto; object-fit: cover; }
-  .mansion-game .inventory-empty::before { background: none; }
-  .mansion-game .inventory-empty-copy { width: auto; padding: 1rem 1.1rem 1.2rem; }
+  .mansion-game .inventory-empty { grid-template-columns: 1fr; }
+  .mansion-game .inventory-empty-img { grid-area: 1 / 1; height: clamp(5rem,18vw,7.5rem); min-height: 0; object-position: 70% 56%; }
+  .mansion-game .inventory-empty-copy { grid-area: 2 / 1; padding: 1rem; }
   .mansion-game .inventory-mission-heading { display: block; }
   .mansion-game .inventory-shelf { grid-template-columns: repeat(2,minmax(0,1fr)); gap:.65rem; }
   .mansion-game .inventory-object-name { padding: .55rem .65rem .2rem; font-size: 1.05rem; }

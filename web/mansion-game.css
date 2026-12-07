@@ -133,6 +133,47 @@
 .mansion-game .mansion-header > * { min-inline-size: 0; }
 .mansion-header > :is(.mansion-eyebrow,.mansion-title) { flex-basis: 100%; }
 .mansion-game .mansion-progress { color: var(--house-glass); font-variant-numeric: tabular-nums; }
+.mansion-game .mansion-journey {
+  display: grid;
+  grid-template-columns: auto minmax(0,1fr) auto;
+  align-items: baseline;
+  gap: .3rem .8rem;
+  inline-size: min(100%,36rem);
+  min-inline-size: 0;
+  font: 500 .9rem/1.35 var(--house-sans,system-ui,sans-serif);
+  color: var(--house-ink,#fff2d6);
+}
+.mansion-game .mj-objective-dock > .mansion-journey { grid-area: 1 / 1; }
+.mansion-game .mansion-journey-count { font-weight: 650; }
+.mansion-game .mansion-journey-stage { color: var(--house-muted,#d7ccba); overflow-wrap: anywhere; }
+.mansion-game .mansion-journey-percent { color: #e9c987; font-variant-numeric: tabular-nums; }
+.mansion-game .mansion-journey-bar {
+  grid-column: 1 / -1;
+  display: block;
+  inline-size: 100%;
+  block-size: .45rem;
+  border: 0;
+  border-radius: 1rem;
+  overflow: hidden;
+  appearance: none;
+  background: #42514a;
+  color: #e1bb73;
+}
+.mansion-journey-bar::-webkit-progress-bar { background: #42514a; }
+.mansion-journey-bar::-webkit-progress-value { background: #e1bb73; }
+.mansion-journey-bar::-moz-progress-bar { background: #e1bb73; }
+@media (max-width: 650px) {
+  .mansion-game .mj-objective-dock > .mansion-journey { grid-column: 1 / -1; }
+  .mansion-game .mj-objective-dock:has(.mansion-journey) > .mj-save {
+    grid-area: auto; grid-column: 1 / -1; justify-self: start;
+  }
+  .mansion-game .mansion-journey { grid-template-columns: minmax(0,1fr) auto; gap: .25rem .5rem; }
+  .mansion-journey-percent { grid-area: 1 / 2; }
+  .mansion-journey-stage { grid-area: 3 / 1 / 4 / -1; }
+}
+@media (forced-colors: active) {
+  .mansion-game .mansion-journey-bar { appearance: auto; }
+}
 .mansion-game progress { max-inline-size: 100%; accent-color: var(--house-glass); }
 .mansion-game .mansion-worlds, .mansion-game .mansion-tabs {
   display: flex;

@@ -143,6 +143,38 @@ test('la estancia actual se abre desde el objetivo con el directorio plegado y c
   assert.ok(host.querySelector('.mansion-enter-current'));
 });
 
+test('el progreso cuenta pruebas completas y se conserva al consultar los objetos y las evidencias',async()=>{
+  const mesa=await readFile(new URL('../web/mesa-de-juego.js',import.meta.url),'utf8');
+  for(const withDesk of [false,true]){
+    const ui=await view(1,'solo',undefined,({window,document})=>{
+      if(withDesk)runInNewContext(mesa,{window,document});
+      return {blockEntry:true,resumed:true};
+    });
+    const checkProgress=(done,percent)=>{
+      const bars=ui.host.querySelectorAll('progress');
+      assert.equal(bars.length,1);
+      assert.equal(bars[0].max,15);
+      assert.equal(bars[0].value,done);
+      assert.equal(bars[0].getAttribute('aria-valuetext'),done+' de 15 pruebas resueltas');
+      assert.equal(ui.host.querySelector('.mansion-journey-percent').textContent,percent+' %');
+    };
+    checkProgress(0,0);
+    const next=simulatedEpisode(2,'solo').state();
+    ui.handle.update(next);
+    await ui.click('Inventario');
+    assert.ok(ui.host.querySelector('.inventory-empty-actions'));
+    if(withDesk)assert.ok(ui.host.querySelector('.mj-objective-dock').contains(ui.host.querySelector('progress')));
+    checkProgress(1,7);
+    await ui.click('Ver evidencias');
+    assert.equal(ui.document.activeElement.id,'mansion-tab-evidence');
+    assert.ok(ui.host.querySelector('.mansion-notebook-pages'));
+    checkProgress(1,7);
+    ui.handle.update({...next,current:15,stage:null,ending:{title:'Fin',text:'Fin de la investigación.'}});
+    checkProgress(15,100);
+    ui.handle.destroy();
+  }
+});
+
 test('el selector enseña la foto de cada casa en solitario y solo la del puesto asignado en pareja',async()=>{
   const menu=ui=>ui.host.querySelector('.mansion-worlds');
   const pictures=ui=>menu(ui).querySelectorAll('.mansion-world-photo').map(image=>image.src);
@@ -1041,10 +1073,10 @@ test('las quince llegadas separan el plano, la guía del puesto y el relato cons
       assert.equal(guide.hidden,true);
       assert.equal(guide.childElementCount,0);
       const route=ui.host.querySelector('.mansion-map-route');
-      const progress=ui.host.querySelector('.mansion-trial-progress');
-      assert.equal(progress.value,n);
+      const progress=ui.host.querySelector('.mansion-journey-bar');
+      assert.equal(progress.value,n-1);
       assert.equal(progress.max,15);
-      assert.equal(ui.host.querySelector('.mansion-trial-index').textContent,'Prueba '+n+' de 15');
+      assert.equal(ui.host.querySelector('.mansion-journey-stage').textContent,'Prueba '+n+' de 15');
       if(n===1){
         assert.match(route.textContent,/llavero de la pared.*cuatro medallones/);
         assert.equal(ui.host.querySelector('.mansion-enter-current').textContent,'Examinar el llavero');
