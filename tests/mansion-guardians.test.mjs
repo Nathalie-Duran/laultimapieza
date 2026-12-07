@@ -70,6 +70,28 @@ test('la tela identifica los extremos, solo el reverso indica desde dónde conta
   assert.equal(b.stage.evidence.some(entry=>entry.id===cloth.id),false);
 });
 
+test('las ayudas progresan por casa y en solitario se centran en el pestillo pendiente',()=>{
+  const edition=rackEdition(),game=createMansionRules(edition),record={};
+  startMansion(record);
+  const a=game.inspectMansion(record,'A'),b=game.inspectMansion(record,'B');
+  assert.match(a.stage.contributions.A.memory,/Elías/);
+  assert.match(b.stage.contributions.B.memory,/treinta años/);
+  assert.equal(a.stage.contributions.B.memory,undefined);
+  assert.equal(b.stage.contributions.A.memory,undefined);
+  for(const [role,object,detail] of [['A',/folio del guarda/,/23:10/],['B',/funda/,/nudo/]]){
+    assert.match(game.mansionHint(record,'open',role),object);
+    assert.match(game.mansionHint(record,'second',role),detail);
+    assert.doesNotMatch(game.mansionHint(record,'second',role),/Relieve de prueba/);
+    assert.match(game.mansionHint(record,'solution',role),/Relieve de prueba/);
+    assert.doesNotMatch(JSON.stringify(game.inspectMansion(record,role).stage.contributions),/solutionHint|guidance/);
+  }
+  assert.match(game.mansionHint(record,'open','solo'),/funda.*\n\n.*folio/);
+  const first=edition.levels[0];
+  game.applyMansion(record,'solo',{op:'solve',stage:1,world:'A',answers:Object.fromEntries(
+    first.contributions.A.controlIds.map(id=>[id,first.solution[id]]))});
+  assert.equal(game.mansionHint(structuredClone(record),'second','solo'),game.mansionHint(record,'second','B'));
+});
+
 test('girar y releer la foto anota un único hallazgo común incluso después de retomar una partida anterior o terminada',()=>{
   const game=createMansionRules(rackEdition());
   for(const [stage,completed,reader] of [[1,false,'A'],[2,false,'B'],[15,true,'solo']]){
