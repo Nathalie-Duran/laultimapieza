@@ -168,3 +168,47 @@
 @media(forced-colors:active){
   .vd-player[data-block-entry=true] .vd-block-tools > button:is([aria-selected=true],[aria-pressed=true]) {border:3px solid Highlight}
 }
+
+#valdemar-player .mansion-start {
+  --start-line:#526457;
+  overflow:hidden;border:1px solid var(--start-line);border-radius:.6rem;
+  background:#162722;color:#f5eddb;
+}
+.mansion-start-cover {display:grid;grid-template-columns:1.12fr 1fr;align-items:stretch;background:#172b25}
+.mansion-start-cover img {
+  display:block;width:100%;height:100%;max-height:19rem;min-height:0;object-fit:cover;object-position:50% 47%;
+}
+.mansion-start-copy {align-self:center;min-width:0;padding:clamp(1.25rem,3vw,2.8rem)}
+#valdemar-player .mansion-start .mansion-start-series {margin:0 0 .45rem;color:#ebcb91;font:700 .79rem/1.4 var(--sans,system-ui,sans-serif);letter-spacing:.08em;text-transform:uppercase}
+#valdemar-player .mansion-start h1 {margin:0;color:#fff4db;font:400 clamp(2.15rem,3.8vw,4rem)/1.03 var(--serif,Georgia,serif)!important;letter-spacing:-.04em;text-wrap:balance}
+#valdemar-player .mansion-start .mansion-start-story {max-width:48ch;margin:.75rem 0 0;color:#e3e7d9;font-size:clamp(1rem,1.3vw,1.13rem);line-height:1.5}
+.mansion-start-actions {padding:clamp(1rem,2.3vw,2rem) clamp(1.25rem,3vw,2.8rem);border-top:1px solid var(--start-line)}
+#valdemar-player .mansion-start .gm-entry {margin:0;padding:0;border:0}
+#valdemar-player .mansion-start .gm-label {display:block;margin:0 0 .75rem;color:#f8efdf;font:500 clamp(1.6rem,2.2vw,2.15rem)/1.15 var(--serif,Georgia,serif)!important}
+#valdemar-player .mansion-start .gm-entry>.gm-options {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}
+#valdemar-player .mansion-start .gm-entry>.gm-options>button {
+  position:relative;display:grid;align-content:center;justify-content:stretch;justify-items:start;gap:.22rem;
+  min-height:5.5rem;padding:1rem 2.4rem 1rem 1.1rem;border:1px solid #ccc6b3;border-radius:.35rem;
+  color:#182d25;background:#f3ecdb;text-align:left;white-space:normal;
+}
+#valdemar-player .mansion-start .gm-entry>.gm-options>button:hover {background:#fff7e6;border-color:#efcf8e}
+#valdemar-player .mansion-start .gm-entry>.gm-options>button::after {content:"→";position:absolute;right:1rem;top:50%;transform:translateY(-50%);font-size:1.15rem}
+.mansion-start .gm-entry>.gm-options strong {font:700 1.08rem/1.3 var(--sans,system-ui,sans-serif)}
+.mansion-start .gm-entry>.gm-options span {font:400 .94rem/1.43 var(--sans,system-ui,sans-serif);color:#35483e}
+.mansion-start .gm-entry>.gm-options>button:focus-visible {outline:3px solid #f3cb7c;outline-offset:3px}
+#valdemar-player .mansion-start-editor {margin:.75rem 0 0;background:none;border:0;padding:0}
+#valdemar-player .mansion-start-editor summary {min-height:44px;align-content:center;width:fit-content;cursor:pointer;color:#d4dece;font:600 .85rem/1.4 var(--sans,system-ui,sans-serif);text-decoration:underline;text-underline-offset:.2em}
+#valdemar-player .mansion-start .vd-block-links {display:flex;flex-wrap:wrap;gap:.15rem 1.25rem;align-items:center;margin:0;padding:.3rem clamp(1.25rem,3vw,2.8rem);border:0;border-top:1px solid var(--start-line);background:#14211e}
+.mansion-start .vd-block-links a {display:inline-flex;align-items:center;min-height:44px;color:#e9dfc5;text-underline-offset:.2em}
+.mansion-start .vd-entry-notice {display:flex;flex-wrap:wrap;gap:.65rem 1.2rem;align-items:center}
+.mansion-start .vd-entry-notice p {margin:0 0 .25rem;flex-basis:100%}
+@media(max-width:680px){
+  .mansion-start-cover {grid-template-columns:1fr}
+  .mansion-start-cover img {height:clamp(6rem,24vw,10rem);order:-1;object-position:center 45%}
+  #valdemar-player .mansion-start h1 {font-size:clamp(1.95rem,7.3vw,2.6rem)!important}
+  .mansion-start-copy,.mansion-start-actions {padding:.95rem 1rem}
+  #valdemar-player .mansion-start .gm-entry>.gm-options {grid-template-columns:1fr;gap:.55rem}
+  #valdemar-player .mansion-start .gm-entry>.gm-options>button {min-height:4.2rem;padding:.7rem 2.3rem .7rem .85rem}
+  #valdemar-player .mansion-start .mansion-start-story {margin-top:.45rem}
+  .mansion-start .gm-entry>.gm-options span {font-size:.89rem}
+}
