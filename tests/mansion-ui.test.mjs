@@ -130,6 +130,19 @@ test('El plano abre con ocho salas y al entrar se puede cambiar de casa y de pes
   assert.equal(document.activeElement.textContent,'Pistas');
 });
 
+test('la estancia actual se abre desde el objetivo con el directorio plegado y conserva el progreso',async()=>{
+  const {host,calls,click}=await view(1);
+  assert.equal(host.querySelector('.mansion-route-sheet').open,false);
+  assert.equal(host.querySelector('.mansion-next-copy').querySelectorAll('button').length,1);
+  assert.equal(calls.length,0);
+  await click('Explorar la estancia');
+  assert.equal(calls.length,1);
+  assert.equal(calls[0].op,'inspect');
+  assert.equal(calls[0].roomId,'vestibulo');
+  await click('Volver al plano');
+  assert.ok(host.querySelector('.mansion-enter-current'));
+});
+
 test('el selector enseña la foto de cada casa en solitario y solo la del puesto asignado en pareja',async()=>{
   const menu=ui=>ui.host.querySelector('.mansion-worlds');
   const pictures=ui=>menu(ui).querySelectorAll('.mansion-world-photo').map(image=>image.src);
