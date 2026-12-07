@@ -58,11 +58,11 @@
     const signed=window.GameAccountBridge?.isSignedIn?.()===true;
     const guestActions='<div class="calendar-access"><a class="button primary" href="/#planes">Ver la suscripción</a><button type="button" class="text-link" data-action="auth-login">Ya tengo acceso · Entrar</button></div>';
     const published='<section class="account-card" id="published-challenges"><h2>Retos de la edición</h2><p role="status" aria-live="polite"></p><div data-challenges></div></section>';
-    return '<section class="account-card reto-calendario" id="calendar-challenges">'+heading+
-      '<p>Las cuatro temporadas comparten este calendario. Puedes empezar una prueba desde una temporada y continuarla desde otra. Para jugar necesitas acceso a «El secreto de los dos mundos», la primera aventura de Código Valdemar.</p>'+
+    return '<section class="account-card reto-calendario" id="calendar-challenges"><header class="calendar-cover"><div>'+heading+
+      '<p>Resuelve el desafío de hoy o avanza en la misión semanal. Gana llaves para pedir pistas en tus juegos.</p></div></header>'+
       '<ul class="reto-periodos"><li><strong>Desafío diario</strong><span>Una prueba · 1 llave</span></li><li><strong>Misión semanal</strong><span>Tres pruebas de lunes a domingo · 2 llaves</span></li></ul>'+
-      '<p>Elige una prueba y marca tu respuesta. Las ediciones cambian a medianoche, hora de Madrid. Las llaves que hayas ganado se quedan en tu cuenta.</p>'+
-      (signed?'':guestActions)+'<p role="status" aria-live="polite"></p><div data-challenges></div></section>'+
+      (signed?'':guestActions)+'<p role="status" aria-live="polite"></p><div data-challenges></div>'+
+      '<details class="calendar-rules"><summary>Cómo funciona el calendario</summary><p>Las cuatro temporadas comparten este calendario. Para jugar necesitas acceso a «El secreto de los dos mundos». Puedes continuar desde cualquier temporada. Las ediciones cambian a medianoche, hora de Madrid. Conservas las llaves que ganes.</p></details></section>'+
       (signed||!standalone?published:'');
   }
   function question(item,withMesa) {
@@ -76,14 +76,22 @@
   }
   function prizeCaption(item){
     const amount=item.earned??item.prize??1;
-    return ' · '+amount+(amount===1?' llave':' llaves')+(item.earned?' ya en tu llavero':' por la primera resolución');
+    return amount+(amount===1?' llave':' llaves')+(item.earned?' ya en tu llavero':' por la primera resolución');
   }
   function challengeCard(item,calendar) {
-    const edition=calendar?scheduleKinds[item.schedule.kind]+' · ':'';
     const kind={simple:'Reto sencillo',advanced:'Reto avanzado',mission:'Misión secreta'}[item.rewardType]||'Reto sencillo';
     const provenance=calendar?'':kind+' · Temporada '+Math.ceil(item.caseId/12)+' · Caso '+((item.caseId-1)%12+1)+' · ';
-    return `<details class="account-card" name="reto-en-juego"><summary>${esc(edition+item.title)}<span data-challenge-payout>${esc(prizeCaption(item))}</span><span data-reto-progreso></span></summary>
-      <p>${esc(provenance)}${item.total} ${item.total===1?'prueba':'pruebas'}${scheduleCaption(item.schedule,calendar)}</p><div data-mesa-reto></div>
+    const count=item.total+' '+(item.total===1?'prueba':'pruebas');
+    let caption=esc(item.title);
+    if(calendar){
+      const {kind:period,startsOn}=item.schedule;
+      const date=new Date(startsOn+'T12:00:00Z');
+      const month=date.toLocaleDateString('es-ES',{month:'short',timeZone:'UTC'}).replace('.','');
+      caption='<span class="calendar-date" aria-hidden="true"><small>'+esc(month)+'</small><b>'+esc(startsOn.slice(-2))+'</b></span>'+
+        '<span class="calendar-edition"><small>'+esc(scheduleKinds[period])+'</small><strong>'+esc(item.title)+'</strong><span>'+esc(count)+scheduleCaption(item.schedule,true)+'</span></span>';
+    }
+    return `<details class="account-card${calendar?' calendar-entry':''}" name="reto-en-juego"><summary>${caption}${calendar?'':' · '}<span data-challenge-payout>${esc(prizeCaption(item))}</span><span data-reto-progreso></span></summary>
+      ${calendar?'':'<p>'+esc(provenance)+esc(count)+scheduleCaption(item.schedule)+'</p>'}<div data-mesa-reto></div>
       <form data-challenge="${esc(item.id)}"><p role="status" aria-live="polite"></p><div data-question></div></form>
       <button type="button" class="text-link" data-repasar hidden>Repasar la última prueba</button></details>`;
   }

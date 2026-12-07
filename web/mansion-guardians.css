@@ -169,3 +169,50 @@
   #valdemar-player .mansion-puzzle:has(>.guardian-form) {grid-template-columns:minmax(0,1fr);gap:0}
   #valdemar-player .mansion-puzzle:has(>.guardian-form)>.mj-trial-score {grid-row:2;grid-column:1}
 }
+
+#valdemar-player .mansion-field-toggle {
+  display:inline-flex;align-items:center;gap:.55rem;min-height:44px;padding:.45rem .8rem;border:1px solid var(--bench-line);
+  border-radius:.3rem;background:transparent;color:var(--bench-accent);font:650 .86rem/1.3 system-ui,sans-serif;
+}
+.mansion-field-toggle::after {content:'+';font-size:1.15rem}
+.mansion-field-toggle[aria-expanded=true]::after {content:'−'}
+#valdemar-player .mansion-field-guide {
+  box-sizing:border-box;min-width:0;margin:0 0 .85rem;padding:clamp(.65rem,1.3vw,1.15rem);
+  border:1px solid #9a8b6c;border-radius:.45rem;background:#f4ead5;color:#233b30;
+}
+#valdemar-player .mansion-field-guide[hidden] {display:none!important}
+#valdemar-player .mansion-field-title {margin:0 0 .55rem;color:#20382c;font:500 clamp(1.45rem,2vw,2rem)/1.08 Georgia,serif}
+.mansion-field-house {margin:0;min-width:0}
+#valdemar-player .mansion-field-cover {
+  position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:end;min-height:6.25rem;
+  padding:.65rem .85rem;border:0;border-radius:.3rem;background:#283b32;color:#fff4db;
+}
+.mansion-field-cover img {position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:50% 44%}
+.mansion-field-cover::before {position:absolute;z-index:-1;inset:0;content:'';background:linear-gradient(95deg,#172d24ee,#172d2455 70%,#172d2433)}
+.mansion-field-house[data-house=B] .mansion-field-cover::before {background:linear-gradient(95deg,#14272ded,#14272d55 70%,#14272d33)}
+#valdemar-player .mansion-field-caption :is(h4,strong) {display:block;margin:.12rem 0 0;color:#fff6e2;font:500 1.55rem/1.1 Georgia,serif;letter-spacing:-.02em}
+.mansion-field-caption small {color:#f3dfaf;font:650 .73rem/1.2 system-ui,sans-serif}
+#valdemar-player .mansion-field-house>summary {min-height:44px;align-items:center;justify-content:space-between;cursor:pointer;list-style:none}
+.mansion-field-house>summary::-webkit-details-marker {display:none}
+.mansion-field-house>summary::after {content:'+';font-size:1.3rem}
+.mansion-field-house[open]>summary::after {content:'−'}
+#valdemar-player summary .mansion-field-caption strong {font-size:1.17rem}
+#valdemar-player .mansion-field-notes {padding:.6rem .25rem .4rem;color:#28392f}
+.mansion-field-notes dl,.mansion-field-notes dd {margin:0}
+.mansion-field-notes dt {color:#365642;font:700 .8rem/1.4 system-ui,sans-serif}
+.mansion-field-notes dd+dt {margin-top:.45rem}
+#valdemar-player .mansion-field-guide :is(dd,p) {margin:0;color:#26382d;font:400 .93rem/1.46 system-ui,sans-serif}
+#valdemar-player .mansion-field-tip,#valdemar-player .mansion-field-question {margin:0;padding:0;border:0;background:transparent;color:#28513d}
+#valdemar-player .mansion-field-guide :is(.mansion-field-tip,.mansion-field-question)>summary {
+  min-height:44px;width:fit-content;align-content:center;padding:.15rem .1rem;cursor:pointer;font:650 .85rem/1.35 system-ui,sans-serif;
+}
+.mansion-field-saved {color:#315d3d;font-size:.85rem}
+.mansion-field-actions {display:flex;align-items:center;flex-wrap:wrap;gap:.25rem .75rem;padding-top:.45rem;border-top:1px solid #c5b99e}
+#valdemar-player .mansion-field-actions button {min-height:44px;padding:.5rem .75rem;border-radius:.28rem;font:650 .87rem/1.3 system-ui,sans-serif}
+#valdemar-player .mansion-field-back {border:1px solid #214835;background:#214835;color:#fff1d2}
+#valdemar-player .mansion-field-evidence {border:0;background:transparent;color:#244a38;text-decoration:underline;text-underline-offset:.2em}
+#valdemar-player .mansion-field-guide :is(button,summary):focus-visible {outline:3px solid #ab7833;outline-offset:2px}
+@media(max-width:879px){
+  #valdemar-player .mansion-panel>.mansion-field-guide {grid-column:1/-1;width:100%;margin:0}
+  #valdemar-player .mansion-field-guide {scroll-margin-top:1rem}
+}

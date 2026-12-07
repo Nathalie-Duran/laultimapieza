@@ -139,7 +139,7 @@ function notebookNav(section){
       '<nav class="notebook-nav" aria-label="Secciones de mi cuenta" data-personal-menu>'+nav+'</nav></details>';
 }
 function notebookHeader(p,section){
-  const nameTag=section==='partidas'?'p':'h1';
+  const nameTag=['partidas','tableros','desafios','suscripcion'].includes(section)?'p':'h1';
   return `<header class="profile-heading notebook-heading">${avatar(p,true)}<div><span class="eyebrow sage">Mi cuenta</span><${nameTag} class="pn-profile-name">${esc(p.name)}</${nameTag}></div>${button('Editar perfil y avatar','edit-profile')}</header>`+notebookNav(section);
 }
 function notebookWorkspace(p,section,content){
@@ -473,7 +473,9 @@ if(route==='mapa')window.ValdemarPlano.mount();
   return;
 }
 const p=me();document.body.classList.toggle('postal-visitor', !p && !online && ['como-se-juega','invitacion','valdemar','valdemar-jugar','casos','tableros','desafios','mapa','expedicion','umbravia','necropolis','mundos-jugar','planes','alta-club'].includes(route));$('#sidebar-profile').innerHTML=p?`<a class="profile-mini" href="#perfil">${avatar(p)}<span><b>${esc(p.name)}</b><small>${online?'Tu cuenta':'Perfil local'}</small></span></a>`:(cloudMode?window.AccountUI.header():button('Crear mi perfil','new-profile'));$('#profile-button').innerHTML=p?portraitContent(p):'+';$('#connection-status').textContent=cloudMode?(accountLoading?'Cargando cuenta…':online?'Guardado':'Sin iniciar sesión'):'En este dispositivo';if(cloudMode&&online)showSaveState(saveState);$('#account-shortcut').innerHTML=cloudMode?window.AccountUI.header():'';$('#mode-note').innerHTML=window.ClubAccess.banner();const pageViews={aventura:()=>'<aventura-publicada></aventura-publicada>',casos:experienceCatalog,'como-se-juega':()=>window.ComoSeJuega.view(),accesibilidad:displaySettings,desafios:()=>window.Colecciones.challenges(window.ClubAccess.state?.seasonAccess),tableros:()=>window.Colecciones.boards(window.ClubAccess.state?.seasonAccess),expedicion:()=>worldView('expedicion',window.ClubAccess.state),umbravia:()=>worldView('umbravia',window.ClubAccess.state),necropolis:()=>worldView('necropolis',window.ClubAccess.state),'mundos-jugar':()=>window.Mundos.game(seasonId(),window.ClubAccess.state),valdemar:()=>valdemarDetail(window.ClubAccess.state),'valdemar-jugar':valdemarGame,'edicion-valdemar':()=>management?window.ValdemarEdicion.view():'<p>Acceso reservado a la propietaria.</p>',mapa:()=>seasonMap(online?window.ClubAccess.state:{}),equipo:team,perfil:profileWithSubscription,gestion:()=>management?window.ManagementUI.view():'<section class="account-card"><h1>Gestión de la web</h1><p>Esta sección está reservada a la cuenta propietaria.</p><a class="button" href="#perfil">Mi cuenta</a></section>',partida:game,planes:plans,'alta-club':enrollment,archivo:archivePage,suscripcion:subscription};
-$('#main').innerHTML=Object.hasOwn(pageViews,route)?pageViews[route]():'<section class="account-card"><h1>Página no encontrada</h1><p>Comprueba la dirección o elige un destino.</p><div class="actions"><a class="button primary" href="/">Ir al inicio</a><a class="button" href="/#tableros">Ver las temporadas</a></div></section>';
+const content=Object.hasOwn(pageViews,route)?pageViews[route]():'<section class="account-card"><h1>Página no encontrada</h1><p>Comprueba la dirección o elige un destino.</p><div class="actions"><a class="button primary" href="/">Ir al inicio</a><a class="button" href="/#tableros">Ver las temporadas</a></div></section>';
+const notebookSection={tableros:'tableros',desafios:'desafios',suscripcion:'suscripcion',planes:'suscripcion'}[route];
+$('#main').innerHTML=p&&(!cloudMode||online)&&notebookSection?notebookWorkspace(p,notebookSection,'<div class="pn-content pn-destination">'+content+'</div>'):content;
 if(route==='gestion'&&management)window.ManagementUI.mount();
 updatePageTitle(route);
 window.ClubAccess.mountRenewal?.();

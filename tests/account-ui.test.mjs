@@ -233,6 +233,10 @@ test('el directorio de Mi cuenta enlaza cada tarea a su panel y conserva el acce
     assert.equal(matches.length,1,label);
     const page=app.visit(matches[0].href);
     assert.match(page,content,label);
+    if(['Los cuatro mundos','Retos extra','Mi suscripción'].includes(label)){
+      assert.equal(page.match(/data-personal-menu/g)?.length,1,label);
+      assert.ok(page.includes(' aria-current="page">'+label+'</a>'),label);
+    }
     if(matches[0].href.includes('#perfil?seccion=')&&label!=='Configuración'){
       assert.ok(page.includes(' aria-current="page">'+label+'</a>'),label);
       assert.match(page,/<div class="pn-content">/);
