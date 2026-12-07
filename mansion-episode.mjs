@@ -126,6 +126,10 @@ function compileMansion(edition,modern){
       const text=wellHint(level,s,tier,role);
       if(text)return text;
     }
+    if(level.contributions?.A?.guidance && level.contributions.B?.guidance && (tier==='open'||tier==='second')){
+      const sides=role==='solo'?[B,A].filter(side=>!hasAction(s,'part-'+side)):[role];
+      return sides.map(side=>level.contributions[side].guidance[tier]).join('\n\n');
+    }
     if (tier==='open') return hints[s.current-1][0];
     if (tier==='second') return hints[s.current-1][1];
     if (tier!=='solution') throw new ApiError(400,'Ese nivel de pista no existe.');
@@ -226,7 +230,8 @@ function compileMansion(edition,modern){
     if(stage && level.contributions) {
       stage.contributions=Object.fromEntries([A,B].map(world=>[world,{
         done:hasAction(s,'part-'+world),
-        ...(permitted(role,world)?{objective:level.contributions[world].objective}:{})
+        ...(permitted(role,world)?{objective:level.contributions[world].objective,
+          ...(level.contributions[world].memory?{memory:level.contributions[world].memory}:{})}:{})
       }]));
     }
     if(stage && level.well) {

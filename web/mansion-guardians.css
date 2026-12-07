@@ -142,6 +142,14 @@
 }
 #valdemar-player .guardian-instructions {max-width:none;margin:0;padding:0;color:var(--bench-ink);font-size:.92rem}
 #valdemar-player .guardian-instructions strong {color:var(--bench-accent)}
+#valdemar-player .guardian-memory {max-width:65ch;margin:0;padding:.1rem 0 .1rem .85rem;border-inline-start:2px solid var(--bench-line);color:var(--bench-ink);font:italic 1.05rem/1.48 Georgia,serif}
+#valdemar-player .guardian-swap {min-height:44px;padding:.45rem .7rem;border:1px solid var(--bench-line);border-radius:.3rem;background:transparent;color:var(--bench-accent);font-weight:600}
+#valdemar-player .guardian-swap[hidden] {display:none}
+#valdemar-player .guardian-notes {margin:0;padding:0;border:0;border-top:1px solid var(--bench-line);background:transparent}
+#valdemar-player .guardian-notes>summary {width:fit-content;min-height:44px;align-content:center;color:var(--bench-accent);cursor:pointer}
+#valdemar-player .guardian-notes h4 {margin:.35rem 0;color:var(--bench-accent);font:600 1rem/1.4 Georgia,serif}
+#valdemar-player .guardian-notes p {max-width:65ch;margin:0 0 .85rem;color:var(--bench-ink);font-size:.94rem;line-height:1.55}
+.mansion-game .mansion-hint-answer {white-space:pre-line}
 #valdemar-player .guardian-arch {align-self:center;overflow:hidden;border-radius:.32rem;box-shadow:0 0 0 1px var(--bench-line)}
 #valdemar-player .guardian-bench {min-width:0;margin:0;padding:0;border:0}
 #valdemar-player .guardian-legend {padding:0 0 .38rem;color:var(--bench-ink);font:550 1rem/1.25 Georgia,serif}

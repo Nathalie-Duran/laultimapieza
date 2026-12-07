@@ -294,7 +294,10 @@ test('El llavero muestra cuatro huecos y deja manipular solo los dos de la casa 
     const episode=simulatedEpisode(1,role);
     const state=episode.state();
     state.stage.controls=[1,2,3,4].map(n=>({id:'escudo'+n,role:n<3?'B':'A',options}));
-    const {host,enter}=await view(1,role,{state:()=>state,act:()=>({correct:true,mansion:state})},{playerName:'Aina'});
+    state.notebook=[{role:'A',world:'A',title:'La funda bordada de Ada',image:'/mansion-bordado-ada.webp',text:'Detalle leído de la funda.'}];
+    const world=role==='B'?'B':'A';
+    state.stage.contributions={[world]:{memory:'El recuerdo de esta casa.'}};
+    const {host,enter,calls}=await view(1,role,{state:()=>state,act:()=>({correct:true,mansion:state})},{playerName:'Aina'});
     await enter();
     const rack=host.querySelector('.guardian-arch');
     assert.match(rack.attrs['aria-label'],/llave del salón/);
@@ -306,6 +309,21 @@ test('El llavero muestra cuatro huecos y deja manipular solo los dos de la casa 
     assert.match(host.querySelector('.guardian-instructions').textContent,role==='solo'?/Evidencias/:/tu pareja/);
     assert.match(host.querySelector('.guardian-instructions').textContent,/Aina, coloca/);
     assert.ok(host.querySelector('.guardian-register').querySelector('.guardian-houses'));
+    assert.equal(host.querySelector('.guardian-memory').textContent,'El recuerdo de esta casa.');
+    assert.equal(host.querySelector('.guardian-notes').textContent.includes('Detalle leído de la funda.'),role!=='B');
+    const own=sockets.filter(node=>node.dataset.movable==='true');
+    const swap=host.querySelector('.guardian-swap');
+    assert.equal(swap.hidden,true);
+    const pick=value=>host.querySelectorAll('.guardian-medal').find(node=>node.dataset.value===value).events.click();
+    const sent=calls.length;
+    own[0].events.click();pick('ciervo');own[1].events.click();pick('lobo');
+    assert.equal(swap.hidden,false);
+    swap.events.click();
+    assert.match(own[0].attrs['aria-label'],/lobo/);
+    assert.match(own[1].attrs['aria-label'],/ciervo/);
+    swap.events.click();
+    assert.match(own[0].attrs['aria-label'],/ciervo/);
+    assert.equal(calls.length,sent);
   }
 });
 

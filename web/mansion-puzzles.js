@@ -32,7 +32,7 @@
     return image;
   }
 
-  function guardianLock(fields,draft,stage,world,mode,submit,playerName) {
+  function guardianLock(fields,draft,stage,world,mode,submit,playerName,guardianNotes=[]) {
     const form=el('form','guardian-form'),rack=el('div','guardian-arch');
     rack.dataset.world=world;
     const seats=new Map(fields.map(field=>[field.id,field]));
@@ -51,8 +51,9 @@
     let active=seats.get(draft.guardianSeat)||fields.find(field=>!chosen(field))||fields[0];
     const note=el('p','guardian-announcement');note.setAttribute('role','status');
     const instructions=el('p','guardian-instructions');
+    const clueSource=world==='A'?'las dos visitas que anotó el guarda':'el bordado de Ada y el reverso de la foto';
     if(!done)instructions.append(el('strong',null,(playerName?playerName+', coloca':'Coloca')+' los medallones '+own.pair+'. '),
-      el('span',null,'Elige un hueco y después un animal. '+(mode==='duo'?'Pide el indicio a tu pareja.':'Consulta el indicio de la otra casa en Evidencias.')));
+      el('span',null,'Elige un hueco y después un animal. '+(mode==='duo'?'Pregunta a tu pareja por '+clueSource+'.':'Consulta en Evidencias '+clueSource+'.')));
     rack.setAttribute('role','group');rack.setAttribute('aria-label','Llavero de pared con cuatro huecos para medallones, de izquierda a derecha. El cajetín inferior guarda la llave del salón.');
     const plate=el('span','guardian-room-plate','Salón');
     rack.append(plate);
@@ -79,6 +80,8 @@
       }
       rack.append(sockets);houseKey.append(group);
     }
+    const memory=stage.contributions?.[world]?.memory;
+    if(memory)form.append(el('p','guardian-memory',memory));
     if(!done)form.append(instructions);
     form.append(rack);
     const register=el('details','guardian-register');
@@ -86,7 +89,14 @@
     const bench=el('fieldset','guardian-bench'),legend=el('legend','guardian-legend'),tray=el('div','guardian-tray');
     bench.append(legend,tray);
     const latch=el('button','guardian-latch','Confirmar posiciones '+own.pair);latch.type='submit';
-    const footer=el('div','guardian-footer'),count=el('span','guardian-count');footer.append(count,latch);
+    const swap=button('Intercambiar mis medallones',()=>{
+      if(done||fields.length!==2||placedCount()!==2)return;
+      const [left,right]=fields;
+      [draft[left.id],draft[right.id]]=[draft[right.id],draft[left.id]];
+      draw();
+      note.textContent='Has intercambiado '+number(left)+' y '+number(right)+'. Revisa el orden antes de confirmar.';
+    },'guardian-swap');
+    const footer=el('div','guardian-footer'),count=el('span','guardian-count');footer.append(count,swap,latch);
     if(done){
       const waiting=mode==='solo'?'Cambia a '+other.title+' para completar '+other.pair+'.':
         mode==='duo'?'Falta que tu pareja confirme '+other.pair+' en '+other.title+'.':'Las posiciones '+other.pair+' se confirman en '+other.title+'.';
@@ -98,7 +108,15 @@
         form.append(el('p','guardian-next-house','Para trabajar en '+other.pair+', cambia a '+other.title+'.'));
       }
     }
-    form.append(register);
+    const journal=el('details','guardian-notes');
+    journal.append(el('summary',null,'Mis indicios del vestíbulo'+(guardianNotes.length?' ('+guardianNotes.length+')':'')));
+    if(guardianNotes.length){
+      for(const clue of guardianNotes)journal.append(el('h4',null,clue.title),el('p',null,clue.text));
+    }else{
+      const first=world==='A'?'Examina la funda bordada de Ada.':'Lee el folio del cuaderno del guarda.';
+      journal.append(el('p',null,first+' Los indicios que examines se guardarán aquí.'));
+    }
+    form.append(journal,register);
     const chips=new Map();
     let trayField;
     function draw(){
@@ -115,6 +133,7 @@
       }
       if(done)return;
       const placed=placedCount();
+      swap.hidden=placed!==2||fields.length!==2;
       count.textContent=placed+' de '+fields.length+' colocados';
       latch.disabled=placed!==fields.length||stage.ready===false;
       legend.textContent='Elige un medallón para la posición '+number(active);
@@ -745,7 +764,7 @@
     desk.append(el('p','mansion-encounter-exchange',directions));
     return desk;
   }
-  function render({stage,draft,actions,submit,perform,world,mode,inventory,mission,onRead,observedEvidence,encounterRead,encounterSpoken,soundControls,playerName}) {
+  function render({stage,draft,actions,submit,perform,world,mode,inventory,mission,onRead,observedEvidence,encounterRead,encounterSpoken,soundControls,playerName,guardianNotes}) {
     const encounterKind={elias:'guardian',placas:'fotografias'}[stage.sceneEncounter]||stage.sceneEncounter;
     const standard=encounterKind?mechanisms.find(([key])=>key===encounterKind):mechanisms[Number(stage.number)-1];
     const [kind,title,symbol]=mission?['mission','Resolver la misión','◇']:encounterKind?
@@ -790,7 +809,7 @@
     }
     if(kind==='escudos' && fields.length && fields.every(field=>/^escudo[1-4]$/.test(field.id)&&field.options?.length&&field.options.every(option=>guardianArt.has(option.value)))){
       heading.textContent='El llavero del vestíbulo';
-      box.append(guardianLock(fields,draft,stage,world,mode,submit,playerName));return box;
+      box.append(guardianLock(fields,draft,stage,world,mode,submit,playerName,guardianNotes));return box;
     }
     if(contribution?.objective&&kind!=='guardian')box.append(el('p','mansion-role-objective',contribution.objective));
     const clockClue=kind==='reloj'&&!mission&&stage.evidence?.find(clue=>clue.role===world&&clue.clockTrace);
