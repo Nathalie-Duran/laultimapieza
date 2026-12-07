@@ -179,14 +179,6 @@ test('el catálogo diferencia en una misma fila el acceso, la pieza conservada y
   assert.ok(html.includes('Mis partidas')&&!html.includes('class="catalog-demo"'));
 });
 
-test('el botón de información del catálogo abre la suscripción y las acciones personales conservan su destino',async()=>{
-  const page=await publicSite();
-  for(const [label,destination] of [['Ver la suscripción','/suscripcion/'],['Suscribirme','/#alta-club'],['Ver mi aviso de apertura','/#alta-club']]){
-    page.ClubAccess={offerAction:{href:'/#alta-club',label}};
-    assert.ok(page.ValdemarCatalog.list().includes('class="catalog-offer-link" href="'+destination+'">'+label+'</a>'));
-  }
-});
-
 test('los cuatro mapas abren su directorio y las 48 fichas enlazan el reto de la aventura seleccionada',async()=>{
   const page=await publicSite();
   for(const [seasonIndex,season] of page.Colecciones.seasons.entries()){

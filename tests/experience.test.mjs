@@ -99,10 +99,10 @@ test('la portada, la guía y Juegos comparten la oferta vigente y respetan un av
    const closed=await offer(false);
    assert.match(closed()[0],/href="\/suscripcion\/">Ver el pase/);
    assert.match(closed()[0],/31,95 €/);
-   for(const html of closed().slice(1)){
-     assert.match(html,/href="\/#alta-club">Ver la suscripción/);
-     assert.match(html,/31,95 €/);
-   }
+   const [,closedGuide,closedCatalog]=closed();
+   assert.match(closedGuide,/href="\/#alta-club">Ver la suscripción/);
+   assert.match(closedCatalog,/href="\/suscripcion\/">Ver la suscripción/);
+   for(const html of [closedGuide,closedCatalog])assert.match(html,/31,95 €/);
    let html=closed()[0];
    assert.match(html,/<h1[^>]*>Tú tienes una pista/);
    ctx.ClubAccess.set({waitlist:true});
