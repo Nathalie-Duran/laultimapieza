@@ -15,32 +15,40 @@ const boards=['mapa','expedicion','umbravia','necropolis'];
 const galleryHref=b=>'/#desafios?mundo='+b;
 const room='/#desafios?seccion=sala';
 
-test('el directorio separa cuatro salas fotográficas, 47 retos de aventura y un calendario',async()=>{
-  const ctx=await gallery(),html=ctx.Colecciones.challenges();
-  assert.match(html,/llaves para pedir pistas/);
-  assert.match(html,/<p class="extras-intro">[^<]*actividades opcionales[^<]*<a href="\/#casos">juegos de temporada<\/a>/);
-  assert.equal((html.match(/href="\/#casos"/g)||[]).length,1);
-  assert.match(html,/<h2 id="extras-rooms">Salas de minijuegos/);
-  assert.match(html,/<h2 id="extras-adventures">Retos de aventura/);
-  assert.match(html,/47 pruebas secundarias/);
-  assert.match(html,/<h2 id="extras-agenda">Calendario común/);
-  assert.doesNotMatch(html,/seccion=reto|<mansion-arcade|data-action="page-section"/);
+test('una sola selección muestra la sala, sus recompensas y las aventuras de cada temporada',async()=>{
+  const ctx=await gallery();
+  assert.match(ctx.Colecciones.challenges(),/temporada=mapa" aria-current="page"/);
   for(const [i,season] of ctx.Colecciones.seasons.entries()){
+    ctx.location.hash='#desafios?temporada='+season.board;
+    const html=ctx.Colecciones.challenges();
     const info=ctx.Colecciones.sala(season.board);
+    assert.match(html,/actividades opcionales y gana llaves para pedir pistas/);
+    assert.equal((html.match(/data-extra-season href=/g)||[]).length,4);
+    assert.equal((html.match(/aria-current="page"/g)||[]).length,1);
+    assert.ok(html.includes('temporada='+season.board+'" aria-current="page"'));
+    assert.equal((html.match(/href="\/#desafios\?seccion=sala/g)||[]).length,1);
+    assert.equal((html.match(/href="\/#desafios\?mundo=/g)||[]).length,1);
     assert.ok(html.includes('href="'+galleryHref(boards[i])+'"'));
     assert.ok(html.includes('href="'+room+'&amp;mundo='+boards[i]+'"'));
     assert.ok(html.includes('src="'+info.photo+'"'));
-    assert.ok(html.includes('>'+info.title+'</h3>'));
-    assert.equal(info.count,6);
-    assert.equal(info.prize,i===0?1:8);
+    assert.ok(html.includes('>'+info.title+'</h2>'));
+    assert.ok(html.includes('Ver los '+(i===0?11:12)+' retos'));
+    assert.ok(html.includes(i===0?'6 hallazgos · 1 llave por la deducción final':'6 minijuegos · Hasta 8 llaves'));
+    assert.match(html,/Explorar la sala/);
+    assert.match(ctx.Colecciones.challenges({availableCases:[info.caseId]}),/Jugar en la sala/);
+    assert.match(html,/href="\/suscripcion\/"/);
+    assert.match(html,/data-action="auth-login"/);
+    assert.match(html,/<challenge-keyring>/);
+    for(const target of ['seccion=sala&mundo=','mundo=','seccion=calendario&temporada=']){
+      ctx.location.hash='#desafios?'+target+season.board;
+      assert.ok(ctx.Colecciones.challenges().includes('class="reto-regreso" href="/#desafios'+(i?'?temporada='+season.board:'')+'"'));
+    }
   }
-  assert.equal((html.match(/6 minijuegos · Hasta 8 llaves/g)||[]).length,3);
-  assert.equal((html.match(/6 hallazgos · 1 llave por la deducción final/g)||[]).length,1);
-  assert.ok(html.includes('href="/#desafios?seccion=calendario"'));
-  assert.match(html,/data-action="auth-login"/);
+  ctx.location.hash='#desafios?temporada=externo';
+  assert.match(ctx.Colecciones.challenges(),/temporada=mapa" aria-current="page"/);
   ctx.GameAccountBridge={isSignedIn:()=>true};
-  assert.equal((ctx.Colecciones.challenges({availableCases:[1]}).match(/Jugar en la sala/g)||[]).length,1);
   assert.match(ctx.Colecciones.challenges(),/href="\/#archivo"/);
+  assert.doesNotMatch(ctx.Colecciones.challenges(),/data-action="auth-login"/);
 });
 
 test('las galerías presentan solo retos individuales con su acción, premio y acceso',async()=>{

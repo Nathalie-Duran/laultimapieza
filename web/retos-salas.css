@@ -120,3 +120,60 @@
 .calendar-evidence img {width:3.5rem; height:3rem; object-fit:cover; border-radius:.2rem}
 .calendar-evidence details p {margin:.5rem; line-height:1.55; color:#fff0d6}
 .calendar-evidence summary:focus-visible {outline:3px solid #ffdc91; outline-offset:3px}
+
+.extras-hall.extras-hub { --hub-ink:#182c24; --hub-cream:#f5edda; --hub-gold:#f1ce8b; }
+.extras-hub .hub-heading { display:grid; grid-template-columns:auto minmax(0,34rem); align-items:end; justify-content:space-between; gap:.6rem 3rem; padding-bottom:clamp(.95rem,2vw,1.55rem); border-bottom:1px solid #485046; }
+.extras-hub .hub-heading h1 { margin:0; max-width:none; font:500 clamp(2.6rem,5vw,4.7rem)/.98 var(--serif,Georgia,serif); letter-spacing:-.045em; color:var(--hub-cream); }
+.extras-hub .hub-heading .extras-intro { margin:0; max-width:42ch; font:400 clamp(1rem,1.5vw,1.15rem)/1.5 var(--sans,system-ui,sans-serif); }
+.extras-hub .hub-picker { margin:clamp(.9rem,2vw,1.4rem) 0 1rem; }
+.extras-hub .hub-picker h2 { margin:0 0 .58rem; color:#e7dfcb; font:650 .92rem/1.35 var(--sans,system-ui,sans-serif); }
+.extras-hub .hub-picker>div { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.55rem; }
+.extras-hub .hub-picker a { display:flex; align-items:center; gap:.7rem; min-width:0; min-height:48px; color:#e6e2d5; border:1px solid #45534c; border-radius:.44rem; background:#14211e; text-decoration:none; padding:.24rem .65rem .24rem .24rem; font:600 1rem/1.18 var(--sans,system-ui,sans-serif); scroll-margin-block:6rem; }
+.extras-hub .hub-picker img { display:block; flex:none; width:2.6rem; height:2.6rem; object-fit:cover; border-radius:.25rem; }
+.extras-hub .hub-picker a:hover { border-color:#c3ab7f; }
+.extras-hub .hub-picker a[aria-current] { color:#1b332a; border-color:#e6ce9c; background:#f0e5cd; box-shadow:inset 0 -3px 0 #c69851; }
+.extras-hub .hub-activities { display:grid; grid-template-columns:minmax(0,1.95fr) minmax(0,1fr); align-items:stretch; gap:clamp(.75rem,1.4vw,1.2rem); }
+.extras-hub :is(.hub-feature,.hub-adventures) { position:relative; isolation:isolate; min-width:0; overflow:hidden; border:1px solid #596052; border-radius:.65rem; }
+.extras-hub .hub-feature { display:grid; align-items:end; min-height:clamp(21rem,29vw,27rem); background:#10251f; }
+.extras-hub .hub-scene { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:65% 54%; z-index:-2; }
+.extras-hub .hub-feature::before { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg,rgba(8,28,23,.95),rgba(8,28,23,.84) 30%,rgba(8,28,23,.23) 74%,transparent),linear-gradient(0deg,rgba(7,22,18,.72),transparent 80%); }
+.extras-hub .hub-story { padding:clamp(1.3rem,3vw,2.7rem); max-width:33rem; }
+.extras-hub .hub-label { margin:0 0 .55rem; color:var(--hub-gold); font:700 .75rem/1.3 var(--sans,system-ui,sans-serif); letter-spacing:.13em; text-transform:uppercase; }
+.extras-hub .hub-story h2 { color:#fff3d9; margin:0; max-width:14ch; text-wrap:balance; font:500 clamp(2rem,4vw,3.8rem)/1.01 var(--serif,Georgia,serif); letter-spacing:-.035em; }
+.extras-hub .hub-intro { color:#f0ede0; max-width:36ch; margin:.75rem 0 0; font:400 1rem/1.5 var(--sans,system-ui,sans-serif); }
+.extras-hub .hub-reward { color:#f0d7a8; font:600 .88rem/1.4 var(--sans,system-ui,sans-serif); margin:1.05rem 0 .65rem; }
+.extras-hub a.hub-play { display:inline-flex; align-items:center; justify-content:center; gap:.85rem; min-height:46px; padding:.65rem 1.25rem; box-sizing:border-box; border-radius:.32rem; background:#f2ce89; color:#15271f; text-decoration:none; font:750 1rem/1.25 var(--sans,system-ui,sans-serif); }
+.extras-hub a.hub-play:hover { background:#ffe0a6; }
+.extras-hub .hub-adventures { display:grid; grid-template-rows:minmax(7rem,1fr) auto; background:#f1e7d0; color:var(--hub-ink); }
+.extras-hub .hub-adventures>img { width:100%; height:100%; min-height:0; max-height:13rem; object-fit:cover; align-self:stretch; }
+.extras-hub .hub-adventures>div { padding:clamp(1.1rem,2vw,1.8rem); }
+.extras-hub .hub-adventures h2 { color:var(--hub-ink); margin:0; text-wrap:balance; font:500 clamp(1.6rem,2.7vw,2.5rem)/1.08 var(--serif,Georgia,serif); letter-spacing:-.025em; }
+.extras-hub .hub-adventures p { margin:.6rem 0 .45rem; color:#39483e; font:400 1rem/1.45 var(--sans,system-ui,sans-serif); }
+.extras-hub .hub-adventures a { display:inline-flex; gap:.5rem; align-items:center; min-height:44px; color:#174e3f; font-weight:750; text-decoration:underline; text-underline-offset:.2em; }
+.extras-hub .hub-footer { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem 2rem; padding:1rem 0; margin-top:.4rem; border-bottom:1px solid #485046; }
+.extras-hub .hub-footer .extras-calendar { margin:0; }
+.extras-hub .hub-access { max-width:32rem; }
+.extras-hub .hub-access p { margin:0; color:#cfd5c9; font-size:.94rem; }
+.extras-hub .hub-access .reto-acciones { justify-content:flex-start; margin:0; gap:1.1rem; }
+.extras-hub .hub-access .reto-acciones :is(a,button) { align-items:center; min-height:44px; }
+.extras-hub .hub-adventures a:focus-visible,.extras-hub a[aria-current]:focus-visible { outline-color:#bc853d; }
+@media(max-width:850px) {
+  .extras-hub .hub-heading { grid-template-columns:1fr; }
+  .extras-hub .hub-heading .extras-intro { max-width:55ch; }
+  .extras-hub .hub-picker a { font-size:.88rem; gap:.4rem; }
+  .extras-hub .hub-picker img { width:2rem; height:2.35rem; }
+}
+@media(max-width:660px) {
+  .extras-hub .hub-picker>div { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.38rem; }
+  .extras-hub .hub-activities { grid-template-columns:1fr; }
+  .extras-hub .hub-feature { min-height:19rem; }
+  .extras-hub .hub-story { padding:1.1rem; padding-top:4.7rem; }
+  .extras-hub .hub-feature::before { background:linear-gradient(0deg,#0b201a 0%,rgba(8,27,22,.86) 42%,rgba(8,27,22,.07) 95%),linear-gradient(90deg,rgba(8,27,22,.34),transparent 75%); }
+  .extras-hub .hub-intro { margin-top:.45rem; }
+  .extras-hub .hub-reward { margin:.7rem 0 .5rem; }
+  .extras-hub .hub-adventures { grid-template-columns:minmax(4.5rem,25%) 1fr; grid-template-rows:auto; }
+  .extras-hub .hub-adventures>img { max-height:none; position:absolute; inset:0 auto 0 0; width:25%; }
+  .extras-hub .hub-adventures>div { grid-column:2; padding:.95rem; }
+  .extras-hub .hub-adventures p { font-size:.92rem; margin:.35rem 0 0; }
+  .extras-hub .hub-footer { align-items:start; }
+}
