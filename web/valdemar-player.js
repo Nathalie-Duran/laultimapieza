@@ -815,7 +815,18 @@
     links.insertBefore(utilities,links.children[0]);
     if(data.mansion){
       const menu=element('details',null,'mansion-utility-menu');
-      menu.append(element('summary','Opciones de partida'),links);
+      const summary=element('summary','Menú de partida');
+      const body=element('div',null,'mansion-menu-body');
+      const mode=header.querySelector('.vd-block-mode');
+      if(data.mode&&mode)body.append(mode);
+      links.append(link('Mi cuenta','/#perfil'));
+      body.append(links);
+      menu.append(summary,body);
+      menu.addEventListener('keydown',event=>{
+        if(event.key==='Escape'&&menu.open){menu.open=false;summary.focus();}
+      });
+      const back=link('Mis partidas','/#archivo','mansion-back-link');
+      header.insertBefore(back,header.querySelector('.vd-block-cover'));
       header.append(menu);
     }else header.append(links);
     c.frame.replaceChildren(header,game);
