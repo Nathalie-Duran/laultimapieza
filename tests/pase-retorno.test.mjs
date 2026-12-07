@@ -179,7 +179,10 @@ test('La cuota muestra cuatro juegos enlazados y tres bloques en la temporada',a
   const shop=await storefront(false);
   const guest=shop.page.ClubAccess.plans();
   assert.deepEqual([...guest.matchAll(/class="pase-bloque-juegos">Juegos<\/span><strong>([\d–]+)<\/strong>/g)].map(match=>match[1]),['1–4','5–8','9–12']);
-  assert.match(guest,/Cuatro juegos <em>cada mes/);
+  assert.match(guest,/Suscripción mensual<\/p><h1>Esta vez, <em>tú investigas/);
+  assert.match(guest,/Cuatro juegos de misterio al mes/);
+  assert.match(guest,/<picture class="pase-escenario">/);
+  assert.equal((guest.match(/class="pase-cartela"/g)||[]).length,4);
   assert.match(guest,/href="\/#tableros">Ver las temporadas/);
   for(const id of ['01','02','03','04'])assert.ok(guest.includes('href="/valdemar/'+id+'/"'));
   assert.match(guest,/Hotel Medianoche/);

@@ -60,12 +60,14 @@ function blockGames(number,block){
  const games=(catalog||[]).filter(game=>game.id>=first&&game.id<first+4);
  if(!games.length)return '';
  const month=(number-1)*3+block;
- return `<section class="pase-seleccion" aria-labelledby="pase-juegos"><div class="pase-seccion"><div><p class="pase-supra">${seasonNames[number-1]}</p><h2 id="pase-juegos">${month===1?'Tu primer mes':'Tus juegos del mes '+month}</h2></div></div>
+ const clues=['Una foto de tu infancia en una casa que no recuerdas.','Tres llaves distintas abren la misma suite.','Una carta guarda el secreto de una cita de hace 25 años.','Dos llamadas llegan a la emisora desde años distintos.'];
+ return `<section class="pase-seleccion" aria-labelledby="pase-juegos"><header class="pase-seccion"><p class="pase-supra">${seasonNames[number-1]}</p><h2 id="pase-juegos">${month===1?'Tu primer mes':'Tus juegos del mes '+month}</h2></header>
   <ol class="pase-caratulas">${games.map(game=>{
    const id=String(game.id).padStart(2,'0');
    const link=number===1?'/valdemar/'+id+'/':'/#'+seasonRoutes[number-1]+'?lugar='+(game.id-offset)+'&amp;seccion=ficha';
    const image=number===1?game.image:'/mundo-'+game.id+'.webp';
-   return `<li><a href="${link}"><img src="${esc(image)}" alt="" width="400" height="248" decoding="async"><span><small>Juego ${id}${game.duration?' · '+esc(game.duration):''}</small><strong>${esc(game.title)}</strong></span></a></li>`;
+   const clue=clues[game.id-1]||game.place;
+   return `<li><a href="${link}"><img src="${esc(image)}" alt="" width="400" height="248" loading="lazy" decoding="async"><div class="pase-cartela"><small>Juego ${id}${game.duration?' · '+esc(game.duration):''}</small><strong>${esc(game.title)}</strong>${clue?'<p>'+esc(clue)+'</p>':''}</div></a></li>`;
   }).join('')}</ol></section>`;
 }
 function adminCard(){
@@ -241,14 +243,16 @@ function presentOffer(number,held,offer,reviewing,focused,signed,returnToPass){
  if(focused)return `<section class="pase-temporada pase-sencillo"><p class="pase-links">${goBack}</p><article class="pase-ficha"><h1 id="pass-review-title" tabindex="-1">${reviewing?'Revisa tu suscripción':'Suscripción mensual'}</h1>
     ${price}<p>Cuatro juegos por cuota. El bloque ${block} corresponde a ${seasonNames[number-1]}.</p><p>${status} ${detail}</p>
     ${partner}<div class="pase-decision">${waiting?'<h3>Aviso de apertura</h3>':''}${action}<p>${terms}</p></div>${waiting?'<a class="pase-demo-espera" href="/cinta-87.html">Jugar gratis a La cinta 87</a>':''}</article><p class="pase-links">${help} · ${renewalLink()}</p></section>`;
- const title=paid?'Tu catálogo está abonado':returning?'Tus juegos de '+seasonNames[number-1]:'Cuatro juegos <em>cada mes</em>';
- return `<section class="pase-temporada pase-edicion" data-season="${number}"><div class="pase-portadilla"><header class="pase-oferta">
+ const title=paid?'Tu catálogo está abonado':returning?'Tus juegos de '+seasonNames[number-1]:'Esta vez, <em>tú investigas.</em>';
+ return `<section class="pase-temporada pase-edicion" data-season="${number}"><header class="pase-portadilla">
+    <picture class="pase-escenario"><source media="(max-width: 700px)" srcset="/pase-mesa-movil.jpg"><img src="/pase-mesa.jpg" width="1536" height="1024" alt="" fetchpriority="high"></picture>
+    <div class="pase-oferta">
     <p class="pase-supra">Suscripción mensual</p><h1>${title}</h1>
-    <p class="pase-premisa">${returning?status:'Examina fotos, escucha grabaciones y conecta las pistas. Resuelve cada misterio a solas o en pareja.'}</p>
+    <p class="pase-premisa">${returning?status:'<strong>Cuatro juegos de misterio al mes.</strong> Examina fotos, escucha grabaciones y une las pistas. Juega online, a solas o en pareja.'}</p>
     <div class="pase-precio-accion">${price}
     ${!returning&&status?'<p class="pase-disponibilidad" role="status">'+status+'</p>':''}
-    <div class="pase-acciones">${action}${signed?'<a class="pase-muestra" href="/#archivo">Volver a mis partidas</a>':'<a class="pase-muestra" href="/cinta-87.html">Probar la demo gratis</a>'}</div></div></header>
-    ${blockGames(number,block)}</div>
+    <div class="pase-acciones">${action}${signed?'<a class="pase-muestra" href="/#archivo">Volver a mis partidas</a>':'<a class="pase-muestra pase-demo" href="/cinta-87.html">Probar la demo gratis</a>'}</div></div></div></header>
+    ${blockGames(number,block)}
     <div class="pase-letra"><section class="pase-renovacion"><h2>Cómo funciona la suscripción</h2><p>${detail}</p>
     <details><summary>Cómo se abren las temporadas</summary>${passMap(number,held)}</details>
     ${partner?'<details><summary>Descuento al jugar en pareja</summary>'+partner+'</details>':''}</section>
