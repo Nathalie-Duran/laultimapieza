@@ -1,7 +1,7 @@
 (function(root){
 'use strict';
 let state={canPlay:false},config={},configStatus='loading';
-const old=root.ClubAccess,esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const noticeKey='lup-opening-notice-v1';
 let noticeReceipt='';
 try{noticeReceipt=localStorage.getItem(noticeKey)||'';}catch{}
@@ -59,12 +59,13 @@ function blockGames(number,block){
  const catalog=number===1?root.ValdemarCatalog?.items:root.MundosCatalogo;
  const games=(catalog||[]).filter(game=>game.id>=first&&game.id<first+4);
  if(!games.length)return '';
- return `<section class="pase-seleccion" aria-labelledby="pase-juegos"><div class="pase-seccion"><div><p class="pase-supra">Temporada ${number} · ${seasonNames[number-1]}</p><h2 id="pase-juegos">${block===1?'Los primeros cuatro juegos':'Los cuatro juegos del bloque '+block}</h2></div></div>
+ const month=(number-1)*3+block;
+ return `<section class="pase-seleccion" aria-labelledby="pase-juegos"><div class="pase-seccion"><div><p class="pase-supra">${seasonNames[number-1]}</p><h2 id="pase-juegos">${month===1?'Tu primer mes':'Tus juegos del mes '+month}</h2></div></div>
   <ol class="pase-caratulas">${games.map(game=>{
    const id=String(game.id).padStart(2,'0');
-   const link=number===1?'/valdemar/'+id+'/':'/#'+seasonRoutes[number-1]+'?lugar='+(game.id-offset);
+   const link=number===1?'/valdemar/'+id+'/':'/#'+seasonRoutes[number-1]+'?lugar='+(game.id-offset)+'&amp;seccion=ficha';
    const image=number===1?game.image:'/mundo-'+game.id+'.webp';
-   return `<li><a href="${link}"><img src="${esc(image)}" alt="" width="320" height="180" loading="lazy"><span><small>Juego ${id}</small><strong>${esc(game.title)}</strong></span></a></li>`;
+   return `<li><a href="${link}"><img src="${esc(image)}" alt="" width="400" height="248" decoding="async"><span><small>Juego ${id}${game.duration?' · '+esc(game.duration):''}</small><strong>${esc(game.title)}</strong></span></a></li>`;
   }).join('')}</ol></section>`;
 }
 function adminCard(){
@@ -119,7 +120,7 @@ function noticeManagement(){
  return `<section class="pase-temporada"><div class="pase-detalle"><article class="pase-ficha"><p class="pase-supra">Privacidad y datos</p><h1>Gestionar mi aviso</h1>
  <div class="waiting-interest" data-manage-notice><h3 tabindex="-1">Aviso de apertura</h3>${browser}</div>
  <p>Con una cuenta que tenga el mismo correo verificado también puedes retirar el aviso que solicitaste desde otro navegador.</p>${account}
- <p class="pase-links"><a href="/privacidad.html#avisos">Privacidad del aviso</a> · <a href="/#planes">Volver al pase</a></p>
+ <p class="pase-links"><a href="/privacidad.html#avisos">Privacidad del aviso</a> · <a href="/suscripcion/">Volver al pase</a></p>
  </article></div></section>`;
 }
 const renewalRoute='#suscripcion?seccion=baja';
@@ -213,7 +214,7 @@ function presentOffer(number,held,offer,reviewing,focused,signed,returnToPass){
  const nextBill=duesRemaining(access,held);
  const qualified=Boolean(signed&&state.ownAccess&&nextBill&&partnerTerms()&&state.partnerOffer?.eligible===true&&state.partnerOffer?.status==='eligible');
  const block=offer?.number===number&&offer.blocks?.length?offer.blocks[0]:Math.max(1,...(held?.paidBlocks||[]));
- const goBack='<a href="/#planes">Volver al pase</a>',help='<a href="/#planes?seccion=preguntas">Preguntas frecuentes</a>';
+ const goBack='<a href="/suscripcion/">Volver al pase</a>',help='<a href="/#planes?seccion=preguntas">Preguntas frecuentes</a>';
  const terms=[['Condiciones',config.termsUrl,'/condiciones.html'],['Política de privacidad',config.privacyUrl,'/privacidad.html'],['Desistimiento',null,'/desistimiento.html']]
    .map(([label,configured,path])=>{
      const href=typeof configured==='string'&&/^https:\/\//i.test(configured)?configured:path;
@@ -240,16 +241,18 @@ function presentOffer(number,held,offer,reviewing,focused,signed,returnToPass){
  if(focused)return `<section class="pase-temporada pase-sencillo"><p class="pase-links">${goBack}</p><article class="pase-ficha"><h1 id="pass-review-title" tabindex="-1">${reviewing?'Revisa tu suscripción':'Suscripción mensual'}</h1>
     ${price}<p>Cuatro juegos por cuota. El bloque ${block} corresponde a ${seasonNames[number-1]}.</p><p>${status} ${detail}</p>
     ${partner}<div class="pase-decision">${waiting?'<h3>Aviso de apertura</h3>':''}${action}<p>${terms}</p></div>${waiting?'<a class="pase-demo-espera" href="/cinta-87.html">Jugar gratis a La cinta 87</a>':''}</article><p class="pase-links">${help} · ${renewalLink()}</p></section>`;
- const heroImage=number===1?'/mansion-room-1.webp':'/mundo-'+((number-1)*12+1)+'.webp';
  const title=paid?'Tu catálogo está abonado':returning?'Tus juegos de '+seasonNames[number-1]:'Cuatro juegos <em>cada mes</em>';
- return `<section class="pase-temporada" data-season="${number}"><header class="pase-escena pase-resumen">
-    <img class="pase-fondo" src="${heroImage}" alt="" width="1536" height="1024" fetchpriority="high">
-    <div class="pase-apertura"><p class="pase-supra">Suscripción personal</p><h1>${title}</h1>${price}
-    <p class="pase-premisa">${returning?status:'Abre el primer expediente de Código Valdemar. Examina fotografías, escucha grabaciones y contrasta pistas hasta resolver el misterio. Juega a solas o comparte la investigación en pareja. El primer misterio dura 75–90 minutos y los siguientes de Código Valdemar, unos 60.'}</p>
-    <div class="pase-acciones">${action}${signed?'<a class="pase-muestra" href="/#archivo">Volver a mis partidas</a>':'<a class="pase-muestra" href="/cinta-87.html">Probar la demo de La cinta 87</a>'}</div>
-    ${!returning?'<p class="pase-disponibilidad" role="status">'+(configStatus==='loading'?'':status)+'</p>':''}</div></header>
-    ${blockGames(number,block)}
-    <div class="pase-comparativa">${passMap(number,held)}<section class="pase-condiciones"><h2>Cuotas y renovación</h2><p>${detail}</p>${partner}<p>${terms}</p></section></div>
+ return `<section class="pase-temporada pase-edicion" data-season="${number}"><div class="pase-portadilla"><header class="pase-oferta">
+    <p class="pase-supra">Suscripción mensual</p><h1>${title}</h1>
+    <p class="pase-premisa">${returning?status:'Examina fotos, escucha grabaciones y conecta las pistas. Resuelve cada misterio a solas o en pareja.'}</p>
+    <div class="pase-precio-accion">${price}
+    ${!returning&&status?'<p class="pase-disponibilidad" role="status">'+status+'</p>':''}
+    <div class="pase-acciones">${action}${signed?'<a class="pase-muestra" href="/#archivo">Volver a mis partidas</a>':'<a class="pase-muestra" href="/cinta-87.html">Probar la demo gratis</a>'}</div></div></header>
+    ${blockGames(number,block)}</div>
+    <div class="pase-letra"><section class="pase-renovacion"><h2>Cómo funciona la suscripción</h2><p>${detail}</p>
+    <details><summary>Cómo se abren las temporadas</summary>${passMap(number,held)}</details>
+    ${partner?'<details><summary>Descuento al jugar en pareja</summary>'+partner+'</details>':''}</section>
+    <section class="pase-documentos"><h2>Antes de suscribirte</h2><p>${terms}</p></section></div>
     <p class="pase-links">${help} · ${renewalLink()} · <a href="/#casos">Explorar Juegos</a>${!signed?' · <button type="button" class="pase-login" data-action="auth-login">Ya tengo cuenta · Entrar</button>':''}</p></section>`;
 }
 function catalogCase(id){
@@ -278,14 +281,14 @@ function plans(){
  const hash=typeof location==='undefined'?'#planes':location.hash;
  const [page,query]=hash.split('?'),params=new URLSearchParams(query||'');
  const help='<a href="/#planes?seccion=preguntas">Preguntas frecuentes</a>';
- const back='<a href="/#planes">Volver al pase</a>';
+ const back='<a href="/suscripcion/">Volver al pase</a>';
  const signed=root.GameAccountBridge?.isSignedIn?.()===true;
  if(params.get('gestion')==='aviso')return noticeManagement();
  if(params.get('seccion')==='preguntas')return '<div class="pase-temporada pase-ayuda"><nav class="pase-links" aria-label="Gestiones de suscripción">'+back+' '+renewalLink()+'</nav>'+questions()+'</div>';
  if(params.get('checkout')==='complete')return paymentReturn(signed);
  if(page==='#suscripcion'||(page==='#alta-club'&&signed&&state.ownAccess)){
    if(signed)return '<section class="pase-temporada pase-sencillo"><h1>Mi suscripción</h1>'+root.ClubAccess.account(true)+'<p class="pase-links">'+help+'</p></section>';
-   return '<section class="pase-temporada pase-sencillo"><article class="pase-ficha"><h1>Mi suscripción</h1>'+(!renewalRequested()?'<p>Entra para consultar tus bloques y gestionar tu pase personal.</p><button class="button primary" data-action="auth-login">Entrar con mi cuenta</button>':'')+renewalControls()+'<p class="pase-links"><a href="/#planes">Ver el pase</a></p></article></section>';
+   return '<section class="pase-temporada pase-sencillo"><article class="pase-ficha"><h1>Mi suscripción</h1>'+(!renewalRequested()?'<p>Entra para consultar tus bloques y gestionar tu pase personal.</p><button class="button primary" data-action="auth-login">Entrar con mi cuenta</button>':'')+renewalControls()+'<p class="pase-links"><a href="/suscripcion/">Ver el pase</a></p></article></section>';
  }
  if(state.role==='admin')return '<section class="pase-temporada pase-sencillo"><h1>Tu acceso editorial</h1>'+adminCard()+'<p class="pase-links">'+help+'</p></section>';
  const access=state.seasonAccess;
@@ -299,10 +302,10 @@ function plans(){
  const focused=page==='#alta-club'||reviewing||returnToPass;
  return presentOffer(number,held,offer,reviewing,focused,signed,returnToPass);
 }
-root.ClubAccess={...old,plans,enrollment:plans,mountRenewal,renewalRequested,get offerAction(){return publicOfferAction();},gate(){
+root.ClubAccess={plans,enrollment:plans,mountRenewal,renewalRequested,get offerAction(){return publicOfferAction();},gate(){
  const signed=root.GameAccountBridge?.isSignedIn?.()===true;
  const action=configStatus==='ready'&&!config.checkoutAvailable?'Ver el pase y pedir el aviso':'Ver la suscripción mensual';
- return '<section class="pase-temporada pase-acceso"><div class="pase-ficha"><h1>Este juego forma parte de la suscripción</h1><p>Cuatro juegos por '+monthlyPrice()+' por persona al mes, IVA incluido. Cada temporada reúne doce juegos.</p><div class="pase-acciones"><a class="button primary" href="/#planes">'+action+'</a>'+(signed?'<a class="button" href="/#archivo">Ver mis partidas</a>':'<button type="button" class="button" data-action="auth-login">Ya tengo cuenta · Entrar</button>')+'<a href="/cinta-87.html">Jugar la demo gratuita</a></div></div></section>';
+ return '<section class="pase-temporada pase-acceso"><div class="pase-ficha"><h1>Este juego forma parte de la suscripción</h1><p>Cuatro juegos por '+monthlyPrice()+' por persona al mes, IVA incluido. Cada temporada reúne doce juegos.</p><div class="pase-acciones"><a class="button primary" href="/suscripcion/">'+action+'</a>'+(signed?'<a class="button" href="/#archivo">Ver mis partidas</a>':'<button type="button" class="button" data-action="auth-login">Ya tengo cuenta · Entrar</button>')+'<a href="/cinta-87.html">Jugar la demo gratuita</a></div></div></section>';
 },banner(){
  if(state.role!=='admin')return '';
  const page=typeof location==='undefined'?'':location.hash.split('?')[0];
@@ -330,7 +333,7 @@ root.ClubAccess={...old,plans,enrollment:plans,mountRenewal,renewalRequested,get
  const billing=state.hasCustomer?'<button class="button" data-action="billing-portal">Ver facturas y métodos de pago</button>':'';
  const subtitle=standalone?'':'<span class="club-kicker">Mi suscripción</span>';
  const personalOffer=standalone&&!['scheduled','ended','ending'].includes(state.renewal?.status)&&state.ownAccess&&duesRemaining(access,current)&&partnerTerms()&&state.partnerOffer?.eligible===true&&state.partnerOffer?.status==='eligible'?partnerOfferCard(true,true):'';
- const action=!current&&!billing&&!nextLink?'<a class="button" href="/#planes">Ver plan y disponibilidad</a>':'';
+ const action=!current&&!billing&&!nextLink?'<a class="button" href="/suscripcion/">Ver plan y disponibilidad</a>':'';
  return '<section class="account-card">'+subtitle+'<h2>'+title+'</h2>'+(catalogPaid(access)?'<p>Las doce cuotas están cubiertas. Puedes seguir jugando sin nuevas renovaciones.</p>':'')+renewalControls()+progress+period+personalOffer+billing+nextLink+action+noticeLink+'</section>';
 }};
 if(typeof fetch==='function')fetch('/api/billing/config',{cache:'no-store'}).then(async response=>{

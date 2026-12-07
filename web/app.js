@@ -404,7 +404,7 @@ function render(){
   if(route==='inicio'){
     // The landing is a separate document, including for signed-in accounts.
     if(window.openSiteHome)window.openSiteHome();
-    else location.replace('/juegos-de-misterio/'+(location.search||''));
+    else location.replace('/'+(location.search||''));
     return;
   }
   window.CartasWorkspace?.capture();window.EscenaClasica?.clearMesa?.();

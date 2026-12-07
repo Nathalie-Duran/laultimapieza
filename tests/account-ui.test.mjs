@@ -88,7 +88,7 @@ test('inicio abre la landing con cualquier cuenta y el mapa se conserva en su ru
   }
   const olderShell=await appHarness({entry:false});
   olderShell.visit('#inicio');
-  assert.deepEqual(olderShell.homeVisits,['/juegos-de-misterio/']);
+  assert.deepEqual(olderShell.homeVisits,['/']);
 });
 
 test('salir espera a la confirmación de la cuenta antes de abrir la landing',async()=>{

@@ -90,7 +90,7 @@ await writeFile(new URL('aplicacion.html',publicDir),appShell);
 // Use the same public offer as the live app. The build has no billing session
 // or network configuration; availability is resolved when the visitor arrives.
 ctx.URLSearchParams=URLSearchParams;
-for(const file of ['membership.js','membership-flow.js']) {
+for(const file of ['membership-flow.js']) {
   vm.runInContext(await readFile(new URL(file,publicDir),'utf8'),ctx,{filename:file,timeout:3000});
 }
 const {path:pricePath,title:priceTitle,description:priceDescription}=subscriptionPage;
@@ -100,7 +100,7 @@ const pricePage=publicShell
   .replace(/<meta name="description"[^>]*>/,()=>'<meta name="description" content="'+escape(priceDescription)+'">')
   .replace('</head>',()=>head(priceTitle,priceDescription,base+pricePath,base+'/mansion-room-1.webp').replace(/<meta property="og:image:(?:width|height)"[^>]*>/g,'')+'</head>')
   .replace('<body ',()=>'<body data-public-page="planes" ')
-  .replace(main+'</main>',()=>main+ctx.ClubAccess.plans()+'<noscript><p>Activa JavaScript para consultar la disponibilidad del pase. También puedes <a href="/juegos-de-misterio/">explorar los juegos incluidos</a>.</p></noscript></main>');
+  .replace(main+'</main>',()=>main+ctx.ClubAccess.plans()+'<noscript><p>Activa JavaScript para consultar la disponibilidad del pase. También puedes <a href="/#casos">explorar los juegos incluidos</a>.</p></noscript></main>');
 await mkdir(priceDirectory,{recursive:true});
 await writeFile(new URL('index.html',priceDirectory),pricePage);
 const searchPaths = await writeSearchPages(publicDir,ctx.ValdemarCatalog.items);

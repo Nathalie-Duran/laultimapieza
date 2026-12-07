@@ -30,7 +30,7 @@ test('el catálogo público enlaza los doce expedientes y conserva sus bloques y
   assert.match(html,/<link rel="canonical" href="https:\/\/www\.laultimapieza\.es\/">/);
   assert.ok(html.includes('href="'+subscriptionPage.path+'"'));
   assert.ok(html.includes('href="/condiciones.html">Ver todas las condiciones</a>'));
-  assert.ok(searchPages.some(page=>page.path==='/juegos-de-misterio/'));
+  assert.ok(!searchPages.some(page=>page.path==='/juegos-de-misterio/'));
 });
 
 test('la guía para parejas presenta dos casos del primer bloque, el precio y la demo sin spoilers',()=>{

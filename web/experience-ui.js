@@ -75,7 +75,7 @@ function firstCaseFiles(){
  const cards=catalog.items.slice(0,4).map((item,index)=>
    `<li><a href="${esc(catalog.path(item.id))}"><img src="${esc(item.image)}" width="764" height="508" alt="" loading="lazy"><div><h3>${esc(item.title)}</h3><p>${hooks[index]}</p><small>${esc(item.duration)} estimados</small></div></a></li>`
  ).join('');
- return `<section class="front-cases" aria-labelledby="front-cases-title"><header><h2 id="front-cases-title">Los cuatro misterios de tu primera cuota</h2><a href="/juegos-de-misterio/">Ver los 12 juegos de Código Valdemar</a></header><ul>${cards}</ul></section>`;
+ return `<section class="front-cases" aria-labelledby="front-cases-title"><header><h2 id="front-cases-title">Los cuatro misterios de tu primera cuota</h2><a href="/#tableros?mundo=mapa">Ver los 12 juegos de Código Valdemar</a></header><ul>${cards}</ul></section>`;
 }
 
 function demoAction(){
