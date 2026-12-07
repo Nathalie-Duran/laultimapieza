@@ -4,6 +4,18 @@ import { createApp } from './server.mjs';
 import { request } from './tests/http-harness.mjs';
 import {createHash} from 'node:crypto';
 
+test('el enlace guardado del vestíbulo abre la imagen actual con el cojín de Ada',async()=>{
+  const server=createApp();
+  try{
+    const old=await request(server,'/mansion-vestibulo-A.webp?v=anterior');
+    assert.equal(old.status,308);
+    assert.equal(old.headers.get('location'),'/mansion-vestibulo-cojin.webp');
+    const updated=await request(server,old.headers.get('location'));
+    assert.equal(updated.status,200);
+    assert.equal(updated.headers.get('content-type'),'image/webp');
+  }finally{server.close();}
+});
+
 test('la dirección antigua de la portada conserva las campañas y los recursos de la demo, el pase y el juego coinciden con la edición servida',async()=>{
   const server=createApp();
   try{
