@@ -93,11 +93,11 @@
     return session.mode === 'duo' ? 'Investigación en dúo' : 'Investigación en curso';
   }
 
-  function featureCard(image, kicker, heading, description, actions) {
+  function featureCard(image, kicker, heading, description, actions, progress='') {
     return '<article class="pn-feature" aria-labelledby="pn-feature-title"><div class="pn-cover"><img src="' +
       escape(image || notebookCover) + '" alt="" fetchpriority="high"></div><div class="pn-feature-copy"><p class="pn-kicker">' +
       escape(kicker) + '</p><h2 id="pn-feature-title">' + escape(heading) + '</h2><p>' + escape(description) +
-      '</p><div class="pn-actions">' + actions + '</div></div></article>';
+      '</p>'+progress+'<div class="pn-actions">' + actions + '</div></div></article>';
   }
 
   function featured(session, stories, canPlay, mayOpen, userId, online, pieces, detail) {
@@ -463,9 +463,11 @@
             const game=games.find(g=>g.available&&!g.finished&&(latest.href||'').includes('?id='+g.id+'&'));
             const season=game&&root.Colecciones?.seasons?.[Math.floor((game.id-1)/12)]?.name;
             const phase=game&&(game.current<game.total?'Etapa '+(game.current+1)+' de '+game.total:'Deducción final');
-            const context=[season,phase,teamLabel(game)].filter(Boolean).join(' · ')||latest.detail;
-            const action = link(latest.href.slice(1), 'Continuar mi partida', true, latest.title);
-            card = featureCard(latest.image, context, latest.title, game?.checkpoint?.task||'Retoma tu etapa guardada.', action);
+            const context=[season,game?.mode==='solo'?'En solitario':teamLabel(game)].filter(Boolean).join(' · ')||latest.detail;
+            const progress=phase&&Number.isInteger(game.current)&&Number.isInteger(game.total)&&game.total>0
+              ? '<div class="pn-save-progress"><span>'+escape(phase)+'</span><progress class="pn-meter" aria-label="Etapas completadas" max="'+game.total+'" value="'+game.current+'"></progress></div>' : '';
+            const action=link(latest.href.slice(1),'Continuar mi partida',true,latest.title)+link('archivo','Mis partidas',false);
+            card=featureCard(latest.image,context,latest.title,game?.checkpoint?.task||'Retoma tu etapa guardada.',action,progress);
           } else if (!this.hasAttribute('data-classic-resume')) {
             const next=nextAdventure(games,access);
             if(next)card=featureCard(next.image,'Siguiente aventura disponible',next.title,next.question,link(next.route,'Abrir la aventura'));
