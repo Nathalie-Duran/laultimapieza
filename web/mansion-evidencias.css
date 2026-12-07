@@ -227,6 +227,51 @@
 }
 .mansion-game .mansion-stage > .mansion-inspection { margin: 0; }
 .mansion-game .mansion-stage > .mansion-inspection > button { margin: .15rem .5rem .3rem 0; }
+.mansion-game .mansion-note-sheet.guardian-evidence {
+  display:grid;gap:0;min-width:0;padding:0;overflow:hidden;border:1px solid #9a8b6a;border-radius:.45rem;
+  background:#f4ead5;color:#2e342a;container:guardian-evidence / inline-size;
+}
+.guardian-evidence .guardian-evidence-head {padding:1rem clamp(1rem,3%,1.7rem);border-bottom:1px solid #beaf8e}
+.mansion-game .guardian-evidence h4.mansion-note-title {margin:0;color:#253e31;font:500 clamp(1.6rem,3vw,2.4rem)/1.12 Georgia,serif}
+.guardian-evidence .guardian-origin,.guardian-evidence .guardian-folio-number {display:block;font:600 .8rem/1.5 system-ui,sans-serif}
+.guardian-evidence .guardian-origin {margin-top:.35rem;color:#585341}
+.guardian-evidence .guardian-log-cover {
+  padding-block:1.55rem;background-color:#1f3028;
+  background-image:linear-gradient(90deg,#1b2b24 5%,#22342cf7 42%,#182c2466),url('/mansion-pista-cuaderno.webp');
+  background-size:cover,45% auto;background-position:center,right 47%;background-repeat:no-repeat;
+}
+.mansion-game .guardian-evidence .guardian-log-cover h4 {color:#fff3d8}
+.guardian-log-cover .guardian-folio-number {margin-bottom:.4rem;color:#efd398;letter-spacing:.1em;text-transform:uppercase}
+.guardian-log-cover .guardian-origin {color:#e8dfc9}
+.guardian-folio,.guardian-sleeve {padding:clamp(.85rem,3%,1.6rem)}
+.guardian-log-entries {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:1.1rem}
+.guardian-log-entry {padding:.1rem 0 .1rem .85rem;border-inline-start:3px solid #4b6969}
+.guardian-log-entry:nth-child(2) {border-color:#a96b35}
+.guardian-log-entry time {font:700 .88rem/1.35 system-ui,sans-serif;color:#335653;font-variant-numeric:tabular-nums}
+.guardian-log-entry:nth-child(2) time {color:#884e27}
+.mansion-game .guardian-evidence .guardian-log-entry h5 {margin:.3rem 0 .45rem;color:#34382b;font:600 1.25rem/1.2 Georgia,serif}
+.mansion-game .guardian-evidence :is(.guardian-log-entry p,.guardian-detail-caption) {margin:0;max-width:60ch;color:#35382c;font:400 1rem/1.5 system-ui,sans-serif}
+.guardian-evidence .guardian-margin-note {padding:1rem 1.15rem;border:1px solid #cbbb99;border-inline-start:3px solid #997547;background:#efe1c4}
+.guardian-folio .guardian-margin-note {margin-top:1.25rem}
+.guardian-evidence .guardian-margin-note strong {color:#655236;font:650 .83rem/1.4 system-ui,sans-serif}
+.mansion-game .guardian-evidence .guardian-margin-note blockquote {margin:.4rem 0 0;padding:0;border:0;background:transparent;color:#4a3928;font:italic 1.12rem/1.48 Georgia,serif}
+.guardian-sleeve {display:grid;gap:.8rem;align-items:start;min-width:0}
+.guardian-fabric-frame {aspect-ratio:16/9;overflow:hidden;border:1px solid #a49168;background:#d6be95}
+.guardian-fabric-frame img {display:block;width:100%;height:100%;object-fit:contain}
+.guardian-fabric-frame[data-view=paw] img {transform:scale(1.75);transform-origin:20% 62%}
+.guardian-fabric-frame[data-view=feather] img {transform:scale(1.7);transform-origin:83% 65%}
+.guardian-detail-choices {display:flex;flex-wrap:wrap;gap:.35rem}
+.mansion-game .guardian-evidence .guardian-detail-choice {min-height:44px;padding:.45rem .7rem;border:1px solid #8e8162;border-radius:.3rem;background:#f8f0df;color:#384637;font:600 .86rem/1.2 system-ui,sans-serif}
+.mansion-game .guardian-evidence .guardian-detail-choice[aria-pressed=true] {border-color:#284c3c;background:#284c3c;color:#fff4da}
+.mansion-game .guardian-evidence .guardian-photo-link {display:inline-flex;align-items:center;gap:.5rem;min-height:44px;margin-top:.7rem;padding:.25rem .55rem .25rem .3rem;border:1px solid #8a7959;border-radius:.25rem;background:#faf0d9;color:#244a38;font-weight:650;text-align:start}
+.guardian-photo-link img {width:2.5rem;height:2rem;object-fit:cover}
+.guardian-evidence>.mansion-audio {padding:.3rem 1rem .9rem}
+.guardian-evidence button:focus-visible {outline:3px solid #965e21;outline-offset:2px}
+@container guardian-evidence (min-width:38rem) {
+  .guardian-sleeve {grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);column-gap:1.25rem}
+  .guardian-sleeve>.guardian-margin-note {grid-column:2;grid-row:1/4}
+  .guardian-sleeve>:not(.guardian-margin-note) {grid-column:1}
+}
 @media (forced-colors: active) {
   .mansion-game :is(.mansion-notebook-empty,.mansion-note-sheet,.mansion-note-print,.mansion-notebook-room) {border: 1px solid CanvasText;}
 }
