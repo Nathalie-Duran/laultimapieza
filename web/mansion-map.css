@@ -138,32 +138,41 @@
   border:1px solid #536459;background:#182520;border-radius:.5rem;
 }
 .mansion-next-room {
-  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);
-  color:#243b33;background:#f4eedf;min-width:0;
+  position:relative;display:grid;align-items:end;isolation:isolate;overflow:hidden;
+  min-height:clamp(23rem,38vw,33rem);background:#15201e;color:#fff4dc;
 }
-.mansion-next-copy {align-self:center;min-width:0;padding:clamp(1.3rem,3.8vw,3rem)}
+.mansion-next-photo {
+  position:absolute;inset:0;z-index:-2;display:block;width:100%;height:100%;
+  object-fit:cover;object-position:62% 48%;
+}
+.mansion-next-room::before {
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(90deg,rgba(8,19,17,.95),rgba(8,19,17,.82) 29%,rgba(8,19,17,.36) 55%,transparent 77%),
+             linear-gradient(0deg,rgba(6,14,13,.44),transparent 48%);
+}
+.mansion-next-copy {max-width:37rem;min-width:0;padding:clamp(1.7rem,4.2vw,4.1rem)}
 .mansion-next-copy .mansion-next-step {
-  color:#486050;margin:0 0 .45rem;font:700 .77rem/1.4 system-ui,sans-serif;
-  letter-spacing:.1em;text-transform:uppercase;
+  display:flex;align-items:center;gap:.65rem;margin:0 0 .8rem;
+  color:#ffe0a2;font:700 .77rem/1.45 system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;
 }
+.mansion-next-step::before {content:"";width:1.75rem;height:2px;background:#d7ad69}
 .mansion-game .mansion-next-copy h2.mansion-map-heading {
-  display:block;margin:0;padding:0;background:transparent;color:#203a32;
-  font:500 clamp(2.2rem,4vw,3.8rem)/1.07 Georgia,serif;letter-spacing:-.035em;text-wrap:balance;
+  display:block;margin:0;padding:0;background:transparent;color:#fff4dc;
+  font:500 clamp(3rem,5.3vw,5.4rem)/1.01 Georgia,serif;letter-spacing:-.045em;text-wrap:balance;
 }
 .mansion-next-copy .mansion-map-heading::before {content:none}
 .mansion-game .mansion-map-home .mansion-next-copy .mansion-map-route {
-  border:0;background:none;color:#354b42;padding:0;margin:.65rem 0 1.15rem;max-width:48ch;font:1rem/1.5 system-ui,sans-serif;
-}
-.mansion-next-copy .mansion-map-route .mansion-route-actor {
-  display:block;color:#55675d;font:600 .85rem/1.45 system-ui,sans-serif;margin:0 0 .28rem;
+  border:0;background:none;color:#f5f0e2;padding:0;margin:.85rem 0 1.3rem;max-width:39ch;
+  font:400 clamp(1rem,1.3vw,1.16rem)/1.5 system-ui,sans-serif;
 }
 .mansion-game .mansion-next-copy .mansion-enter-current {
-  min-height:46px;padding:.65rem 1.2rem;border:1px solid #174c42;border-radius:.3rem;
-  font:700 1rem/1.4 system-ui,sans-serif;color:white;background:#185349;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:1.3rem;min-height:48px;
+  padding:.7rem 1.25rem;border:1px solid #f5d490;border-radius:.32rem;
+  font:700 1rem/1.4 system-ui,sans-serif;color:#1e261e;background:#f4d396;cursor:pointer;
 }
-.mansion-game .mansion-enter-current:is(:hover,:focus-visible) {background:#0b3f36}
-.mansion-game .mansion-enter-current:focus-visible {outline:3px solid #a34a10;outline-offset:3px}
-.mansion-next-photo {display:block;align-self:stretch;width:100%;height:100%;min-height:0;max-height:24rem;object-fit:cover}
+.mansion-enter-current::after {content:"";width:.55rem;height:.55rem;border-block-start:2px solid currentColor;border-inline-end:2px solid currentColor;transform:rotate(45deg)}
+.mansion-game .mansion-next-copy .mansion-enter-current:hover {background:#ffe5af}
+.mansion-game .mansion-enter-current:focus-visible {outline:3px solid white;outline-offset:3px}
 .mansion-map-home details.mansion-route-sheet {padding:0;background:#1a3028;color:#faf1de}
 .mansion-directory-toggle {
   grid-column:1/-1;display:flex;align-items:center;gap:.45rem 1rem;list-style:none;padding:.75rem clamp(1rem,2vw,1.6rem);
@@ -177,16 +186,46 @@
 }
 .mansion-route-sheet[open] > .mansion-directory-toggle::after {transform:rotate(225deg)}
 .mansion-route-sheet[open] > .mansion-architect-plan,.mansion-route-sheet[open] > .mansion-named-route {margin:.75rem 1rem 1rem}
-.mansion-utility-menu > summary {
-  width:fit-content;min-height:44px;align-content:center;padding:.3rem .85rem;color:#f0d7a4;
-  cursor:pointer;font:600 .9rem/1.4 system-ui,sans-serif;
+/* The authenticated game has its own exit, account and adventure controls. */
+body:has(.mansion-game-area .mansion-game) .app-layout {display:block}
+body:has(.mansion-game-area .mansion-game) :is(.app-layout > .sidebar,.page > .topbar,.mobile-nav,#mode-note > .paid-banner) {display:none!important}
+body:has(.mansion-game-area .mansion-game) .app-layout > .page {width:100%;margin:0;padding:0}
+body:has(.mansion-game-area .mansion-game) #main {
+  box-sizing:border-box;width:min(100%,84rem);max-width:84rem;margin-inline:auto;padding:clamp(.65rem,2vw,1.8rem);
 }
-.mansion-utility-menu > .vd-block-links {margin:0}
-.vd-player .mansion-case-entry:has(.mansion-utility-menu) .vd-block-copy {padding:.6rem 1.1rem .25rem}
+.vd-player .mansion-case-entry:has(.mansion-utility-menu) {
+  position:relative;z-index:5;overflow:visible;display:grid;grid-template-columns:auto minmax(0,1fr) auto;
+  align-items:center;gap:.45rem 1rem;margin:0 0 .45rem;padding:.25rem .55rem;
+  border:0;border-bottom:1px solid #49554c;border-radius:0;background:#101b19;
+}
+.mansion-case-entry .mansion-back-link,.mansion-utility-menu > summary {
+  display:inline-flex;align-items:center;gap:.5rem;min-height:44px;padding:.3rem .45rem;
+  color:#efd9a8;font:650 .9rem/1.3 system-ui,sans-serif;text-decoration:none;cursor:pointer;
+}
+.mansion-back-link::before {content:"";width:.55rem;height:.55rem;border-block-end:2px solid currentColor;border-inline-start:2px solid currentColor;transform:rotate(45deg)}
+.mansion-utility-menu > summary {list-style:none}
+.mansion-utility-menu > summary::-webkit-details-marker {display:none}
+.mansion-utility-menu > summary::before {content:"";width:.94rem;height:.64rem;border-block:2px solid currentColor;background:linear-gradient(currentColor,currentColor) center / 100% 2px no-repeat}
+.mansion-utility-menu .mansion-menu-body {
+  position:absolute;z-index:2;inset:auto 0 auto auto;width:min(100%,23rem);margin:.2rem 0 0;padding:.75rem;
+  background:#182d27;border:1px solid #728271;border-radius:.4rem;box-shadow:0 .6rem 1.8rem #0008;
+}
+.mansion-menu-body .vd-block-links {display:flex;flex-wrap:wrap;gap:.15rem 1rem;border:0;background:transparent;margin:0;padding:.25rem}
+.mansion-menu-body .vd-block-mode {width:100%;max-width:none;margin:0 0 .45rem}
+.vd-player .mansion-case-entry:has(.mansion-utility-menu) .vd-block-cover {background:none;border:0;min-height:0}
+.vd-player .mansion-case-entry:has(.mansion-utility-menu) .vd-block-copy {display:block;padding:0}
 .vd-player .mansion-case-entry:has(.mansion-utility-menu) .vd-block-copy .vd-block-label {display:none}
-.vd-player .mansion-case-entry:has(.mansion-utility-menu) h1 {font:500 clamp(1.35rem,2.4vw,2rem)/1.15 Georgia,serif!important}
-.vd-player .mansion-case-entry:has(.mansion-utility-menu) .vd-block-mode {margin-block:.15rem 0}
-.vd-player .mansion-case-entry .mansion-utility-menu {margin-inline:.3rem}
+.vd-player .mansion-case-entry:has(.mansion-utility-menu) h1 {
+  text-align:center;color:#fff4db;font:500 clamp(1.2rem,2vw,1.75rem)/1.12 Georgia,serif!important;
+}
+.mansion-game-area .mansion-game .mansion-primary-actions {padding:.3rem .45rem;background:#111c19}
+.mansion-game-area .mansion-game .mansion-primary-actions .vd-block-tools {
+  margin:0;padding:0;gap:.15rem;background:transparent;border:0;border-radius:0;
+}
+.mansion-game-area .mansion-primary-actions .vd-block-tools > button {color:#dae3d9;border:0;border-radius:0;background:none}
+.mansion-game-area .mansion-primary-actions .vd-block-tools > button[aria-selected=true] {border:0;background:#22342c;color:#ffe0a2;box-shadow:inset 0 -2px #e6c48a}
+.mansion-game-area .mansion-game[data-location=map][data-tab=scene] > .mansion-panel {padding:0}
+.mansion-game-area .mansion-trial-directions > summary {width:fit-content;min-height:44px;align-content:center;color:inherit;text-decoration:underline;text-underline-offset:.2em;cursor:pointer}
 .mansion-game-area .mansion-game .mansion-header .mansion-worlds {
   display:flex;flex-wrap:wrap;width:auto;gap:.35rem;
 }
@@ -202,16 +241,21 @@
 }
 .mansion-game-area .mansion-worlds .mansion-world-current {display:none}
 @media(max-width:700px){
-  .mansion-next-room {grid-template-columns:1fr}
-  .mansion-next-copy {padding:1.05rem 1.1rem}
-  .mansion-next-photo {grid-row:1;aspect-ratio:3.35;width:100%;height:auto;max-height:9.5rem}
-  .mansion-game .mansion-map-home .mansion-next-copy .mansion-map-route {margin:.35rem 0 .7rem}
+  .mansion-next-room {min-height:clamp(23rem,56svh,30rem)}
+  .mansion-next-room::before {background:linear-gradient(0deg,#0c1917 2%,rgba(12,25,23,.88) 33%,rgba(12,25,23,.26) 67%,transparent 100%)}
+  .mansion-next-copy {padding:clamp(1rem,5vw,1.7rem)}
+  .mansion-next-photo {object-position:67% 38%}
+  .mansion-game .mansion-next-copy h2.mansion-map-heading {font-size:clamp(2.6rem,10vw,3.8rem)}
+  .mansion-game .mansion-map-home .mansion-next-copy .mansion-map-route {margin:.65rem 0 1rem}
   .mansion-game .mansion-next-copy .mansion-enter-current {width:100%}
   .mansion-directory-toggle {display:grid;grid-template-columns:1fr auto;gap:.12rem .6rem}
   .mansion-directory-toggle span {grid-column:1}
   .mansion-directory-toggle::after {grid-column:2;grid-row:1/3}
-  .vd-player .mansion-case-entry:has(.mansion-utility-menu) .vd-block-copy {padding-inline:.7rem}
-  .vd-player .mansion-case-entry .mansion-utility-menu {margin-inline:0}
+  .vd-player .mansion-case-entry:has(.mansion-utility-menu) {grid-template-columns:44px minmax(0,1fr) auto;gap:.35rem;padding:.2rem}
+  .mansion-case-entry .mansion-back-link {width:44px;justify-content:center;overflow:hidden;font-size:0;gap:0}
+  .mansion-back-link::before {width:10px;height:10px}
+  .mansion-utility-menu > summary {font-size:.82rem;padding:.25rem}
+  .vd-player .mansion-case-entry:has(.mansion-utility-menu) h1 {text-align:start;font-size:1.16rem!important}
   .mansion-game-area .mansion-game .mansion-primary-actions .vd-block-tools {
     display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.15rem;margin:0;padding:.22rem;
   }
