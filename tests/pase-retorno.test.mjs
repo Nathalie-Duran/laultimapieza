@@ -140,6 +140,7 @@ test('La cuota muestra cuatro juegos enlazados y tres bloques en la temporada',a
   assert.match(guest,/href="\/#tableros">Ver las temporadas/);
   for(const id of ['01','02','03','04'])assert.ok(guest.includes('href="/valdemar/'+id+'/"'));
   assert.match(guest,/Hotel Medianoche/);
+  assert.match(guest,/<h2 id="pase-juegos">Tu primer mes<\/h2>/);
   assert.match(guest,/automáticamente al abonar los 48 juegos/);
   assert.match(guest,/Ya tengo cuenta · Entrar/);
   assert.equal((guest.match(/29,95 €/g)||[]).length,1);
@@ -148,6 +149,11 @@ test('La cuota muestra cuatro juegos enlazados y tres bloques en la temporada',a
   assert.doesNotMatch(guest,/class="pase-preguntas"|data-notice="join"|pase-peliculas/);
   shop.login(1);
   assert.match(shop.page.ClubAccess.plans(),/Volver a mis partidas/);
+  for(const [index,world] of ['expedicion','umbravia','necropolis'].entries()){
+    shop.login(index+2);
+    const page=shop.page.ClubAccess.plans();
+    for(let id=1;id<=4;id++)assert.ok(page.includes('href="/#'+world+'?lugar='+id+'&amp;seccion=ficha"'));
+  }
 });
 
 test('alta, gestión y preguntas muestran solo las acciones del destino',async()=>{
@@ -295,8 +301,8 @@ test('Al retomar, el resumen corresponde al bloque que se puede abonar',async()=
   shop.login(2);
   shop.page.ClubAccess.set({seasonAccess:{seasons:[{number:2,paidBlocks:[1],previousReady:true,completed:4}],nextPurchase:{number:2,blocks:[2,3],remainingCycles:2}}});
   const page=shop.page.ClubAccess.plans();
-  assert.match(page,/juegos del bloque 2/);
-  assert.match(page,/href="\/#expedicion\?lugar=5"/);
+  assert.match(page,/Tus juegos del mes 5/);
+  assert.match(page,/href="\/#expedicion\?lugar=5&amp;seccion=ficha"/);
   assert.doesNotMatch(page,/href="\/valdemar\/01\//);
 });
 

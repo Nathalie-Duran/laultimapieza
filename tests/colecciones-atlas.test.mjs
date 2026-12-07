@@ -18,9 +18,11 @@ test('el atlas público abre Valdemar y conserva las doce paradas oficiales de c
   assert.equal((html.match(/role="tab"/g)||[]).length,4);
   assert.equal((html.match(/role="tabpanel"/g)||[]).length,4);
   assert.equal((html.match(/data-atlas-state="preview"/g)||[]).length,48);
-  assert.match(html,/El secreto de los dos mundos<\/span><a class="atlas-play" href="\/valdemar\/01\/">Ver el primer juego/);
+  assert.match(html,/<h2>El secreto de los dos mundos<\/h2>/);
+  assert.match(html,/<a class="atlas-play" href="\/valdemar\/01\/">Descubrir el juego/);
+  assert.equal((html.match(/<details class="atlas-block" name="atlas-meses-\d" open>/g)||[]).length,4);
   for(const [index,season] of catalog.seasons.entries()) {
-    assert.ok(html.includes('src="/'+season.art+'"'));
+    assert.ok(html.includes('src="'+(index?'/mundo-'+(12*index+1)+'.webp':'/mansion-room-1.webp')+'"'));
     for(let i=1;i<=12;i++){
       const href=index?'/#'+season.board+'?lugar='+i+'&amp;seccion=ficha':'/valdemar/'+String(i).padStart(2,'0')+'/';
       assert.ok(html.includes('href="'+href+'" data-atlas-state="preview" data-atlas-game="'+(12*index+i)+'"'));
@@ -40,7 +42,9 @@ test('los bloques abonados y las piezas ganadas permanecen separados incluso con
   const html=catalog.boards(access);
   assert.match(html,/4\/12 aventuras disponibles/);
   assert.match(html,/1\/12 piezas recuperadas/);
-  assert.match(html,/data-atlas-next="1"><span>El Consejo de la Isla<\/span><a class="atlas-play" href="\/#valdemar-jugar\?id=5">Empezar juego/);
+  assert.match(html,/<h2>El Consejo de la Isla<\/h2>/);
+  assert.match(html,/<a class="atlas-play" href="\/#valdemar-jugar\?id=5">Empezar juego/);
+  assert.match(html,/name="atlas-meses-1" open><summary><strong>Mes 2/);
   assert.match(html,/href="\/#valdemar-jugar\?id=6" data-atlas-state="done"[^<]*>[^<]*<span[^>]*>06<\/span><span>[^<]*<small>Ver mi desenlace/);
   assert.match(html,/href="\/valdemar\/01\/" data-atlas-state="closed"/);
   assert.match(html,/href="\/#tableros\?mundo=mapa">Volver a Código Valdemar/);
@@ -85,8 +89,11 @@ test('Continuar abre la partida vigente y omite registros sin empezar, antiguos 
     stops.set(game.id,{dataset:{atlasGame:game.id,atlasState:game.id===14?'closed':'open'},querySelector:()=>label});
   }
   for(let season=1;season<=4;season++){
-    const label={},link={};
-    boxes.set(season,{querySelector:selector=>selector==='a'?link:label});
+    const nodes=new Map();
+    boxes.set(season,{querySelector(selector){
+      if(!nodes.has(selector))nodes.set(selector,{});
+      return nodes.get(selector);
+    }});
   }
   element.querySelectorAll=()=>[...stops.values()];
   element.querySelector=selector=>(selector.includes('atlas-game')?stops:boxes).get(Number(selector.match(/\d+/)[0]));
@@ -98,6 +105,11 @@ test('Continuar abre la partida vigente y omite registros sin empezar, antiguos 
     assert.equal(stops.get(id).href,link.href);
     assert.equal(link.textContent,'Continuar partida');
     assert.equal(stops.get(id).querySelector('small').textContent,'Continuar');
+    const item=id===3?context.ValdemarCatalog.get(id):context.MundosCatalogo.find(game=>game.id===id);
+    const hero=boxes.get(Math.ceil(id/12));
+    assert.equal(hero.querySelector('h2').textContent,item.title);
+    assert.equal(hero.querySelector('img').src,item.image||'/mundo-'+id+'.webp');
+    assert.equal(hero.querySelector('.atlas-story').textContent,item.question);
   }
 });
 

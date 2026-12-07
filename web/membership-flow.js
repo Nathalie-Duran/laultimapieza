@@ -59,12 +59,13 @@ function blockGames(number,block){
  const catalog=number===1?root.ValdemarCatalog?.items:root.MundosCatalogo;
  const games=(catalog||[]).filter(game=>game.id>=first&&game.id<first+4);
  if(!games.length)return '';
- return `<section class="pase-seleccion" aria-labelledby="pase-juegos"><div class="pase-seccion"><div><p class="pase-supra">Temporada ${number} · ${seasonNames[number-1]}</p><h2 id="pase-juegos">${block===1?'Los primeros cuatro juegos':'Los cuatro juegos del bloque '+block}</h2></div></div>
+ const month=(number-1)*3+block;
+ return `<section class="pase-seleccion" aria-labelledby="pase-juegos"><div class="pase-seccion"><div><p class="pase-supra">${seasonNames[number-1]}</p><h2 id="pase-juegos">${month===1?'Tu primer mes':'Tus juegos del mes '+month}</h2></div></div>
   <ol class="pase-caratulas">${games.map(game=>{
    const id=String(game.id).padStart(2,'0');
-   const link=number===1?'/valdemar/'+id+'/':'/#'+seasonRoutes[number-1]+'?lugar='+(game.id-offset);
+   const link=number===1?'/valdemar/'+id+'/':'/#'+seasonRoutes[number-1]+'?lugar='+(game.id-offset)+'&amp;seccion=ficha';
    const image=number===1?game.image:'/mundo-'+game.id+'.webp';
-   return `<li><a href="${link}"><img src="${esc(image)}" alt="" width="320" height="180" loading="lazy"><span><small>Juego ${id}</small><strong>${esc(game.title)}</strong></span></a></li>`;
+   return `<li><a href="${link}"><img src="${esc(image)}" alt="" width="400" height="248" decoding="async"><span><small>Juego ${id}${game.duration?' · '+esc(game.duration):''}</small><strong>${esc(game.title)}</strong></span></a></li>`;
   }).join('')}</ol></section>`;
 }
 function adminCard(){
@@ -240,16 +241,18 @@ function presentOffer(number,held,offer,reviewing,focused,signed,returnToPass){
  if(focused)return `<section class="pase-temporada pase-sencillo"><p class="pase-links">${goBack}</p><article class="pase-ficha"><h1 id="pass-review-title" tabindex="-1">${reviewing?'Revisa tu suscripción':'Suscripción mensual'}</h1>
     ${price}<p>Cuatro juegos por cuota. El bloque ${block} corresponde a ${seasonNames[number-1]}.</p><p>${status} ${detail}</p>
     ${partner}<div class="pase-decision">${waiting?'<h3>Aviso de apertura</h3>':''}${action}<p>${terms}</p></div>${waiting?'<a class="pase-demo-espera" href="/cinta-87.html">Jugar gratis a La cinta 87</a>':''}</article><p class="pase-links">${help} · ${renewalLink()}</p></section>`;
- const heroImage=number===1?'/mansion-room-1.webp':'/mundo-'+((number-1)*12+1)+'.webp';
  const title=paid?'Tu catálogo está abonado':returning?'Tus juegos de '+seasonNames[number-1]:'Cuatro juegos <em>cada mes</em>';
- return `<section class="pase-temporada" data-season="${number}"><header class="pase-escena pase-resumen">
-    <img class="pase-fondo" src="${heroImage}" alt="" width="1536" height="1024" fetchpriority="high">
-    <div class="pase-apertura"><p class="pase-supra">Suscripción personal</p><h1>${title}</h1>${price}
-    <p class="pase-premisa">${returning?status:'Abre el primer expediente de Código Valdemar. Examina fotografías, escucha grabaciones y contrasta pistas hasta resolver el misterio. Juega a solas o comparte la investigación en pareja. El primer misterio dura 75–90 minutos y los siguientes de Código Valdemar, unos 60.'}</p>
-    <div class="pase-acciones">${action}${signed?'<a class="pase-muestra" href="/#archivo">Volver a mis partidas</a>':'<a class="pase-muestra" href="/cinta-87.html">Probar la demo de La cinta 87</a>'}</div>
-    ${!returning?'<p class="pase-disponibilidad" role="status">'+(configStatus==='loading'?'':status)+'</p>':''}</div></header>
-    ${blockGames(number,block)}
-    <div class="pase-comparativa">${passMap(number,held)}<section class="pase-condiciones"><h2>Cuotas y renovación</h2><p>${detail}</p>${partner}<p>${terms}</p></section></div>
+ return `<section class="pase-temporada pase-edicion" data-season="${number}"><div class="pase-portadilla"><header class="pase-oferta">
+    <p class="pase-supra">Suscripción mensual</p><h1>${title}</h1>
+    <p class="pase-premisa">${returning?status:'Examina fotos, escucha grabaciones y conecta las pistas. Resuelve cada misterio a solas o en pareja.'}</p>
+    <div class="pase-precio-accion">${price}
+    ${!returning&&status?'<p class="pase-disponibilidad" role="status">'+status+'</p>':''}
+    <div class="pase-acciones">${action}${signed?'<a class="pase-muestra" href="/#archivo">Volver a mis partidas</a>':'<a class="pase-muestra" href="/cinta-87.html">Probar la demo gratis</a>'}</div></div></header>
+    ${blockGames(number,block)}</div>
+    <div class="pase-letra"><section class="pase-renovacion"><h2>Cómo funciona la suscripción</h2><p>${detail}</p>
+    <details><summary>Cómo se abren las temporadas</summary>${passMap(number,held)}</details>
+    ${partner?'<details><summary>Descuento al jugar en pareja</summary>'+partner+'</details>':''}</section>
+    <section class="pase-documentos"><h2>Antes de suscribirte</h2><p>${terms}</p></section></div>
     <p class="pase-links">${help} · ${renewalLink()} · <a href="/#casos">Explorar Juegos</a>${!signed?' · <button type="button" class="pase-login" data-action="auth-login">Ya tengo cuenta · Entrar</button>':''}</p></section>`;
 }
 function catalogCase(id){
