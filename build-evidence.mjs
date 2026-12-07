@@ -98,7 +98,7 @@ const priceDirectory=new URL('.'+pricePath,publicDir);
 const pricePage=publicShell
   .replace(/<title>.*?<\/title>/,()=>'<title>'+escape(priceTitle)+'</title>')
   .replace(/<meta name="description"[^>]*>/,()=>'<meta name="description" content="'+escape(priceDescription)+'">')
-  .replace('</head>',()=>head(priceTitle,priceDescription,base+pricePath,base+'/mansion-room-1.webp').replace(/<meta property="og:image:(?:width|height)"[^>]*>/g,'')+'</head>')
+  .replace('</head>',()=>head(priceTitle,priceDescription,base+pricePath,base+'/pase-mesa.jpg').replace(/<meta property="og:image:(?:width|height)"[^>]*>/g,'')+'</head>')
   .replace('<body ',()=>'<body data-public-page="planes" ')
   .replace(main+'</main>',()=>main+ctx.ClubAccess.plans()+'<noscript><p>Activa JavaScript para consultar la disponibilidad del pase. También puedes <a href="/#casos">explorar los juegos incluidos</a>.</p></noscript></main>');
 await mkdir(priceDirectory,{recursive:true});
