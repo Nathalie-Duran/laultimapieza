@@ -33,7 +33,7 @@
     return image;
   }
 
-  function guardianLock(fields,draft,stage,world,mode,submit,playerName,guardianNotes=[]) {
+  function guardianLock(fields,draft,stage,world,mode,submit,playerName) {
     const form=el('form','guardian-form'),rack=el('div','guardian-arch');
     rack.dataset.world=world;
     const seats=new Map(fields.map(field=>[field.id,field]));
@@ -56,35 +56,28 @@
     rack.setAttribute('role','group');rack.setAttribute('aria-label','Llavero de pared con cuatro huecos para medallones, de izquierda a derecha. El cajetín inferior guarda la llave del salón.');
     const plate=el('span','guardian-room-plate','Salón');
     rack.append(plate);
-    const houseKey=el('div','guardian-houses'),slotViews=[];
+    const slotViews=[];
     for(const side of ['B','A']){
-      const house=rackHouses[side],group=el('section','guardian-house'),sockets=el('div','guardian-sockets');
-      group.dataset.own=String(side===world);
-      const who=side===world?'Tus posiciones':mode==='duo'?'Posiciones de tu pareja':'Posiciones de la otra casa';
-      const positions=el('ul','guardian-positions');
-      group.append(el('h4','guardian-house-name',house.title),el('p','guardian-house-owner',who+' · '+house.pair),positions);
+      const house=rackHouses[side],sockets=el('div','guardian-sockets');
       sockets.setAttribute('role','group');sockets.setAttribute('aria-label',house.title+' · '+house.pair);
       for(let i=house.start;i<house.start+2;i++){
         const id='escudo'+(i+1),field=side===world?seats.get(id):null;
         const fixed=stage.contributions?.[side]?.done===true;
         const slot=field&&!fixed?button('',()=>{active=field;draft.guardianSeat=id;note.textContent='';draw();},'guardian-slot'):el('div','guardian-slot');
         slot.dataset.field=id;slot.dataset.movable=String(Boolean(field&&!fixed));
-        const face=el('span','guardian-face'),status=el('span','guardian-setting');
+        const face=el('span','guardian-face');
         face.setAttribute('aria-hidden','true');
         const numeral=el('span','guardian-numeral',roman[i]);numeral.setAttribute('aria-hidden','true');
         slot.append(numeral,face);sockets.append(slot);
         if(!field||fixed)slot.setAttribute('role','img');
-        const entry=el('li');entry.append(el('b',null,roman[i]+' '),status);positions.append(entry);
-        slotViews.push({slot,field,face,status,fixed,medal:stage.contributions?.[side]?.medals?.[id],label:roman[i],house:house.title});
+        slotViews.push({slot,field,face,fixed,medal:stage.contributions?.[side]?.medals?.[id],label:roman[i],house:house.title});
       }
-      rack.append(sockets);houseKey.append(group);
+      rack.append(sockets);
     }
     const memory=stage.contributions?.[world]?.memory;
     if(memory)form.append(el('p','guardian-memory',memory));
     form.append(instructions);
     form.append(rack);
-    const register=el('details','guardian-register');
-    register.append(el('summary',null,'Posiciones de las dos casas'),houseKey);
     const bench=el('fieldset','guardian-bench'),legend=el('legend','guardian-legend'),tray=el('div','guardian-tray');
     bench.append(legend,tray);
     const latch=el('button','guardian-latch','Confirmar posiciones '+own.pair);latch.type='submit';
@@ -96,37 +89,32 @@
       note.textContent='Has intercambiado '+number(left)+' y '+number(right)+'. Revisa el orden antes de confirmar.';
     },'guardian-swap');
     const footer=el('div','guardian-footer'),count=el('span','guardian-count');footer.append(count,swap,latch);
+    const meter=el('progress','guardian-count-bar');
+    meter.max=fields.length;meter.setAttribute('aria-label','Medallones colocados en tu casa');
+    footer.insertBefore(meter,swap);
     form.append(bench,note,footer);
     if(mode==='solo'&&!stage.contributions?.[world==='A'?'B':'A']?.done){
       form.append(el('p','guardian-next-house','Para trabajar en '+other.pair+', cambia a '+other.title+'.'));
     }
-    const journal=el('details','guardian-notes');
-    journal.append(el('summary',null,'Mis indicios del vestíbulo'+(guardianNotes.length?' ('+guardianNotes.length+')':'')));
-    if(guardianNotes.length){
-      for(const clue of guardianNotes)journal.append(el('h4',null,clue.title),el('p',null,clue.text));
-    }else{
-      const first=world==='A'?'Examina el cojín bordado de Ada.':'Lee el folio del cuaderno del guarda.';
-      journal.append(el('p',null,first+' Los indicios que examines se guardarán aquí.'));
-    }
-    form.append(journal,register);
     const chips=new Map();
     let trayField;
     function draw(){
-      for(const {slot,field,face,status,fixed,medal,label,house} of slotViews){
+      for(const {slot,field,face,fixed,medal,label,house} of slotViews){
         const selection=fixed?medal:field?chosen(field):null;
         slot.dataset.filled=String(Boolean(selection)||fixed);slot.dataset.fixed=String(Boolean(fixed));
         face.replaceChildren();
         if(selection)face.append(guardianMedal(selection));
         else if(fixed)face.textContent='✓';
-        status.textContent=fixed?(medal?medal.label+' · ':'')+'Confirmada':selection?selection.label:field?'Vacía':'Pendiente';
+        const status=fixed?(medal?medal.label+' · ':'')+'Confirmada':selection?selection.label:field?'Vacía':'Pendiente';
         if(slot.dataset.movable==='true'){
           slot.setAttribute('aria-pressed',String(field===active));
-          slot.setAttribute('aria-label','Editar posición '+number(field)+' · '+status.textContent);
-        }else slot.setAttribute('aria-label',house+' · '+label+' · '+status.textContent);
+          slot.setAttribute('aria-label','Editar posición '+number(field)+' · '+status);
+        }else slot.setAttribute('aria-label',house+' · '+label+' · '+status);
       }
       const placed=placedCount();
       swap.hidden=placed!==2||fields.length!==2;
       count.textContent=placed+' de '+fields.length+' colocados';
+      meter.value=placed;meter.setAttribute('aria-valuetext',count.textContent);
       latch.disabled=placed!==fields.length||stage.ready===false;
       legend.textContent='Elige un medallón para la posición '+number(active);
       if(trayField!==active){
@@ -776,7 +764,7 @@
     desk.append(el('p','mansion-encounter-exchange',directions));
     return desk;
   }
-  function render({stage,draft,actions,submit,perform,world,mode,inventory,mission,onRead,observedEvidence,encounterRead,encounterSpoken,soundControls,playerName,guardianNotes,continueLock,readEvidence}) {
+  function render({stage,draft,actions,submit,perform,world,mode,inventory,mission,onRead,observedEvidence,encounterRead,encounterSpoken,soundControls,playerName,continueLock,readEvidence}) {
     const encounterKind={elias:'guardian',placas:'fotografias'}[stage.sceneEncounter]||stage.sceneEncounter;
     const standard=encounterKind?mechanisms.find(([key])=>key===encounterKind):mechanisms[Number(stage.number)-1];
     const [kind,title,symbol]=mission?['mission','Resolver la misión','◇']:encounterKind?
@@ -826,7 +814,7 @@
         box.append(guardianResult(contribution,world,mode,continueLock,readEvidence));return box;
       }
       heading.textContent='El llavero del vestíbulo';
-      box.append(guardianLock(fields,draft,stage,world,mode,submit,playerName,guardianNotes));return box;
+      box.append(guardianLock(fields,draft,stage,world,mode,submit,playerName));return box;
     }
     if(contribution?.objective&&kind!=='guardian')box.append(el('p','mansion-role-objective',contribution.objective));
     const clockClue=kind==='reloj'&&!mission&&stage.evidence?.find(clue=>clue.role===world&&clue.clockTrace);

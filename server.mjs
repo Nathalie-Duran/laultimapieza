@@ -41,6 +41,10 @@ export function createApp({api,authProxy=firebaseAuthProxy,env=process.env} = {}
     if (!['GET', 'HEAD'].includes(req.method)) { res.setHeader('Allow','GET, HEAD'); return reply(405, 'Método no permitido'); }
     let route;
     try { route = decodeURIComponent(new URL(req.url, 'http://localhost').pathname); } catch { return reply(400, 'Ruta no válida'); }
+    if(route==='/mansion-vestibulo-A.webp'){
+      res.writeHead(308,{Location:'/mansion-vestibulo-cojin.webp'});
+      return res.end();
+    }
     if (/^\/juegos-de-misterio(?:\/(?:index\.html)?)?$/.test(route) || route==='/index.html') {
       res.writeHead(308,{Location:'/'+new URL(req.url,'http://localhost').search});
       return res.end();

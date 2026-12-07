@@ -69,11 +69,30 @@ test('la tela identifica los extremos, solo el reverso indica desde dónde conta
   assert.doesNotMatch(cloth.text+' '+cloth.imageAlt,/pluma.{0,8}primera|huella.{0,8}segunda|desde el nudo|empieza por/i);
   assert.equal(cloth.image,'/mansion-cojin-ada.jpg');
   assert.equal(cloth.sleeve.closeup,'/mansion-bordado-ada.webp');
-  assert.equal(plate.image,'/mansion-pista-cuaderno.webp');
+  assert.equal(plate.image,'/mansion-parte-guarda.svg?v=folio17');
+  assert.equal(plate.audio,'/mansion-folio17-guarda.mp3');
   assert.match(plate.text,/23:10.+alas.+06:15.+cuerna.+III.+noche.+IV.+alba/);
   assert.doesNotMatch(plate.text+' '+plate.imageAlt,/búho|ciervo|nudo|bordado/i);
   assert.equal(a.stage.evidence.some(entry=>entry.id===plate.id),false);
   assert.equal(b.stage.evidence.some(entry=>entry.id===cloth.id),false);
+});
+
+test('el pestillo abandonado sigue el nudo y después el cabo suelto, también en una partida guardada',()=>{
+  const edition=rackEdition(),trial=edition.levels[0];
+  const choices=['Lobo','Cuervo','Búho','Ciervo'].map((label,i)=>({label,value:'pieza-'+i}));
+  trial.controls.forEach(control=>{control.options=choices;});
+  trial.solution=Object.fromEntries(trial.controls.map((control,i)=>[control.id,choices[i].value]));
+  const game=createMansionRules(edition);
+  for(const role of ['B','solo']){
+    const record={};startMansion(record);
+    const solve=(world,answers)=>game.applyMansion(record,role==='solo'?role:world,{op:'solve',stage:1,world,answers});
+    assert.equal(solve('B',{escudo1:'pieza-0',escudo2:'pieza-1'}).correct,false);
+    assert.match(game.mansionHint(record,'solution','B'),/En I coloca el medallón de Cuervo.+En II coloca el medallón de Lobo/);
+    assert.equal(solve('B',{escudo1:'pieza-1',escudo2:'pieza-0'}).correct,true);
+    const saved=game.inspectMansion(structuredClone(record),role).stage.contributions.B;
+    assert.equal(saved.done,true);assert.equal(saved.medals.escudo1.label,'Cuervo');assert.equal(saved.medals.escudo2.label,'Lobo');
+    assert.equal(solve('A',{escudo3:'pieza-2',escudo4:'pieza-3'}).stageCompleted,1);
+  }
 });
 
 test('las ayudas progresan por casa y en solitario se centran en el pestillo pendiente',()=>{

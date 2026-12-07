@@ -52,7 +52,7 @@
   }
   function roleAllowed(x,world){return !x?.role||x.role==='both'||x.role==='AB'||x.role===world;}
   const areaScenes={
-    vestibulo:[['mansion-vestibulo-A',67.5,46.5],['mansion-vestibulo-B',67.5,46.5]],
+    vestibulo:[['mansion-vestibulo-cojin',67.5,29],['mansion-vestibulo-B',67.5,46.5]],
     gabinete:[['mansion-taller-elementos',45,57],['mansion-cuaderno-cajon',58,48]],
     observatorio:[['sala-de-ada',66,58],['mansion-taller-esferas',27,40]],
     semillero:[['mansion-telegrafo-habitada',24,65],['mansion-telegrafo-abandonada',79,73]],
@@ -119,6 +119,7 @@
     return roomImage(id,perspective);
   }
   function evidencePhoto(item,placeId,world){
+    if(isGuardNotebook(item))return '/mansion-parte-guarda.svg?v=folio17';
     if(item.echoClue)return window.MansionEco?.thumbnail(item)||tunnelPhoto('eco',world);
     if(item.mailClue)return window.MansionCorreo?.thumbnail(item)||tunnelPhoto('correo',world);
     if(item.irrigationClue&&window.MansionRiego){
@@ -229,7 +230,7 @@
     const root=el('section','mansion-game'), header=el('header','mansion-header'),tabs=el('div','mansion-tabs');
     const panel=el('div','mansion-panel'),message=el('p','mansion-status');
     const narrowMap=window.matchMedia?.('(max-width:879px)');
-    let compactMapOpen=false, directoryOpen=true;
+    let compactMapOpen=false;
     narrowMap?.addEventListener('change',placeRoomLocator);
     message.setAttribute('role','status');message.tabIndex=-1;
     root.setAttribute('aria-label','El secreto de los dos mundos');tabs.setAttribute('role','tablist');
@@ -244,8 +245,21 @@
       extras.setAttribute('role','group');extras.setAttribute('aria-label','Actividades de la aventura');
       toolbar.append(extras);
     }
-    if(options.blockEntry){tabs.classList.add('vd-block-tools');root.append(toolbar,header,dock,panel);}
-    else root.append(header,dock,toolbar,panel);
+    const workspace=el('div','mansion-workspace'),guideRail=el('aside','mansion-field-guide');
+    let guideSignature='';
+    const guideToggle=button('Tu guía',()=>toggleGuide(guideRail.dataset.expanded!=='true'),'mansion-mobile-guide');
+    function toggleGuide(open){
+      guideRail.dataset.expanded=String(open);guideToggle.setAttribute('aria-expanded',String(open));
+      guideToggle.textContent=open?'Cerrar guía':'Tu guía';
+    }
+    toggleGuide(false);
+    guideRail.addEventListener('keydown',event=>{
+      if(event.key==='Escape'&&narrowMap?.matches){toggleGuide(false);guideToggle.focus();}
+    });
+    guideRail.setAttribute('aria-labelledby','mansion-field-title');
+    workspace.append(guideRail,panel);
+    if(options.blockEntry){tabs.classList.add('vd-block-tools');root.append(toolbar,header,dock,workspace);}
+    else root.append(header,dock,toolbar,workspace);
     host.replaceChildren(root);shared?.dockObjective?.(dock);
     const journey=el('div','mansion-journey');
     const journeyCount=el('strong','mansion-journey-count');
@@ -255,11 +269,6 @@
     const journeyBar=el('progress','mansion-journey-bar');
     journeyBar.setAttribute('aria-label','Progreso de la aventura');
     journey.append(journeyCount,journeyStage,journeyPercent,journeyBar);
-    const stageGuide=el('section','mansion-stage-guide');
-    let resolverGuide=null;
-    const expandedClues=new Set();
-    stageGuide.setAttribute('aria-label','Objetivo de la prueba');
-    dock.append(stageGuide);
     const sections={scene:'escenario',bag:'inventario',evidence:'evidencias',hints:'pistas'};
     let lastSection,restoringSection=false;
     function currentSection(){
@@ -320,7 +329,6 @@
       state=presentationState(next);
       if(advanced){
         stopAudio();onMap=true;tab='scene';roomId=state.stage?.room||roomId;
-        directoryOpen=true;
         salonArrival=state.stage?.sceneEncounter==='elias'?{score:''}:null;
         mapArrival=state.rooms.find(room=>room.id===state.stage?.room)?.entry||state.journal?.findings?.at(-1)?.text||'';
         activeDevice=false;selectedEvidence=null;openMission=null;missionSource=null;pendingHint=null;
@@ -373,133 +381,56 @@
     function showMap(){
       stopAudio();onMap=true;activeDevice=false;selectedEvidence=null;tab='scene';say('');draw();focusArrival();
     }
-    function evidenceGuide(){
-      const note=el('p','mansion-evidence-guide');
-      note.append(el('strong',null,'Evidencias'),el('span',null,' reúne, por estancia, todas las pistas que has encontrado para resolver la prueba. '));
-      if(!paired)note.append(el('span',null,'En «Mis observaciones» puedes comparar lo que ya has examinado en las dos casas. '));
-      else{
-        note.append(el('span',null,'En «Mis observaciones» verás las pistas de la '+labels[world].toLowerCase()+'. '));
-        if(!options.editorialRolePreview)note.append(el('span',null,'Compáralas con las de tu pareja antes de responder. '));
-      }
-      note.append(el('strong',null,'Pistas'),el('span',null,' ofrece ayuda opcional para la prueba.'));
-      return note;
-    }
     function drawStageGuide(stage){
-      resolverGuide=null;
-      stageGuide.replaceChildren();
-      const atObjective=stage&&tab==='scene'&&!onMap&&stage.room===roomId;
-      const guide=atObjective?stage.guide:null;
-      const resolving=Boolean(atObjective&&activeDevice);
-      stageGuide.hidden=!guide&&!resolving;
-      dock.hidden=!shared&&stageGuide.hidden;
-      if(!guide){if(resolving)stageGuide.append(evidenceGuide());return;}
-      stageGuide.dataset.mode=paired?'duo':'solo';
-      const names=options.names||state.names||{};
-      const preview=paired&&options.editorialRolePreview===true;
-      if(resolving){
-        stageGuide.append(el('h2','mansion-guide-title',partialRack(stage)?'Dos de cuatro medallones encajados':guide.goal));
-        resolverGuide=buildResolverGuide(stage,guide,names,preview);
-        return;
-      }
-      const directions=el('details','mansion-trial-directions');
-      const directionsKey='guide-'+stage.number;
-      directions.open=expandedClues.has(directionsKey);
-      directions.addEventListener('toggle',()=>{
-        if(!root.contains(directions))return;
-        if(directions.open)expandedClues.add(directionsKey);else expandedClues.delete(directionsKey);
-      });
-      directions.append(el('summary',null,'Instrucciones de la prueba'));
-      stageGuide.append(el('h2','mansion-guide-title',stage.sceneEncounter==='elias'?'El álbum de Elías':guide.goal),directions);
-      if(resolving)directions.append(evidenceGuide());
-      if(!paired){
-        const mode=(reader?reader+', en':'En')+' solitario haces las dos partes.';
-        directions.append(el('p','mansion-guide-mode',resolving||tab==='evidence'?mode:mode+' Usa los botones Casa habitada y Casa abandonada para cambiar de casa. Reúne lo que descubras en ambas antes de confirmar la solución.'));
-      }else if(preview){
-        directions.append(el('p','mansion-guide-mode','Vista editorial del papel de la '+labels[role].toLowerCase()+'.'));
-      }
-      const homes=el('div','mansion-guide-houses');
-      const confirmed=id=>stage.contributions?.[id]?.done??stage.panelStatus?.[id];
-      for(const id of ['A','B']){
-        const home=el('section','mansion-guide-house');
-        home.dataset.house=id;home.dataset.current=String(id===world);
-        const name=paired&&!preview&&typeof names[id]==='string'?names[id].trim():'';
-        const owner=name?name+(id===role?' (tú)':''):null;
-        home.append(el('h3',null,(owner?owner+' · ':'')+labels[id]));
-        const task=(!paired||id===role)?guide.houses?.[id]:null;
-        if(task?.act||guide.roles?.[id])home.append(el('p','mansion-guide-action',task?.act||guide.roles[id]));
-        if(task?.observe){
-          const tip=el('details','mansion-guide-observation'),key=stage.number+'-'+id;
-          tip.open=expandedClues.has(key);
-          tip.append(el('summary',null,'Qué observar'),el('p',null,task.observe));
-          tip.addEventListener('toggle',()=>{if(tip.open)expandedClues.add(key);else expandedClues.delete(key);});
-          home.append(tip);
-        }
-        if(confirmed(id)===true)home.append(el('small','mansion-guide-confirmed','Parte confirmada'));
-        homes.append(home);
-      }
-      directions.append(homes);
-      if(guide.together){
-        const conclusion=el('p','mansion-guide-joint');
-        conclusion.append(el('strong',null,paired&&!preview?'Juntos, resolved esta pregunta. ':'Compara ambas casas y resuelve la pregunta. '),el('span',null,guide.together));
-        directions.append(conclusion);
-      }
+      guideRail.hidden=!stage||Boolean(state.ending);
+      if(guideRail.hidden){guideSignature='';guideRail.replaceChildren();return;}
+      const guide=stage.guide||{},names=options.names||state.names||{};
       const other=world==='A'?'B':'A';
-      if(confirmed(world)===true&&confirmed(other)===false){
-        const who=paired&&!preview&&typeof names[other]==='string'?names[other].trim():'';
-        const next=paired&&!preview?'Falta la confirmación '+(who?'de '+who+' en ':'de ')+labels[other]+'.':'Continúa desde '+labels[other]+'.';
-        stageGuide.append(el('p','mansion-guide-confirmed','Tu parte está guardada. '+next));
-      }
-    }
-    function buildResolverGuide(stage,guide,names,preview){
-      const sheet=el('section','mansion-field-guide'),key='guide-'+stage.number;
-      sheet.id='mansion-resolver-guide';sheet.setAttribute('aria-labelledby','mansion-field-title');
-      const title=el('h3','mansion-field-title','Guía de la prueba');
-      title.id='mansion-field-title';title.tabIndex=-1;
-      const toggle=button('Instrucciones de la prueba',()=>setOpen(sheet.hidden,true),'mansion-field-toggle');
-      toggle.setAttribute('aria-controls',sheet.id);stageGuide.append(toggle);
-      function setOpen(open,moveFocus){
-        sheet.hidden=!open;toggle.setAttribute('aria-expanded',String(open));
-        if(open)expandedClues.add(key);else expandedClues.delete(key);
-        if(moveFocus){
-          if(open){title.focus({preventScroll:true});sheet.scrollIntoView?.({block:'nearest'});}
-          else if(panel.querySelector('.mansion-puzzle-title'))focusTarget('.mansion-puzzle-title','start');
-          else toggle.focus();
-        }
-      }
-      sheet.append(title);
-      const other=world==='A'?'B':'A';
-      for(const id of [world,other]){
+      const houses=[world,other].map(id=>{
         const current=id===world;
-        const card=el(current?'section':'details','mansion-field-house');card.dataset.house=id;
-        const heading=el(current?'header':'summary','mansion-field-cover');
+        const name=paired&&!options.editorialRolePreview?displayName(names[id])||(current?reader:''):'';
+        const owner=paired?(current?(name?'Tú · '+name:'Tu casa'):(name||'Tu compañero')):
+          (current?'Casa actual':'Tu otra casa');
         const task=(!paired||id===role)?guide.houses?.[id]:null;
+        return {id,current,owner,task,action:task?.act||guide.roles?.[id]||stage.contributions?.[id]?.objective||'',
+          confirmed:(stage.contributions?.[id]?.done??stage.panelStatus?.[id])===true};
+      });
+      const goal=guide.goal||stage.brief||'';
+      const signature=JSON.stringify([stage.number,stage.title,goal,guide.together,houses]);
+      if(signature===guideSignature)return;
+      guideSignature=signature;
+      const header=el('header','mansion-field-heading'),title=el('h2','mansion-field-title','Guía de la prueba');
+      title.id='mansion-field-title';
+      header.append(title,el('span','mansion-field-step','Prueba '+stage.number));
+      const cards=el('div','mansion-field-houses');
+      for(const {id,current,owner,task,action,confirmed} of houses){
+        const card=el('section','mansion-field-house');card.dataset.house=id;
+        const heading=el('header','mansion-field-cover'),copy=el('div','mansion-field-caption');
         const art=(!paired||current)?scenePhoto(stage.room,id,stage):null;
         if(art){const img=el('img');img.src=art;img.alt='';img.loading='lazy';heading.append(img);}
-        const copy=el(current?'div':'span','mansion-field-caption');
-        const owner=paired&&!preview&&names[id]?names[id]:current?reader:'';
-        copy.append(el('small',null,current?(owner?'Tu casa · '+owner:'Tu casa'):(owner?'Casa de '+owner:'La otra casa')),el(current?'h4':'strong',null,labels[id]));
-        heading.append(copy);card.append(heading);
+        copy.append(el('small',null,owner),el('h3',null,labels[id]));heading.append(copy);card.append(heading);
+        if(!current){card.classList.add('mansion-partner-assignment');cards.append(card);continue;}
         const body=el('div','mansion-field-notes');
         if(task?.find&&task.place){
           const notes=el('dl');
           notes.append(el('dt',null,'Busca aquí'),el('dd',null,task.find),el('dt',null,'Coloca aquí'),el('dd',null,task.place));body.append(notes);
-        }else if(task?.act||guide.roles?.[id])body.append(el('p',null,task?.act||guide.roles[id]));
+        }else if(action)body.append(el('p',null,action));
         if(task?.observe){
           const tip=el('details','mansion-field-tip');
           tip.append(el('summary',null,'Qué observar'),el('p',null,task.observe));body.append(tip);
         }
-        if((stage.contributions?.[id]?.done??stage.panelStatus?.[id])===true)body.append(el('strong','mansion-field-saved','Parte confirmada'));
-        card.append(body);sheet.append(card);
+        if(confirmed)body.append(el('strong','mansion-field-saved','Parte confirmada'));
+        card.append(body);cards.append(card);
       }
+      guideRail.replaceChildren(guideToggle,header);
+      if(goal)guideRail.append(el('p','mansion-field-goal',goal));
+      guideRail.append(cards);
       if(guide.together){
         const joint=el('details','mansion-field-question');
-        joint.append(el('summary',null,'Qué comparar entre las dos casas'),el('p',null,guide.together));sheet.append(joint);
+        joint.append(el('summary',null,'Qué comparar entre las dos casas'),el('p',null,guide.together));guideRail.append(joint);
       }
-      const actions=el('div','mansion-field-actions');
-      actions.append(button(stage.room==='vestibulo'&&stage.number===1?'Volver al llavero':'Volver a la prueba',()=>setOpen(false,true),'mansion-field-back'),
-        button('Ver evidencias',()=>{switchTab('evidence');builtTabs.get('evidence').focus();},'mansion-field-evidence'));
-      sheet.append(actions);setOpen(expandedClues.has(key),false);
-      return sheet;
+      const evidence=button('Consultar mis evidencias',()=>{toggleGuide(false);switchTab('evidence');builtTabs.get('evidence').focus();},'mansion-field-evidence');
+      guideRail.append(evidence);
     }
     function partialRack(stage){
       return stage?.number===1&&stage.title==='El llavero del vestíbulo'&&Boolean(stage.contributions?.A?.done||stage.contributions?.B?.done);
@@ -534,10 +465,12 @@
       header.append(details);
       drawStageGuide(state.stage);
       if(shared){
-        dock.insertBefore(journey,stageGuide);
+        if(dock.children[0]!==journey)dock.insertBefore(journey,dock.children[0]||null);
+        dock.hidden=false;
         const stage=state.stage;
         shared.update({saved:saveText,
-          objective:stage?.guide||(tab==='scene'&&onMap&&!state.ending)?'':stage?.brief||'Revisa la fotografía final y lee el desenlace que has guardado.',
+          objective:tab==='scene'&&!onMap&&stage?.sceneEncounter==='elias'?stage.title:
+            stage?.guide||(tab==='scene'&&onMap&&!state.ending)?'':stage?.brief||'Revisa la fotografía final y lee el desenlace que has guardado.',
         tutorial:stage&&!stage.guide&&tab==='scene'&&!onMap&&completed===0&&!activeDevice?'Examina los objetos de esta casa. Lo que descubras quedará en Evidencias. '+(paired?'Coméntalo con tu pareja y colocad los medallones en el llavero.':'Cambia de casa para comparar lo que has encontrado.'):'',help:{context:paired?'duo':'solo',
             text:({bag:'Aquí ves los objetos que has recogido en esta casa y las misiones opcionales disponibles.',evidence:'El cuaderno guarda las observaciones de tu casa y las grabaciones que ya has descubierto.',hints:'Elige hasta dónde quieres que te ayude Ada. Verás el coste en llaves antes de confirmar.'})[tab]||(paired?'Cada persona observa una realidad de la casa. Comparad lo que ocurre en la misma habitación.':'Puedes alternar entre la casa habitada y la abandonada para comparar la misma habitación.'),
             steps:tab==='scene'?(onMap?['Elige la estancia marcada para abrir la prueba en tu casa.']:['Examina los detalles de la sala y consulta tus anotaciones en Evidencias.','Vuelve al plano para visitar otra estancia abierta.']):[]},
@@ -559,8 +492,8 @@
         worlds.append(control);
       }
       if(worlds.childElementCount)header.append(worlds);
-      if(paired&&!state.stage?.guide&&names && typeof names==='object'){
-        const shown=['A','B'].filter(id=>typeof names[id]==='string'&&names[id].trim()).map(id=>names[id]+(paired&&world===id?' (tú)':'')+' · '+labels[id]);
+      if(paired&&!state.stage&&names && typeof names==='object'){
+        const shown=['A','B'].filter(id=>typeof names[id]==='string'&&names[id].trim()).map(id=>displayName(names[id])+(paired&&world===id?' (tú)':'')+' · '+labels[id]);
         if(shown.length)header.append(el('p','mansion-names',shown.join(' / ')));
       }
       if(options.onExit)header.append(button('Volver al expediente',options.onExit,'mansion-exit'));
@@ -602,6 +535,7 @@
     }
     function isLetterBack(item){return item.kind==='letter-back'||Boolean(item.id&&item.id===archivedLetter()?.reverseClue?.id);}
     function letterTrigger(showPhoto=false){
+      if(world!=='A')return null;
       const letter=archivedLetter();
       const recording=state.recordings?.carta;
       const reverseClue=letter?.reverseClue||state.stage?.evidence?.find(isLetterBack);
@@ -714,12 +648,13 @@
       }
       const card=el('article','mansion-note-sheet guardian-evidence guardian-logbook');
       const head=el('header','guardian-book-head'),titles=el('div','guardian-book-titles');
-      const cover=el('img','guardian-book-cover');
-      cover.src='/mansion-pista-cuaderno.webp';cover.alt='';cover.width=120;cover.height=104;
+      const sheet=el('img','guardian-book-page');
+      sheet.src=evidencePhoto(item);sheet.alt='Folio 17. Dos anotaciones del guarda y una nota de Ada. Puedes ampliar el texto debajo.';sheet.width=940;sheet.height=930;
       const title=el('h4','mansion-note-title',item.title);title.tabIndex=-1;
       titles.append(el('small','guardian-folio-number',log?.folio||'Casa abandonada'),title);
-      head.append(cover,titles);card.append(head);
-      const folio=el('div','guardian-folio');
+      head.append(titles);card.append(head,sheet);
+      const folio=el('details','guardian-folio');
+      folio.append(el('summary',null,'Leer la transcripción del folio'));
       if(log){
         const entries=el('div','guardian-log-entries');
         for(const entry of log.entries){
@@ -732,9 +667,10 @@
         folio.append(entries,note);
       }else folio.append(el('p','guardian-book-transcript',item.text));
       card.append(folio);
-      const foot=el('footer','guardian-book-foot'),audio=soundControls(item);
+      const foot=el('footer','guardian-book-foot'),audio=soundControls({audio:'/mansion-folio17-guarda.mp3'});
       foot.append(el('p',null,paired?'Comparte estas anotaciones con quien abre el llavero en la casa habitada.':'Estas anotaciones te sirven para los medallones III y IV de la casa habitada.'));
-      if(audio)foot.append(audio);
+      audio.querySelector('audio').setAttribute('aria-label','Escuchar el folio del guarda');
+      const caption=el('strong',null,'Escuchar el folio del guarda');audio.insertBefore(caption,audio.children[0]);foot.append(audio);
       card.append(foot);
       return card;
     }
@@ -873,8 +809,6 @@
       if(stage.number===6&&stage.sceneEncounter!=='placas')shownStage.evidence=(stage.evidence||[]).filter(clue=>observed.has(clue.title+'|'+clue.text));
       const puzzle=window.MansionPuzzles.render({
         soundControls,playerName:reader,
-        guardianNotes:!mission && stage.number===1 ? observations().filter(item=>
-          isLetterBack(item) || (isGuardianClue(item) && (!paired || (item.world||item.role)===world))) : [],
         stage:shownStage,mission,world,mode:paired?'duo':'solo',inventory:state.inventory,draft:drafts.get(key),actions:(stage.actions||[]).filter(item=>roleAllowed(item,world)),
         continueLock:id=>selectHouse(id,true),
         readEvidence:()=>{switchTab('evidence');builtTabs.get('evidence')?.focus();},
@@ -917,8 +851,8 @@
       return room.title+' está cerrada. Sigue el recorrido desde la prueba '+state.current+' para abrir más estancias.';
     }
     function routeDoors(current){
-      const compact=Boolean(current),list=atlasRooms(state.rooms);
-      const route=el('ol',compact?'mansion-pocket-route':'mansion-named-route');
+      const list=atlasRooms(state.rooms);
+      const route=el('ol','mansion-pocket-route');
       route.setAttribute('aria-label','Estancias por orden de recorrido');
       const message=mapMessage();
       for(const [index,room] of list.entries()){
@@ -927,62 +861,44 @@
         const solved=Boolean(state.ending)||Number(room.opensAt||index+1)<state.current;
         const status=solved?(here?'Resuelta · Estás aquí':'Resuelta'):here?'Estás aquí':active?'Prueba actual':room.unlocked?'Abierta':'Cerrada';
         const item=el('li');item.dataset.wing=room.wing||room.id;
-        const choice=button('',()=>{
-          if(room.unlocked)return travel(room.id,!compact&&active&&!room.wing);
+        const choice=state.ending?el('span','mansion-door'):button('',()=>{
+          if(room.unlocked)return travel(room.id,false);
           const prior=room.opensAt?list.find(place=>place.opensAt===room.opensAt-1):list[index-1];
           message.textContent=lockedNotice(room,prior);message.hidden=false;item.append(message);
-        },compact?'mansion-locator-pin mansion-door':'mansion-room mansion-route-stop mansion-wing-pin mansion-door');
+        },'mansion-locator-pin mansion-door');
         choice.dataset.room=room.id;
         choice.dataset.solved=String(solved);
         choice.dataset.roomState=here?'current':active?'next':room.unlocked?'open':'locked';
         choice.setAttribute('aria-label',number+' · '+room.title+' · '+status);
-        if(here||(!compact&&active))choice.setAttribute('aria-current',here?'location':'step');
-        if(!compact){
-          choice.id='mansion-map-room-'+room.id;
-          const src=roomImage(room.id,world);
-          if(src){
-            const picture=el('img','mansion-door-portrait');
-            picture.src=src;picture.alt='';picture.loading='lazy';choice.append(picture);
-          }
-        }
+        if(here||active)choice.setAttribute('aria-current',here?'location':'step');
         choice.append(el('span','mansion-door-number',number),el('span','mansion-door-title',room.title),
           el('span','mansion-door-state',status));
         item.append(choice);route.append(item);
       }
       return route;
     }
-    function areaAtlas(count){
-      const sheet=el('details','mansion-route-sheet');
-      sheet.open=directoryOpen;
-      const summary=el('summary','mansion-directory-toggle');
-      summary.append(el('strong',null,'Mapa de la mansión'),el('span',null,count));
-      sheet.addEventListener('toggle',()=>{if(root.contains(sheet))directoryOpen=sheet.open;});
-      const legend=el('p','mansion-floor-legend','Cada sala guarda una prueba. Las salas doradas ya están resueltas.');
-      sheet.append(summary,legend,routeDoors(null));return sheet;
-    }
     function roomLocator(current){
       const locator=el('details','mansion-room-locator'),summary=el('summary','mansion-locator-heading');
-      summary.append(el('strong',null,'Mapa de la mansión'),el('span','mansion-locator-current','Estás en '+current.title));
+      summary.append(el('strong',null,current?'Mapa de la mansión':'Ver las salas resueltas'),
+        el('span','mansion-locator-current',current?'Estás en '+current.title:state.rooms.length+' de '+state.rooms.length));
       locator.append(summary,routeDoors(current));
       locator.addEventListener('toggle',()=>{if(root.contains(locator))compactMapOpen=locator.open;});
       return locator;
     }
     function placeRoomLocator(){
-      const locator=panel.querySelector('.mansion-room-locator');
+      const locator=panel.querySelector('.mansion-room-locator')||guideRail.querySelector('.mansion-room-locator');
       if(!locator)return;
       if(narrowMap?.matches){
         const nav=panel.querySelector('.mansion-view-switch');
         if(nav&&nav.nextElementSibling!==locator)panel.insertBefore(locator,nav.nextElementSibling);
         locator.open=compactMapOpen;
+      }else if(panel.querySelector('.mansion-meeting-story')){
+        if(locator.parentNode!==guideRail)guideRail.append(locator);
+        locator.open=compactMapOpen;
       }else{
         const tools=panel.querySelector('.mansion-scene-tools');
         if(tools&&tools.children[0]!==locator)tools.insertBefore(locator,tools.children[0]);
         locator.open=compactMapOpen;
-      }
-      if(resolverGuide){
-        const tools=panel.querySelector('.mansion-scene-tools');
-        if(narrowMap?.matches){panel.insertBefore(resolverGuide,locator.nextElementSibling);}
-        else if(tools){tools.insertBefore(resolverGuide,tools.children[0]||null);}
       }
     }
     function drawMap(){
@@ -990,7 +906,6 @@
       map.dataset.world=world;
       map.setAttribute('aria-labelledby','mansion-map-title');
       const heading=el('h2','mansion-map-heading');heading.id='mansion-map-title';heading.tabIndex=-1;
-      const count=Math.min(state.rooms.length,Math.max(0,state.current-1))+' de '+state.rooms.length+' pruebas resueltas';
       const stage=state.stage,target=state.rooms.find(place=>place.id===stage?.room);
       heading.textContent=target?.title||'Explora la mansión';
       const card=el('div','mansion-next-room'),copy=el('div','mansion-next-copy');
@@ -1025,6 +940,7 @@
       if(target?.unlocked){
         const action=firstLock?'Examinar el llavero':salon?'Entrar en el salón':'Explorar la estancia';
         const enter=button(action,()=>travel(target.id,firstLock||!target.wing),'mansion-enter-current');
+        enter.dataset.room=target.id;
         enter.setAttribute('aria-label',action+' · '+target.title);
         copy.append(enter);
       }
@@ -1045,7 +961,7 @@
           card.append(letter);
         }
       }
-      map.append(step,card,areaAtlas(count));appendStory(map);return map;
+      map.append(step,card);appendStory(map);return map;
     }
     function drawScene(){
       const stage=state.stage;
@@ -1057,7 +973,7 @@
         appendStory(end,true);
         if(state.ending.recording)end.append(recording(state.ending.recording));
         const rewards=el('aventura-resumen');rewards.dataset.case='1';end.append(rewards);
-        panel.append(end,areaAtlas(state.rooms.length+' de '+state.rooms.length+' pruebas resueltas'));return;
+        end.append(roomLocator(null));panel.append(end);return;
       }
       if(onMap){panel.append(drawMap());return;}
       const room=state.rooms.find(entry=>entry.id===roomId)||state.rooms[0];if(!room)return;
@@ -1086,7 +1002,7 @@
       photo.alt=tunnelHere?(stage.sceneEncounter==='correo'?'Mostrador del correo neumático con tres bocas en la pared.':'Dos pasarelas cruzan el túnel, una junto a un farol y otra con barandilla de cuerda.') :greenhouseHere?(world==='A'?'Una lámpara de señales y su palanca de latón descansan sobre el banco de semillas del invernadero.':'Los raíles de un carro de semillas y sus palancas siguen en pie bajo los cristales rotos.') :room.id==='salon'&&world==='A'?'Elías, el hermano de Ada, está sentado junto a la chimenea con un álbum sobre las rodillas.':(room.title||'Sala')+' · '+labels[world];
       photo.width=960;photo.height=room.id==='salon'&&world==='A'?640:540;photo.decoding='async';imagePlane.append(photo);
       if(room.id==='vestibulo')photo.alt=world==='A'
-        ?'Vestíbulo de la casa habitada. En la pared se ve el llavero de los cuatro medallones.'
+        ?'Vestíbulo de la casa habitada. El llavero de cuatro medallones está sobre el banco verde donde descansa el cojín bordado de Ada.'
         :'El mismo vestíbulo treinta años después. El llavero sigue en su sitio.';
       const map=coordinates[rooms.indexOf(room.wing||room.id)]||coordinates[0];
       const viewKey=room.id+'/'+world+'/'+stage?.number;
@@ -1204,6 +1120,10 @@
           const copy=control.querySelector('.mansion-find-label');
           copy.append(el('small','mansion-clue-source',guardianSource(world)));
           control.setAttribute('aria-label',(control.dataset.read?'Volver a examinar ':'Examinar ')+itemLabel(item)+' · '+guardianSource(world));
+          if(inVestibule&&world==='A'&&!activeDevice){
+            const cushion=button('Examinar el cojín de Ada',()=>inspectItem(item,i),'mansion-cushion-pin');
+            imagePlane.append(cushion);
+          }
         }
       }
       const encounter=(state.missions||[]).find(m=>m.available&&m.room===room.id);
@@ -1514,11 +1434,11 @@
         group.append(summary,list);pages.append(group);
       }
       album.append(el('h4','mansion-notebook-section','Archivo de la aventura'));
-      const letter=letterTrigger();if(letter){album.append(letter);heard.add('carta');}
+      const letter=letterTrigger();if(letter)album.append(letter);
       const archived=archivedLetter();
       for(const item of (state.album||[]).filter(item=>item!==archived&&visible(item)))album.append(evidenceCard(addRecord(item),null));
       for(const [id,entry] of entries){
-        if(heard.has(id)||!visible(entry))continue;
+        if(id==='carta'||heard.has(id)||!visible(entry))continue;
         album.append(evidenceCard({...entry,id},null));
       }
       appendStory(album);
@@ -1603,16 +1523,17 @@
       // Keep the route to the next room ahead of the detailed objectives in keyboard order.
       if(mapPage&&root.lastElementChild!==dock)root.append(dock);
       else if(!mapPage){
-        const afterDock=options.blockEntry?panel:toolbar;
+        const afterDock=options.blockEntry?workspace:toolbar;
         if(dock.nextElementSibling!==afterDock)root.insertBefore(dock,afterDock);
       }
       if(options.blockEntry){
-        const beforeHeader=mapPage?panel:toolbar;
+        const beforeHeader=mapPage?workspace:toolbar;
         if(beforeHeader.nextElementSibling!==header)root.insertBefore(header,beforeHeader.nextElementSibling);
       }
       drawHeader();
       for(const [key,node] of builtTabs){node.setAttribute('aria-selected',String(tab===key));node.tabIndex=tab===key?0:-1;}
       panel.setAttribute('aria-labelledby','mansion-tab-'+tab);
+      guideRail.querySelector('.mansion-room-locator')?.remove();
       panel.replaceChildren();
       if(tab!=='scene'||!activeDevice||state.stage?.room!==roomId)panel.append(message);
       if(tab==='scene')drawScene();else if(tab==='bag')drawBag();else if(tab==='evidence')drawEvidence();else drawHints();

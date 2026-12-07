@@ -103,9 +103,14 @@ async function view(number=1,role='solo',episode=simulatedEpisode(number,role),o
     assert.ok(!button.disabled,'Botón habilitado: '+text);button.focus();await button.events.click();
   };
   async function enter(id=episode.state().stage.room){
-    const door=host.querySelectorAll('.mansion-room').find(button=>button.dataset.room===id);
-    assert.ok(door,'Puerta de '+id);assert.ok(!door.disabled,'Puerta abierta de '+id);
-    await door.events.click();
+    const start=host.querySelector('.mansion-enter-current');
+    if(start){
+      await start.events.click();
+      if(start.dataset.room===id)return;
+    }
+    const locator=host.querySelector('.mansion-room-locator');locator.open=true;
+    const door=locator.querySelectorAll('.mansion-door').find(button=>button.dataset.room===id);
+    assert.ok(door,'Puerta de '+id);await door.events.click();
   }
   async function enterScene(id){
     await enter(id);
@@ -116,10 +121,11 @@ async function view(number=1,role='solo',episode=simulatedEpisode(number,role),o
 
 test('El plano abre con ocho salas y al entrar se puede cambiar de casa y de pestaña con el teclado',async()=>{
   const {host,click,document,find,enter}=await view();
-  assert.equal(host.querySelectorAll('.mansion-room').length,8);
-  assert.equal(host.querySelectorAll('.mansion-room').filter(x=>x.dataset.roomState!=='locked').length,1);
+  assert.equal(host.querySelector('.mansion-route-sheet'),undefined);
   await enter();
-  assert.equal(host.querySelector('.mansion-photo').src,'/mansion-vestibulo-A.webp');
+  assert.equal(host.querySelectorAll('.mansion-locator-pin').length,8);
+  assert.equal(host.querySelectorAll('.mansion-locator-pin').filter(x=>x.dataset.roomState!=='locked').length,1);
+  assert.equal(host.querySelector('.mansion-photo').src,'/mansion-vestibulo-cojin.webp');
   assert.equal(host.nodes().some(x=>x.src==='/mansion-finale.webp'),false);
   await click('Casa abandonada');
   assert.equal(host.querySelector('.mansion-photo').src,'/mansion-vestibulo-B.webp');
@@ -132,7 +138,7 @@ test('El plano abre con ocho salas y al entrar se puede cambiar de casa y de pes
 
 test('la estancia actual se abre desde el objetivo con el plano visible y conserva el progreso',async()=>{
   const {host,calls,click}=await view(1);
-  assert.equal(host.querySelector('.mansion-route-sheet').open,true);
+  assert.equal(host.querySelector('.mansion-route-sheet'),undefined);
   assert.equal(host.querySelector('.mansion-next-copy').querySelectorAll('button').length,1);
   assert.equal(calls.length,0);
   await click('Explorar la estancia');
@@ -193,7 +199,7 @@ test('el selector enseña la foto de cada casa en solitario y solo la del puesto
     assert.equal(choices(solo)[1-i].attrs['aria-pressed'],'false');
   }
   await solo.enterScene();
-  assert.deepEqual(pictures(solo),['/mansion-vestibulo-A.webp','/mansion-vestibulo-B.webp']);
+  assert.deepEqual(pictures(solo),['/mansion-vestibulo-cojin.webp','/mansion-vestibulo-B.webp']);
   await choices(solo)[1].events.click();
   assert.equal(solo.host.querySelector('.mansion-photo').src,'/mansion-vestibulo-B.webp');
   assert.ok(solo.calls.every(input=>input.op==='inspect'));
@@ -204,7 +210,7 @@ test('el selector enseña la foto de cada casa en solitario y solo la del puesto
     assert.equal(menu(paired).querySelectorAll('button').length,0);
     assert.match(menu(paired).querySelector('.mansion-world-name').textContent,role==='A'?/Casa habitada/:/Casa abandonada/);
     await paired.enterScene();
-    assert.deepEqual(pictures(paired),['/mansion-vestibulo-'+role+'.webp']);
+    assert.deepEqual(pictures(paired),[role==='A'?'/mansion-vestibulo-cojin.webp':'/mansion-vestibulo-B.webp']);
     assert.equal(menu(paired).querySelectorAll('button').length,0);
     paired.handle.destroy();
   }
@@ -295,7 +301,7 @@ test('Cada una de las quince pruebas monta su mecanismo; las fotos y los sonidos
     const {host,enter}=await view(n);
     const atlas=host.querySelector('.mansion-map-home');
     assert.ok(atlas.textContent.includes('Mecanismo de ensayo '+n));
-    assert.equal(atlas.querySelectorAll('.mansion-room').filter(node=>node.attrs['aria-current']==='step').length,1);
+    assert.equal(atlas.querySelectorAll('.mansion-enter-current').length,1);
     await enter();
     const puzzle=host.querySelector('.mansion-puzzle');assert.ok(puzzle);kinds.push(puzzle.dataset.kind);
     assert.ok(puzzle.nodes().some(node=>node.tag==='form'));
@@ -340,9 +346,9 @@ test('El llavero muestra cuatro huecos y deja manipular solo los dos de la casa 
       role==='B'?['escudo1','escudo2']:['escudo3','escudo4']);
     assert.match(host.querySelector('.guardian-instructions').textContent,role==='solo'?/Evidencias/:/tu pareja/);
     assert.match(host.querySelector('.guardian-instructions').textContent,/Aina, coloca/);
-    assert.ok(host.querySelector('.guardian-register').querySelector('.guardian-houses'));
+    assert.equal(host.querySelector('.guardian-register'),undefined);
     assert.equal(host.querySelector('.guardian-memory').textContent,'El recuerdo de esta casa.');
-    assert.equal(host.querySelector('.guardian-notes').textContent.includes('Detalle leído de la funda.'),role!=='B');
+    assert.equal(host.querySelector('.guardian-notes'),undefined);
     const own=sockets.filter(node=>node.dataset.movable==='true');
     const swap=host.querySelector('.guardian-swap');
     assert.equal(swap.hidden,true);
@@ -401,13 +407,18 @@ test('la entrada al salón conduce a la conversación o a la foto según la casa
   }
 });
 
-test('la carta de Ada se abre en el vestíbulo y en Evidencias con la fotografía, la firma y una sola lectura',async()=>{
+test('la carta y su grabación están en el vestíbulo y en Evidencias solo desde la casa habitada',async()=>{
   for(const role of ['A','B','solo']){
     const ui=await view(1,role);
     await ui.enterScene('vestibulo');
     for(const tab of ['Escenario','Evidencias']){
       if(tab==='Evidencias')await ui.click(tab);
       const trigger=ui.host.querySelector('.mansion-letter-trigger');
+      if(role==='B'){
+        assert.equal(trigger,undefined);assert.equal(ui.host.querySelector('.guardian-photo-link'),undefined);
+        assert.equal(ui.host.textContent.includes('Única transcripción de ensayo.'),false);
+        continue;
+      }
       assert.ok(trigger,role+' · '+tab);
       assert.equal(trigger.attrs['aria-haspopup'],'dialog');
       assert.equal(trigger.querySelector('img').src,'/mansion-cuaderno-carta.webp');
@@ -440,6 +451,14 @@ test('la carta de Ada se abre en el vestíbulo y en Evidencias con la fotografí
       await ui.click('Cerrar la carta');
       assert.equal(paused,true);assert.equal(ui.document.activeElement,trigger);
       assert.equal(ui.host.querySelector('.mansion-letter-viewer'),undefined);
+    }
+    if(role==='solo'){
+      await ui.click('Casa abandonada');
+      assert.equal(ui.host.querySelector('.mansion-letter-trigger'),undefined);
+      await ui.click('Escenario');
+      assert.equal(ui.host.querySelector('.mansion-letter-trigger'),undefined);
+      await ui.click('Casa habitada');
+      assert.ok(ui.host.querySelector('.mansion-letter-trigger'));
     }
     ui.handle.destroy();
   }
@@ -549,9 +568,9 @@ test('girar la foto desde el llavero descubre la instrucción una sola vez y los
     first.contributions={A:{controlIds:['escudo3','escudo4']},B:{controlIds:['escudo1','escudo2']}};
     first.solution=Object.fromEntries(first.controls.map((field,i)=>[field.id,options[i].value]));
   });
-  const b=game.as('B'),back=b.state().album[0].reverseClue;
+  const inhabited=game.as('A'),back=inhabited.state().album[0].reverseClue;
   assert.ok(back?.id);
-  const reader=await view(1,'B',b);
+  const reader=await view(1,'A',inhabited);
   await reader.enter('vestibulo');
   if(!reader.host.querySelector('.mansion-puzzle'))await reader.click('Examinar el llavero');
   assert.ok(reader.host.querySelector('.guardian-form'));
@@ -564,7 +583,7 @@ test('girar la foto desde el llavero descubre la instrucción una sola vez y los
   assert.match(sheet.querySelector('.mansion-letter-save').textContent,/guardado/);
   await flip.events.click();await flip.events.click();
   assert.equal(reader.calls.filter(input=>input.op==='observe'&&input.evidenceId===back.id).length,1);
-  assert.equal(b.state().notebook.filter(item=>item.id===back.id).length,1);
+  assert.equal(inhabited.state().notebook.filter(item=>item.id===back.id).length,1);
   await reader.click('Cerrar la carta');reader.handle.destroy();
   for(const role of ['B','A','solo']){
     const ui=await view(1,role,game.as(role));
@@ -617,7 +636,8 @@ test('los bordados se amplían, la fotografía conserva su descubrimiento y el f
     for(const entry of log.entries)assert.equal(folio.parent.textContent.split(entry.text).length,2);
     assert.equal(folio.querySelector('blockquote').textContent,log.note);
     assert.equal(folio.parent.querySelector('.mansion-note-print'),undefined);
-    assert.equal(folio.parent.querySelector('.guardian-book-cover').src,'/mansion-pista-cuaderno.webp');
+    assert.equal(folio.parent.querySelector('.guardian-book-page').src,'/mansion-parte-guarda.svg?v=folio17');
+    assert.equal(folio.parent.querySelector('audio').src,'/mansion-folio17-guarda.mp3');
   }
   await ui.click('Escenario');
   await ui.click('Ir al llavero de la casa habitada');
@@ -639,7 +659,8 @@ test('el cuaderno con la transcripción antigua abre el folio al volver al vest�
     for(const tab of ['Escenario','Evidencias']){
       if(tab==='Evidencias')await ui.click(tab);
       const book=ui.host.querySelector('.guardian-logbook');
-      assert.ok(book.querySelector('.guardian-book-cover'));
+      assert.equal(book.querySelector('.guardian-book-page').src,'/mansion-parte-guarda.svg?v=folio17');
+      assert.equal(book.querySelector('audio').src,'/mansion-folio17-guarda.mp3');
       assert.equal(book.querySelector('.mansion-note-print'),undefined);
       if(text.startsWith('Folio')){
         assert.deepEqual(book.querySelectorAll('time').map(t=>t.textContent),['23:10','06:15']);
@@ -723,6 +744,7 @@ test('la foto, el marcador y las miniaturas permiten volver al llavero con los m
   for(const role of ['solo','A','B']){
     const ui=await view(1,role,game.as(role));
     await ui.enter('vestibulo');
+    if(ui.host.querySelector('.mansion-puzzle'))await ui.click('Volver al escenario');
     const button=selector=>{
       const control=ui.host.querySelector(selector);
       assert.ok(control,'Falta el control '+selector);
@@ -830,7 +852,7 @@ test('el plano lateral recorre salas abiertas y anexos sin resolver el caso ni a
     assert.deepEqual(game.record.mansion,saved);
     await ui.click('Volver al plano');
     assert.equal(ui.host.querySelector('.mansion-room-locator'),undefined);
-    assert.equal(mapDoor(ui,'cabina-telegrafia').attrs['aria-current'],'step');
+    assert.equal(ui.host.querySelector('.mansion-enter-current').dataset.room,'cabina-telegrafia');
     ui.handle.destroy();
   }
 });
@@ -870,7 +892,7 @@ function prepareIrrigationFixture(edition,solution={planta:'lavanda',ramal:'rama
 }
 
 function mapDoor(ui,id){
-  return ui.host.querySelectorAll('.mansion-room').find(node=>node.dataset.room===id);
+  return ui.host.querySelectorAll('.mansion-locator-pin').find(node=>node.dataset.room===id);
 }
 
 for(const role of ['solo','A','B'])test('Hallazgo y Sala de Ada se abren desde la cabecera y devuelven el foco al cerrar · '+role,async()=>{
@@ -964,8 +986,9 @@ test('el itinerario conserva el cuaderno y abre cada destino en el escenario cor
   assert.equal(route[11].unlocked,false);assert.equal(route[14].wing,'laboratorio');
   assert.equal(route[14].title,'Cámara de resonancia');
   const ui=await view(11,'solo',episode,{resumed:true});
-  assert.equal(ui.host.querySelectorAll('.mansion-route-stop').length,15);
-  const pins=ui.host.querySelectorAll('.mansion-wing-pin');
+  assert.equal(ui.host.querySelector('.mansion-route-sheet'),undefined);
+  await ui.enter('laboratorio');
+  const pins=ui.host.querySelectorAll('.mansion-locator-pin');
   assert.equal(pins.length,15);
   assert.equal(new Set(pins.map(pin=>pin.textContent)).size,15);
   assert.deepEqual(pins.map(pin=>pin.querySelector('.mansion-door-number').textContent),route.map((_,i)=>String(i+1).padStart(2,'0')));
@@ -977,17 +1000,16 @@ test('el itinerario conserva el cuaderno y abre cada destino en el escenario cor
   await closed.events.click();
   assert.match(ui.host.querySelector('.mansion-map-message').textContent,/Archivo de actas.*prueba 13/);
   assert.equal(ui.calls.length,calls);
-  await ui.enter('laboratorio');
   assert.equal(ui.host.querySelector('.mansion-puzzle'),undefined);
   assert.equal(ui.document.activeElement,ui.host.querySelector('.mansion-room-title'));
   const radioPhoto=ui.host.querySelector('.mansion-photo').src;
   const reply=episode.act({op:'solve',world:'A',stage:11,answers:{token:'test-11'}});
   assert.equal(reply.mansion.current,12);ui.handle.update(reply);
   assert.equal(ui.document.activeElement,ui.host.querySelector('.mansion-map-heading'));
-  assert.equal(mapDoor(ui,'cabina-telegrafia').dataset.roomState,'next');
-  assert.equal(ui.host.querySelectorAll('.mansion-route-stop').filter(pin=>pin.dataset.solved==='true').length,11);
-  assert.equal(mapDoor(ui,'taller-optico').dataset.roomState,'locked');
+  assert.equal(ui.host.querySelector('.mansion-enter-current').dataset.room,'cabina-telegrafia');
   await ui.enter('cabina-telegrafia');
+  assert.equal(ui.host.querySelectorAll('.mansion-locator-pin').filter(pin=>pin.dataset.solved==='true').length,11);
+  assert.equal(mapDoor(ui,'taller-optico').dataset.roomState,'locked');
   assert.equal(ui.document.activeElement,ui.host.querySelector('.mansion-room-title'));
   assert.equal(ui.host.querySelector('.mansion-room-title').textContent,'Cabina de telegrafía');
   assert.equal(ui.host.querySelector('.mansion-puzzle'),undefined);
@@ -1001,7 +1023,7 @@ test('el itinerario conserva el cuaderno y abre cada destino en el escenario cor
   assert.throws(()=>episode.act({op:'observe',world:'A',stage:12,roomId:'taller-optico',evidenceId:'prueba-12-1'}));
   ui.handle.destroy();
   const resumed=await view(12,'B',game.as('B'),{resumed:true});
-  assert.equal(mapDoor(resumed,'cabina-telegrafia').dataset.roomState,'next');
+  assert.equal(resumed.host.querySelector('.mansion-enter-current').dataset.room,'cabina-telegrafia');
   await resumed.enter('laboratorio');assert.equal(resumed.host.querySelector('.mansion-puzzle'),undefined);
   assert.equal(resumed.host.nodes().some(node=>node.tag==='audio'&&node.src==='/test-radio.wav'),false);
   await resumed.click('Volver al plano');await resumed.enter('cabina-telegrafia');
@@ -1013,8 +1035,8 @@ test('el itinerario conserva el cuaderno y abre cada destino en el escenario cor
     game.record.mansion.current=stage;
     for(const role of ['A','B']){
       const client=await view(stage,role,game.as(role),{resumed:true});
-      const door=mapDoor(client,id);
-      assert.equal(door.dataset.roomState,'next');assert.equal(door.disabled,false);
+      const door=client.host.querySelector('.mansion-enter-current');
+      assert.equal(door.dataset.room,id);assert.equal(door.disabled,false);
       await client.enter(id);
       const scene=client.host.querySelector('.mansion-photo').src;
       assert.equal(scene,'/mansion-'+asset+'-'+role+'.webp');photos.add(scene);
@@ -1048,7 +1070,7 @@ test('el recorrido de las dos ediciones del invernadero conserva el puesto del c
   }
 });
 
-test('las quince llegadas separan el plano, la guía del puesto y el relato consultable al reanudar',async()=>{
+test('las quince pruebas conservan la guía y las dos asignaciones en el mapa, las pestañas y al retomar',async()=>{
   for(const role of ['solo','A','B']){
     const game=playableMap(1,edition=>{
       edition.title='El secreto de los dos mundos';
@@ -1063,15 +1085,23 @@ test('las quince llegadas separan el plano, la guía del puesto y el relato cons
     const episode={state:()=>withGuide(engine.state()),act:input=>{
       const result=engine.act(input);return {...result,mansion:withGuide(result.mansion)};
     }};
-    const ui=await view(1,role,episode);
+    const ui=await view(1,role,episode,{names:{A:'Olga Sol',B:'Luis Pardo'}});
     for(let n=1;n<=15;n++){
       game.record.mansion.current=n;
       const state=episode.state();
       if(n>1)ui.handle.update(state);
       const room=state.rooms.find(item=>item.id===state.stage.room);
-      const guide=ui.host.querySelector('.mansion-stage-guide'),journal=ui.host.querySelector('.mansion-story-notes');
-      assert.equal(guide.hidden,true);
-      assert.equal(guide.childElementCount,0);
+      const guide=ui.host.querySelector('.mansion-field-guide'),journal=ui.host.querySelector('.mansion-story-notes');
+      assert.equal(guide.hidden,false);
+      assert.equal(guide.querySelector('.mansion-field-step').textContent,'Prueba '+n);
+      const houses=guide.querySelectorAll('.mansion-field-house');
+      assert.deepEqual(houses.map(item=>item.dataset.house),role==='B'?['B','A']:['A','B']);
+      assert.ok(houses[0].querySelector('.mansion-field-notes'));
+      assert.equal(houses[1].querySelector('.mansion-field-notes'),undefined);
+      if(role!=='solo'){
+        assert.match(guide.textContent,/Olga/);assert.match(guide.textContent,/Luis/);
+        assert.doesNotMatch(guide.textContent,/Sol|Pardo/);
+      }
       const route=ui.host.querySelector('.mansion-map-route');
       const progress=ui.host.querySelector('.mansion-journey-bar');
       assert.equal(progress.value,n-1);
@@ -1084,14 +1114,8 @@ test('las quince llegadas separan el plano, la guía del puesto y el relato cons
         assert.equal(ui.host.querySelector('.mansion-route-cause'),undefined);
         await ui.click('Examinar el llavero');
         assert.ok(ui.host.querySelector('.mansion-puzzle'));
-        const sheet=ui.host.querySelector('.mansion-field-guide');
-        assert.equal(sheet.hidden,true);
-        await ui.click('Instrucciones de la prueba');
-        assert.equal(sheet.hidden,false);
-        assert.equal(sheet.querySelector('.mansion-field-house').dataset.house,role==='B'?'B':'A');
-        assert.equal(ui.host.querySelector('.mansion-field-toggle').attrs['aria-expanded'],'true');
-        await ui.click('Volver al llavero');
-        assert.equal(sheet.hidden,true);
+        assert.equal(ui.host.querySelector('.mansion-field-guide'),guide);
+        assert.equal(ui.host.querySelector('.mansion-field-toggle'),undefined);
         assert.deepEqual(ui.calls.map(input=>input.op),['inspect']);
         await ui.click('Volver al plano');
       }else{
@@ -1107,22 +1131,24 @@ test('las quince llegadas separan el plano, la guía del puesto y el relato cons
       }
       await ui.enter();
       assert.equal(guide.hidden,false);
-      assert.equal(guide.querySelector('.mansion-guide-title').textContent,state.stage.guide.goal);
+      assert.equal(guide.querySelector('.mansion-field-goal').textContent,state.stage.guide.goal);
       assert.equal(ui.host.querySelector('.mansion-story'),undefined);
       await ui.click('Evidencias');
-      assert.equal(guide.hidden,true);
+      assert.equal(guide.hidden,false);
       const notes=ui.host.querySelector('.mansion-story-notes');
       if(n===1)assert.equal(notes,undefined);
       else assert.deepEqual(notes.querySelectorAll('li').map(item=>item.textContent),
         state.journal.findings.map(finding=>finding.title+finding.text));
       await ui.click('Inventario');
-      assert.equal(guide.hidden,true);
+      assert.equal(guide.hidden,false);
+      await ui.click('Pistas');
+      assert.equal(guide.hidden,false);
       await ui.click('Escenario');
       await ui.click('Volver al plano');
       assert.equal(ui.host.querySelector('.mansion-route-cause'),undefined);
       const resumed=await view(n,role,episode,{resumed:true});
       assert.equal(resumed.host.querySelector('.mansion-route-cause'),undefined);
-      assert.equal(resumed.host.querySelector('.mansion-stage-guide').hidden,true);
+      assert.equal(resumed.host.querySelector('.mansion-field-guide').hidden,false);
       const savedNotes=resumed.host.querySelector('.mansion-story-notes');
       if(n===1)assert.equal(savedNotes,undefined);
       else{

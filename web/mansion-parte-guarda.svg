@@ -1,24 +1,38 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" role="img" aria-labelledby="title desc">
-<title id="title">Una hoja del cuaderno del guarda</title>
-<desc id="desc">Dos anotaciones de campo, una a las once y diez de la noche y otra a las seis y cuarto de la mañana, con una dedicatoria de Ada al margen.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 930" role="img" aria-labelledby="title desc">
+<title id="title">Folio 17 del cuaderno del guarda</title>
+<desc id="desc">Hoja rayada con las dos visitas del vestíbulo. Al margen hay un farol, dos huellas en el barro y una nota firmada por Ada.</desc>
 <defs>
-  <linearGradient id="page" x2=".9" y2="1"><stop stop-color="#f2e5bf"/><stop offset=".6" stop-color="#ede1c3"/><stop offset="1" stop-color="#dccda9"/></linearGradient>
-  <pattern id="lines" width="900" height="32" patternUnits="userSpaceOnUse"><path d="M0 31h900" stroke="#849081" stroke-opacity=".28"/></pattern>
+  <linearGradient id="papel" x2=".95" y2="1"><stop stop-color="#f8efd9"/><stop offset=".56" stop-color="#f1e4c4"/><stop offset="1" stop-color="#e4d1aa"/></linearGradient>
+  <pattern id="raya" width="800" height="38" patternUnits="userSpaceOnUse"><path d="M0 37.5h800" stroke="#688587" stroke-opacity=".22"/></pattern>
 </defs>
-<rect width="960" height="560" fill="#464235"/><rect x="15" y="12" width="930" height="534" rx="4" fill="url(#page)"/>
-<path d="M42 30v498 M49 30v498" stroke="#b98574" stroke-opacity=".65"/>
-<path fill="url(#lines)" d="M52 104h861v376H52z"/>
-<g fill="#393d32"><text x="75" y="78" font-family="Georgia,serif" font-size="43">Cuaderno del guarda</text>
-<text x="887" y="77" text-anchor="end" font-family="serif" font-size="22">Folio 17</text></g>
-<path d="M74 98h815" stroke="#575b49" stroke-width="2"/>
-<g fill="#303b32" font-family="Georgia,serif" font-size="27">
-<text x="76" y="148" font-weight="bold">23:10 · Bajo el alero</text>
-<text x="97" y="192">Un «uh-ú» me hizo levantar el farol. Dos ojos</text>
-<text x="97" y="225">redondos en la viga. Desplegó las alas y cruzó</text>
-<text x="97" y="258">el patio sin que se oyera un solo aleteo.</text>
-<text x="76" y="317" font-weight="bold">06:15 · Junto al portón</text>
-<text x="97" y="359">Huellas de pezuña partida en el barro. Del zarzal</text>
-<text x="97" y="392">saqué una cuerna de cinco puntas. La dejé en el</text>
-<text x="97" y="425">alféizar para que los niños la vieran al despertar.</text></g>
-<g fill="#683e30" font-family="Georgia,serif" font-style="italic" font-size="24"><text x="77" y="486">Para nuestro llavero: en III, el visitante de la noche.</text><text x="77" y="517">En IV, el del alba. — Ada</text></g>
-</svg>
+<rect width="940" height="930" fill="#353c32"/>
+<path d="M24 13 919 17 915 914 29 919z" fill="#b9a17c"/>
+<path d="m18 10 900 3-9 897-888 3z" fill="url(#papel)"/>
+<path d="M100 40v832m6-832v832" fill="none" stroke="#b57f74" opacity=".58"/>
+<path d="M42 166h835v542H42z" fill="url(#raya)"/>
+<g fill="#283c34" font-family="Georgia,serif"><text x="132" y="77" font-size="43">Cuaderno del guarda</text>
+<text x="135" y="117" font-family="Verdana,sans-serif" font-size="17" letter-spacing="3">REGISTRO DE VISITAS</text></g>
+<g transform="rotate(3 789 82)" fill="#536557" stroke="#536557"><rect x="716" y="49" width="145" height="53" rx="4" fill="none" stroke-width="2"/><text x="788" y="84" text-anchor="middle" stroke="none" font-family="Georgia,serif" font-size="25">Folio 17</text></g>
+<path d="M132 145h731" stroke="#68796a"/>
+<g fill="none" stroke="#52605a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity=".85">
+  <g transform="translate(40 212) rotate(-6 22 35)"><path d="M11 20C8-1 35-1 32 19m-24 3 28 1-3 6H9zm4 9-3 32 27 1-6-34m-16 32h24l3 5-31-1zM14 34l13 22m1-24L14 56"/><path d="M20 53q-7-5 2-15-1 7 3 9 2 6-5 6z" fill="#9d7648"/></g>
+  <g transform="translate(41 505) rotate(19 19 18)"><path d="M13 1C4 7 1 17 6 24c6 3 10-10 7-23zm5 0c-1 8 0 20 7 22 5-8 2-17-7-22z"/><path d="M23 41c-8 7-11 15-6 22 6 2 9-11 6-22zm5-1c0 11 2 21 9 22 4-9 0-17-9-22z"/></g>
+</g>
+<g font-family="Georgia,serif" fill="#293d38">
+  <g font-size="31" font-weight="bold"><text x="131" y="202">23:10 · Bajo el alero</text><text x="131" y="446">06:15 · Junto al portón</text></g>
+  <g font-size="26">
+    <text x="132" y="249">Desde la viga llegó un «uh-ú». Alcé el farol y vi dos</text>
+    <text x="132" y="287">ojos redondos. El ave abrió las alas y pasó tan cerca</text>
+    <text x="132" y="325">que le rozó el pelo a Elías. Ni él ni yo oímos el vuelo.</text>
+    <text x="132" y="493">Seguí unas huellas de pezuña partida hasta el zarzal.</text>
+    <text x="132" y="531">Entre las ramas encontré una cuerna de cinco puntas.</text>
+    <text x="132" y="569">Ada se la llevó al salón. «Así Elías me creerá cuando</text>
+    <text x="132" y="607">se despierte».</text>
+  </g>
+</g>
+<g transform="rotate(-1 490 770)"><path d="m108 679 753-5-4 188-753 7z" fill="#a28d63" opacity=".22"/><path d="m103 672 753-4-5 187-754 6z" fill="#f8ebc7" stroke="#c3a97b"/><path d="m395 662 138-3 2 23-139 3z" fill="#d2bd8c" opacity=".75"/>
+  <g fill="#674b38" font-family="Georgia,serif"><text x="127" y="715" font-size="21">Nota de Ada</text>
+  <g font-size="26" font-style="italic"><text x="127" y="758">Elías, cuando vuelvas a abrir el salón, pon en III a quien</text>
+  <text x="127" y="796">oíste de noche. En IV, a quien me dejó su regalo al alba.</text>
+  <text x="801" y="837" text-anchor="end">—Ada</text></g></g>
+</g></svg>

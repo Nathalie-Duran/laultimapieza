@@ -4,7 +4,7 @@ const objectives = {
   escudo1: {
     goal:'Encaja los cuatro medallones del llavero para recuperar la llave del salón.',
     A:['Examina el cojín y coloca los medallones III y IV.', 'Observa qué figura está junto al nudo y cuál junto al cabo suelto. Gira la foto de la carta.', 'Describe el bordado de tu cojín a la otra casa. Para tus dos huecos, pide las horas, las visitas y la nota de Ada del cuaderno del guarda.'],
-    B:['Lee el cuaderno del guarda y coloca los medallones I y II.', 'Anota qué pasó de noche y qué encontró el guarda al alba. Lee la nota al pie.', 'Cuenta a tu pareja las dos visitas. Pídele los detalles del cojín y gira la fotografía para ordenar tus dos piezas.'],
+    B:['Lee el cuaderno del guarda y coloca los medallones I y II.', 'Anota qué pasó de noche y qué encontró el guarda al alba. Lee la nota al pie.', 'Cuenta a tu pareja las dos visitas. Pídele que examine el cojín y gire la fotografía en la casa habitada para que puedas ordenar tus piezas.'],
     together:'¿Desde qué extremo seguía Elías el hilo del cojín? ¿Qué dos visitas quiso recordar Ada en los últimos huecos?'
   },
   figura: {
