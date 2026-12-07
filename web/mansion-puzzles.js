@@ -430,11 +430,13 @@
       const sheet=el('details',cls+' well-detail');
       sheet.dataset.wellDetail=kind;sheet.open=Boolean(opened[kind]);
       sheet.append(el('summary',null,title));
-      const figure=clue&&window.MansionPozo?.evidence(clue);
-      if(figure)sheet.append(figure);
-      else if(clue?.image){
-        const print=el('img','well-detail-print');
-        print.src=clue.image;print.alt=clue.imageAlt||'';print.decoding='async';sheet.append(print);
+      if(kind!=='locks'){
+        const figure=clue&&window.MansionPozo?.evidence(clue);
+        if(figure)sheet.append(figure);
+        else if(clue?.image){
+          const print=el('img','well-detail-print');
+          print.src=clue.image;print.alt=clue.imageAlt||'';print.decoding='async';sheet.append(print);
+        }
       }
       if(text)sheet.append(el('p','well-detail-text',text));
       let wasOpen=sheet.open;
@@ -461,33 +463,30 @@
       const field=stage.controls?.find(control=>(!control.role||control.role==='A')&&locks.every(lock=>control.options?.some(option=>option.value===lock.value)));
       if(!locks.length||!field)return section;
       const register=detail('locks','well-lock-register','Comparar las tres cerraduras');
-      const form=el('form','mansion-controls well-lock-form'),group=el('fieldset','well-lock-choices');
+      const form=el('form','well-lock-form'),group=el('fieldset','well-lock-choices');
       group.append(el('legend',null,'¿En qué cerradura encaja la llave?'));
       const row=el('div','well-lock-row'),confirm=el('button','mansion-primary well-lock-submit','Probar la cerradura');
+      const selection=el('p','well-lock-selection');selection.setAttribute('role','status');
       confirm.type='submit';
       const entries=[];
       function drawSelection(){
         for(const [option,node] of entries)node.setAttribute('aria-pressed',String(draft[field.id]===option.value));
-        confirm.disabled=!locks.some(option=>option.value===draft[field.id]);
+        const selected=locks.find(option=>option.value===draft[field.id]);
+        confirm.disabled=!selected;
+        selection.textContent=selected?'Vas a probar la '+selected.label.toLocaleLowerCase('es')+'.':'Elige una placa para probar la llave.';
       }
       for(const lock of locks){
         const choice=button('',()=>{draft[field.id]=lock.value;drawSelection();},'well-lock-option');
         choice.dataset.lock=lock.value;
-        if(['rombo','círculo'].includes(lock.symbol)){
-          const rubbing=el('span','well-lock-imprint'),notches=el('span','well-lock-notches');
-          rubbing.setAttribute('aria-hidden','true');
-          const shape=el('span','well-lock-shape');
-          shape.dataset.shape=lock.symbol;
-          for(let n=0;n<lock.notches;n++)notches.append(el('i'));
-          rubbing.append(shape,notches);choice.append(rubbing);
-        }
+        const image=window.MansionPozo?.plaqueImage(lock);
+        if(image){image.alt='';choice.append(image);}
         choice.append(el('strong',null,lock.label),el('span',null,stampText(lock)));
         row.append(choice);entries.push([lock,choice]);
       }
-      drawSelection();group.append(row);form.append(group,confirm);
+      drawSelection();group.append(row);form.append(group,selection,confirm);
       form.addEventListener('submit',event=>{
         event.preventDefault();
-        if(locks.some(lock=>lock.value===draft[field.id]))submit({[field.id]:draft[field.id]});
+        if(locks.some(lock=>lock.value===draft[field.id]))return submit({[field.id]:draft[field.id]});
       });
       register.append(form);section.append(register);return section;
     }

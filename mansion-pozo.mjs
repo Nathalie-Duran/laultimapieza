@@ -62,6 +62,42 @@ export function wellPlates(level){
   return level.well.locks.map(({value,label,symbol,notches})=>({value,label,symbol,notches}));
 }
 
+export function wellGuide(level,state,role){
+  const solo=role==='solo',done=id=>state.flags.includes('3:'+id);
+  const recovered=wellRecovered(level,state);
+  let a,b,lookA,lookB,goal,together;
+  if(recovered){
+    goal='La llave está recuperada. Abre la puerta cuya placa coincide con su sello.';
+    a=solo?'Examina el sello en la casa abandonada. Vuelve aquí, selecciona la placa que coincide y pulsa «Probar la cerradura».':
+      'Pide a tu pareja el símbolo y el número de muescas de la llave. Selecciona la placa que coincide en ambos detalles y pulsa «Probar la cerradura».';
+    b=solo?'Examina el sello de la llave. Cambia a la casa habitada para elegir la placa con el mismo símbolo y número de muescas.':
+      'Examina el sello de la llave. Dile a tu pareja qué símbolo lleva y cuántas muescas tiene para que pueda probar la cerradura en la casa habitada.';
+    lookA='Compara el grabado de cada placa. Fíjate en el símbolo y cuenta las rayas que tiene al lado.';
+    lookB='Observa la cabeza de la llave. Distingue el símbolo grabado de las muescas que lo acompañan.';
+    together='¿Qué placa tiene el mismo símbolo y el mismo número de muescas que la llave?';
+  }else if(done('atar')){
+    goal=state.wellDepth?'Comprueba el ajuste del torno y recupera la llave.':'Ajusta el torno para que el imán llegue a la repisa.';
+    a=state.wellDepth?'El torno está a '+state.wellDepth+(state.wellDepth===1?' vuelta. ':' vueltas. ')+(solo?'Cambia a la casa abandonada para intentar sacar la llave.':'Avisa a tu pareja para que intente sacar la llave.'):
+      (solo?'Consulta las dos alturas en la casa abandonada.':'Pide a tu pareja las alturas del brocal y la repisa.')+' Calcula la distancia y elige las vueltas del torno.';
+    b=state.wellDepth?'El torno ya está ajustado. Intenta sacar la llave con el imán.':
+      (solo?'Anota las alturas del brocal y la repisa y ajusta el torno en la casa habitada.':'Lee las alturas del brocal y la repisa. Comunícaselas a tu pareja para que ajuste el torno.');
+    lookA='La placa del torno indica cuánto cordón se suelta en cada vuelta.';
+    lookB='La escala de la piedra mide desde el fondo. Lee las dos alturas desde ese mismo punto.';
+    together='¿Cuántas vueltas hacen falta para bajar el imán desde el brocal hasta la repisa?';
+  }else{
+    goal='Prepara la sonda para recuperar la llave del pozo.';
+    a=!done('cordon')?'Recoge el cordón de la campana.':done('iman')?'Ya están las dos piezas. Ata el imán al cordón.':
+      (solo?'Cambia a la casa abandonada para recoger el imán.':'Ya tienes el cordón. Tu pareja tiene que recoger el imán en la casa abandonada.');
+    b=!done('iman')?'Toma el imán del cajón del herrero.':(solo?'Vuelve a la casa habitada para preparar la sonda con el cordón y el imán.':'Ya tienes el imán. Avisa a tu pareja para que prepare la sonda con el cordón.');
+    lookA='Busca el cordón junto a la campana.';lookB='Busca el imán en el cajón del herrero.';
+    together='¿Tenéis el cordón y el imán para montar la sonda?';
+  }
+  const houses={};
+  if(role!=='B')houses.A={act:a,observe:lookA};
+  if(role!=='A')houses.B={act:b,observe:lookB};
+  return {goal,houses,together};
+}
+
 // The player sees unlabelled plates. Older clients may still submit an authored
 // door value. Both readings produce one canonical receipt for the same choice.
 export function wellDecision(level,answers){
@@ -73,7 +109,7 @@ export function wellDecision(level,answers){
     const oldOption=level.controls.find(field=>field.id===controlId)?.options?.some(option=>option.value===given);
     return oldOption?{correct:false,trialAnswer:{answers:{[controlId]:given}}}:null;
   }
-  return {correct:plate.raw===level.solution[controlId],trialAnswer:{answers:{[controlId]:plate.raw||plate.value}}};
+  return {correct:plate.symbol===keyStamp.symbol&&plate.notches===keyStamp.notches,trialAnswer:{answers:{[controlId]:plate.raw||plate.value}}};
 }
 
 export function wellView(level,state,role){

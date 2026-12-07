@@ -88,7 +88,7 @@ async function view(number=1,role='solo',episode=simulatedEpisode(number,role),o
   document.createElement=tag=>new Node(tag);
   document.body=new Node('body');
   const window={MotorAventuras:globalThis.MotorAventuras};
-  for(const file of ['aventura-escena.js','mansion-puzzles.js','mansion-game.js'])
+  for(const file of ['aventura-escena.js','mansion-pozo.js','mansion-puzzles.js','mansion-game.js'])
     runInNewContext(await readFile(new URL('../web/'+file,import.meta.url),'utf8'),{window,document,sessionStorage:options.storage,setTimeout,clearTimeout});
   const calls=[],sections=[],host=new Node('div');
   document.body.append(host);
@@ -559,6 +559,54 @@ function playableMap(initialStage=1,prepare){
   }
   return {record,as};
 }
+
+test('el pozo pasa de medir a comparar el sello y la placa elegida abre la puerta una sola vez',async()=>{
+  const game=playableMap(3,edition=>{
+    const level=edition.levels[2];
+    level.well={target:2};level.requires=['pescar'];
+    const options=['norte','este','oeste'].map(value=>({value,label:value}));
+    level.controls=[{id:'puerta',type:'select',options}];level.solution={puerta:'este'};
+    level.actions=[{id:'cordon',give:'left'},{id:'iman',give:'right'},
+      {id:'atar',needs:['left','right'],give:'pair'},{id:'pescar',needs:['pair'],give:'llave'}];
+    edition.objects.llave=['Llave','both'];
+  });
+  const a=game.as('A'),b=game.as('B');
+  const action=(house,id,extra={})=>game.as(house).act({op:'act',stage:3,world:house,action:id,...extra});
+  const attempt=(house,value)=>game.as(house).act({op:'solve',stage:3,world:house,answers:{puerta:value}});
+  assert.equal(attempt('A','placa-2').correct,false);
+  assert.match(a.state().stage.guide.houses.A.act,/Recoge el cordón/);
+  action('A','cordon');action('B','iman');action('A','atar');
+  assert.match(a.state().stage.guide.houses.A.act,/alturas/);
+  for(const [depth,feedback] of [[1,/por encima/],[3,/más allá/]]){
+    action('A','profundidad',{depth});
+    assert.match(action('B','pescar',{depth}).message,feedback);
+  }
+  action('A','profundidad',{depth:2});action('B','pescar',{depth:2});
+  assert.match(a.state().stage.guide.houses.A.act,/símbolo.*muescas.*Probar la cerradura/);
+  assert.doesNotMatch(JSON.stringify(a.state().stage.guide),/alturas|descenso|repisa|rombo/);
+  assert.match(b.state().stage.guide.houses.B.act,/Dile a tu pareja/);
+  assert.equal(b.state().stage.guide.houses.A,undefined);
+  assert.equal(b.state().stage.wellPuzzle.locks,undefined);
+  assert.throws(()=>attempt('B','placa-2'),{status:403});
+  assert.equal(attempt('A','placa-1').correct,false);
+  assert.equal(attempt('A','placa-3').correct,false);
+  const ui=await view(3,'A',a,{resumed:true});await ui.enter();
+  const form=ui.host.querySelector('.well-lock-form'),confirm=form.querySelector('.well-lock-submit');
+  assert.equal(confirm.disabled,true);
+  const options=form.querySelectorAll('.well-lock-option');
+  assert.equal(options.length,3);
+  assert.equal(ui.host.querySelector('.well-print-register'),undefined);
+  assert.ok(options.every(option=>option.querySelector('img')?.src.startsWith('data:image/svg+xml')));
+  options[0].events.click();options[1].events.click();
+  assert.equal(confirm.disabled,false);
+  assert.deepEqual(options.map(option=>option.getAttribute('aria-pressed')),['false','true','false']);
+  assert.match(form.querySelector('.well-lock-selection').textContent,/placa cuadrada/);
+  assert.equal(ui.calls.some(call=>call.op==='solve'),false);
+  await form.events.submit({preventDefault(){}});
+  assert.equal(a.state().current,4);
+  assert.equal(attempt('A','este').changed,false);
+  assert.equal(a.state().current,4);ui.handle.destroy();
+});
 
 test('girar la foto desde el llavero descubre la instrucción una sola vez y los dos puestos la releen en Evidencias',async()=>{
   const game=playableMap(1,edition=>{
