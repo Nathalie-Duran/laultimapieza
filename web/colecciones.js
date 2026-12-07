@@ -68,6 +68,7 @@
   }
   const two = value => String(value).padStart(2,'0');
   const placeHref = (season,local) => '/#'+season.board+'?lugar='+local;
+  const fileHref = (season,id) => id<=12 ? window.ValdemarCatalog.path(id) : placeHref(season,(id-1)%12+1)+'&seccion=ficha';
   function proximoBloque(id,membership=window.ClubAccess?.state) {
     const next=membership?.nextUnlock,season=Math.ceil(id/12),block=Math.floor(((id-1)%12)/4)+1;
     if(membership?.renewal?.status!=='active'||!next?.caseIds?.includes(id)||next.season!==season||next.block!==block||
@@ -96,18 +97,18 @@
   function nextStop(data) {
     const {base,number,season,items,pass,allowed,earned}=data;
     const next=items.find(item=>allowed.has(item.id) && !earned.has(item.id-base));
-    if(next) return {line:'Siguiente aventura disponible',label:next.title,href:'/#'+(number===1?'valdemar-jugar':'mundos-jugar')+'?id='+next.id};
+    if(next) return {line:next.title,label:'Empezar juego',href:window.ValdemarCatalog.playAction(next,false).href};
     if(earned.size===12) return {line:'Has reunido las doce piezas',label:'Leer el epílogo',href:'/#'+season.board+'?seccion=sello'};
     if(pass?.previousReady===false) {
       const previous=seasons[number-2];
-      if(previous)return {line:'Completa los doce juegos de la temporada anterior',label:'Volver a '+previous.name,href:'/#'+previous.board};
+      if(previous)return {line:'Completa los doce juegos de la temporada anterior',label:'Volver a '+previous.name,href:'/#tableros?mundo='+previous.board};
     }
-    if(pass && allowed.size)return {line:'Has terminado las aventuras disponibles',label:'Consultar mi pase',href:'/#planes'};
-    if(number===1 && items[0])return {line:'Primera aventura',label:items[0].title,href:window.ValdemarCatalog.path(items[0].id)};
-    return {line:'Primera parada del mapa',label:items[0]?.place||season.name,href:placeHref(season,1)};
+    if(pass && allowed.size)return {line:'Has terminado los juegos disponibles',label:'Ver mi suscripción',href:'/#suscripcion'};
+    if(items[0])return {line:items[0].title,label:'Ver el primer juego',href:fileHref(season,items[0].id)};
+    return {line:season.name,label:'Explorar la temporada',href:catalogRoute(season.board)};
   }
   function nextMarkup(action) {
-    return '<span>'+esc(action.line)+'</span><h2><a href="'+esc(action.href)+'">'+esc(action.label)+'</a></h2>';
+    return '<span>'+esc(action.line)+'</span><a class="atlas-play" href="'+esc(action.href)+'">'+esc(action.label)+'</a>';
   }
   function sideStop(data) {
     const {number,season,items,allowed}=data;
@@ -122,14 +123,15 @@
     const next=items.find(item=>allowed.has(item.id)&&!earned.has(item.id-base));
     return [0,1,2].map(block=>{
       const first=4*block+1;
+      const month=(number-1)*3+block+1;
       const pending=next && Math.floor((next.id-base-1)/4)===block;
       const links=items.filter(item=>item.id-base>=first && item.id-base<first+4).map(item=>{
         const local=item.id-base;
         const state=earned.has(local)?'done':allowed.has(item.id)?'open':pass?'closed':'preview';
-        const status={done:'Pieza recuperada',open:'Disponible para jugar',closed:'Vista previa',preview:'Ver lugar'}[state];
-        return `<li><a href="${placeHref(season,local)}" data-atlas-state="${state}" data-atlas-game="${item.id}" aria-label="${esc('Paso '+local+'. '+item.title+'. '+status)}"><span class="atlas-stop-n">${two(local)}</span><span>${esc(item.title)}</span>${state==='done'?'<i aria-hidden="true">✓</i>':''}</a></li>`;
+        const action=allowed.has(item.id)?window.ValdemarCatalog.playAction(item,earned.has(local)):{href:fileHref(season,item.id),label:'Ver ficha'};
+        return `<li><a href="${esc(action.href)}" data-atlas-state="${state}" data-atlas-game="${item.id}"><span class="atlas-stop-n" aria-hidden="true">${two(local)}</span><span>${esc(item.title)}<small>${esc(action.label)}</small></span><i aria-hidden="true">›</i></a></li>`;
       }).join('');
-      return `<section class="atlas-block"${pending?' data-current':''} aria-labelledby="atlas-block-${number}-${block}"><h3 id="atlas-block-${number}-${block}">Bloque ${block+1}<small>${two(first)}–${two(first+3)} / 12${pending?' · Siguiente paso':''}</small></h3>${proximoBloque(base+first)}<ol start="${first}">${links}</ol></section>`;
+      return `<section class="atlas-block"${pending?' data-current':''} aria-labelledby="atlas-block-${number}-${block}"><h4 id="atlas-block-${number}-${block}">Mes ${month}</h4>${proximoBloque(base+first)}<ol start="${first}">${links}</ol><a class="atlas-month-link" href="${esc(catalogRoute(season.board,block+1))}">Ver catálogo del mes ${month} <i aria-hidden="true">→</i></a></section>`;
     }).join('');
   }
   function territoryPanel(data,selected) {
@@ -139,9 +141,12 @@
     const action=nextStop(data),sealHref='/#'+season.board+'?seccion=sello';
     const relic=action.href===sealHref?'div':'a';
     return `<section class="atlas-panel" id="atlas-panel-${number}" role="tabpanel" aria-labelledby="atlas-territory-${number}"${selected?'':' hidden'}>
-      <header class="atlas-panel-head"><div class="atlas-next" data-atlas-next="${number}">${nextMarkup(action)}</div><a class="atlas-open" href="/#${season.board}">${esc(season.action)}</a></header>
+      <header class="atlas-panel-head"><div class="atlas-selected-copy"><p class="atlas-period">Temporada ${two(number)} · Meses ${3*number-2}–${3*number}</p><h2>${esc(season.name)}</h2>
+      <div class="atlas-next" data-atlas-next="${number}">${nextMarkup(action)}</div></div><img class="atlas-cover" src="/${season.art}" alt="" width="720" height="420" decoding="async" loading="lazy"></header>
+      <div class="atlas-directory-head"><h3>Juegos de la temporada</h3><a href="/#${season.board}">Explorar el mapa de ${esc(season.name)} <i aria-hidden="true">→</i></a></div>
+      <div class="atlas-blocks">${itinerary(data)}</div><details class="atlas-extras"><summary>Retos y piezas de la temporada</summary>
       <div class="atlas-direction"><${relic} class="atlas-relic"${relic==='a'?' href="'+sealHref+'"':''}><span class="ss-art atlas-relic-image" aria-hidden="true">${sealImage}</span><span><small>${count}</small><strong>${esc(season.seal)}</strong></span></${relic}>${pass?'<p class="atlas-available">'+allowed.size+'/12 aventuras disponibles</p>':''}</div>
-      ${sideStop(data)}<div class="atlas-blocks">${itinerary(data)}</div></section>`;
+      ${sideStop(data)}</details></section>`;
   }
   function boards(access) {
     const territories=seasons.map((_,index)=>territoryData(index,access));
@@ -149,9 +154,9 @@
     const first=territories.find(data=>data.season.board===choice)||territories.find(data=>data.items.some(item=>data.allowed.has(item.id)&&!data.earned.has(item.id-data.base)))||territories[0];
     const tabs=territories.map(({number,season})=>{
       const active=first.number===number;
-      return `<button type="button" class="atlas-territory" id="atlas-territory-${number}" data-atlas-board="${season.board}" role="tab" aria-controls="atlas-panel-${number}" aria-selected="${active}" tabindex="${active?0:-1}"><img src="/${season.art}" alt="" width="1536" height="1024" decoding="async"><span><small>${two(number)} · ${esc(season.genre)}</small><strong>${esc(season.name)}</strong></span></button>`;
+      return `<button type="button" class="atlas-territory" id="atlas-territory-${number}" data-atlas-board="${season.board}" role="tab" aria-controls="atlas-panel-${number}" aria-selected="${active}" tabindex="${active?0:-1}"><span><small>${esc(season.genre)}</small><strong>${esc(season.name)}</strong></span></button>`;
     }).join('');
-    return `<season-atlas class="colecciones-atlas atlas-universe">${illustratedMap({primary:true})}<header><h2>Recorrido por temporada</h2><p>Consulta los juegos, el sello y los retos de la temporada que elijas.</p></header><div class="atlas-territories" role="tablist" aria-label="Temporadas disponibles">${tabs}</div>${territories.map(data=>territoryPanel(data,data===first)).join('')}</season-atlas>`;
+    return `<season-atlas class="colecciones-atlas atlas-universe"><header><h1 id="universe-heading">Mapa de temporadas</h1><p>Elige una temporada para descubrir sus 12 juegos. La suscripción abre cuatro juegos cada mes.</p></header><div class="atlas-territories" role="tablist" aria-label="Elige una temporada">${tabs}</div>${territories.map(data=>territoryPanel(data,data===first)).join('')}</season-atlas>`;
   }
   if(window.customElements && !window.customElements.get('season-atlas')) {
     window.customElements.define('season-atlas',class extends HTMLElement {
@@ -166,7 +171,7 @@
             this.querySelector('#'+candidate.getAttribute('aria-controls')).hidden=!selected;
           }
           const url=new URL(window.location.href);url.hash='tableros?mundo='+tab.dataset.atlasBoard;
-          window.history.replaceState(window.history.state,'',url);
+          if(url.href!==window.location.href)window.history.pushState(window.history.state,'',url);
         };
         for(const [index,tab] of tabs.entries()){
           tab.addEventListener('click',()=>activate(tab));
@@ -181,29 +186,31 @@
       async showResumableGames() {
         const bridge=window.GameAccountBridge;
         if(!bridge?.isSignedIn?.())return;
+        const player=bridge.playerId?.();
         try {
           const {games}=await bridge.request('/api/valdemar/partidas');
-          if(!this.isConnected || !bridge.isSignedIn() || !Array.isArray(games))return;
-          const records=games.filter(game=>game.available && !game.finished)
+          if(!this.isConnected || !bridge.isSignedIn() || bridge.playerId?.()!==player || !Array.isArray(games))return;
+          const records=games.filter(game=>game.available && !game.finished && game.edition!=='legacy' && (game.mode||game.current>0))
             .sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)||b.current-a.current||a.id-b.id);
-          const running=new Set(records.filter(game=>game.edition!=='legacy'&&(game.mode||game.current>0)).map(game=>game.id));
+          const running=new Map(records.map(game=>[game.id,game]));
           for(const stop of this.querySelectorAll('[data-atlas-game]')){
-            if(!running.has(Number(stop.dataset.atlasGame)))continue;
+            const game=running.get(Number(stop.dataset.atlasGame));
+            if(!game || stop.dataset.atlasState!=='open')continue;
             stop.dataset.atlasState='playing';
-            stop.setAttribute('aria-label',stop.getAttribute('aria-label').replace('Disponible para jugar','En curso'));
-            const label=document.createElement('small');label.textContent='En curso';stop.append(label);
+            stop.href=window.ValdemarCatalog.playAction(game,false,[game]).href;
+            stop.querySelector('small').textContent='Continuar';
           }
-          for(const [index,season] of seasons.entries()){
-            const game=records.find(game=>Math.ceil(game.id/12)===index+1);
+          for(const index of seasons.keys()){
+            const game=records.find(game=>Math.ceil(game.id/12)===index+1 && this.querySelector('[data-atlas-game="'+game.id+'"]')?.dataset.atlasState==='playing');
             if(!game)continue;
             const catalog=index===0?window.ValdemarCatalog?.items:window.MundosCatalogo;
             const item=catalog?.find(item=>item.id===game.id);
             if(!item)continue;
             const box=this.querySelector('[data-atlas-next="'+(index+1)+'"]');
             const label=box.querySelector('span'),link=box.querySelector('a');
-            label.textContent='Partida guardada en '+season.name;
-            link.href='/#'+(index===0?'valdemar-jugar':'mundos-jugar')+'?id='+game.id+'&retomar=1';
-            link.textContent='Continuar '+(game.title||item.title)+' →';
+            label.textContent=item.title;
+            link.href=window.ValdemarCatalog.playAction(item,false,[game]).href;
+            link.textContent='Continuar partida';
           }
         }catch { /* The itinerary and season access are already available from bootstrap. */ }
       }
@@ -248,7 +255,7 @@
   function extraDetail(game,season,open,back,balance) {
     const ficha=window.RetosTemporada.ficha(game.id),local=(game.id-1)%12+1;
     const directory='/#desafios?mundo='+season.board;
-    const story=game.id<=12?window.ValdemarCatalog.path(game.id):placeHref(season,local)+'&amp;seccion=ficha';
+    const story=esc(fileHref(season,game.id));
     const play=window.RetosTemporada.enlace(game.id,true);
     const prize=ficha.prize+(ficha.prize===1?' llave':' llaves')+' la primera vez que lo resuelvas';
     return '<section class="colecciones-atlas adventure-challenges extras-hall"><nav class="reto-migas" aria-label="Ruta del reto">'+back+'<a href="'+directory+'">Retos de aventura de '+esc(season.name)+'</a></nav>'+

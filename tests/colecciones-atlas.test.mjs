@@ -18,10 +18,18 @@ test('el atlas público abre Valdemar y conserva las doce paradas oficiales de c
   assert.equal((html.match(/role="tab"/g)||[]).length,4);
   assert.equal((html.match(/role="tabpanel"/g)||[]).length,4);
   assert.equal((html.match(/data-atlas-state="preview"/g)||[]).length,48);
-  assert.match(html,/Primera aventura<\/span><h2><a href="\/valdemar\/01\/">El secreto de los dos mundos/);
-  for(const season of catalog.seasons) {
+  assert.match(html,/El secreto de los dos mundos<\/span><a class="atlas-play" href="\/valdemar\/01\/">Ver el primer juego/);
+  for(const [index,season] of catalog.seasons.entries()) {
     assert.ok(html.includes('src="/'+season.art+'"'));
-    for(let i=1;i<=12;i++)assert.ok(html.includes('href="/#'+season.board+'?lugar='+i+'"'));
+    for(let i=1;i<=12;i++){
+      const href=index?'/#'+season.board+'?lugar='+i+'&amp;seccion=ficha':'/valdemar/'+String(i).padStart(2,'0')+'/';
+      assert.ok(html.includes('href="'+href+'" data-atlas-state="preview" data-atlas-game="'+(12*index+i)+'"'));
+    }
+    for(let month=1;month<=3;month++){
+      const href=catalog.catalogRoute(season.board,month).replaceAll('&','&amp;');
+      assert.ok(html.includes('href="'+href+'">Ver catálogo del mes '+(3*index+month)+' '));
+    }
+    assert.ok(html.includes('href="/#'+season.board+'">Explorar el mapa de '+season.name));
   }
   assert.doesNotMatch(html,/\/#[^"]+-jugar\?id=/);
 });
@@ -32,10 +40,10 @@ test('los bloques abonados y las piezas ganadas permanecen separados incluso con
   const html=catalog.boards(access);
   assert.match(html,/4\/12 aventuras disponibles/);
   assert.match(html,/1\/12 piezas recuperadas/);
-  assert.match(html,/<div class="atlas-next" data-atlas-next="1"><span>Siguiente aventura disponible<\/span><h2><a href="\/#valdemar-jugar\?id=5">/);
-  assert.match(html,/href="\/#mapa\?lugar=6" data-atlas-state="done"/);
-  assert.match(html,/href="\/#mapa\?lugar=1" data-atlas-state="closed"/);
-  assert.match(html,/Completa los doce juegos de la temporada anterior<\/span><h2><a href="\/#mapa">Volver a Código Valdemar/);
+  assert.match(html,/data-atlas-next="1"><span>El Consejo de la Isla<\/span><a class="atlas-play" href="\/#valdemar-jugar\?id=5">Empezar juego/);
+  assert.match(html,/href="\/#valdemar-jugar\?id=6" data-atlas-state="done"[^<]*>[^<]*<span[^>]*>06<\/span><span>[^<]*<small>Ver mi desenlace/);
+  assert.match(html,/href="\/valdemar\/01\/" data-atlas-state="closed"/);
+  assert.match(html,/href="\/#tableros\?mundo=mapa">Volver a Código Valdemar/);
   assert.equal((html.match(/data-atlas-state="open"/g)||[]).length,3);
 });
 
@@ -47,6 +55,50 @@ test('el enlace al mundo elegido sobrevive al recargado y el epílogo depende de
   assert.match(html,/href="\/#mapa\?seccion=sello">Leer el epílogo/);
   assert.equal((html.match(/href="\/#mapa\?seccion=sello"/g)||[]).length,1);
   assert.equal((html.match(/Leer el epílogo/g)||[]).length,1);
+});
+
+test('cada juego disponible abre el jugador y el identificador de su temporada',async()=>{
+  const catalog=await atlas();
+  const ids=Array.from({length:48},(_,i)=>i+1);
+  const html=catalog.boards({availableCases:ids});
+  for(const id of ids){
+    const player=id<=12?'valdemar-jugar':'mundos-jugar';
+    assert.ok(html.includes('href="/#'+player+'?id='+id+'" data-atlas-state="open" data-atlas-game="'+id+'"'));
+  }
+});
+
+test('Continuar abre la partida vigente y omite registros sin empezar, antiguos o sin acceso',async()=>{
+  const elements=new Map(),context=createContext({URLSearchParams,HTMLElement:class {},customElements:{
+    get:name=>elements.get(name), define:(name,value)=>elements.set(name,value)
+  }});
+  context.window=context;
+  for(const file of ['valdemar-catalog','mundos-catalogo','colecciones']){
+    runInContext(await readFile(new URL('../web/'+file+'.js',import.meta.url),'utf8'),context);
+  }
+  const games=[{id:1},{id:2,mode:'solo',edition:'legacy'},{id:3,current:1},{id:4,current:2,finished:true},
+    {id:13,mode:'solo'},{id:14,current:1}].map(game=>({available:true,...game}));
+  context.GameAccountBridge={isSignedIn:()=>true,playerId:()=>1,request:async()=>({games})};
+  const element=new (elements.get('season-atlas'))(),stops=new Map(),boxes=new Map();
+  element.isConnected=true;
+  for(const game of games){
+    const label={};
+    stops.set(game.id,{dataset:{atlasGame:game.id,atlasState:game.id===14?'closed':'open'},querySelector:()=>label});
+  }
+  for(let season=1;season<=4;season++){
+    const label={},link={};
+    boxes.set(season,{querySelector:selector=>selector==='a'?link:label});
+  }
+  element.querySelectorAll=()=>[...stops.values()];
+  element.querySelector=selector=>(selector.includes('atlas-game')?stops:boxes).get(Number(selector.match(/\d+/)[0]));
+  await element.showResumableGames();
+  assert.deepEqual([...stops.values()].filter(stop=>stop.dataset.atlasState==='playing').map(stop=>stop.dataset.atlasGame),[3,13]);
+  for(const id of [3,13]){
+    const link=boxes.get(Math.ceil(id/12)).querySelector('a');
+    assert.equal(link.href,'/#'+(id===3?'valdemar-jugar':'mundos-jugar')+'?id='+id+'&retomar=1');
+    assert.equal(stops.get(id).href,link.href);
+    assert.equal(link.textContent,'Continuar partida');
+    assert.equal(stops.get(id).querySelector('small').textContent,'Continuar');
+  }
 });
 
 test('cada territorio conduce a una actividad secundaria real y solo los casos abiertos lanzan el reto',async()=>{

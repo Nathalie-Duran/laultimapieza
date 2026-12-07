@@ -269,5 +269,5 @@
       ${nearbyFiles(item)}
     </article>`;
   }
-  window.ValdemarCatalog=Object.freeze({items:Object.freeze(items),get,path,access,home,list,detail,mansionCover});
+  window.ValdemarCatalog=Object.freeze({items:Object.freeze(items),get,path,access,playAction,home,list,detail,mansionCover});
 })();
