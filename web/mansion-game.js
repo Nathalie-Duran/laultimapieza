@@ -1572,9 +1572,10 @@
         previousFocus?.closest?.('.mansion-greenhouse-work')&&
         !state.stage?.greenhouseStatus?.sent&&next.stage?.greenhouseStatus?.sent;
       const readingSignalClue=signalArriving&&previousFocus.closest('.greenhouse-reference');
+      const previousGoal=state.stage?.guide?.goal;
       const advanced=apply(value);
       if(advanced===undefined)return;
-      if(!advanced&&onMap&&tab==='scene'&&!state.ending){
+      if(!advanced&&onMap&&tab==='scene'&&!state.ending&&previousGoal===state.stage?.guide?.goal){
         // Partner activity updates the objectives; room access depends only on the stage.
         drawStageGuide(state.stage);return;
       }

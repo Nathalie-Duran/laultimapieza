@@ -95,7 +95,9 @@ export function wellGuide(level,state,role){
   const houses={};
   if(role!=='B')houses.A={act:a,observe:lookA};
   if(role!=='A')houses.B={act:b,observe:lookB};
-  return {goal,houses,together};
+  const roles=recovered?{A:'Prueba la cerradura.',B:'Examina el sello de la llave.'}:
+    {A:'Prepara y ajusta el torno.',B:'Recoge el imán y recupera la llave.'};
+  return {goal,roles,houses,together};
 }
 
 // The player sees unlabelled plates. Older clients may still submit an authored

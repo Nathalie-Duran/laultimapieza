@@ -581,7 +581,12 @@ test('el pozo pasa de medir a comparar el sello y la placa elegida abre la puert
     action('A','profundidad',{depth});
     assert.match(action('B','pescar',{depth}).message,feedback);
   }
-  action('A','profundidad',{depth:2});action('B','pescar',{depth:2});
+  action('A','profundidad',{depth:2});
+  const waiting=await view(3,'A',a);
+  action('B','pescar',{depth:2});
+  waiting.handle.update(a.state());
+  assert.ok(waiting.host.querySelector('.mansion-map-route').textContent.includes(a.state().stage.guide.goal));
+  waiting.handle.destroy();
   assert.match(a.state().stage.guide.houses.A.act,/símbolo.*muescas.*Probar la cerradura/);
   assert.doesNotMatch(JSON.stringify(a.state().stage.guide),/alturas|descenso|repisa|rombo/);
   assert.match(b.state().stage.guide.houses.B.act,/Dile a tu pareja/);
