@@ -1,4 +1,5 @@
 import { randomBytes, randomUUID, createHash } from 'node:crypto';
+import {firstName} from './companion-invitations.mjs';
 import { ApiError, isConfigured } from './auth-provider.mjs';
 import { readJourney, solveJourney } from './season-journey.mjs';
 import { checkPuzzle } from './progression.mjs';
@@ -222,7 +223,7 @@ export function createGameApi({config,storageReady=true,verify,withStore,engine,
           const memberData=await store.getMemberData(uid);
           if(profile.newProfile)memberData.welcomePending=true;
           if(memberData.welcomePending&&user.emailVerified===true){
-            await store.enqueueMail(mailKey('welcome',uid),user.email,'welcome',{name:profile.name});
+            await store.enqueueMail(mailKey('welcome',uid),user.email,'welcome',{name:firstName(profile.name)});
             memberData.welcomePending=false;
           }
           if(profile.newProfile||memberData.welcomePending===false)await store.saveMemberData(uid,memberData);
