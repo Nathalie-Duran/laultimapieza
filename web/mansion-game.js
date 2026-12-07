@@ -719,7 +719,7 @@
       const perspective=world,place=roomId,step=state.current;
       if(stage.number===6&&stage.sceneEncounter!=='placas')shownStage.evidence=(stage.evidence||[]).filter(clue=>observed.has(clue.title+'|'+clue.text));
       const puzzle=window.MansionPuzzles.render({
-        soundControls,
+        soundControls,playerName:reader,
         stage:shownStage,mission,world,mode:paired?'duo':'solo',inventory:state.inventory,draft:drafts.get(key),actions:(stage.actions||[]).filter(item=>roleAllowed(item,world)),
         encounterSpoken:world==='A'&&encounterSpoken,
         encounterRead:stage.sceneEncounter==='elias'&&(stage.evidence||[]).some(item=>

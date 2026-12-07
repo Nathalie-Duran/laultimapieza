@@ -12,16 +12,19 @@
     if(node.textContent!==value)node.textContent=value;
     node.hidden=!value;
   }
-  function trialScore(score){
+  function trialScore(score,compact=false){
     if(!score?.skill||!Number.isInteger(score.available)||!Number.isInteger(score.max)||!Number.isInteger(score.penalty))return null;
     const box=element('aside','mj-trial-score');
     box.setAttribute('aria-label','Puntuación de esta prueba');
-    box.append(element('strong',null,score.skill));
+    const detail=compact&&!score.solved?element('details','mj-score-detail'):null;
+    const line=detail?element('summary'):box;
+    line.append(element('strong',null,score.skill));
     if(score.solved){
       box.append(element('span',null,score.legacy?'Completada anteriormente':score.awarded+' de '+score.max+' puntos conseguidos'));
     }else{
-      box.append(element('span',null,score.available+' de '+score.max+' puntos disponibles'),
-        element('small',null,'Cada respuesta incorrecta distinta que confirmes resta '+score.penalty+' puntos de tu puntuación, hasta un mínimo de 0.'));
+      line.append(element('span',null,score.available+' de '+score.max+' puntos disponibles'));
+      const rule=element('small',null,'Cada respuesta incorrecta distinta que confirmes resta '+score.penalty+' puntos de tu puntuación, hasta un mínimo de 0.');
+      if(detail){detail.append(line,rule);box.append(detail);}else box.append(rule);
     }
     return box;
   }
@@ -44,7 +47,7 @@
     note.textContent='Última prueba · '+trialFeedback(score,true);
   }
   function showTrial(container,score){
-    const budget=trialScore(score);
+    const budget=trialScore(score,Boolean(container?.querySelector('.guardian-form')));
     if(!container||!budget)return;
     container.querySelector('.mj-trial-score')?.remove();
     container.insertBefore(budget,container.firstChild||null);

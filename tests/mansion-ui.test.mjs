@@ -294,7 +294,7 @@ test('El llavero muestra cuatro huecos y deja manipular solo los dos de la casa 
     const episode=simulatedEpisode(1,role);
     const state=episode.state();
     state.stage.controls=[1,2,3,4].map(n=>({id:'escudo'+n,role:n<3?'B':'A',options}));
-    const {host,enter}=await view(1,role,{state:()=>state,act:()=>({correct:true,mansion:state})});
+    const {host,enter}=await view(1,role,{state:()=>state,act:()=>({correct:true,mansion:state})},{playerName:'Aina'});
     await enter();
     const rack=host.querySelector('.guardian-arch');
     assert.match(rack.attrs['aria-label'],/llave del salón/);
@@ -304,6 +304,8 @@ test('El llavero muestra cuatro huecos y deja manipular solo los dos de la casa 
     assert.deepEqual(sockets.filter(node=>node.dataset.movable==='true').map(node=>node.dataset.field),
       role==='B'?['escudo1','escudo2']:['escudo3','escudo4']);
     assert.match(host.querySelector('.guardian-instructions').textContent,role==='solo'?/Evidencias/:/tu pareja/);
+    assert.match(host.querySelector('.guardian-instructions').textContent,/Aina, coloca/);
+    assert.ok(host.querySelector('.guardian-register').querySelector('.guardian-houses'));
   }
 });
 
