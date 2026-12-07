@@ -881,11 +881,18 @@ test('las quince llegadas separan el plano, la guía del puesto y el relato cons
       assert.equal(guide.childElementCount,0);
       const route=ui.host.querySelector('.mansion-map-route');
       if(n===1){
-        assert.match(route.textContent,/Entra en el vestíbulo y examina el llavero de la pared/);
+        assert.match(route.textContent,/llavero de la pared.*cuatro medallones/);
+        assert.equal(ui.host.querySelector('.mansion-enter-current').textContent,'Examinar el llavero');
         assert.equal(journal,undefined);
         assert.equal(ui.host.querySelector('.mansion-route-cause'),undefined);
+        await ui.click('Examinar el llavero');
+        assert.ok(ui.host.querySelector('.mansion-puzzle'));
+        assert.equal(ui.host.querySelector('.mansion-trial-directions').open,false);
+        assert.deepEqual(ui.calls.map(input=>input.op),['inspect']);
+        await ui.click('Volver al plano');
       }else{
-        assert.ok(route.textContent.includes(room.title));
+        assert.ok(route.textContent.includes(state.stage.guide.goal));
+        assert.equal(ui.host.querySelector('.mansion-map-heading').textContent,room.title);
         assert.ok(!journal.open);
         assert.equal(journal.querySelectorAll('li').length,n-1);
         assert.ok(journal.textContent.includes(state.journal.findings.at(-1).text));
