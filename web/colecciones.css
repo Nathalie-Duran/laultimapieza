@@ -331,3 +331,12 @@ display-preferences label { display: flex; align-items: center; gap: .55rem; min
 .reto-agenda [role=status]:empty{margin:0}
 @media(max-width:920px){.adventure-challenges .challenge-boards:has(.reto-destino){grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.reto-opciones{grid-template-columns:1fr}.reto-opciones :is(a,button){padding:.8rem 1rem}}
+/* The illustrated board opens inside its season, under the twelve games. */
+.atlas-inline-map {scroll-margin-top:6rem}
+.atlas-inline-map[open]>summary {border-bottom:1px solid #536459}
+.atlas-inline-map [data-map-content] {min-width:0}
+.atlas-inline-map :is(.md-world,.vdp) {width:100%;margin:0;padding:clamp(.4rem,1.3vw,1.2rem)}
+@media(max-width:760px) {
+  .atlas-inline-map {scroll-margin-top:1rem}
+  .atlas-inline-map :is(.md-atlas,.vdp-layout) {display:grid;grid-template-columns:minmax(0,1fr)}
+}

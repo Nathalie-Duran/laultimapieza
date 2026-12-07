@@ -146,7 +146,7 @@
         const action=allowed.has(item.id)?window.ValdemarCatalog.playAction(item,earned.has(local)):{href:fileHref(season,item.id),label:'Ver ficha'};
         return `<li><a href="${esc(action.href)}" data-atlas-state="${state}" data-atlas-game="${item.id}"><span class="atlas-stop-n" aria-hidden="true">${two(local)}</span><span>${esc(item.title)}<small>${esc(action.label)}</small></span><i aria-hidden="true">›</i></a></li>`;
       }).join('');
-      return `<details class="atlas-block" name="atlas-meses-${number}"${pending||(!next&&block===0)?' open':''}><summary><strong>Mes ${month}</strong><span>Juegos ${first}–${first+3}</span></summary>${proximoBloque(base+first)}<ol start="${first}">${links}</ol><a class="atlas-month-link" href="${esc(catalogRoute(season.board,block+1))}">Ver catálogo del mes ${month} <i aria-hidden="true">→</i></a></details>`;
+      return `<details class="atlas-block" name="atlas-meses-${number}"${pending||(!next&&block===0)?' open':''}><summary><strong>Mes ${month}</strong><span>Juegos ${first}-${first+3}</span></summary>${proximoBloque(base+first)}<ol start="${first}">${links}</ol></details>`;
     }).join('');
   }
   function territoryPanel(data,selected) {
@@ -157,8 +157,10 @@
     const relic=action.href===sealHref?'div':'a';
     return `<section class="atlas-panel" id="atlas-panel-${number}" role="tabpanel" aria-labelledby="atlas-territory-${number}"${selected?'':' hidden'}>
       <header class="atlas-panel-head" data-atlas-next="${number}">${featureMarkup(season,action,selected)}</header>
-      <div class="atlas-directory-head"><h3>Los 12 juegos de la temporada</h3><a href="/#${season.board}">Explorar el mapa de ${esc(season.name)} <i aria-hidden="true">→</i></a></div>
-      <div class="atlas-blocks">${itinerary(data)}</div><details class="atlas-extras"><summary>Retos y piezas de la temporada</summary>
+      <div class="atlas-directory-head"><h3>Los 12 juegos de la temporada</h3></div>
+      <div class="atlas-blocks">${itinerary(data)}</div>
+      <details class="atlas-extras atlas-inline-map" data-season-map="${season.board}"><summary>Plano ilustrado de ${esc(season.name)}</summary><div data-map-content></div></details>
+      <details class="atlas-extras"><summary>Retos y piezas de la temporada</summary>
       <div class="atlas-direction"><${relic} class="atlas-relic"${relic==='a'?' href="'+sealHref+'"':''}><span class="ss-art atlas-relic-image" aria-hidden="true">${sealImage}</span><span><small>${count}</small><strong>${esc(season.seal)}</strong></span></${relic}>${pass?'<p class="atlas-available">'+allowed.size+'/12 aventuras disponibles</p>':''}</div>
       ${sideStop(data)}</details></section>`;
   }
@@ -178,7 +180,31 @@
         if(this.atlasBound)return;
         this.atlasBound=true;
         const tabs=[...this.querySelectorAll('[role="tab"]')];
+        const maps=[...this.querySelectorAll('[data-season-map]')];
+        const params=new URLSearchParams(window.location.hash.split('?')[1]||'');
+        for(const map of maps){
+          const world=map.dataset.seasonMap;
+          map.addEventListener('toggle',()=>{
+            if(map.open){
+              if(map.closest('[hidden]'))return;
+              if(new URLSearchParams(window.location.hash.split('?')[1]).get('vista')!=='plano'){
+                window.history.replaceState(window.history.state,'','/#tableros?mundo='+world+'&vista=plano');
+              }
+              window.GameAccountBridge?.mountSeasonMap?.(map.querySelector('[data-map-content]'),world);
+            }else if(!map.closest('[hidden]')&&new URLSearchParams(window.location.hash.split('?')[1]).get('vista')==='plano'){
+              window.history.replaceState(window.history.state,'','/#tableros?mundo='+world);
+            }
+          });
+          if(world===params.get('mundo')&&params.get('vista')==='plano'){
+            map.open=true;
+            requestAnimationFrame(()=>{if(map.isConnected&&map.open)map.scrollIntoView({block:'start'});});
+          }
+        }
         const activate=tab=>{
+          for(const map of maps){
+            map.open=false;
+            map.querySelector('[data-map-content]').replaceChildren();
+          }
           for(const candidate of tabs){
             const selected=candidate===tab;
             candidate.setAttribute('aria-selected',String(selected));candidate.tabIndex=selected?0:-1;

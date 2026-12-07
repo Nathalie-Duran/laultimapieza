@@ -34,12 +34,23 @@ function valdemarGame(){
   if(item.id>4&&(!online||!valdemarState(window.ClubAccess.state).canPlay))return valdemarDetail(window.ClubAccess.state);
   return '<section id="valdemar-player" aria-label="Mesa de juego de Código Valdemar" aria-busy="true"><p role="status">Abriendo el expediente…</p></section>';
 }
-function seasonMap(membership) { return window.Colecciones.menu('mapa')+window.ValdemarPlano.view(valdemarState(membership))+window.SellosTemporada.view(1); }
+function seasonMap() { return window.SellosTemporada.view(1); }
+
+function mountSeasonMap(container,world,refresh=false){
+  if(container.childElementCount&&!refresh)return;
+  const membership=window.ClubAccess.state||{};
+  if(world==='mapa'){
+    container.innerHTML=window.ValdemarPlano.view(valdemarState(membership),true);
+    window.ValdemarPlano.mount();
+  }else{
+    container.innerHTML=window.Mundos.view(world,membership,true);
+    window.Mundos.mount(world,window.GameAccountBridge);
+  }
+}
 
 function worldView(route, membership) {
-  const view=window.Mundos.view(route,membership||{});
-  if(new URLSearchParams(location.hash.split('?')[1]).get('seccion')==='ficha')return view;
-  return window.Colecciones.menu(route)+view+window.SellosTemporada.view(window.Mundos.edition(route).number);
+  if(new URLSearchParams(location.hash.split('?')[1]).get('seccion')==='ficha')return window.Mundos.view(route,membership||{});
+  return window.SellosTemporada.view(window.Mundos.edition(route).number);
 }
 function mountWorld(route) {
   const number=route==='mapa'?1:window.Mundos?.edition(route)?.number;
@@ -389,6 +400,27 @@ function updatePageTitle(route){
 }
 function canonicalPage(){
   const [page,query]=location.hash.split('?');
+  const world=window.Colecciones?.seasons.find(season=>'#'+season.board===page);
+  if(world){
+    const params=new URLSearchParams(query);
+    const section=params.get('seccion');
+    if(section==='ficha'&&world.board==='mapa'){
+      const local=Number(params.get('lugar'));
+      if(Number.isInteger(local)&&local>=1&&local<=12){
+        history.replaceState(null,'','/valdemar/'+String(local).padStart(2,'0')+'/#valdemar?id='+local);
+        return;
+      }
+    }
+    if(section!=='sello'&&!(section==='ficha'&&world.board!=='mapa')){
+      const next=new URLSearchParams({mundo:world.board});
+      if(params.has('mes')||params.has('lugar')||params.get('vista')==='plano'){
+        next.set('vista','plano');
+        for(const key of ['mes','lugar'])if(params.has(key))next.set(key,params.get(key));
+      }
+      history.replaceState(null,'','/#tableros?'+next);
+      return;
+    }
+  }
   const retiredCatalog=['#archivo-clasico','#historias-clasicas','#catalogo-clasico','#casos-clasicos','#invitacion'];
   if(retiredCatalog.includes(page)||(!page&&document.body.dataset.featuredCase)){
     const month=new URLSearchParams(query).get('mes');
@@ -527,6 +559,16 @@ window.addEventListener('hashchange',event=>{
   if($('#modal').open)close();
   const [oldRoute,oldQuery]=new URL(event.oldURL).hash.split('?');
   const [route,query]=location.hash.split('?');
+  if(route==='#tableros'&&oldRoute===route){
+    const selected=new URLSearchParams(query),world=selected.get('mundo');
+    if(selected.get('vista')==='plano'&&window.Colecciones.seasons.some(season=>season.board===world)){
+      const map=document.querySelector('[data-season-map="'+world+'"][open]');
+      if(map?.querySelector&&!map.closest('[hidden]')){
+        mountSeasonMap(map.querySelector('[data-map-content]'),world,true);
+        return;
+      }
+    }
+  }
   if(route==='#valdemar-jugar'&&oldRoute===route&&!accountLoading&&document.getElementById('valdemar-player')){
     const previous=new URLSearchParams(oldQuery),next=new URLSearchParams(query);
     previous.delete('seccion');next.delete('seccion');
@@ -560,6 +602,7 @@ window.addEventListener('hashchange',event=>{
   (selected||main).focus({preventScroll:true});
 });
 window.GameAccountBridge={
+  mountSeasonMap,
   playerId:()=>online?me()?.userId:null,
   playerName:()=>me()?.name||'',
   cloud(value){cloudMode=value;if(value)this.reset();},isCloud(){return cloudMode;},

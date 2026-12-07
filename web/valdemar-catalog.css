@@ -322,49 +322,6 @@ vd-block-progress {display:block;min-width:0}
 /* La mansión: presentación del primer caso y su prólogo. */
 .mansion-case {--paper:#f6f0e2;--ink:#1d302d;--teal:#16554d;--brass:#e8c486}
 .mansion-case > .vd-route-links:not(:has(a:nth-child(2))) {margin-block:0}
-.mansion-case .vd-file-hero {
-  grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);
-  grid-template-areas:"intro scene";
-  align-items:stretch;margin:.35rem 0 1.15rem;border:0;border-radius:.45rem;
-  background:var(--paper);color:var(--ink);
-}
-.mansion-case .vd-file-intro {
-  grid-area:intro;align-self:center;padding:clamp(1.7rem,3.8vw,4.2rem);
-}
-.mansion-case .vd-file-intro .vd-label {
-  color:#526759;font:700 .77rem/1.4 system-ui,sans-serif;letter-spacing:.1em;
-  text-transform:uppercase;margin:0 0 1rem;
-}
-.mansion-case .vd-file-intro h1 {
-  max-width:15ch;margin:0;color:var(--ink);font:500 clamp(2.6rem,4.8vw,4.8rem)/1.01 Georgia,serif;
-  letter-spacing:-.045em;text-wrap:balance;
-}
-.mansion-case .vd-file-intro .vd-hook {
-  max-width:40ch;margin:1.05rem 0;color:#354943;font:400 clamp(1rem,1.3vw,1.18rem)/1.5 system-ui,sans-serif;
-}
-.mansion-case .vd-file-facts {
-  color:#354941;font:600 .9rem/1.5 system-ui,sans-serif;gap:.45rem 1rem;margin:1.05rem 0;
-}
-.mansion-case .vd-file-facts li+li {border-inline-start:1px solid #9fa99a;padding-inline-start:1rem}
-.mansion-case .vd-actions {gap:.2rem 1.1rem;display:flex;flex-wrap:wrap;justify-content:flex-start}
-.mansion-case .vd-actions .vd-cta {
-  display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:.7rem 1.15rem;
-  border:1px solid var(--teal);border-radius:.3rem;background:var(--teal);color:white;font-weight:700;text-decoration:none;
-}
-.mansion-case .vd-actions .vd-cta:hover {background:#0b453e}
-.mansion-case .vd-actions .vd-textlink {color:var(--teal);font-size:.92rem;font-weight:650;text-decoration:underline}
-.mansion-case .vd-file-intro .vd-availability {color:#465a51;font:.86rem/1.5 system-ui,sans-serif;margin:.65rem 0 0}
-.mansion-case .vd-file-intro a:focus-visible {outline-color:#a44c14}
-.mansion-case .vd-file-photo {grid-area:scene;overflow:hidden;isolation:isolate;min-height:22rem}
-.mansion-case .vd-file-photo > img {object-position:49% 48%}
-.mansion-case .vd-file-photo .mansion-snapshot {
-  position:absolute;inset:auto clamp(.9rem,2vw,2rem) 1.05rem auto;
-  width:clamp(7rem,12.5vw,12rem);margin:0;padding:.4rem .4rem .5rem;
-  background:#f6efdb;color:#3d342d;transform:rotate(5deg);border-radius:1px;
-  box-shadow:0 .25rem .9rem #10171366;text-align:center;
-}
-.mansion-case .mansion-snapshot img {display:block;position:static;width:100%;height:auto;aspect-ratio:1.6;object-fit:cover}
-.mansion-case .mansion-snapshot span {display:block;font:italic clamp(.76rem,1.1vw,.96rem)/1.3 Georgia,serif;margin-top:.3rem}
 .mansion-case .mansion-letter {margin:0 0 1.6rem;border-color:#51685d}
 .mansion-case .vd-letter-summary {padding:.75rem clamp(.8rem,2.4vw,2rem);background:#19352e;flex-wrap:nowrap}
 .mansion-case .vd-letter-summary:hover {background:#213e36}
@@ -397,20 +354,8 @@ vd-block-progress {display:block;min-width:0}
 .mansion-case .vd-case-steps {max-width:58rem;margin-inline:auto}
 .mansion-case .vd-case-steps a {background:transparent;border:0;padding:.4rem 0 1rem;justify-content:start}
 @media(max-width:760px) {
-  .mansion-case .vd-file-hero {grid-template-columns:1fr;grid-template-areas:"scene" "intro"}
-  .mansion-case .vd-file-photo {min-height:0;aspect-ratio:2.7}
-  .mansion-case .vd-file-photo > img {object-position:50% 49%}
-  .mansion-case .vd-file-photo .mansion-snapshot {width:clamp(5.5rem,20vw,8rem);bottom:.6rem;right:.7rem;padding:.24rem .24rem .3rem}
-  .mansion-case .mansion-snapshot span {font-size:.72rem;margin-top:.15rem}
-  .mansion-case .vd-file-intro {padding:1.25rem clamp(1.1rem,4vw,1.8rem) 1.4rem}
-  .mansion-case .vd-file-intro h1 {font-size:clamp(2.2rem,8.5vw,3.5rem)}
-  .mansion-case .vd-file-intro .vd-label {margin-bottom:.55rem}
-  .mansion-case .vd-file-intro .vd-hook,.mansion-case .vd-file-facts {margin:.75rem 0}
 }
 @media(max-width:460px) {
-  .mansion-case .vd-file-facts {font-size:.83rem;gap:.25rem .55rem}
-  .mansion-case .vd-file-facts li+li {padding-inline-start:.55rem}
-  .mansion-case .vd-actions {gap:0 .85rem}
   .mansion-case .vd-letter-summary {gap:.55rem}
   .mansion-case .vd-letter-summary img {width:3.2rem;height:3.1rem}
   .mansion-case .vd-letter-action span {font-size:.8rem}
@@ -492,4 +437,54 @@ vd-block-progress {display:block;min-width:0}
   .vd-list .catalog-selection {margin:1rem 0 .75rem}
   .vd-list .catalog-more {justify-content:start}
   .vd-list[data-catalog-world] .vd-block-shelf .vd-photo {aspect-ratio:2.2}
+}
+
+.mansion-case .vd-file-hero {
+  position:relative; isolation:isolate; display:grid; overflow:hidden;
+  grid-template-areas:"portada"; grid-template-columns:minmax(0,1fr);
+  min-height:clamp(27rem,38vw,36rem); border:1px solid #536054; border-radius:.6rem;
+  background:#10231f; color:#fff1d6;
+}
+.mansion-case .vd-file-photo, .mansion-case .vd-file-intro {grid-area:portada}
+.mansion-case .vd-file-photo {position:relative; align-self:stretch; min-height:0; aspect-ratio:auto; margin:0}
+.mansion-case .vd-file-photo > img {position:absolute; inset:0 0 0 auto; width:80%; height:100%; object-fit:cover; object-position:55% 48%}
+.mansion-case .vd-file-photo::after {
+  content:""; position:absolute; inset:0; z-index:1; pointer-events:none;
+  background:linear-gradient(90deg,#10231f 5%,#10231ffa 24%,#10231fe8 35%,#10231f99 48%,transparent 68%),linear-gradient(0deg,#0b171b61,transparent 35%);
+}
+.mansion-case .vd-file-intro {position:relative; z-index:1; width:49%; align-self:center; padding:clamp(1.7rem,3.8vw,3.9rem); background:transparent}
+.mansion-case .vd-file-intro .vd-label {display:flex; align-items:center; gap:.65rem; margin:0 0 .85rem; color:#f0d7a4; font:700 .75rem/1.35 system-ui,sans-serif; text-transform:uppercase; letter-spacing:.11em}
+.mansion-case .vd-file-intro .vd-label::before {content:""; width:1.75rem; border-top:1px solid currentColor}
+.mansion-case .vd-file-intro h1 {margin:0; max-width:15ch; color:#fff1d6; font:500 clamp(2.65rem,4.35vw,4.6rem)/1.01 Georgia,serif; letter-spacing:-.045em; text-wrap:balance}
+.mansion-case .vd-file-intro h1 em {color:#edd09b; font-weight:400}
+.mansion-case .vd-file-intro .vd-hook {max-width:38ch; margin:.9rem 0; color:#eff1e5; font:400 clamp(1rem,1.15vw,1.13rem)/1.55 system-ui,sans-serif}
+.mansion-case .vd-file-facts {margin:.8rem 0 1.15rem; color:#ddded1; font:550 .88rem/1.45 system-ui,sans-serif; gap:.35rem .85rem}
+.mansion-case .vd-file-facts li+li {border-inline-start:1px solid #829087; padding-inline-start:.85rem}
+.mansion-case .vd-actions {gap:.3rem 1rem; align-items:center; display:flex; flex-wrap:wrap; justify-content:flex-start}
+.mansion-case .vd-actions .vd-cta {display:inline-flex; align-items:center; justify-content:center; min-height:46px; padding:.7rem 1.15rem; border:1px solid #f1d6a5; border-radius:.25rem; background:#efd298; color:#1e2b23; font-weight:750; text-decoration:none}
+.mansion-case .vd-actions .vd-cta:hover {background:#ffe5b6}
+.mansion-case .vd-actions .vd-textlink {display:inline-flex; align-items:center; min-height:44px; color:#fff1d6; font-size:.9rem; font-weight:600; text-decoration:underline; text-underline-offset:.2em}
+.mansion-case .vd-file-intro .vd-availability {margin:.55rem 0 0; max-width:43ch; color:#d5ddcf; font:.82rem/1.45 system-ui,sans-serif}
+.mansion-case .vd-file-intro a:focus-visible {outline:3px solid #fff3d4; outline-offset:3px}
+.mansion-case .vd-file-photo .mansion-snapshot {
+  position:absolute; inset:auto clamp(1rem,2.4vw,2.6rem) 1.25rem auto; z-index:2;
+  width:clamp(7.5rem,12.5vw,12rem); margin:0; padding:.38rem .38rem .45rem;
+  background:#f6eddb; color:#3e372a; transform:rotate(5deg); border-radius:1px;
+  box-shadow:0 .4rem 1rem #09151280; text-align:center;
+}
+.mansion-case .mansion-snapshot::after {content:""; position:absolute; left:32%; top:-.28rem; width:36%; height:.65rem; background:#d6bb83bc; transform:rotate(-8deg)}
+.mansion-case .mansion-snapshot img {display:block; position:static; width:100%; height:auto; aspect-ratio:1.6; object-fit:cover}
+.mansion-case .mansion-snapshot span {display:block; margin-top:.28rem; font:italic clamp(.75rem,1.1vw,.95rem)/1.25 Georgia,serif}
+@media(max-width:760px) {
+  .mansion-case .vd-file-hero {display:flex; flex-direction:column; min-height:0}
+  .mansion-case .vd-file-photo {width:100%; height:clamp(9.8rem,37vw,14rem); flex:none}
+  .mansion-case .vd-file-photo > img {width:100%; object-position:50% 49%}
+  .mansion-case .vd-file-photo::after {background:linear-gradient(0deg,#10231f,transparent 27%)}
+  .mansion-case .vd-file-photo .mansion-snapshot {width:clamp(5.8rem,18vw,7.6rem); right:1rem; bottom:.75rem; padding:.22rem .22rem .26rem}
+  .mansion-case .mansion-snapshot span {font-size:.68rem}
+  .mansion-case .vd-file-intro {width:100%; padding:.4rem clamp(1rem,4.2vw,2rem) 1.25rem}
+  .mansion-case .vd-file-intro h1 {font-size:clamp(2.2rem,7.5vw,3.3rem)}
+  .mansion-case .vd-file-intro .vd-label {margin-bottom:.55rem}
+  .mansion-case .vd-file-intro .vd-hook {margin:.7rem 0}
+  .mansion-case .vd-file-facts {margin:.6rem 0 .85rem}
 }

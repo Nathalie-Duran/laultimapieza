@@ -254,7 +254,7 @@
       <header class="vd-file-hero">
         <figure class="vd-file-photo"><img src="${item.image}" alt="${esc(item.coverAlt)}" width="764" height="508" fetchpriority="high">${mansion?`<figcaption class="mansion-snapshot"><img src="/mansion-photo.webp" alt="Dos niños ante la verja de la mansión" width="640" height="420"><span>La fotografía de Ada</span></figcaption>`:`<figcaption>${esc(item.place)}</figcaption>`}</figure>
         <div class="vd-file-intro"><p class="vd-label">${mansion?'Código Valdemar · Caso 01':`Código Valdemar · Bloque ${item.month} · Juego ${number(item.id)}`}</p>
-          <h1 tabindex="-1">${esc(item.title)}</h1><p class="vd-hook">${esc(item.question)}</p>
+          <h1 tabindex="-1">${mansion?esc(item.title).replace('dos mundos','<em>dos mundos</em>'):esc(item.title)}</h1><p class="vd-hook">${esc(item.question)}</p>
           <ul class="vd-file-facts" aria-label="Datos del juego"><li>${item.duration} estimados</li><li>A solas o en pareja</li></ul>
           <vd-block-progress${opts.games?' data-progress-known':''}><div class="vd-actions">${mainAction}${demo}</div></vd-block-progress>
           ${unlocked?'':'<p class="vd-availability">'+(mansion?firstMonth:esc(availability))+'</p>'}
