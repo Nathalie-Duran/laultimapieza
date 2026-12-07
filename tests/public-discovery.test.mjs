@@ -55,7 +55,10 @@ test('la portada enlaza la demo vigente y distingue sus turnos del pase de la co
   assert.match(html,/un mismo dispositivo/);
   assert.match(html,/cada persona entra con su cuenta y su propia suscripción/);
   assert.ok(html.includes(ClubAccess.price+'</strong> por persona al mes, IVA incluido'));
-  assert.ok(html.indexOf('id="pase"')<html.indexOf('id="casos"'));
+  assert.ok(html.indexOf('id="casos"')<html.indexOf('id="pase"'));
+  assert.ok(html.includes('href="#pase"') && html.includes('id="pase"'));
+  assert.equal((html.match(/<details class="mes">/g)||[]).length,2);
+  assert.match(hero,/<audio preload="none" src="\/cinta87-piloto\.wav">/);
   const {itemListElement}=JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1])['@graph'][1];
   assert.deepEqual(itemListElement.map(item=>item.url),Array.from(ValdemarCatalog.items,item=>'https://www.laultimapieza.es'+ValdemarCatalog.path(item.id)));
 });
