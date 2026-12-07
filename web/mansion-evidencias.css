@@ -5,18 +5,15 @@
   min-inline-size: 0;
 }
 .mansion-game .mansion-notebook-heading {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: .3rem 1rem;
+  display: grid;
+  gap: .35rem;
   padding-block: .45rem .85rem;
   margin-block-end: 1rem;
   border-block-end: 1px solid var(--house-stroke, #7c735c);
 }
 .mansion-game .mansion-notebook-heading h3 {
   margin: 0;
-  font: 500 clamp(2.1rem,4.8vw,3.6rem)/1.06 var(--house-serif, Georgia, serif);
+  font: 400 clamp(1.8rem,3vw,2.65rem)/1.1 var(--house-serif, Georgia, serif);
   color: var(--house-ink,#f3e7cd);
 }
 .mansion-game .mansion-notebook-heading p {
@@ -25,11 +22,12 @@
 }
 .mansion-game .mansion-notebook-layout {
   display: grid;
-  grid-template-columns: minmax(0,1.5fr) minmax(17rem,1fr);
+  grid-template-columns: minmax(0,1.8fr) minmax(15rem,1fr);
   align-items: start;
   gap: clamp(1rem,2.5vw,2.2rem);
 }
 .mansion-game .mansion-notebook-layout > * { min-inline-size: 0; }
+.mansion-game .mansion-notebook-pages:only-child { grid-column: 1 / -1; }
 .mansion-game .mansion-notebook-section {
   font: 500 1.55rem/1.15 var(--house-serif,Georgia,serif);
   color: var(--house-ink,#f3e7cd);
@@ -38,7 +36,7 @@
 .mansion-game .mansion-notebook-empty {
   display: flex;
   align-items: end;
-  min-block-size: clamp(15rem,28vw,24rem);
+  min-block-size: clamp(8rem,15vw,12rem);
   padding: clamp(.9rem,2.3vw,1.7rem);
   border: 1px solid var(--house-stroke,#7c735c);
   border-radius: 3px;
@@ -172,7 +170,19 @@
   outline: 3px solid #4b3719; outline-offset: 2px;
 }
 .mansion-game .mansion-note-sheet audio {width:min(100%,28rem);}
-.mansion-game .mansion-notebook-archive {display:grid; gap:.7rem;}
+.mansion-game .mansion-notebook-archive {
+  display: grid;
+  gap: .7rem;
+  padding: clamp(.85rem,1.5vw,1.25rem);
+  border: 1px solid #5b614f;
+  border-radius: .4rem;
+  background: #1c2520;
+}
+.mansion-game .mansion-notebook-archive .mansion-story { margin: .15rem 0 0; padding: 0; border: 0; background: transparent; }
+.mansion-game .mansion-notebook-archive .mansion-story-notes { margin: 0; padding: 0; border: 0; }
+.mansion-game .mansion-notebook-archive .mansion-story-notes summary {
+  width: 100%; min-height: 2.75rem; align-content: center; padding: .35rem 0;
+}
 .mansion-game .mansion-notebook-archive > .mansion-notebook-section {margin:0;}
 .mansion-game .mansion-notebook-archive .mansion-note-sheet {display:block;}
 .mansion-game .mansion-notebook-archive .mansion-note-print {

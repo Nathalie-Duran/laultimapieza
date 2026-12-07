@@ -247,6 +247,14 @@
     if(options.blockEntry){tabs.classList.add('vd-block-tools');root.append(toolbar,header,dock,panel);}
     else root.append(header,dock,toolbar,panel);
     host.replaceChildren(root);shared?.dockObjective?.(dock);
+    const journey=el('div','mansion-journey');
+    const journeyCount=el('strong','mansion-journey-count');
+    const journeyStage=el('span','mansion-journey-stage');
+    const journeyPercent=el('span','mansion-journey-percent');
+    journeyPercent.setAttribute('aria-hidden','true');
+    const journeyBar=el('progress','mansion-journey-bar');
+    journeyBar.setAttribute('aria-label','Progreso de la aventura');
+    journey.append(journeyCount,journeyStage,journeyPercent,journeyBar);
     const stageGuide=el('section','mansion-stage-guide');
     let resolverGuide=null;
     const expandedClues=new Set();
@@ -511,21 +519,30 @@
       root.dataset.encounter=state.stage?.sceneEncounter||'';
       root.dataset.device=String(tab==='scene'&&activeDevice&&state.stage?.room===roomId);
       const chapter=Math.max(1,Math.min(5,Number(state.stage?.chapter)||Math.ceil(Math.min(state.current||1,15)/3)));
-      const completed=state.ending?15:Math.max(0,Math.min(15,(state.current||1)-1));
+      const total=Number.isInteger(state.total)&&state.total>0?state.total:15;
+      const completed=state.ending?total:Math.max(0,Math.min(total,(state.current||1)-1));
+      const count=completed+' de '+total+' pruebas resueltas';
+      journeyCount.textContent=count;
+      journeyStage.textContent=state.ending?'Aventura completada':state.stage?.title||'';
+      journeyPercent.textContent=Math.round(100*completed/total)+' %';
+      journeyBar.max=total;
+      journeyBar.value=completed;
+      journeyBar.setAttribute('aria-valuetext',count);
       const details=el('div','mansion-heading-group');
       details.append(el('p','mansion-eyebrow','Capítulo '+chapters[chapter-1]+(state.stage?.chapter?' · '+state.stage.chapter:'')));
       if(!options.blockEntry)details.append(el('h1','mansion-title',state.title||'El secreto de los dos mundos'));
       header.append(details);
       drawStageGuide(state.stage);
       if(shared){
+        dock.insertBefore(journey,stageGuide);
         const stage=state.stage;
-        shared.update({progress:(partialRack(stage)?'Prueba 1 de 15':completed+'/15 pruebas resueltas')+(stage?.title?' · '+stage.title:''),saved:saveText,
+        shared.update({saved:saveText,
           objective:stage?.guide||(tab==='scene'&&onMap&&!state.ending)?'':stage?.brief||'Revisa la fotografía final y lee el desenlace que has guardado.',
         tutorial:stage&&!stage.guide&&tab==='scene'&&!onMap&&completed===0&&!activeDevice?'Examina los objetos de esta casa. Lo que descubras quedará en Evidencias. '+(paired?'Coméntalo con tu pareja y colocad los medallones en el llavero.':'Cambia de casa para comparar lo que has encontrado.'):'',help:{context:paired?'duo':'solo',
             text:({bag:'Aquí ves los objetos que has recogido en esta casa y las misiones opcionales disponibles.',evidence:'El cuaderno guarda las observaciones de tu casa y las grabaciones que ya has descubierto.',hints:'Elige hasta dónde quieres que te ayude Ada. Verás el coste en llaves antes de confirmar.'})[tab]||(paired?'Cada persona observa una realidad de la casa. Comparad lo que ocurre en la misma habitación.':'Puedes alternar entre la casa habitada y la abandonada para comparar la misma habitación.'),
             steps:tab==='scene'?(onMap?['Elige la estancia marcada para abrir la prueba en tu casa.']:['Examina los detalles de la sala y consulta tus anotaciones en Evidencias.','Vuelve al plano para visitar otra estancia abierta.']):[]},
           next:stage&&tab==='scene'&&!onMap&&stage.room!==roomId?{label:'Ir al objetivo',run:()=>travel(stage.room,!state.rooms.some(room=>room.id===stage.room&&room.wing))}:null});
-      }else header.append(el('p','mansion-progress',partialRack(state.stage)?'Prueba 1 de 15':completed+'/15 pruebas resueltas'));
+      }else header.append(journey);
       const worlds=el('div','mansion-worlds');worlds.setAttribute('role','group');worlds.setAttribute('aria-label',paired?'Tu casa asignada':'Época de la mansión');
       const names=options.names||state.names;
       for(const id of paired?[world]:['A','B']){
@@ -1002,11 +1019,8 @@
       const worlds=header.querySelector('.mansion-worlds');
       if(worlds)step.append(worlds);
       if(stage){
-        const progress=el('div','mansion-trial-count');
-        const total=state.total||15,track=el('progress','mansion-trial-progress');
-        const position=el('span','mansion-trial-index','Prueba '+stage.number+' de '+total);
-        track.max=total;track.value=stage.number;track.setAttribute('aria-hidden','true');
-        progress.append(position,track);step.append(progress);
+        journeyStage.textContent='Prueba '+stage.number+' de '+journeyBar.max;
+        step.append(journey);
       }
       const salon=stage?.sceneEncounter==='elias';
       if(salon&&salonArrival){
@@ -1442,14 +1456,16 @@
       }else{
         const empty=el('section','inventory-empty'),content=el('div','inventory-empty-copy');
         const photo=inventoryImage('/inventario-ada-maletin.webp','inventory-empty-img');photo.loading='eager';
-        const emptyGuide=state.stage?.number<=2?'En esta estancia buscas indicios. Al examinarlos, quedan en Evidencias. Los objetos que recojas más adelante se guardarán aquí.':'Cuando recojas un objeto en esta casa, aparecerá aquí. Lo que observes al examinar la habitación queda en Evidencias.';
-        content.append(el('h4',null,'El maletín está vacío'),el('p',null,emptyGuide),button('Volver al escenario',inventoryReturn,'mansion-primary'));
+        const actions=el('div','inventory-empty-actions');
+        actions.append(button('Volver al escenario',inventoryReturn,'mansion-primary'),
+          button('Ver evidencias',()=>{switchTab('evidence');builtTabs.get('evidence').focus();},'mansion-secondary'));
+        content.append(el('h4',null,'El maletín está vacío'),
+          el('p',null,'Aquí se guardan los objetos que recojas en esta casa. Los indicios que examines quedan en Evidencias.'),actions);
         empty.append(photo,content);panel.append(empty);
       }
       if(state.missions?.length)panel.append(missions());
     }
     function drawEvidence(){
-      appendStory(panel);
       const notebook=el('section','mansion-notebook'),heading=el('header','mansion-notebook-heading');
       const layout=el('div','mansion-notebook-layout'),pages=el('section','mansion-notebook-pages'),album=el('section','mansion-notebook-archive');
       const places=state.rooms||[],grouped=new Map(),unique=new Set(),heard=new Set();
@@ -1482,7 +1498,8 @@
           if(tab==='scene')focusTarget('.mansion-room-title');
         },'mansion-note-return');
       }
-      heading.append(el('h3',null,'Evidencias'),el('p',null,paired?labels[world]:'Casa habitada y casa abandonada'));
+      const context=paired?'Indicios de la '+labels[world].toLowerCase()+' agrupados por estancia.':'Compara los indicios de las dos casas en cada estancia.';
+      heading.append(el('h3',null,'Evidencias'),el('p',null,context));
       pages.append(el('h4','mansion-notebook-section','Mis observaciones'));
       if(!grouped.size){
         const empty=el('div','mansion-notebook-empty'),body=el('div','mansion-notebook-empty-copy');
@@ -1525,8 +1542,9 @@
         if(heard.has(id)||!visible(entry))continue;
         album.append(evidenceCard({...entry,id},null));
       }
+      appendStory(album);
       layout.append(pages);if(album.childElementCount>1)layout.append(album);
-      notebook.append(heading,evidenceGuide(),layout);panel.append(notebook);
+      notebook.append(heading,layout);panel.append(notebook);
     }
     function drawHints(){
       const stage=state.stage;

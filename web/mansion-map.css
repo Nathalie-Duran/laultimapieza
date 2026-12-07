@@ -293,6 +293,7 @@ body:has(.mansion-game-area .mansion-game) #main {
  padding:.45rem clamp(.75rem,2vw,1.7rem); margin:0; border-block:1px solid var(--edge);
  background:var(--wall-deep); color:var(--ink);
 }
+.mansion-game .mansion-trial-meta .mansion-journey { flex: 1 1 17rem; max-inline-size: 30rem; }
 .mansion-game .mansion-trial-meta .mansion-worlds { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem; margin:0; padding:0; }
 .mansion-game .mansion-trial-meta .mansion-worlds :is(.mansion-world-choice,.mansion-world-name) {
  position:relative; isolation:isolate; display:inline-flex; align-items:center; gap:.5rem; min-width:0; min-height:44px;
@@ -309,12 +310,6 @@ body:has(.mansion-game-area .mansion-game) #main {
  position:static; inset:auto; display:block; margin:0; padding:0; color:inherit; background:none; font:650 .83rem/1.2 system-ui,sans-serif;
 }
 .mansion-game .mansion-trial-meta .mansion-world-current { display:none; }
-.mansion-game .mansion-trial-count { display:flex; align-items:center; gap:.65rem; }
-.mansion-game .mansion-trial-index { color:var(--muted); white-space:nowrap; font:600 .77rem/1.3 system-ui,sans-serif; font-variant-numeric:tabular-nums; }
-.mansion-game .mansion-trial-progress { width:clamp(3rem,8vw,7.5rem); height:4px; display:block; margin:0; padding:0; border:0; border-radius:2px; overflow:hidden; appearance:none; color:var(--light); background:var(--edge); accent-color:var(--light); }
-.mansion-trial-progress::-webkit-progress-bar { background:var(--edge); }
-.mansion-trial-progress::-webkit-progress-value { background:var(--light); }
-.mansion-trial-progress::-moz-progress-bar { background:var(--light); }
 .mansion-game .mansion-map-home .mansion-next-room {
  display:grid; grid-template-columns:minmax(0, .86fr) minmax(0,1.25fr); grid-template-areas:"brief room" "note room";
  grid-template-rows:1fr auto; align-items:stretch; min-height:clamp(23rem,32vw,32rem);
@@ -363,9 +358,6 @@ body:has(.mansion-game-area .mansion-game) #main {
  .mansion-game .mansion-trial-meta .mansion-worlds :is(.mansion-world-choice,.mansion-world-name) { gap:.28rem; padding:.2rem .32rem; }
  .mansion-game .mansion-trial-meta .mansion-world-photo { width:1.45rem; height:1.45rem; }
  .mansion-game .mansion-trial-meta .mansion-world-caption { font-size:.74rem; }
- .mansion-game .mansion-trial-count { flex-direction:column; align-items:stretch; gap:.22rem; }
- .mansion-game .mansion-trial-index { font-size:.7rem; }
- .mansion-game .mansion-trial-progress { width:100%; }
  .mansion-game .mansion-map-home .mansion-next-room { grid-template-columns:minmax(0,1fr); grid-template-rows:auto; grid-template-areas:"room" "brief" "note"; min-height:0; }
  .mansion-game .mansion-map-home .mansion-next-photo { position:relative; height:clamp(9rem,39vw,14rem); object-position:60% 45%; }
  .mansion-game .mansion-map-home .mansion-next-room::before { background:linear-gradient(0deg,var(--wall) 0,transparent 15%); }
