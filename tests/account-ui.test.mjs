@@ -181,7 +181,7 @@ test('las rutas del cuaderno de un titular sin cuota conservan cuenta, archivo y
   app.setFetch(async()=>Response.json({profile:{userId:'lector',name:'Alicia'},sessions:[],activeSessionId:null}));
   await app.bridge.load();
   assert.equal(app.bridge.playerName(),'Alicia');
-  const routes=[['#perfil','Cuaderno del aventurero'],['#perfil?seccion=trayectoria','profile-collection data-career'],
+  const routes=[['#perfil','Editar perfil y avatar'],['#perfil?seccion=trayectoria','profile-collection data-career'],
     ['#perfil?seccion=coleccion','lup-explorador collection'],['#perfil?seccion=logros','<profile-collection>'],
     ['#perfil?seccion=coleccion&ver=hallazgos','lup-explorador collection'],
     ['#perfil?seccion=archivo-secreto','profile-collection data-archive'],['#perfil?seccion=llaves','profile-collection data-keys'],
@@ -214,8 +214,11 @@ test('el directorio de Mi cuenta enlaza cada tarea a su panel y conserva el acce
   assert.doesNotMatch(app.visit('#perfil'),/data-personal-menu/);
   app.setFetch(async()=>Response.json({profile:{userId:'jugadora',name:'Ada'},sessions:[],membership:{canPlay:false}}));
   await app.bridge.load();
-  const menu=app.visit('#perfil').match(/<nav class="notebook-nav"[^>]*data-personal-menu>[\s\S]*?<\/nav>/)[0];
-  assert.match(menu,/<details class="pn-menu-group"><summary>Personaje y recompensas<\/summary>/);
+  const profile=app.visit('#perfil');
+  assert.match(profile,/<details class="pn-section-index"[^>]*><summary>Secciones de mi cuenta<\/summary>/);
+  assert.match(profile,/<div class="pn-content"><div class="pn-dashboard">/);
+  const menu=profile.match(/<nav class="notebook-nav"[^>]*data-personal-menu>[\s\S]*?<\/nav>/)[0];
+  assert.match(menu,/<section class="pn-index-group"><h2>Mi cuaderno<\/h2>/);
   const expected=[
     ['Mi aventura',/class="pn-dashboard"/],['Los cuatro mundos',/id="universe-heading"/],
     ['Retos extra',/adventure-challenges/],['Mis partidas',/id="pn-sessions-title"/],
@@ -232,10 +235,10 @@ test('el directorio de Mi cuenta enlaza cada tarea a su panel y conserva el acce
     assert.match(page,content,label);
     if(matches[0].href.includes('#perfil?seccion=')&&label!=='Configuración'){
       assert.ok(page.includes(' aria-current="page">'+label+'</a>'),label);
-      assert.match(page,/<details class="pn-menu-group" open>/);
+      assert.match(page,/<div class="pn-content">/);
     }
   }
-  assert.match(menu,/<div class="pn-menu-shortcuts">[^<]*(?:<a [^>]+>[^<]+<\/a>)*<a href="#suscripcion">Mi suscripción<\/a>/);
+  assert.match(menu,/<section class="pn-index-group"><h2>Cuenta<\/h2><a href="#suscripcion">Mi suscripción<\/a>/);
   const settings=app.visit('#perfil?seccion=cuenta');
   assert.match(settings,/href="#accesibilidad\?volver=perfil"/);
   assert.match(app.visit('#accesibilidad?volver=perfil'),/<display-preferences>/);

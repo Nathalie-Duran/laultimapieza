@@ -113,24 +113,40 @@ function avatar(p,large=false){
 
 function avatarPicker(p){const value=Object.hasOwn(portraits,p?.avatar)?p.avatar:'detective';return `<fieldset class="portrait-field"><legend>Tu avatar</legend><div class="portrait-choices">${Object.entries(portraits).map(([key,label])=>`<label><input type="radio" name="avatarChoice" value="${key}" ${value===key?'checked':''}><span class="portrait-tile">${key==='detective'?`<span class="portrait-initials">${esc(initials(p?.name||'Yo'))}</span>`:`<img src="/avatar-${key}.jpg" width="64" height="64" alt="">`}<span>${label}</span></span></label>`).join('')}</div></fieldset>`;}
 
-function notebookNav(section){
+const wideNotebook=window.matchMedia?.('(min-width: 860px)');
+wideNotebook?.addEventListener?.('change',event=>{
+  const index=document.querySelector('.pn-section-index');
+  if(index)index.open=event.matches;
+});
+function notebookNav(section,inProfile=false){
   const shortcuts=[['progreso','Mi aventura','#perfil'],...(cloudMode?[['suscripcion','Mi suscripción','#suscripcion']]:[]),['cuenta','Configuración']];
   const exploration=[['tableros','Los cuatro mundos','#tableros'],['desafios','Retos extra','#desafios'],['partidas','Mis partidas','#archivo']];
   const character=cloudMode?[['trayectoria','Mi personaje'],['pareja','Mi compañero'],['llaves','Mis llaves'],['logros','Mis logros'],['archivo-secreto','Archivo secreto'],['coleccion','Mi colección']]:[];
   if(!cloudMode||section==='estilo'||data.sessions.some(s=>s.members?.some(m=>m.userId===me()?.userId)))character.push(['estilo','Mi estilo de juego']);
   function links(rows){
-    return rows.map(([id,label,href='#perfil?seccion='+id])=>'<a href="'+href+'"'+(section===id?' aria-current="page"':'')+'>'+label+'</a>').join('');
+    return rows.map(([id,label,href='#perfil?seccion='+id])=>'<a href="'+href+'"'+(id==='gestion'?' class="notebook-management"':'')+(section===id?' aria-current="page"':'')+'>'+label+'</a>').join('');
   }
   function group(title,rows){
+    if(!rows.length)return '';
+    if(inProfile)return '<section class="pn-index-group"><h2>'+title+'</h2>'+links(rows)+'</section>';
     const selected=rows.find(([id])=>id===section);
     return '<details class="pn-menu-group"'+(selected?' open':'')+'><summary>'+title+'</summary><div>'+links(rows)+'</div></details>';
+  }
+  if(inProfile){
+    const account=shortcuts.filter(([id])=>id!=='progreso');
+    if(window.ClubAccess.state?.canManage===true)account.push(['gestion','Gestión de la web','#gestion']);
+    const partner=character.filter(([id])=>id==='pareja');
+    const play=[shortcuts[0],exploration[2],...partner,...exploration.slice(0,2)];
+    const nav=group('Jugar',play)+group('Mi cuaderno',character.filter(([id])=>id!=='pareja'))+group('Cuenta',account);
+    return '<details class="pn-section-index"'+(wideNotebook?.matches?' open':'')+'><summary>Secciones de mi cuenta</summary>'+
+      '<nav class="notebook-nav" aria-label="Secciones de mi cuenta" data-personal-menu>'+nav+'</nav></details>';
   }
   return '<nav class="notebook-nav" aria-label="Secciones de mi cuenta" data-personal-menu><div class="pn-menu-shortcuts">'+links(shortcuts)+
     (window.ClubAccess.state?.canManage===true?'<a class="notebook-management" href="#gestion">Gestión de la web</a>':'')+'</div><div class="pn-menu-groups">'+
     group('Juegos y partidas',exploration)+group('Personaje y recompensas',character)+'</div></nav>';
 }
 function notebookHeader(p,section){
-  return `<header class="profile-heading notebook-heading">${avatar(p,true)}<div><span class="eyebrow sage">Cuaderno del aventurero</span><h1>${esc(p.name)}</h1></div>${button('Editar perfil y avatar','edit-profile')}</header>`+notebookNav(section);
+  return `<header class="profile-heading notebook-heading">${avatar(p,true)}<div><span class="eyebrow sage">Mi cuenta</span><h1>${esc(p.name)}</h1></div>${button('Editar perfil y avatar','edit-profile')}</header>`+notebookNav(section,true);
 }
 function notebookAccess(archive=false){
   if(window.AccountAccess?.user)return window.AccountUI.signInPanel();
@@ -267,7 +283,11 @@ function profile(initialSection){
   const model=window.ProfileModel.describe(data.sessions,p.userId,window.STORIES),t=model.totals,sessions=data.sessions.filter(s=>s.members.some(m=>m.userId===p.userId));
   const requested=initialSection||new URLSearchParams(location.hash.split('?')[1]||'').get('seccion');
   const section=['estilo','cuenta',...(cloudMode?['pareja','trayectoria','coleccion','logros','archivo-secreto','llaves']:[])].includes(requested)?requested:'progreso';
-  const top='<div class="profile-dashboard">'+notebookHeader(p,section);
+  return '<div class="profile-dashboard pn-workspace"><div class="pn-index">'+notebookHeader(p,section)+'</div>'+
+    profileContent(section,p,sessions,t,model)+'</div>';
+}
+function profileContent(section,p,sessions,t,model){
+  const top='<div class="pn-content">';
   if(section==='progreso')return top+notebookProgress(p,sessions,t)+'</div>';
   if(section==='trayectoria')return top+'<profile-collection data-career></profile-collection></div>';
   if(section==='coleccion')return top+'<profile-collection data-collection></profile-collection><lup-explorador collection></lup-explorador></div>';
