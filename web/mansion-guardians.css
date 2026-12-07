@@ -220,6 +220,8 @@
 .mansion-field-step {white-space:nowrap;color:#526451;font:650 .75rem/1.35 system-ui,sans-serif}
 #valdemar-player .mansion-field-goal {margin:.15rem 0 .75rem;font-weight:600}
 .mansion-field-houses {display:grid;gap:.6rem;min-width:0}
+.mansion-field-guide > .mansion-room-locator {margin:0 0 .85rem}
+.mansion-field-guide > .mansion-room-locator .mansion-pocket-route {max-height:24vh;overflow:auto}
 #valdemar-player .mansion-field-house + .mansion-field-house .mansion-field-cover {min-height:3.3rem}
 #valdemar-player .mansion-field-house + .mansion-field-house .mansion-field-caption h3 {font-size:1.12rem}
 #valdemar-player .mansion-field-evidence {min-height:44px;padding:.3rem .1rem;font-weight:650}
@@ -243,6 +245,22 @@
   .mansion-field-question,.mansion-field-evidence {order:2;align-self:start}
 }
 
+.mansion-mobile-guide {display:none}
+#valdemar-player .mansion-partner-assignment .mansion-field-cover {min-height:0;padding:.4rem .6rem;background:transparent;border-block-start:1px solid #c7b99b}
+#valdemar-player .mansion-partner-assignment .mansion-field-cover::before,#valdemar-player .mansion-partner-assignment .mansion-field-cover img {display:none}
+#valdemar-player .mansion-partner-assignment .mansion-field-caption {display:flex;align-items:baseline;gap:.45rem;flex-wrap:wrap}
+#valdemar-player .mansion-partner-assignment .mansion-field-caption :is(small,h3) {color:#364e42;font:600 .85rem/1.35 system-ui,sans-serif}
+@media(max-width:879px){
+  #valdemar-player .mansion-workspace > .mansion-field-guide {
+    position:fixed;inset:auto max(.65rem,env(safe-area-inset-right)) max(.65rem,env(safe-area-inset-bottom)) auto;
+    z-index:12;display:block;margin:0;padding:0;width:max-content;max-width:calc(100vw - 1.3rem);
+    border:0;background:transparent;overflow:visible;
+  }
+  #valdemar-player .mansion-field-guide[data-expanded="false"] > :not(.mansion-mobile-guide) {display:none}
+  #valdemar-player .mansion-field-guide[data-expanded="true"] {width:min(23rem,calc(100vw - 1.3rem));max-height:72dvh;overflow:auto;padding:.65rem;background:#f4ead5;border:1px solid #ad976b;border-radius:.65rem;box-shadow:0 .4rem 1.4rem #0006}
+  #valdemar-player .mansion-mobile-guide {display:block;position:sticky;top:0;z-index:1;min-height:44px;margin-inline-start:auto;padding:.45rem .9rem;background:#214536;color:#fff4db;border:1px solid #bdab7a;border-radius:.45rem;font-weight:700}
+  #valdemar-player .mansion-field-houses {grid-template-columns:1fr}
+}
 /* The wall cabinet is the working surface. Keep choices and confirmation close to it. */
 #valdemar-player .mansion-workspace .mansion-puzzle:has(>.guardian-form) {
   padding:clamp(.85rem,2vw,1.65rem);gap:.65rem 1rem;

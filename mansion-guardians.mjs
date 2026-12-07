@@ -27,8 +27,9 @@ const evidence={
     title:'El cuaderno del guarda',
     watchLog,
     text:[watchLog.folio,...watchLog.entries.map(entry=>entry.time+'. '+entry.place+'. '+entry.text),'Al margen, Ada escribió: '+watchLog.note].join(' '),
-    image:'/mansion-pista-cuaderno.webp',
-    imageAlt:'Cuaderno de tapas verdes con un cierre de latón.'
+    audio:'/mansion-folio17-guarda.mp3',
+    image:'/mansion-parte-guarda.svg?v=folio17',
+    imageAlt:'Folio 17 abierto por las anotaciones de las 23:10 y las 06:15, con una nota de Ada al pie.'
   }
 };
 const reverseClue={
@@ -65,9 +66,16 @@ export function guardianEdition(edition){
     if(!entry)return edition;
     revisedEntries.set(entry,{...entry,...evidence[world]});
   }
+  // The letter starts at the knot (feather) and follows the thread to the paw.
+  const answers={...level.solution};
+  for(const [id,animal] of [['escudo1','cuervo'],['escudo2','lobo']]){
+    const options=level.controls.find(field=>field.id===id).options||[];
+    const medal=options.find(option=>[option.label,option.value].some(name=>String(name).trim().toLowerCase()===animal));
+    if(medal)answers[id]=medal.value;
+  }
   function solution(world){
     return partsByHouse[world].controlIds.map(id=>{
-      const field=level.controls.find(item=>item.id===id),value=level.solution[id];
+      const field=level.controls.find(item=>item.id===id),value=answers[id];
       const name=field.options?.find(option=>option.value===value)?.label||value;
       const position=['I','II','III','IV'][Number(id.slice(-1))-1];
       return 'En '+position+' coloca el medallón de '+name+'.';
@@ -77,7 +85,7 @@ export function guardianEdition(edition){
   const contributions=Object.fromEntries(['A','B'].map(world=>[world,{...partsByHouse[world],...parts[world],solutionHint:solution(world)+' '+reason[world]+' Así se libera ese lado del cajetín.'}]));
   const clues=level.evidence.map(item=>item.kind==='letter-back'?{...item,...reverseClue}:revisedEntries.get(item)||item);
   if(!clues.some(item=>item.kind==='letter-back'))clues.push(reverseClue);
-  const revised={...level,title:'El llavero del vestíbulo',
+  const revised={...level,title:'El llavero del vestíbulo',solution:answers,
     brief:'Ada y Elías tenían una regla para las tardes de tormenta. El cuento del salón empezaba cuando llegaban los cuatro animales. Sus medallones aún abren el cajetín de la llave. La casa abandonada conserva los huecos I y II, y la habitada, III y IV.',
     arrival:'El cajetín se abre y deja caer la llave. Ya puedes abrir la puerta del salón.',
     controls:level.controls.map(field=>{

@@ -23,8 +23,10 @@ test('la guía permanece a la derecha al desplazar la prueba y cabe en un móvil
     const rules=createMansionRules(edition),record={};
     rules.startMansion(record);
     const state=rules.inspectMansion(record,'A');
-    const html=await readFile(new URL('../public/index.html',import.meta.url),'utf8');
-    const styles=html.match(/<link[^>]+rel="stylesheet"[^>]*>/g).join('');
+    const html=await readFile(new URL('../web/index.html',import.meta.url),'utf8');
+    const links=[...html.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*href="(\/[\w.-]+\.css)[^"]*"[^>]*>/g)];
+    assert.ok(links.some(link=>link[1]==='/mansion-guardians.css'));
+    const styles=(await Promise.all(links.map(async link=>'<style>'+await readFile(new URL('../public'+link[1],import.meta.url),'utf8')+'</style>'))).join('');
     const game='<!doctype html><html lang="es"><meta charset="utf-8">'+styles+
       '<main id="valdemar-player" class="vd-player"><div id="game" class="mansion-game-area"></div></main>'+
       '<script src="/mansion-puzzles.js"></script><script src="/mansion-game.js"></script><script>'+
@@ -37,12 +39,19 @@ test('la guía permanece a la derecha al desplazar la prueba y cabe en un móvil
           const win=frame.contentWindow,doc=frame.contentDocument,rail=doc.querySelector('.mansion-field-guide'),rack=doc.querySelector('.guardian-form');
           const r=rail.getBoundingClientRect(),p=rack.getBoundingClientRect();
           if(!rail.textContent.includes('Pau'))throw Error('Falta el nombre de la otra casa a '+width+': '+rail.textContent.slice(0,420));
-          if(win.getComputedStyle(rail).position!=='sticky')throw Error('Posición de la guía a '+width+': '+win.getComputedStyle(rail).position+'; hojas de estilo '+doc.styleSheets.length+'; css '+[...doc.styleSheets].filter(s=>s.href?.includes('mansion-guardians')).map(s=>[s.href,s.cssRules.length]));
-          if(width>880?r.x<p.right-1:r.bottom>p.top+1)throw Error('El panel se superpone al llavero a '+width);
+          if(width>880){
+            if(win.getComputedStyle(rail).position!=='sticky'||r.x<p.right-1)throw Error('Guía fuera de la columna derecha a '+width+': '+[win.getComputedStyle(rail).position,r.x,p.right]);
+          }else{
+            const toggle=rail.querySelector('.mansion-mobile-guide');
+            if(win.getComputedStyle(rail).position!=='fixed'||r.left<width/2)throw Error('Acceso móvil fuera del borde derecho');
+            toggle.click();
+            if(toggle.getAttribute('aria-expanded')!=='true'||!rail.querySelector('.mansion-field-notes').getBoundingClientRect().height)throw Error('No se puede consultar la instrucción en móvil');
+            toggle.click();
+          }
           if(doc.documentElement.scrollWidth>win.innerWidth+1)throw Error('Hay desbordamiento horizontal a '+width);
           win.scrollTo({top:r.top+100,behavior:'instant'});
           const top=rail.getBoundingClientRect().top;
-          if(win.scrollY<50||top< -2||top>18)throw Error('La guía sale de la pantalla a '+width+' ('+top+')');
+          if(win.scrollY<50||top< -2||(width>880?top>18:rail.getBoundingClientRect().bottom>win.innerHeight))throw Error('La guía sale de la pantalla a '+width+' ('+[top,win.scrollY,r.top,doc.documentElement.scrollHeight]+')');
           frame.remove();
         }
         result.textContent='Verificado';

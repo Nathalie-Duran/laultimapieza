@@ -636,7 +636,8 @@ test('los bordados se amplían, la fotografía conserva su descubrimiento y el f
     for(const entry of log.entries)assert.equal(folio.parent.textContent.split(entry.text).length,2);
     assert.equal(folio.querySelector('blockquote').textContent,log.note);
     assert.equal(folio.parent.querySelector('.mansion-note-print'),undefined);
-    assert.equal(folio.parent.querySelector('.guardian-book-cover').src,'/mansion-pista-cuaderno.webp');
+    assert.equal(folio.parent.querySelector('.guardian-book-page').src,'/mansion-parte-guarda.svg?v=folio17');
+    assert.equal(folio.parent.querySelector('audio').src,'/mansion-folio17-guarda.mp3');
   }
   await ui.click('Escenario');
   await ui.click('Ir al llavero de la casa habitada');
@@ -658,7 +659,8 @@ test('el cuaderno con la transcripción antigua abre el folio al volver al vest�
     for(const tab of ['Escenario','Evidencias']){
       if(tab==='Evidencias')await ui.click(tab);
       const book=ui.host.querySelector('.guardian-logbook');
-      assert.ok(book.querySelector('.guardian-book-cover'));
+      assert.equal(book.querySelector('.guardian-book-page').src,'/mansion-parte-guarda.svg?v=folio17');
+      assert.equal(book.querySelector('audio').src,'/mansion-folio17-guarda.mp3');
       assert.equal(book.querySelector('.mansion-note-print'),undefined);
       if(text.startsWith('Folio')){
         assert.deepEqual(book.querySelectorAll('time').map(t=>t.textContent),['23:10','06:15']);
@@ -1094,6 +1096,8 @@ test('las quince pruebas conservan la guía y las dos asignaciones en el mapa, l
       assert.equal(guide.querySelector('.mansion-field-step').textContent,'Prueba '+n);
       const houses=guide.querySelectorAll('.mansion-field-house');
       assert.deepEqual(houses.map(item=>item.dataset.house),role==='B'?['B','A']:['A','B']);
+      assert.ok(houses[0].querySelector('.mansion-field-notes'));
+      assert.equal(houses[1].querySelector('.mansion-field-notes'),undefined);
       if(role!=='solo'){
         assert.match(guide.textContent,/Olga/);assert.match(guide.textContent,/Luis/);
         assert.doesNotMatch(guide.textContent,/Sol|Pardo/);
