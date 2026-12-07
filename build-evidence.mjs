@@ -67,7 +67,7 @@ for(const s of stories){if(!/^[a-z0-9-]+$/.test(s.id))throw Error('Identificador
 const main='<main id="main" tabindex="-1">';
 // The app hydrates #main. Keep the public guide in the shell footer so the
 // same ordinary link works before and after the first render.
-const publicShell=source.replace('<meta charset="utf-8">', '<meta charset="utf-8"><script src="/entrada.js" data-aplicacion></script>').replace(/<nav\b[^>]*\bclass="pase-footer"[^>]*>/, tag=>tag+homeDiscoveryLink());
+const publicShell=source.replace('<meta charset="utf-8">', '<meta charset="utf-8"><script src="/entrada.js?v=78bcc878e77f" data-aplicacion></script>').replace(/<nav\b[^>]*\bclass="pase-footer"[^>]*>/, tag=>tag+homeDiscoveryLink());
 const valdemarPaths = [];
 for (const item of ctx.ValdemarCatalog.items) {
   const path = ctx.ValdemarCatalog.path(item.id);

@@ -1,7 +1,6 @@
 (function(){
 'use strict';
 function experienceModel(){return {stories:window.STORIES,sessions:data.sessions,userId:me()?.userId,journey:journeyState,canPlay:window.ClubAccess.canPlay,membership:window.ClubAccess.state};}
-function homeWithPlans(){return window.ExperienceUI.home(experienceModel());}
 function valdemarState(membership={}) {
   membership ||= {};
   const admin = membership.role === 'admin';
@@ -332,8 +331,6 @@ function downloadMemory(id){const file=window.NightArchive.exportSession(archive
 function renderPendingAccount(route) {
   if(route==='como-se-juega')return window.ComoSeJuega.view();
   if(route==='accesibilidad') return displaySettings();
-  const publicModel = { stories: window.STORIES || [], canPlay: false, sessions: [] };
-  if (route === 'inicio') return window.ExperienceUI.home(publicModel);
   if (route === 'planes') return window.ClubAccess.plans();
   if (route === 'valdemar') return valdemarDetail({});
   if (route === 'desafios') return window.Colecciones.challenges();
@@ -362,10 +359,6 @@ function updateSiteNavigation(route,personal,management){
   }
 }
 function updatePageTitle(route){
-  if(route==='inicio'){
-    document.title='Escape room online para dos | La Última Pieza';
-    return;
-  }
   const fixed={planes:'Suscripción a juegos de misterio online',aventura:'Aventura de autor','como-se-juega':'Cómo se juega',casos:'Juegos',tableros:'Mapa de temporadas',perfil:'Mi cuenta',equipo:'Mi equipo',archivo:'Mis partidas',partida:'Mi partida',gestion:'Gestión'};
   let label=fixed[route];
   if(route==='perfil'&&online){
@@ -405,12 +398,22 @@ function canonicalPage(){
     history.replaceState(null,'','/#archivo?seccion=piezas');
   }
 }
-function render(){canonicalPage();window.CartasWorkspace?.capture();window.EscenaClasica?.clearMesa?.();const route=(location.hash.slice(1)||(document.body.dataset.publicPage||(document.body.dataset.valdemarCase?'valdemar':'inicio'))).split('?')[0];if(route!=='valdemar-jugar')window.ValdemarPlayer?.clear();if(route!=='mundos-jugar')window.Mundos?.clear();const management=!accountLoading&&online&&window.ClubAccess.state?.canManage===true;document.body.classList.toggle('management-owner',management);document.querySelector('.management-nav').hidden=!management;if(route!=='gestion'||!management)window.ManagementUI?.clear();$('#membership-dock').hidden=true;updateSiteNavigation(route,!accountLoading&&(online||Boolean(me())),management);
+function render(){
+  canonicalPage();
+  const route=(location.hash.slice(1)||document.body.dataset.publicPage||(document.body.dataset.valdemarCase?'valdemar':'inicio')).split('?')[0];
+  if(route==='inicio'){
+    // The landing is a separate document, including for signed-in accounts.
+    if(window.openSiteHome)window.openSiteHome();
+    else location.replace('/juegos-de-misterio/'+(location.search||''));
+    return;
+  }
+  window.CartasWorkspace?.capture();window.EscenaClasica?.clearMesa?.();
+  if(route!=='valdemar-jugar')window.ValdemarPlayer?.clear();if(route!=='mundos-jugar')window.Mundos?.clear();const management=!accountLoading&&online&&window.ClubAccess.state?.canManage===true;document.body.classList.toggle('management-owner',management);document.querySelector('.management-nav').hidden=!management;if(route!=='gestion'||!management)window.ManagementUI?.clear();$('#membership-dock').hidden=true;updateSiteNavigation(route,!accountLoading&&(online||Boolean(me())),management);
 const mapCrumb=window.Colecciones?.breadcrumb?.(route,seasonId());
 if(mapCrumb)$('#breadcrumb').innerHTML=mapCrumb;
-else $('#breadcrumb').textContent=({'como-se-juega':'Guía de juego',desafios:'Actividades opcionales',inicio:'Inicio',casos:'Catálogo',tableros:'Mapas y progreso',aventura:'MESA DE JUEGO','mundos-jugar':'LA PARTIDA',equipo:'TU EQUIPO',perfil:'MI CUADERNO',gestion:'GESTIÓN DE LA WEB',partida:'DENTRO DE LA HISTORIA',planes:'SUSCRIPCIÓN AL CLUB','alta-club':'SUSCRIBIRME AL CLUB',valdemar:'Código Valdemar','valdemar-jugar':'MESA DE JUEGO','edicion-valdemar':'Edición de Código Valdemar',archivo:'VUESTRO ARCHIVO',suscripcion:'MI SUSCRIPCIÓN'})[route]||'VUESTRO ESPACIO';
+else $('#breadcrumb').textContent=({'como-se-juega':'Guía de juego',desafios:'Actividades opcionales',casos:'Catálogo',tableros:'Mapas y progreso',aventura:'MESA DE JUEGO','mundos-jugar':'LA PARTIDA',equipo:'TU EQUIPO',perfil:'MI CUADERNO',gestion:'GESTIÓN DE LA WEB',partida:'DENTRO DE LA HISTORIA',planes:'SUSCRIPCIÓN AL CLUB','alta-club':'SUSCRIBIRME AL CLUB',valdemar:'Código Valdemar','valdemar-jugar':'MESA DE JUEGO','edicion-valdemar':'Edición de Código Valdemar',archivo:'VUESTRO ARCHIVO',suscripcion:'MI SUSCRIPCIÓN'})[route]||'VUESTRO ESPACIO';
 if(accountLoading){
-  document.body.classList.toggle('postal-visitor',['inicio','como-se-juega','invitacion','valdemar','valdemar-jugar','casos','tableros','desafios','mapa','expedicion','umbravia','necropolis','mundos-jugar','planes','alta-club'].includes(route));
+  document.body.classList.toggle('postal-visitor',['como-se-juega','invitacion','valdemar','valdemar-jugar','casos','tableros','desafios','mapa','expedicion','umbravia','necropolis','mundos-jugar','planes','alta-club'].includes(route));
   for(const id of ['sidebar-profile','account-shortcut','mode-note']) document.getElementById(id).replaceChildren();
   $('#profile-button').textContent='+';
   $('#connection-status').textContent='Cargando cuenta…';
@@ -420,7 +423,7 @@ if(route==='mapa')window.ValdemarPlano.mount();
   mountWorld(route);
   return;
 }
-const p=me();document.body.classList.toggle('postal-visitor', !p && !online && ['inicio','como-se-juega','invitacion','valdemar','valdemar-jugar','casos','tableros','desafios','mapa','expedicion','umbravia','necropolis','mundos-jugar','planes','alta-club'].includes(route));$('#sidebar-profile').innerHTML=p?`<a class="profile-mini" href="#perfil">${avatar(p)}<span><b>${esc(p.name)}</b><small>${online?'Tu cuenta':'Perfil local'}</small></span></a>`:(cloudMode?window.AccountUI.header():button('Crear mi perfil','new-profile'));$('#profile-button').innerHTML=p?portraitContent(p):'+';$('#connection-status').textContent=cloudMode?(accountLoading?'Cargando cuenta…':online?'Guardado':'Sin iniciar sesión'):'En este dispositivo';if(cloudMode&&online)showSaveState(saveState);$('#account-shortcut').innerHTML=cloudMode?window.AccountUI.header():'';$('#mode-note').innerHTML=window.ClubAccess.banner();const pageViews={aventura:()=>'<aventura-publicada></aventura-publicada>',inicio:homeWithPlans,casos:experienceCatalog,'como-se-juega':()=>window.ComoSeJuega.view(),accesibilidad:displaySettings,desafios:()=>window.Colecciones.challenges(window.ClubAccess.state?.seasonAccess),tableros:()=>window.Colecciones.boards(window.ClubAccess.state?.seasonAccess),expedicion:()=>worldView('expedicion',window.ClubAccess.state),umbravia:()=>worldView('umbravia',window.ClubAccess.state),necropolis:()=>worldView('necropolis',window.ClubAccess.state),'mundos-jugar':()=>window.Mundos.game(seasonId(),window.ClubAccess.state),valdemar:()=>valdemarDetail(window.ClubAccess.state),'valdemar-jugar':valdemarGame,'edicion-valdemar':()=>management?window.ValdemarEdicion.view():'<p>Acceso reservado a la propietaria.</p>',mapa:()=>seasonMap(online?window.ClubAccess.state:{}),equipo:team,perfil:profileWithSubscription,gestion:()=>management?window.ManagementUI.view():'<section class="account-card"><h1>Gestión de la web</h1><p>Esta sección está reservada a la cuenta propietaria.</p><a class="button" href="#perfil">Mi cuenta</a></section>',partida:game,planes:plans,'alta-club':enrollment,archivo:archivePage,suscripcion:subscription};
+const p=me();document.body.classList.toggle('postal-visitor', !p && !online && ['como-se-juega','invitacion','valdemar','valdemar-jugar','casos','tableros','desafios','mapa','expedicion','umbravia','necropolis','mundos-jugar','planes','alta-club'].includes(route));$('#sidebar-profile').innerHTML=p?`<a class="profile-mini" href="#perfil">${avatar(p)}<span><b>${esc(p.name)}</b><small>${online?'Tu cuenta':'Perfil local'}</small></span></a>`:(cloudMode?window.AccountUI.header():button('Crear mi perfil','new-profile'));$('#profile-button').innerHTML=p?portraitContent(p):'+';$('#connection-status').textContent=cloudMode?(accountLoading?'Cargando cuenta…':online?'Guardado':'Sin iniciar sesión'):'En este dispositivo';if(cloudMode&&online)showSaveState(saveState);$('#account-shortcut').innerHTML=cloudMode?window.AccountUI.header():'';$('#mode-note').innerHTML=window.ClubAccess.banner();const pageViews={aventura:()=>'<aventura-publicada></aventura-publicada>',casos:experienceCatalog,'como-se-juega':()=>window.ComoSeJuega.view(),accesibilidad:displaySettings,desafios:()=>window.Colecciones.challenges(window.ClubAccess.state?.seasonAccess),tableros:()=>window.Colecciones.boards(window.ClubAccess.state?.seasonAccess),expedicion:()=>worldView('expedicion',window.ClubAccess.state),umbravia:()=>worldView('umbravia',window.ClubAccess.state),necropolis:()=>worldView('necropolis',window.ClubAccess.state),'mundos-jugar':()=>window.Mundos.game(seasonId(),window.ClubAccess.state),valdemar:()=>valdemarDetail(window.ClubAccess.state),'valdemar-jugar':valdemarGame,'edicion-valdemar':()=>management?window.ValdemarEdicion.view():'<p>Acceso reservado a la propietaria.</p>',mapa:()=>seasonMap(online?window.ClubAccess.state:{}),equipo:team,perfil:profileWithSubscription,gestion:()=>management?window.ManagementUI.view():'<section class="account-card"><h1>Gestión de la web</h1><p>Esta sección está reservada a la cuenta propietaria.</p><a class="button" href="#perfil">Mi cuenta</a></section>',partida:game,planes:plans,'alta-club':enrollment,archivo:archivePage,suscripcion:subscription};
 $('#main').innerHTML=Object.hasOwn(pageViews,route)?pageViews[route]():'<section class="account-card"><h1>Página no encontrada</h1><p>Comprueba la dirección o elige un destino.</p><div class="actions"><a class="button primary" href="/">Ir al inicio</a><a class="button" href="/#tableros">Ver las temporadas</a></div></section>';
 if(route==='gestion'&&management)window.ManagementUI.mount();
 updatePageTitle(route);

@@ -6,14 +6,22 @@
     history.replaceState(history.state, '', '/' + location.search + location.hash);
   }
 
+  let leaving = false;
+  function openHome(anchor = '') {
+    if (leaving) return;
+    leaving = true;
+    history.replaceState(history.state, '', '/' + location.search + anchor);
+    location.reload();
+  }
+  if (app) window.openSiteHome = openHome;
+
   function navigate() {
     const hash = location.hash;
     const home = hash.split('?')[0] === '#inicio';
     const root = location.pathname === '/' || location.pathname === '/index.html';
     if (app) {
       if (home || (root && (!hash || ['#contenido', '#juegos-incluidos', '#demo', '#pase'].includes(hash)))) {
-        history.replaceState(history.state, '', '/' + location.search + (home ? '' : hash));
-        location.reload();
+        openHome(home ? '' : hash);
       }
       return;
     }
@@ -27,5 +35,10 @@
   }
 
   window.addEventListener('hashchange', navigate);
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted) return;
+    leaving = false;
+    navigate();
+  });
   navigate();
 })();
