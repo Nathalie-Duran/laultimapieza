@@ -63,7 +63,8 @@ export function renderCatalogue(items){
     <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon-pieza.svg"><link rel="stylesheet" href="/brand.css?v=eye-1"><link rel="stylesheet" href="/juegos-de-misterio/catalogo.css?v=9">
     <script type="application/ld+json">${json(discovery)}</script><script defer src="/marketing-medicion.js?v=87b009e8750d"></script><script defer src="/juegos-de-misterio/portada.js?v=2"></script><script defer src="/entrada.js?v=78bcc878e77f"></script></head>
     <body><a class="saltar" href="#contenido">Saltar al contenido</a>
-    ${siteHeader()}
+    <header class="mast"><div class="barra"><a class="marca" href="/" aria-label="La Última Pieza, inicio"><span class="brand-icon" aria-hidden="true"><img src="/brand-logo.png?v=eye-1" width="1280" height="1280" alt=""></span><span>La Última Pieza<small>Misterios para compartir</small></span></a>
+      <nav aria-label="Principal"><a href="#${gamesId}">Los juegos</a><a href="#demo">Demo gratis</a><a href="/#perfil?acceso=login">Entrar</a></nav></div></header>
     <main id="contenido" tabindex="-1">
     <section class="misterio-portada" id="pase" aria-labelledby="portada-titulo"><div class="portada-interior marco">
       <div class="presentacion"><p class="ritmo"><span class="filete"></span>4 juegos cada mes</p>
