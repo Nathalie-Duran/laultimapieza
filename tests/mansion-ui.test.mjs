@@ -407,13 +407,18 @@ test('la entrada al salón conduce a la conversación o a la foto según la casa
   }
 });
 
-test('la carta de Ada se abre en el vestíbulo y en Evidencias con la fotografía, la firma y una sola lectura',async()=>{
+test('la carta y su grabación están en el vestíbulo y en Evidencias solo desde la casa habitada',async()=>{
   for(const role of ['A','B','solo']){
     const ui=await view(1,role);
     await ui.enterScene('vestibulo');
     for(const tab of ['Escenario','Evidencias']){
       if(tab==='Evidencias')await ui.click(tab);
       const trigger=ui.host.querySelector('.mansion-letter-trigger');
+      if(role==='B'){
+        assert.equal(trigger,undefined);assert.equal(ui.host.querySelector('.guardian-photo-link'),undefined);
+        assert.equal(ui.host.textContent.includes('Única transcripción de ensayo.'),false);
+        continue;
+      }
       assert.ok(trigger,role+' · '+tab);
       assert.equal(trigger.attrs['aria-haspopup'],'dialog');
       assert.equal(trigger.querySelector('img').src,'/mansion-cuaderno-carta.webp');
@@ -446,6 +451,14 @@ test('la carta de Ada se abre en el vestíbulo y en Evidencias con la fotografí
       await ui.click('Cerrar la carta');
       assert.equal(paused,true);assert.equal(ui.document.activeElement,trigger);
       assert.equal(ui.host.querySelector('.mansion-letter-viewer'),undefined);
+    }
+    if(role==='solo'){
+      await ui.click('Casa abandonada');
+      assert.equal(ui.host.querySelector('.mansion-letter-trigger'),undefined);
+      await ui.click('Escenario');
+      assert.equal(ui.host.querySelector('.mansion-letter-trigger'),undefined);
+      await ui.click('Casa habitada');
+      assert.ok(ui.host.querySelector('.mansion-letter-trigger'));
     }
     ui.handle.destroy();
   }
@@ -555,9 +568,9 @@ test('girar la foto desde el llavero descubre la instrucción una sola vez y los
     first.contributions={A:{controlIds:['escudo3','escudo4']},B:{controlIds:['escudo1','escudo2']}};
     first.solution=Object.fromEntries(first.controls.map((field,i)=>[field.id,options[i].value]));
   });
-  const b=game.as('B'),back=b.state().album[0].reverseClue;
+  const inhabited=game.as('A'),back=inhabited.state().album[0].reverseClue;
   assert.ok(back?.id);
-  const reader=await view(1,'B',b);
+  const reader=await view(1,'A',inhabited);
   await reader.enter('vestibulo');
   if(!reader.host.querySelector('.mansion-puzzle'))await reader.click('Examinar el llavero');
   assert.ok(reader.host.querySelector('.guardian-form'));
@@ -570,7 +583,7 @@ test('girar la foto desde el llavero descubre la instrucción una sola vez y los
   assert.match(sheet.querySelector('.mansion-letter-save').textContent,/guardado/);
   await flip.events.click();await flip.events.click();
   assert.equal(reader.calls.filter(input=>input.op==='observe'&&input.evidenceId===back.id).length,1);
-  assert.equal(b.state().notebook.filter(item=>item.id===back.id).length,1);
+  assert.equal(inhabited.state().notebook.filter(item=>item.id===back.id).length,1);
   await reader.click('Cerrar la carta');reader.handle.destroy();
   for(const role of ['B','A','solo']){
     const ui=await view(1,role,game.as(role));

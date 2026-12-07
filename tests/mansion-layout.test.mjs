@@ -17,7 +17,8 @@ test('la guía permanece a la derecha al desplazar la prueba y cabe en un móvil
     edition.rooms[0][0]=edition.levels[0].room='vestibulo';
     const trial=edition.levels[0],choices=['ciervo','cuervo','búho','lobo'].map(value=>({value,label:value}));
     trial.controls=choices.map((_,i)=>({id:'escudo'+(i+1),type:'select',role:i<2?'B':'A',options:choices}));
-    trial.contributions={A:{controlIds:['escudo3','escudo4']},B:{controlIds:['escudo1','escudo2']}};
+    trial.contributions={A:{objective:'Coloca III y IV.',controlIds:['escudo3','escudo4']},
+      B:{objective:'Coloca I y II.',controlIds:['escudo1','escudo2']}};
     trial.solution=Object.fromEntries(trial.controls.map((field,i)=>[field.id,choices[i].value]));
     const rules=createMansionRules(edition),record={};
     rules.startMansion(record);

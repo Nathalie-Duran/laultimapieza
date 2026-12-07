@@ -523,6 +523,7 @@
     }
     function isLetterBack(item){return item.kind==='letter-back'||Boolean(item.id&&item.id===archivedLetter()?.reverseClue?.id);}
     function letterTrigger(showPhoto=false){
+      if(world!=='A')return null;
       const letter=archivedLetter();
       const recording=state.recordings?.carta;
       const reverseClue=letter?.reverseClue||state.stage?.evidence?.find(isLetterBack);
@@ -1416,11 +1417,11 @@
         group.append(summary,list);pages.append(group);
       }
       album.append(el('h4','mansion-notebook-section','Archivo de la aventura'));
-      const letter=letterTrigger();if(letter){album.append(letter);heard.add('carta');}
+      const letter=letterTrigger();if(letter)album.append(letter);
       const archived=archivedLetter();
       for(const item of (state.album||[]).filter(item=>item!==archived&&visible(item)))album.append(evidenceCard(addRecord(item),null));
       for(const [id,entry] of entries){
-        if(heard.has(id)||!visible(entry))continue;
+        if(id==='carta'||heard.has(id)||!visible(entry))continue;
         album.append(evidenceCard({...entry,id},null));
       }
       appendStory(album);
