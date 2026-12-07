@@ -1,1 +1,96 @@
 .account-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.account-card{margin:20px 0;padding:24px;border:1px solid #a7b6a040;border-radius:18px;background:#101a24}.account-card p{overflow-wrap:anywhere}.auth-form{display:grid;gap:16px}.auth-form .field{margin:0}.auth-form input{min-height:48px}.auth-tabs{display:flex;gap:12px;margin:20px 0}.auth-tabs button{flex:1}.auth-provider{width:100%;min-height:48px;justify-content:center}.auth-divider{display:flex;align-items:center;gap:14px;color:#a9afb8;font-size:13px;margin:18px 0}.auth-divider:before,.auth-divider:after{content:"";height:1px;background:#ffffff25;flex:1}.auth-remember{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:#d0d5dc}.auth-remember input{min-height:0;width:18px;height:18px;margin:2px 0}.auth-error{color:#ffb5ad;min-height:22px;line-height:1.5}.auth-notice{color:#d0dfce;line-height:1.5;padding:14px 16px;border-radius:10px;background:#a7b6a015}.auth-links{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between;margin-top:20px}.auth-privacy{color:#9ca8b7;font-size:12px;line-height:1.6;margin-top:20px}.auth-password{display:flex;gap:8px;align-items:center}.auth-password input{width:100%;min-width:0}.auth-password button{padding:10px;font-size:12px;flex-shrink:0}.auth-email{font-weight:600;color:#e8dbcd;overflow-wrap:anywhere}.auth-loading{padding:40px 20px;text-align:center}.auth-retry{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.account-signout{border-color:#dca6a150}.status[data-save="error"]{color:#ffb5ad}.status[data-save="saving"]{color:#e5c896}.status[data-save="saved"]{color:#a7b6a0}@media(max-width:600px){.account-actions>*{width:100%}.auth-tabs{gap:8px}.account-card{padding:18px}.top-actions .button{padding:8px 10px;font-size:12px}}
+
+/* Keep the account controls and the close button in the same viewport. */
+html:has(#modal[open] .auth-sheet) { overflow: hidden; }
+#modal:has(.auth-sheet) {
+  box-sizing: border-box;
+  width: min(27rem,calc(100% - 1rem)); max-width: calc(100% - 1rem);
+  max-height: calc(100vh - 1rem); max-height: calc(100dvh - 1rem);
+  margin: auto; padding: 0; overflow: hidden;
+  color: #23332a; background: #f7efdf; border: 1px solid #8a896f;
+  border-radius: .65rem; box-shadow: 0 1.25rem 5rem #0009;
+}
+#modal:has(.auth-sheet)::backdrop { background: rgb(5 15 14 / 72%); backdrop-filter: blur(4px); }
+#modal:has(.auth-sheet) > .close {
+  position: absolute; z-index: 2; inset: .5rem .5rem auto auto; margin: 0;
+  display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+  border: 0; border-radius: 50%; color: #fff3da; background: #132821c9;
+  font: 400 1.65rem/1 system-ui,sans-serif; cursor: pointer;
+}
+#modal .auth-sheet {
+  display: flex; flex-direction: column; overflow: hidden;
+  max-height: calc(100vh - 1rem - 2px); max-height: calc(100dvh - 1rem - 2px);
+  text-align: start; font-family: var(--sans,system-ui,sans-serif);
+}
+#modal .auth-sheet *, #modal .auth-sheet *::before, #modal .auth-sheet *::after { box-sizing: border-box; }
+#modal .auth-sheet-head {
+  flex: none; display: flex; align-items: end; min-height: 4.65rem;
+  padding: .95rem 3.65rem 1rem 1.4rem; margin: 0;
+  background: linear-gradient(90deg,#142c26 12%,#142c26e8 53%,#12231e65),#20382f url('/mansion-room-1.webp') right 42% / cover no-repeat;
+}
+#modal .auth-sheet-head h2 {
+  margin: 0; padding: 0; color: #fff1d2;
+  font: 500 clamp(1.65rem,3vw,2rem)/1.08 Georgia,serif; letter-spacing: -.03em;
+}
+#modal .auth-sheet-head h2:focus { outline: none; }
+#modal .auth-sheet-body {
+  min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  padding: .95rem 1.4rem .8rem; color: #23332a; background: #f7efdf;
+}
+#modal .auth-sheet-body p { color: #475344; font: 400 .92rem/1.45 var(--sans,system-ui,sans-serif); }
+#modal .auth-sheet-body .auth-intro { margin: 0 0 .75rem; }
+#modal .auth-sheet .auth-provider, #modal .auth-sheet .primary {
+  display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px;
+  padding: .5rem .75rem; margin: 0; border-radius: .3rem;
+  font: 700 .95rem/1.32 var(--sans,system-ui,sans-serif); white-space: normal; text-align: center;
+}
+#modal .auth-sheet .auth-provider { color: #263d31; border: 1px solid #8b937e; background: #fffcf4; }
+#modal .auth-sheet .primary { color: #fff7de; border: 1px solid #244c38; background: #244c38; }
+#modal .auth-sheet .primary:hover { background: #193e2b; }
+#modal .auth-sheet .auth-provider:hover { background: #f0eddd; }
+#modal .auth-sheet .auth-divider { margin: .55rem 0; color: #5e6558; font-size: .79rem; }
+#modal .auth-sheet .auth-divider::before, #modal .auth-sheet .auth-divider::after { background: #bfbba7; }
+#modal .auth-sheet .auth-form { display: grid; gap: .55rem; margin: 0; }
+#modal .auth-sheet .auth-field { display: grid; gap: .24rem; margin: 0; color: #263a2d; font: 650 .85rem/1.35 var(--sans,system-ui,sans-serif); }
+#modal .auth-sheet .auth-field input {
+  display: block; width: 100%; min-width: 0; height: 44px; min-height: 44px; margin: 0; padding: .55rem .7rem;
+  border: 1px solid #949b87; border-radius: .28rem; background: #fffdf6; color: #213429;
+  box-shadow: none; font: 400 1rem/1.3 var(--sans,system-ui,sans-serif);
+}
+#modal .auth-sheet .auth-field input::placeholder { color: #666f63; opacity: 1; }
+#modal .auth-sheet .auth-label-row { display: flex; align-items: center; justify-content: space-between; gap: .45rem; }
+#modal .auth-sheet .auth-label-row label { margin: 0; color: inherit; font: inherit; }
+#modal .auth-sheet .auth-text, #modal .auth-sheet .auth-switch button {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 28px;
+  margin: 0; padding: .14rem .1rem; border: 0; border-radius: .16rem; background: transparent;
+  color: #31503a; font: 650 .85rem/1.35 var(--sans,system-ui,sans-serif);
+  text-decoration: underline; text-underline-offset: .17em; cursor: pointer;
+}
+#modal .auth-sheet .auth-password { position: relative; display: block; }
+#modal .auth-sheet .auth-password input { padding-inline-end: 4.65rem; }
+#modal .auth-sheet .auth-reveal {
+  position: absolute; inset: 1px 1px 1px auto; min-width: 4.2rem; margin: 0; padding: .2rem .55rem;
+  border: 0; border-radius: .23rem; background: transparent; color: #34543f;
+  font: 650 .79rem/1.3 var(--sans,system-ui,sans-serif); cursor: pointer;
+}
+#modal .auth-sheet .auth-field small, #modal .auth-sheet .auth-note { margin: 0; color: #515c4e; font-size: .79rem; font-weight: 400; }
+#modal .auth-sheet .auth-remember { display: flex; align-items: center; gap: .5rem; min-height: 30px; margin: 0; color: #43523f; font: 400 .86rem/1.3 var(--sans,system-ui,sans-serif); cursor: pointer; }
+#modal .auth-sheet .auth-remember input { flex: none; width: 17px; height: 17px; min-height: 0; margin: 0; accent-color: #244c38; }
+#modal .auth-sheet .auth-error { margin: 0; min-height: 0; color: #973b2b; font-size: .87rem; line-height: 1.4; }
+#modal .auth-sheet .auth-error:empty { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+#modal .auth-sheet .auth-switch { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 .38rem; margin-top: .55rem; color: #43523f; font-size: .87rem; }
+#modal .auth-sheet .auth-privacy { margin: .24rem 0 0; text-align: center; font-size: .75rem; }
+#modal .auth-sheet .auth-privacy a { display: inline-flex; align-items: center; min-height: 24px; color: #556047; text-underline-offset: .17em; }
+#modal .auth-sheet .auth-email { color: #2e4636; }
+#modal .auth-sheet .account-actions { margin: .7rem 0; }
+#modal .auth-sheet .account-actions .button:not(.primary), #modal .auth-sheet-body > .button:not(.primary) { color: #254533; background: #fffcf4; border: 1px solid #929882; }
+#modal .auth-sheet :is(a,button,input):focus-visible { outline: 3px solid #865f24; outline-offset: 2px; }
+#modal:has(.auth-sheet) > .close:focus-visible { outline: 3px solid #ffe2a6; outline-offset: -3px; }
+@media(max-width:520px), (max-height:600px) {
+  #modal .auth-sheet-head { min-height: 3.8rem; padding: .75rem 3.5rem .8rem 1rem; }
+  #modal .auth-sheet-body { padding: .8rem 1rem .6rem; }
+}
+@media(forced-colors:active) {
+  #modal .auth-sheet-head { background: Canvas; }
+  #modal .auth-sheet-head h2 { color: CanvasText; }
+}

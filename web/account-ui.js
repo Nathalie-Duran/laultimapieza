@@ -7,29 +7,61 @@
   const action=(label,name,primary=false)=>`<button type="button" class="button${primary?' primary':''}" data-action="${name}">${label}</button>`;
   function error(message){const box=document.querySelector('#auth-error');if(box)box.textContent=message;else bridge.toast(message);}
   const reviewingPass=()=>/^#planes\?revisar=[1-4]$/.test(root.location?.hash||'');
+  function showAccountDialog(title,intro,body){
+    bridge.modal(`<section class="auth-sheet"><header class="auth-sheet-head"><h2 id="modal-title" tabindex="-1">${title}</h2></header>
+      <div class="auth-sheet-body">${intro?'<p class="auth-intro">'+intro+'</p>':''}${body}</div></section>`);
+    const heading=document.querySelector('#modal .auth-sheet h2');
+    heading?.focus({preventScroll:true});
+    const dialog=heading?.closest?.('dialog');
+    if(dialog)dialog.scrollTop=0;
+  }
   function verification(){
-    bridge.modal(`<span class="eyebrow sage">UN ÚLTIMO PASO</span><h2 id="modal-title">Confirma tu correo.</h2><p>Abre el enlace de verificación que te hemos enviado a <span class="auth-email">${esc(A().user?.email)}</span>. ${reviewingPass()?'Después, vuelve aquí para revisar tu suscripción antes del pago.':'Después vuelve aquí para continuar.'}</p><p class="micro">Si no lo encuentras, revisa la carpeta de correo no deseado.</p><div class="account-actions">${action('Ya he confirmado el correo','auth-check',true)}${action('Reenviar correo','auth-resend')}</div><p id="auth-error" class="auth-error" role="alert"></p><div class="auth-links">${action('Cerrar sesión','auth-logout')}</div>`);
+    const intro='Abre el enlace que te hemos enviado a <strong class="auth-email">'+esc(A().user?.email)+'</strong>. '+(reviewingPass()?'Después, vuelve aquí para revisar tu suscripción antes del pago.':'Después, vuelve aquí para continuar.');
+    showAccountDialog('Confirma tu correo',intro,`<p class="auth-note">Si no lo ves, revisa el correo no deseado.</p>
+      <div class="account-actions">${action('Ya he confirmado el correo','auth-check',true)}${action('Reenviar correo','auth-resend')}</div>
+      <p id="auth-error" class="auth-error" role="alert"></p><div class="auth-switch">${action('Cerrar sesión','auth-logout')}</div>`);
   }
   function open(mode='login'){
     if(!bridge)return;
     if(authStatus==='loading'){
-      bridge.modal('<h2 id="modal-title">Abriendo tu cuenta…</h2><p role="status" data-auth-loading>Conectando con el servicio de acceso.</p>');
+      showAccountDialog('Abriendo tu cuenta','','<p role="status" data-auth-loading>Conectando con el servicio de acceso…</p>');
       const pending=document.querySelector('#modal [data-auth-loading]');
       A().ready.catch(()=>{}).then(()=>{if(pending?.isConnected&&pending.closest('dialog')?.open)open(mode);});
       return;
     }
     if(authStatus!=='ready'){
       const message=authStatus==='error'?'No se ha podido conectar con el servicio de cuentas.':'El acceso con cuenta está desactivado en este momento.';
-      bridge.modal('<h2 id="modal-title">Acceso a tu cuenta</h2><p>'+message+'</p>'+(authStatus==='error'?action('Reintentar conexión','auth-reload',true):'<a class="button" href="#casos">Explorar los juegos</a>'));
+      showAccountDialog('Acceso a tu cuenta',message,authStatus==='error'?action('Reintentar conexión','auth-reload',true):'<a class="button" href="/#casos">Explorar los juegos</a>');
       return;
     }
     if(A().user&&!A().user.emailVerified){verification();return;}
-    authMode=mode;const register=mode==='register',reset=mode==='reset',buying=reviewingPass();
-    const title=reset?'Recupera tu contraseña.':buying?(register?'Crea tu cuenta para suscribirte':'Entra para revisar tu suscripción'):(register?'Crea tu cuenta gratis.':'Vuelve a tu historia.');
-    const intro=reset?'Te enviaremos un enlace para elegir una nueva contraseña.':buying?'Usa Google o tu correo. Antes de ir al pago seguro podrás revisar el importe y los juegos que incluye tu pase.':register?'Elige un nombre o alias para tu perfil. Puedes registrarte sin tarjeta y consultar las invitaciones que recibas en este correo. Cada jugador contrata su propio pase para jugar los casos de temporada.':'Entra para retomar tus partidas o responder a una invitación.';
-    const submit=reset?'Enviar enlace':register?(buying?'Crear mi cuenta y continuar':'Crear mi cuenta gratis'):(buying?'Entrar y continuar':'Iniciar sesión');
-    bridge.modal(`<span class="eyebrow sage">${buying?'SUSCRIPCIÓN PERSONAL':'TU HISTORIA CONTINÚA'}</span><h2 id="modal-title">${title}</h2><p>${intro}</p>${!reset?`<button type="button" class="button auth-provider" data-action="auth-google"><span aria-hidden="true">G</span> Continuar con Google</button><div class="auth-divider">o con tu correo electrónico</div>`:''}<form id="account-form" class="auth-form" data-mode="${mode}">${register?'<label class="field">Nombre o alias<input name="name" required minlength="2" maxlength="32" autocomplete="nickname" placeholder="Tu nombre de investigador"></label>':''}<label class="field">Correo electrónico<input name="email" type="email" required maxlength="254" autocomplete="email" inputmode="email" placeholder="tu@correo.com"></label>${!reset?`<label class="field">Contraseña<span class="auth-password"><input id="account-password" name="password" type="password" required ${register?'minlength="12"':''} maxlength="128" autocomplete="${register?'new-password':'current-password'}" ${register?'aria-describedby="password-help"':''}><button type="button" class="text-button" data-action="auth-show-password" aria-controls="account-password" aria-pressed="false">Mostrar</button></span></label>${register?'<p class="micro" id="password-help">Al menos 12 caracteres. Puedes usar una frase fácil de recordar.</p>':''}<label class="auth-remember"><input name="remember" type="checkbox">Recordarme en este dispositivo personal</label>`:''}<div id="auth-error" class="auth-error" role="alert"></div><button class="button primary wide" type="submit">${submit}</button></form><div class="auth-links">${reset?action('Volver a iniciar sesión','auth-login'):register?action('Ya tengo cuenta','auth-login'):action('Crear una cuenta gratis','auth-register')}${!reset&&!register?action('He olvidado mi contraseña','auth-reset'):''}</div><p class="auth-privacy">Google gestiona la autenticación. La última pieza guarda tu perfil y tus partidas vinculados a tu cuenta. La opción «Recordarme» mantiene el acceso en este dispositivo. <a href="/privacidad.html#cuenta" target="_blank" rel="noopener">Privacidad de la cuenta</a></p>`);
+    const previous=document.querySelector('#modal[open] #account-form');
+    const email=previous?.elements.namedItem('email')?.value||'';
+    const remember=previous?.elements.namedItem('remember')?.checked===true;
+    authMode=mode;
+    const register=mode==='register',reset=mode==='reset',buying=reviewingPass();
+    const title=reset?'Recupera tu contraseña':register?(buying?'Crea tu cuenta para suscribirte':'Crea tu cuenta gratis'):(buying?'Entra para revisar tu suscripción':'Entra en tu cuenta');
+    const intro=reset?'Te enviaremos un enlace a tu correo para cambiar la contraseña.':buying?'Antes de pagar podrás revisar el precio y los juegos de tu suscripción.':register?'Guarda tus partidas y recibe invitaciones. Crear la cuenta es gratis.':'Retoma tus partidas y consulta tus invitaciones.';
+    const submit=reset?'Enviar enlace':register?(buying?'Crear mi cuenta y continuar':'Crear mi cuenta'):(buying?'Entrar y continuar':'Iniciar sesión');
+    const google=reset?'':`<button type="button" class="button auth-provider" data-action="auth-google">Continuar con Google</button><div class="auth-divider">o con tu correo</div>`;
+    const nickname=register?'<label class="auth-field" for="account-name">Nombre o alias<input id="account-name" name="name" required minlength="2" maxlength="32" autocomplete="nickname"></label>':'';
+    const password=reset?'':`<div class="auth-field"><div class="auth-label-row"><label for="account-password">Contraseña</label>
+      ${register?'':'<button type="button" class="auth-text" data-action="auth-reset">¿La has olvidado?</button>'}</div>
+      <div class="auth-password"><input id="account-password" name="password" type="password" required maxlength="128" autocomplete="${register?'new-password':'current-password'}"${register?' minlength="12" aria-describedby="password-help"':''}>
+      <button type="button" class="auth-reveal" data-action="auth-show-password" aria-controls="account-password" aria-pressed="false">Mostrar</button></div>
+      ${register?'<small id="password-help">Usa al menos 12 caracteres.</small>':''}</div>
+      <label class="auth-remember"><input name="remember" type="checkbox">Mantener la sesión en este dispositivo</label>`;
+    const alternate=reset?action('Volver a iniciar sesión','auth-login'):register?action('Ya tengo cuenta','auth-login'):'¿Aún no tienes cuenta? '+action('Crear cuenta gratis','auth-register');
+    showAccountDialog(title,intro,`${google}<form id="account-form" class="auth-form" data-mode="${mode}">
+      ${nickname}<label class="auth-field" for="account-email">Correo electrónico<input id="account-email" name="email" type="email" required maxlength="254" autocomplete="email" inputmode="email" placeholder="tu@correo.com"></label>
+      ${password}<div id="auth-error" class="auth-error" role="alert"></div><button class="button primary wide" type="submit">${submit}</button></form>
+      <div class="auth-switch">${alternate}</div><p class="auth-privacy"><a href="/privacidad.html#cuenta" target="_blank" rel="noopener">Privacidad de la cuenta</a></p>`);
+    const form=document.querySelector('#modal #account-form');
+    if(form&&email)form.elements.namedItem('email').value=email;
+    const checkbox=form?.elements.namedItem('remember');
+    if(checkbox)checkbox.checked=remember;
   }
+
   async function changed(user,force=false){
     const identity=user?user.uid+':'+user.emailVerified:'signed-out';
     if(!force&&identity===lastIdentity)return;lastIdentity=identity;
@@ -76,7 +108,7 @@
     try{
       const email=String(values.get('email')||'').trim(),password=String(values.get('password')||''),remember=values.get('remember')==='on';
       if(form.dataset.mode==='reset'){
-        await A().reset(email);bridge.modal(`<h2 id="modal-title">Revisa tu correo.</h2><p>Si existe una cuenta asociada a esa dirección, recibirás un enlace para restablecer la contraseña.</p>${action('Volver a iniciar sesión','auth-login',true)}`);
+        await A().reset(email);showAccountDialog('Revisa tu correo','Si existe una cuenta con ese correo, recibirás un enlace para cambiar la contraseña.',action('Volver a iniciar sesión','auth-login',true));
       }else if(form.dataset.mode==='register'){
         const name=String(values.get('name')||'').trim();if(name.length<2||name.length>32)throw new Error('Escribe un nombre de entre 2 y 32 caracteres.');
         afterAccess=A().returnRoute();await A().register(name,email,password,remember);verification();
