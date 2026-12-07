@@ -217,6 +217,15 @@
 .mansion-field-saved {color:#315d3d;font-size:.85rem}
 .mansion-field-actions {display:flex;align-items:center;flex-wrap:wrap;gap:.25rem .75rem;padding-top:.45rem;border-top:1px solid #c5b99e}
 #valdemar-player .mansion-field-actions button {min-height:44px;padding:.5rem .75rem;border-radius:.28rem;font:650 .87rem/1.3 system-ui,sans-serif}
+#valdemar-player .mansion-puzzle[data-guardian-state="confirmed"] {
+  align-self:start;border:1px solid #857950;border-top:4px solid #d5b66e;border-radius:.65rem;
+  padding:clamp(1.1rem,3vw,2.4rem);background:#193329;color:#fcf1d8;
+}
+#valdemar-player .guardian-earned {display:flex;flex-wrap:wrap;gap:.75rem;list-style:none;padding:0;margin:1.25rem 0}
+#valdemar-player .guardian-earned li {display:flex;gap:.6rem;align-items:center;padding:.5rem .85rem;border:1px solid #897e5e;border-radius:2rem;color:#fcf1d8}
+#valdemar-player .guardian-earned img {width:2.25rem;height:2.25rem;object-fit:contain}
+#valdemar-player .guardian-result p {max-width:52ch;color:#f6edda;line-height:1.55}
+#valdemar-player .guardian-continue {min-height:44px;background:#edd09a;color:#162a23;padding:.7rem 1.15rem;font-weight:700;border-radius:.35rem}
 #valdemar-player .mansion-field-back {border:1px solid #214835;background:#214835;color:#fff1d2}
 #valdemar-player .mansion-field-evidence {border:0;background:transparent;color:#244a38;text-decoration:underline;text-underline-offset:.2em}
 #valdemar-player .mansion-field-guide :is(button,summary):focus-visible {outline:3px solid #ab7833;outline-offset:2px}

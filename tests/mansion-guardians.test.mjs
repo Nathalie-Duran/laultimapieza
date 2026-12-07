@@ -33,7 +33,12 @@ test('El llavero conserva las dos confirmaciones antiguas y deja la llave del sa
     assert.match(submit(record,role,firstWorld).message,/pestillo/);
     const resumed=structuredClone(record);
     assert.deepEqual(resumed.mansion.flags,['1:part-'+firstWorld]);
-    assert.equal(game.inspectMansion(resumed,role).stage.contributions[firstWorld].done,true);
+    const confirmed=game.inspectMansion(resumed,role).stage.contributions[firstWorld];
+    assert.equal(confirmed.done,true);
+    assert.deepEqual(Object.keys(confirmed.medals),first.contributions[firstWorld].controlIds);
+    assert.equal(view.stage.contributions[firstWorld].medals,undefined);
+    assert.equal(game.inspectMansion(resumed,nextWorld).stage.contributions[firstWorld].medals,undefined);
+    for(const [id,medal] of Object.entries(confirmed.medals))assert.equal(medal.value,first.solution[id]);
     assert.equal(submit(resumed,role,firstWorld).changed,false);
     const done=submit(resumed,role==='solo'?role:nextWorld,nextWorld);
     assert.equal(done.stageCompleted,1);
@@ -58,11 +63,12 @@ test('la tela identifica los extremos, solo el reverso indica desde dónde conta
   assert.equal(reverse.kind,'letter-back');
   assert.equal(reverse.roomId,a.stage.room);
   assert.equal(reverse.text,a.stage.evidence.find(entry=>entry.kind==='letter-back').text);
-  assert.match(cloth.text,/funda.+huella.+cabo suelto.+pluma.+nudo/i);
+  assert.match(cloth.text,/cojín.+huella.+cabo suelto.+pluma.+nudo/i);
   assert.match(reverse.text,/nudo bajo el pulgar.+primer hueco.+hilo.+segundo/i);
   assert.doesNotMatch(reverse.text,/pluma|huella|cuervo|lobo|derecha|izquierda/);
   assert.doesNotMatch(cloth.text+' '+cloth.imageAlt,/pluma.{0,8}primera|huella.{0,8}segunda|desde el nudo|empieza por/i);
-  assert.equal(cloth.image,'/mansion-bordado-ada.webp');
+  assert.equal(cloth.image,'/mansion-cojin-ada.jpg');
+  assert.equal(cloth.sleeve.closeup,'/mansion-bordado-ada.webp');
   assert.equal(plate.image,'/mansion-pista-cuaderno.webp');
   assert.match(plate.text,/23:10.+alas.+06:15.+cuerna.+III.+noche.+IV.+alba/);
   assert.doesNotMatch(plate.text+' '+plate.imageAlt,/búho|ciervo|nudo|bordado/i);
@@ -78,14 +84,14 @@ test('las ayudas progresan por casa y en solitario se centran en el pestillo pen
   assert.match(b.stage.contributions.B.memory,/treinta años/);
   assert.equal(a.stage.contributions.B.memory,undefined);
   assert.equal(b.stage.contributions.A.memory,undefined);
-  for(const [role,object,detail] of [['A',/folio del guarda/,/23:10/],['B',/funda/,/nudo/]]){
+  for(const [role,object,detail] of [['A',/folio del guarda/,/23:10/],['B',/cojín/,/nudo/]]){
     assert.match(game.mansionHint(record,'open',role),object);
     assert.match(game.mansionHint(record,'second',role),detail);
     assert.doesNotMatch(game.mansionHint(record,'second',role),/Relieve de prueba/);
     assert.match(game.mansionHint(record,'solution',role),/Relieve de prueba/);
     assert.doesNotMatch(JSON.stringify(game.inspectMansion(record,role).stage.contributions),/solutionHint|guidance/);
   }
-  assert.match(game.mansionHint(record,'open','solo'),/funda.*\n\n.*folio/);
+  assert.match(game.mansionHint(record,'open','solo'),/cojín.*\n\n.*folio/);
   const first=edition.levels[0];
   game.applyMansion(record,'solo',{op:'solve',stage:1,world:'A',answers:Object.fromEntries(
     first.contributions.A.controlIds.map(id=>[id,first.solution[id]]))});

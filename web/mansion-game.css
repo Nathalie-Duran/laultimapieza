@@ -223,7 +223,29 @@
   box-shadow: 0 0 0 3px #111b18aa, 0 3px 12px #101613b3;
   font: 700 1rem/1.15 var(--sans, system-ui, sans-serif);
 }
-.mansion-game .mansion-meeting-story { margin: 0 0 .75rem; color: var(--house-ink); }
+#valdemar-player .mansion-game[data-encounter="elias"] .mansion-guide-title {
+  margin:0;font:500 clamp(1.25rem,2.25vw,1.8rem)/1.2 Georgia,serif;
+}
+#valdemar-player .mansion-salon-unlock {border-inline-start:3px solid currentColor;padding-inline-start:.85rem;margin-bottom:1.1rem;display:grid;gap:.2rem;font-size:1rem}
+#valdemar-player .mansion-salon-unlock strong {font-weight:750}
+#valdemar-player .mansion-salon-score summary {width:fit-content;cursor:pointer;text-decoration:underline;text-underline-offset:.2em}
+#valdemar-player .mansion-salon-score p {margin:.3rem 0;font-size:.95rem}
+#valdemar-player .mansion-meeting-story {
+  margin:0;padding:clamp(1rem,2.2vw,1.8rem);border:1px solid #857650;border-radius:.55rem .55rem 0 0;
+  display:grid;gap:.5rem;grid-template-columns: minmax(0,1fr) auto;align-content:center;
+  --salon-paper:#f0e5cb;--salon-ink:#23352a;background:var(--salon-paper);color:var(--salon-ink);
+}
+#valdemar-player .mansion-game[data-world="B"] .mansion-meeting-story {--salon-paper:#dbe5e1;--salon-ink:#20343a;border-color:#637b7c}
+#valdemar-player .mansion-salon-place {grid-column:1;font-size:.76rem;letter-spacing:.09em;text-transform:uppercase;font-weight:750}
+#valdemar-player .mansion-meeting-story .mansion-meeting-title {grid-column:1;margin:0;color:inherit;font:500 clamp(1.65rem,3vw,2.55rem)/1.12 Georgia,serif}
+#valdemar-player .mansion-meeting-story p {grid-column:1;margin:0;max-width:49ch;color:inherit;line-height:1.5}
+#valdemar-player .mansion-meeting-story .mansion-view-preview {grid-column:2;grid-row:1/4;align-self:center;display:flex;align-items:center;gap:.55rem;min-height:46px;padding:.4rem .8rem .4rem .4rem;background:#204337;color:#fff6e3;border:0;border-radius:.35rem;font-weight:700}
+#valdemar-player .mansion-meeting-story .mansion-preview-image {display:block;width:2.8rem;height:2.5rem;overflow:hidden;border-radius:.2rem}
+#valdemar-player .mansion-meeting-story .mansion-preview-image img {width:100%;height:100%;object-fit:cover}
+@media(max-width:65rem){
+  #valdemar-player .mansion-meeting-story {grid-template-columns:1fr}
+  #valdemar-player .mansion-meeting-story .mansion-view-preview {grid-column:1;grid-row:auto;justify-self:start;margin-top:.25rem}
+}
 .mansion-game .mansion-meeting-title { margin: 0 0 .35rem; font: 600 1.35rem/1.2 var(--house-serif,Georgia,serif); }
 .mansion-game .mansion-meeting-story p { margin: 0; max-width: 66ch; line-height: 1.5; }
 .mansion-object-plane { position: relative; }

@@ -228,11 +228,21 @@ function compileMansion(edition,modern){
         ...(aligned&&role!==A?{shift:{...level.plateRule.correct}}:{})};
     }
     if(stage && level.contributions) {
-      stage.contributions=Object.fromEntries([A,B].map(world=>[world,{
-        done:hasAction(s,'part-'+world),
-        ...(permitted(role,world)?{objective:level.contributions[world].objective,
-          ...(level.contributions[world].memory?{memory:level.contributions[world].memory}:{})}:{})
-      }]));
+      stage.contributions=Object.fromEntries([A,B].map(world=>{
+        const part=level.contributions[world],done=hasAction(s,'part-'+world);
+        const view={done};
+        if(permitted(role,world)){
+          view.objective=part.objective;
+          if(part.memory)view.memory=part.memory;
+          if(done&&level===levels[0]&&level.title==='El llavero del vestíbulo'){
+            view.medals=Object.fromEntries(part.controlIds.map(id=>{
+              const value=level.solution[id],control=level.controls.find(field=>field.id===id);
+              return [id,{value,label:control.options.find(option=>option.value===value)?.label||value}];
+            }));
+          }
+        }
+        return [world,view];
+      }));
     }
     if(stage && level.well) {
       const depth=s.wellDepth||0,target=level.well.target;

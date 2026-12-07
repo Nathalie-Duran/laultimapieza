@@ -272,6 +272,12 @@
   .guardian-sleeve>.guardian-margin-note {grid-column:2;grid-row:1/4}
   .guardian-sleeve>:not(.guardian-margin-note) {grid-column:1}
 }
+#valdemar-player .guardian-fabric-frame[data-view="all"] {aspect-ratio:3/2;background:#25342c}
+#valdemar-player .mansion-note-sheet .mansion-clue-closeup :is(p,figcaption),
+#valdemar-player .mansion-note-sheet.guardian-evidence .guardian-detail-caption {
+  color:#26352c;background:#f6edda;opacity:1;padding:.55rem .7rem;line-height:1.55;border-inline-start:3px solid #8a7246;
+}
+#valdemar-player .mansion-note-sheet ::selection {background:#214835;color:white}
 @media (forced-colors: active) {
   .mansion-game :is(.mansion-notebook-empty,.mansion-note-sheet,.mansion-note-print,.mansion-notebook-room) {border: 1px solid CanvasText;}
 }
