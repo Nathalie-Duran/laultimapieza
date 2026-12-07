@@ -78,18 +78,19 @@
   function cards(month,listing) {
     const games=listing?.games||items.filter(item=>item.month===month);
     const valdemarShelf=games.length>0&&!games[0].world;
-    const contents='<div class="vd-cards">'+games.map(item=>{
+    const contents='<div class="vd-cards">'+games.map((item,index)=>{
       const local=(item.id-1)%12+1;
       const href=item.world?'/#'+item.world+'?lugar='+local+'&amp;seccion=ficha':path(item.id);
-      const photoLabel=listing?(item.duration||'≈ 60 min'):item.place;
-      const photo=`<div class="vd-photo"><img src="${item.image||'/mundo-'+item.id+'.webp'}" alt="${valdemarShelf?esc(item.coverAlt):''}" width="764" height="508" loading="lazy" decoding="async"><span class="vd-location">${esc(photoLabel)}</span></div>`;
+      const priority=listing&&index===0?'fetchpriority="high"':'loading="lazy"';
+      const photo=`<div class="vd-photo"><img src="${item.image||'/mundo-'+item.id+'.webp'}" alt="${valdemarShelf?esc(item.coverAlt):''}" width="764" height="508" ${priority} decoding="async">${listing?'':'<span class="vd-location">'+esc(item.place)+'</span>'}</div>`;
       const summary=`<h3>${esc(item.title)}</h3><p>${esc(item.question)}</p>`;
       if(!listing)return `<article class="vd-card"><a href="${href}" aria-label="Ver ${esc(item.title)}">${photo}<div class="vd-card-copy">${summary}<div class="vd-card-foot"><span>${item.duration} · A solas o en pareja</span><span class="vd-open" aria-hidden="true">→</span></div></div></a></article>`;
       const available=listing.allowed.has(item.id),recovered=listing.done.has(item.id);
       const extra=available?`<a class="vd-card-info" href="${href}" aria-label="Ver ficha de ${esc(item.title)}">Ficha</a>`:'';
       const state=recovered?'Pieza recuperada':listing.member&&!available?'Pendiente de desbloqueo':'';
       const mainAction=available?playLink(item,recovered,listing.progress,'vd-card-action'):`<a class="vd-card-action" href="${href}" aria-label="Descubrir el caso · ${esc(item.title)}">Descubrir el caso</a>`;
-      return `<article class="vd-card"><div class="vd-card-layout">${photo}<div class="vd-card-copy">${summary}${state?'<small class="vd-card-state">'+state+'</small>':''}<div class="vd-card-foot">${mainAction}${extra}</div></div></div></article>`;
+      const meta=`<small class="catalog-case-meta">Caso ${number(local)} <span>·</span> ${esc(item.duration||'≈ 60 min')}</small>`;
+      return `<article class="vd-card"><div class="vd-card-layout">${photo}<div class="vd-card-copy">${meta}${summary}${state?'<small class="vd-card-state">'+state+'</small>':''}<div class="vd-card-foot">${mainAction}${extra}</div></div></div></article>`;
     }).join('')+'</div>';
     return listing?`<vd-block-progress class="vd-block-shelf"${listing.progress?' data-progress-known':''}>${contents}</vd-block-progress>`:contents;
   }
@@ -120,14 +121,14 @@
       return `<div class="catalog-season"><div><strong>${esc(entry.name)}</strong><small>${esc(entry.genre)}</small></div><nav aria-label="Meses de ${esc(entry.name)}">${links}</nav></div>`;
     }).join('');
     const guest=!opts.canPlay&&!opts.admin&&!window.ClubAccess?.canPlay&&!seasonAccess?.availableCases?.length&&!allowed.size;
-    const offer=window.ClubAccess?.offerAction||{href:'/#planes',label:'Ver la suscripción'};
+    const offer=window.ClubAccess?.offerAction||{href:'/suscripcion/',label:'Ver la suscripción'};
     const price=window.ClubAccess?.price;
     const demo=`<a class="catalog-demo" href="/cinta-87.html"><img src="/cinta87-mesa.webp" alt="" width="1536" height="1024" decoding="async">
       <span class="catalog-demo-copy"><small>Demo gratis · 10–15 min</small><strong>La cinta 87</strong><span>Jugar sin registro <b aria-hidden="true">→</b></span></span></a>`;
-    const offerLine=`<p class="catalog-offer"><strong>Suscripción mensual</strong><span>4 juegos${price?' · '+esc(price)+' por persona':''}</span></p><a class="catalog-offer-link" href="${esc(offer.href)}">${esc(offer.label)}</a>`;
+    const offerLine=`<div class="catalog-pass"><p class="catalog-offer"><strong>Suscripción mensual</strong><span>4 juegos${price?' · '+esc(price)+' por persona al mes':''}</span></p><a class="catalog-offer-link" href="${esc(offer.href)}">${esc(offer.label)}</a></div>`;
     return `<section class="vd-section vd-list" data-catalog-world="${world}">
       <header class="catalog-intro"><div class="catalog-intro-copy"><h1>Juegos de misterio</h1>
-        <p>${guest?'Explora escenarios, compara pistas y resuelve el caso. Juega online, a solas o en pareja.':'Elige un caso disponible o retoma el que dejaste a medias.'}</p>
+        <p>${guest?'Investiga a solas o en pareja. Examina las pistas y descubre qué ocurrió.':'Elige un caso disponible o retoma el que dejaste a medias.'}</p>
         ${guest?offerLine:'<a class="catalog-offer-link" href="/#archivo">Mis partidas</a>'}</div>${guest?demo:''}</header>
       <div class="catalog-selection"><div class="catalog-current"><p>Mes ${selectedMonth} de la suscripción</p>
         <h2 tabindex="-1" id="catalog-season-title">${esc(season.name)}</h2></div>
