@@ -584,8 +584,39 @@ test('los bordados se amplían, la fotografía conserva su descubrimiento y el f
     assert.deepEqual(folio.querySelectorAll('time').map(node=>node.textContent),['23:10','06:15']);
     for(const entry of log.entries)assert.equal(folio.parent.textContent.split(entry.text).length,2);
     assert.equal(folio.querySelector('blockquote').textContent,log.note);
+    assert.equal(folio.parent.querySelector('.mansion-note-print'),undefined);
+    assert.equal(folio.parent.querySelector('.guardian-book-cover').src,'/mansion-pista-cuaderno.webp');
   }
+  await ui.click('Escenario');
+  await ui.click('Ir al llavero de la casa habitada');
+  assert.equal(ui.document.activeElement,ui.host.querySelector('.mansion-puzzle-title'));
+  assert.ok(ui.host.querySelector('.guardian-form'));
+  assert.equal(ui.host.querySelector('.mansion-game').dataset.world,'A');
+  assert.equal(ui.calls.filter(call=>call.op==='solve').length,0);
   ui.handle.destroy();
+});
+
+test('el cuaderno con la transcripción antigua abre el folio al volver al vestíbulo y en Evidencias',async()=>{
+  for(const text of ['Folio 17 23:10. Bajo el alero. Anotación nocturna. 06:15. Junto al portón. Anotación del alba. Al margen, Ada escribió: Me acuerdo. —Ada','Anotación conservada en la partida.']){
+    const original=simulatedEpisode(2,'B');
+    const note={id:'prueba-1-2',role:'B',world:'B',roomId:'vestibulo',title:'El cuaderno del guarda',image:'/mansion-pista-cuaderno.webp',imageAlt:'Cuaderno de tapas verdes',text};
+    const state=room=>({...original.state(),notebook:[note],explore:{id:room,evidence:[note]}});
+    const ui=await view(2,'B',{state:()=>state('salon'),act:input=>({correct:true,mansion:state(input.roomId)})});
+    await ui.enter('vestibulo');
+    await ui.host.querySelector('.mansion-examine').querySelector('button').events.click();
+    for(const tab of ['Escenario','Evidencias']){
+      if(tab==='Evidencias')await ui.click(tab);
+      const book=ui.host.querySelector('.guardian-logbook');
+      assert.ok(book.querySelector('.guardian-book-cover'));
+      assert.equal(book.querySelector('.mansion-note-print'),undefined);
+      if(text.startsWith('Folio')){
+        assert.deepEqual(book.querySelectorAll('time').map(t=>t.textContent),['23:10','06:15']);
+        assert.equal(book.querySelector('blockquote').textContent,'Me acuerdo. —Ada');
+      }else assert.equal(book.querySelector('.guardian-book-transcript').textContent,text);
+    }
+    assert.equal(ui.calls.filter(call=>call.op==='observe').length,0);
+    ui.handle.destroy();
+  }
 });
 
 test('el vestíbulo conserva sus dos indicios en solitario y mantiene privada la observación de la pareja',async()=>{

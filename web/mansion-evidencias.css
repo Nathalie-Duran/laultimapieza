@@ -235,21 +235,38 @@
 .mansion-game .guardian-evidence h4.mansion-note-title {margin:0;color:#253e31;font:500 clamp(1.6rem,3vw,2.4rem)/1.12 Georgia,serif}
 .guardian-evidence .guardian-origin,.guardian-evidence .guardian-folio-number {display:block;font:600 .8rem/1.5 system-ui,sans-serif}
 .guardian-evidence .guardian-origin {margin-top:.35rem;color:#585341}
-.guardian-evidence .guardian-log-cover {
-  padding-block:1.55rem;background-color:#1f3028;
-  background-image:linear-gradient(90deg,#1b2b24 5%,#22342cf7 42%,#182c2466),url('/mansion-pista-cuaderno.webp');
-  background-size:cover,45% auto;background-position:center,right 47%;background-repeat:no-repeat;
+#valdemar-player .mansion-note-sheet.guardian-logbook {
+  display:block;padding:0;overflow:hidden;border:1px solid #827253;border-radius:.6rem;
+  background:#f6eedc;color:#2e342a;box-shadow:0 .4rem 1.15rem #08130d33;
 }
-.mansion-game .guardian-evidence .guardian-log-cover h4 {color:#fff3d8}
-.guardian-log-cover .guardian-folio-number {margin-bottom:.4rem;color:#efd398;letter-spacing:.1em;text-transform:uppercase}
-.guardian-log-cover .guardian-origin {color:#e8dfc9}
-.guardian-folio,.guardian-sleeve {padding:clamp(.85rem,3%,1.6rem)}
-.guardian-log-entries {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));gap:1.1rem}
-.guardian-log-entry {padding:.1rem 0 .1rem .85rem;border-inline-start:3px solid #4b6969}
-.guardian-log-entry:nth-child(2) {border-color:#a96b35}
-.guardian-log-entry time {font:700 .88rem/1.35 system-ui,sans-serif;color:#335653;font-variant-numeric:tabular-nums}
-.guardian-log-entry:nth-child(2) time {color:#884e27}
-.mansion-game .guardian-evidence .guardian-log-entry h5 {margin:.3rem 0 .45rem;color:#34382b;font:600 1.25rem/1.2 Georgia,serif}
+.guardian-book-head {
+  position:relative;display:grid;grid-template-columns:minmax(0,1fr) clamp(5.2rem,22%,10rem);
+  align-items:center;background:linear-gradient(105deg,#182f28,#304239);border-bottom:3px double #b9a170;
+}
+.guardian-book-cover {grid-column:2;grid-row:1;width:100%;height:100%;max-height:7.3rem;min-height:5rem;object-fit:cover;object-position:55% 49%;border-inline-start:1px solid #b5a078}
+.guardian-book-titles {grid-column:1;grid-row:1;padding:.9rem clamp(.8rem,3.8%,2rem)}
+.guardian-book-titles .guardian-folio-number {margin-bottom:.35rem;color:#e5c992;letter-spacing:.12em;text-transform:uppercase}
+#valdemar-player .guardian-book-titles h4.mansion-note-title {margin:0;color:#fff4db;font:500 clamp(1.45rem,3vw,2.4rem)/1.12 Georgia,serif}
+.guardian-sleeve {padding:clamp(.85rem,3%,1.6rem)}
+.guardian-folio {padding:clamp(.85rem,3.6%,2rem);background:linear-gradient(115deg,#fbf5e7,#eee3cc)}
+.guardian-log-entries {display:grid;grid-template-columns:minmax(0,1fr);border-block:1px solid #bbae91}
+.guardian-log-entry {min-width:0;padding:1rem .4rem 1.15rem;--entry-ink:#315356}
+.guardian-log-entry + .guardian-log-entry {border-block-start:1px solid #c8b99a;--entry-ink:#854b2a}
+.guardian-log-entry time {display:inline-flex;align-items:center;gap:.55rem;color:var(--entry-ink);font:650 1.12rem/1.3 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.guardian-log-entry time::after {content:"";width:2.4rem;height:1px;background:currentColor;opacity:.5}
+#valdemar-player .guardian-log-entry h5 {margin:.38rem 0 .5rem;color:#28392e;font:500 clamp(1.35rem,2.4vw,1.9rem)/1.15 Georgia,serif}
+#valdemar-player .guardian-logbook .guardian-log-entry p,#valdemar-player .guardian-book-transcript {margin:0;color:#31392e;font:400 1rem/1.55 system-ui,sans-serif}
+#valdemar-player .guardian-logbook .guardian-margin-note {
+  margin:1rem 0 0;padding:.85rem 1rem;border:1px solid #c6b38d;border-inline-start:3px solid #956b34;background:#f3e5c8;
+}
+.guardian-book-foot {padding:.7rem clamp(.85rem,3.6%,2rem);display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem 1rem;background:#e6dfcc;border-top:1px solid #bdaf91}
+#valdemar-player .guardian-book-foot>p {flex:1 1 17rem;margin:0;color:#414b3e;font:500 .92rem/1.45 system-ui,sans-serif}
+#valdemar-player .guardian-book-foot .mansion-audio {display:flex;gap:.4rem;flex-wrap:wrap;margin:0;padding:0}
+@container guardian-evidence (min-width:34rem) {
+  .guardian-log-entries {grid-template-columns:repeat(2,minmax(0,1fr));background:linear-gradient(90deg,transparent 46%,#73613e10 49.8%,#ad9c793b 50%,transparent 53%)}
+  .guardian-log-entry {padding:1.15rem 1.35rem 1.25rem .25rem}
+  .guardian-log-entry + .guardian-log-entry {border-block-start:none;border-inline-start:1px solid #c9b99a;padding:1.15rem .25rem 1.25rem 1.35rem}
+}
 .mansion-game .guardian-evidence :is(.guardian-log-entry p,.guardian-detail-caption) {margin:0;max-width:60ch;color:#35382c;font:400 1rem/1.5 system-ui,sans-serif}
 .guardian-evidence .guardian-margin-note {padding:1rem 1.15rem;border:1px solid #cbbb99;border-inline-start:3px solid #997547;background:#efe1c4}
 .guardian-folio .guardian-margin-note {margin-top:1.25rem}

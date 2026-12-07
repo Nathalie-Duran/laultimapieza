@@ -93,8 +93,11 @@
     '/mansion-indicio-bronce.svg':'/mansion-parte-guarda.svg',
     '/mansion-indicio-bronce-fotografia.webp':'/mansion-parte-guarda.svg'
   };
+  function isGuardNotebook(item){
+    return Boolean(item.watchLog)||item.title==='El cuaderno del guarda'&&(item.role||item.world)==='B';
+  }
   function isGuardianClue(item){
-    return Boolean(item.watchLog||item.sleeve)||Object.hasOwn(guardianPhotos,item.image)||Object.values(guardianPhotos).includes(item.image);
+    return isGuardNotebook(item)||Boolean(item.sleeve)||Object.hasOwn(guardianPhotos,item.image)||Object.values(guardianPhotos).includes(item.image);
   }
   function isRoomDescription(item){
     return /-entorno-[AB]$/.test(item.id||'')||item.title===labels.A||item.title===labels.B;
@@ -685,16 +688,38 @@
       bench.append(scale,trigger,readout);
       return bench;
     }
-    function guardFolio(log){
-      const folio=el('div','guardian-folio'),entries=el('div','guardian-log-entries');
-      for(const entry of log.entries){
-        const row=el('section','guardian-log-entry'),time=el('time',null,entry.time);
-        time.setAttribute('datetime',entry.time);
-        row.append(time,el('h5',null,entry.place),el('p',null,entry.text));entries.append(row);
+    function guardNotebookCard(item){
+      let log=item.watchLog;
+      if(!log){
+        // Some saved views only carry the spoken transcript of the folio.
+        const match=/^(Folio \d+)\.?\s+(\d\d:\d\d)\. ([^.]+)\. ([\s\S]+?)\s+(\d\d:\d\d)\. ([^.]+)\. ([\s\S]+?)\s+Al margen, Ada escribió:\s*([\s\S]+)$/.exec(item.text||'');
+        if(match)log={folio:match[1],entries:[{time:match[2],place:match[3],text:match[4]},{time:match[5],place:match[6],text:match[7]}],note:match[8]};
       }
-      const note=el('aside','guardian-margin-note');
-      note.append(el('strong',null,'Al margen, con la letra de Ada'),el('blockquote',null,log.note));
-      folio.append(entries,note);return folio;
+      const card=el('article','mansion-note-sheet guardian-evidence guardian-logbook');
+      const head=el('header','guardian-book-head'),titles=el('div','guardian-book-titles');
+      const cover=el('img','guardian-book-cover');
+      cover.src='/mansion-pista-cuaderno.webp';cover.alt='';cover.width=120;cover.height=104;
+      const title=el('h4','mansion-note-title',item.title);title.tabIndex=-1;
+      titles.append(el('small','guardian-folio-number',log?.folio||'Casa abandonada'),title);
+      head.append(cover,titles);card.append(head);
+      const folio=el('div','guardian-folio');
+      if(log){
+        const entries=el('div','guardian-log-entries');
+        for(const entry of log.entries){
+          const page=el('section','guardian-log-entry'),time=el('time',null,entry.time);
+          time.setAttribute('datetime',entry.time);
+          page.append(time,el('h5',null,entry.place),el('p',null,entry.text));entries.append(page);
+        }
+        const note=el('aside','guardian-margin-note');
+        note.append(el('strong',null,'Nota de Ada'),el('blockquote',null,log.note));
+        folio.append(entries,note);
+      }else folio.append(el('p','guardian-book-transcript',item.text));
+      card.append(folio);
+      const foot=el('footer','guardian-book-foot'),audio=soundControls(item);
+      foot.append(el('p',null,paired?'Comparte estas anotaciones con quien abre el llavero en la casa habitada.':'Estas anotaciones te sirven para los medallones III y IV de la casa habitada.'));
+      if(audio)foot.append(audio);
+      card.append(foot);
+      return card;
     }
     function sleeveInspection(item){
       const sleeve=item.sleeve,body=el('div','guardian-sleeve'),frame=el('div','guardian-fabric-frame');
@@ -718,17 +743,14 @@
       body.append(frame,choices,caption,slip);return body;
     }
     function evidenceCard(item,placeId=roomId,latest=false){
+      if(isGuardNotebook(item))return guardNotebookCard(item);
       const card=el('article','mansion-note-sheet'),body=el('div','mansion-note-body');
-      if(item.watchLog||item.sleeve){
+      if(item.sleeve){
         card.className+=' mansion-illustrated-clue guardian-evidence';
         const header=el('header','guardian-evidence-head'),title=el('h4','mansion-note-title',item.title);
         title.tabIndex=-1;
-        if(item.watchLog){
-          header.className+=' guardian-log-cover';
-          header.append(el('small','guardian-folio-number',item.watchLog.folio));
-        }
         header.append(title,el('small','guardian-origin',guardianSource(item.role)));
-        card.append(header,item.watchLog?guardFolio(item.watchLog):sleeveInspection(item));
+        card.append(header,sleeveInspection(item));
         const audio=soundControls(item);if(audio)card.append(audio);
         return card;
       }
@@ -1265,9 +1287,15 @@
           if(localStage&&item.clockTrace)inspection.append(button('Ajustar mi aguja',()=>{
             selectedEvidence=null;activeDevice=true;stopAudio();draw();focusTarget('.mansion-puzzle-title');
           },'mansion-primary'));
-          if(localStage&&isGuardianClue(item))inspection.append(button('Examinar el llavero',()=>{
-            selectedEvidence=null;activeDevice=true;stopAudio();draw();focusTarget('.mansion-puzzle-title');
-          },'mansion-primary'));
+          if(localStage&&isGuardianClue(item)){
+            const useOtherLock=isGuardNotebook(item)&&!paired&&world==='B'&&!stage.contributions?.A?.done;
+            const label=useOtherLock?'Ir al llavero de la casa habitada':'Examinar el llavero';
+            inspection.append(button(label,()=>{
+              selectedEvidence=null;activeDevice=true;stopAudio();
+              if(useOtherLock)selectHouse('A',true);
+              else{draw();focusTarget('.mansion-puzzle-title');}
+            },'mansion-primary'));
+          }
           if(localStage&&stage.number===11)inspection.append(button(devices[10][world==='A'?0:1],()=>{
             selectedEvidence=null;activeDevice=true;stopAudio();draw();focusTarget('.mansion-puzzle-title');
           },'mansion-primary'));
