@@ -24,7 +24,7 @@ test('el catálogo público enlaza los doce expedientes y conserva sus bloques y
     assert.equal((group.match(/<article class="caso">/g)||[]).length,4);
     for(const item of items.filter(game=>game.month===index+1)){
       assert.ok(group.includes('href="'+path(item.id)+'"'));
-      assert.ok(group.includes(item.duration+' estimados'));
+      assert.ok(group.includes(item.duration+'<span class="sr"> estimados</span>'));
     }
   }
   assert.match(html,/<link rel="canonical" href="https:\/\/www\.laultimapieza\.es\/juegos-de-misterio\/">/);
@@ -41,24 +41,24 @@ test('la guía para parejas presenta dos casos del primer bloque, el precio y la
   assert.ok(html.includes('75 y 90') && html.includes('60 minutos'));
 });
 
-test('la portada enlaza la demo vigente y distingue sus turnos del pase de la colección',()=>{
+test('la portada presenta la suscripción, la cuota mensual y los cuatro primeros juegos antes de la demo',()=>{
   const {ValdemarCatalog,ClubAccess}=publicApp();
   const html=renderCatalogue(ValdemarCatalog.items);
-  const hero=html.match(/<section class="misterio-portada"[\s\S]*?<\/section>/)[0];
-  assert.match(hero,/class="primaria" href="\/cinta-87\.html"/);
-  assert.match(hero,/href="\/suscripcion\/"/);
-  assert.match(html,/<nav aria-label="Principal"><a href="#casos">/);
-  assert.match(html,/<img src="\/brand-logo\.png\?v=eye-1"/);
-  assert.match(html,/<link rel="icon" type="image\/png" href="\/brand-logo\.png">/);
-  assert.match(hero,/10[-–]15 minutos/);
-  assert.match(hero,/sin registro/i);
+  const hero=html.slice(html.indexOf('<section class="misterio-portada"'),html.indexOf('<section class="demo"'));
+  const demo=html.slice(html.indexOf('<section class="demo"'),html.indexOf('<section class="detalle '));
+  assert.ok(hero.includes('Suscripción a <em>juegos de misterio.</em>'));
+  assert.ok(hero.includes('4 juegos cada mes'));
+  assert.ok(hero.includes('<strong>'+ClubAccess.price+'</strong> <span>/ mes</span>'));
+  assert.ok(hero.includes('Por persona · IVA incluido'));
+  assert.ok(hero.includes('href="/suscripcion/" data-oferta'));
+  assert.equal((hero.match(/<article class="caso">/g)||[]).length,4);
+  assert.ok(hero.includes('href="/cinta-87.html"') && demo.includes('href="/cinta-87.html"'));
+  assert.ok(demo.includes('10–15 minutos · Sin registro') && demo.includes('src="/cinta87-piloto.wav"'));
   assert.match(html,/un mismo dispositivo/);
   assert.match(html,/cada persona entra con su cuenta y su propia suscripción/);
-  assert.ok(html.includes(ClubAccess.price+'</strong> por persona al mes, IVA incluido'));
-  assert.ok(html.indexOf('id="casos"')<html.indexOf('id="pase"'));
-  assert.ok(html.includes('href="#pase"') && html.includes('id="pase"'));
+  assert.match(html,/<img src="\/brand-logo\.png\?v=eye-1"/);
+  assert.ok(html.includes('type="image/png" href="/brand-logo.png"'));
   assert.equal((html.match(/<details class="mes">/g)||[]).length,2);
-  assert.match(hero,/<audio preload="none" src="\/cinta87-piloto\.wav">/);
   const {itemListElement}=JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1])['@graph'][1];
   assert.deepEqual(itemListElement.map(item=>item.url),Array.from(ValdemarCatalog.items,item=>'https://www.laultimapieza.es'+ValdemarCatalog.path(item.id)));
 });
