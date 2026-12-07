@@ -77,8 +77,8 @@ test('cada nombre editorial coincide en el catálogo, el mapa, el pase y la invi
     assert.equal(season.name,name);
     page.location.hash=page.Colecciones.catalogRoute(season.board).replace(/^\//,'');
     const catalog=page.ValdemarCatalog.list({});
-    assert.ok(catalog.includes('<h1>Juegos</h1>'));
-    assert.ok(catalog.includes('aria-label="Bloques de '+name+'"'));
+    assert.ok(catalog.includes('<h1>Juegos de misterio</h1>'));
+    assert.ok(catalog.includes('aria-label="Meses de '+name+'"'));
     const map=index?page.Mundos.view(season.board):page.ValdemarPlano.view({});
     assert.ok(map.includes(name));
     const mail=messageTemplate('case_invitation',{caseId:index*12+1});
@@ -96,7 +96,12 @@ test('los doce bloques presentan exactamente los 48 destinos, con sus ilustracio
       assert.ok(html.includes('data-catalog-world="'+season.board+'"'));
       assert.equal((html.match(/class="vd-card"/g)||[]).length,4);
       assert.equal((html.match(/class="vd-card-action"/g)||[]).length,4);
-      assert.equal((html.match(/1–2 participantes/g)||[]).length,1);
+      assert.equal((html.match(/a solas o en pareja/g)||[]).length,1);
+      assert.ok(html.includes('Mes '+(index*3+block)+' de la suscripción'));
+      const chooser=html.match(/<details class="catalog-picker">([\s\S]*?)<\/details>/)[1];
+      assert.equal((chooser.match(/<a href=/g)||[]).length,12);
+      assert.equal((chooser.match(/aria-current="page"/g)||[]).length,1);
+      assert.ok(chooser.includes('aria-current="page">Mes '+(index*3+block)+'</a>'));
       assert.doesNotMatch(html,/class="vd-group"|class="vd-card-info"|href="\/#[^"]+-jugar\?id=/);
       for(let pos=1;pos<=4;pos++){
         const local=(block-1)*4+pos,id=index*12+local;
@@ -160,6 +165,7 @@ test('el catálogo diferencia en una misma fila el acceso, la pieza conservada y
   assert.match(html,/class="vd-card-action" href="\/#mundos-jugar\?id=15" aria-label="Jugar/);
   assert.doesNotMatch(html,/href="\/#mundos-jugar\?id=(14|16)"/);
   assert.equal((html.match(/class="vd-card-info"/g)||[]).length,2);
+  assert.ok(html.includes('Mis partidas')&&!html.includes('class="catalog-demo"'));
 });
 
 test('los cuatro mapas abren su directorio y las 48 fichas enlazan el reto de la aventura seleccionada',async()=>{

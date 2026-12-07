@@ -546,10 +546,13 @@ window.addEventListener('hashchange',event=>{
   }
   const staysOnMap=['#mapa','#expedicion','#umbravia','#necropolis'].includes(route)&&oldRoute===route&&oldSection!=='ficha'&&newSection!=='ficha';
   if(staysOnMap||(sealRequested()&&document.getElementById('cipher-title'))||window.ClubAccess.renewalRequested?.())return;
-  window.scrollTo({top:0,behavior:'instant'});
   const main=$('#main');
-  const worldChanged=route==='#casos' && (new URLSearchParams(oldQuery).get('mundo')||'mapa')!==(new URLSearchParams(query).get('mundo')||'mapa');
-  const activeSelector=worldChanged?'.colecciones-catalog-nav [aria-current="page"]':'.notebook-nav [aria-current="page"],.month-nav [aria-current="page"],.vd-months [aria-current="page"]';
+  if(route==='#casos'&&oldRoute===route){
+    const heading=main.querySelector('#catalog-season-title');
+    if(heading){heading.focus({preventScroll:true});heading.scrollIntoView({block:'start'});return;}
+  }
+  window.scrollTo({top:0,behavior:'instant'});
+  const activeSelector='.notebook-nav [aria-current="page"],.month-nav [aria-current="page"]';
   const selected=route===oldRoute?main.querySelector(activeSelector):null;
   (selected||main).focus({preventScroll:true});
 });
