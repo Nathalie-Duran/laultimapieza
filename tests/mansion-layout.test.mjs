@@ -36,7 +36,8 @@ test('la guía permanece a la derecha al desplazar la prueba y cabe en un móvil
           const ready=new Promise(resolve=>frame.onload=resolve);frame.src='/prueba-layout';document.body.append(frame);await ready;
           const win=frame.contentWindow,doc=frame.contentDocument,rail=doc.querySelector('.mansion-field-guide'),rack=doc.querySelector('.guardian-form');
           const r=rail.getBoundingClientRect(),p=rack.getBoundingClientRect();
-          if(!rail.textContent.includes('Pau')||win.getComputedStyle(rail).position!=='sticky')throw Error('Guía o asignación ausente');
+          if(!rail.textContent.includes('Pau'))throw Error('Falta el nombre de la otra casa a '+width+': '+rail.textContent.slice(0,420));
+          if(win.getComputedStyle(rail).position!=='sticky')throw Error('Posición de la guía a '+width+': '+win.getComputedStyle(rail).position+'; hojas de estilo '+doc.styleSheets.length+'; css '+[...doc.styleSheets].filter(s=>s.href?.includes('mansion-guardians')).map(s=>[s.href,s.cssRules.length]));
           if(width>880?r.x<p.right-1:r.bottom>p.top+1)throw Error('El panel se superpone al llavero a '+width);
           if(doc.documentElement.scrollWidth>win.innerWidth+1)throw Error('Hay desbordamiento horizontal a '+width);
           win.scrollTo({top:r.top+100,behavior:'instant'});
