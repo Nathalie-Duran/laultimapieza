@@ -51,8 +51,9 @@ function publicHeader(){
 function publicFooter(){
   return '<footer><div class="barra"><a href="/">La Última Pieza</a><nav aria-label="Ayuda e información legal"><a href="/ayuda.html">Ayuda y contacto</a><a href="/aviso-legal.html">Aviso legal</a><a href="/condiciones.html">Condiciones</a><a href="/desistimiento.html">Desistir del contrato aquí</a><a href="/privacidad.html">Privacidad y datos</a><a href="/#accesibilidad">Accesibilidad</a><a href="https://www.instagram.com/ultimapiez/" rel="me">Instagram</a></nav></div></footer>';
 }
-export function renderCatalogue(items){
-  const url=origin+catalogue.path;
+export function renderCatalogue(items,{home=false}={}){
+  const url=origin+'/';
+  const gamesId=home?'juegos-incluidos':'casos';
   const casePath=item=>'/valdemar/'+String(item.id).padStart(2,'0')+'/';
   const price=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'}).format(regularAmountCents/100).replace(/\s/g,' ');
   const list={'@type':'ItemList','@id':url+'#lista',name:'Los casos de Código Valdemar',numberOfItems:items.length,
@@ -78,11 +79,11 @@ export function renderCatalogue(items){
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
     <title>${esc(catalogue.title)}</title><meta name="description" content="${esc(catalogue.description)}"><link rel="canonical" href="${url}">
     <meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="La Última Pieza"><meta property="og:title" content="${esc(catalogue.title)}"><meta property="og:description" content="${esc(catalogue.description)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${origin+catalogue.image}"><meta property="og:image:alt" content="${esc(catalogue.imageAlt)}"><meta name="twitter:card" content="summary_large_image">
-    <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon-pieza.svg"><link rel="stylesheet" href="/brand.css?v=eye-1"><link rel="stylesheet" href="/juegos-de-misterio/catalogo.css?v=8">
-    <script type="application/ld+json">${json(discovery)}</script><script defer src="/marketing-medicion.js?v=87b009e8750d"></script><script defer src="/juegos-de-misterio/portada.js?v=2"></script></head>
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon-pieza.svg"><link rel="stylesheet" href="/brand.css?v=eye-1"><link rel="stylesheet" href="/juegos-de-misterio/catalogo.css?v=9">
+    <script type="application/ld+json">${json(discovery)}</script><script defer src="/marketing-medicion.js?v=87b009e8750d"></script><script defer src="/juegos-de-misterio/portada.js?v=2"></script>${home?'<script defer src="/entrada.js"></script>':''}</head>
     <body><a class="saltar" href="#contenido">Saltar al contenido</a>
     <header class="mast"><div class="barra"><a class="marca" href="/" aria-label="La Última Pieza, inicio"><span class="brand-icon" aria-hidden="true"><img src="/brand-logo.png?v=eye-1" width="1280" height="1280" alt=""></span><span>La Última Pieza</span></a>
-      <nav aria-label="Principal"><a href="#casos">Los juegos</a><a href="#demo">Demo gratis</a></nav></div></header>
+      <nav aria-label="Principal"><a href="#${gamesId}">Los juegos</a><a href="#demo">Demo gratis</a><a href="/#perfil">Entrar</a></nav></div></header>
     <main id="contenido" tabindex="-1">
     <section class="misterio-portada" id="pase" aria-labelledby="portada-titulo"><div class="portada-interior marco">
       <div class="presentacion"><p class="ritmo"><span class="filete"></span>4 juegos cada mes</p>
@@ -92,7 +93,7 @@ export function renderCatalogue(items){
         <div class="acciones"><a class="boton oro" href="${subscriptionPage.path}" data-oferta>Ver la suscripción</a><a class="demo-link" href="/cinta-87.html"><span class="triangulo" aria-hidden="true"></span>Jugar la demo gratis</a></div>
         <p class="estado" data-estado>Consulta las condiciones y la disponibilidad del pase.</p>
       </div>
-      <div class="estuche" id="casos"><div class="estuche-titulo"><h2>Tu primer mes</h2><span>Código Valdemar</span></div>
+      <div class="estuche" id="${gamesId}"><div class="estuche-titulo"><h2>Tu primer mes</h2><span>Código Valdemar</span></div>
         ${groups[0]}
       </div>
     </div></section>
@@ -208,6 +209,7 @@ export async function writeSearchPages(publicDir,items){
   await mkdir(target,{recursive:true});
   await writeFile(join(target,'index.html'),renderSearchPage(items),'utf8');
   await writeFile(join(target,'pareja.css'),css,'utf8');
+  await writeFile(join(root,'index.html'),renderCatalogue(items,{home:true}),'utf8');
   const listTarget=join(root,catalogue.path.slice(1));
   await mkdir(listTarget,{recursive:true});
   await writeFile(join(listTarget,'index.html'),renderCatalogue(items),'utf8');

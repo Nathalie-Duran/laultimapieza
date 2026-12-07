@@ -67,7 +67,7 @@ for(const s of stories){if(!/^[a-z0-9-]+$/.test(s.id))throw Error('Identificador
 const main='<main id="main" tabindex="-1">';
 // The app hydrates #main. Keep the public guide in the shell footer so the
 // same ordinary link works before and after the first render.
-const publicShell=source.replace(/<nav\b[^>]*\bclass="pase-footer"[^>]*>/, tag=>tag+homeDiscoveryLink());
+const publicShell=source.replace('<meta charset="utf-8">', '<meta charset="utf-8"><script src="/entrada.js" data-aplicacion></script>').replace(/<nav\b[^>]*\bclass="pase-footer"[^>]*>/, tag=>tag+homeDiscoveryLink());
 const valdemarPaths = [];
 for (const item of ctx.ValdemarCatalog.items) {
   const path = ctx.ValdemarCatalog.path(item.id);
@@ -85,15 +85,8 @@ for (const item of ctx.ValdemarCatalog.items) {
   await writeFile(new URL('index.html',directory),html);
   valdemarPaths.push(path);
 }
-const landingTitle = 'Escape room online para dos | La Última Pieza';
-const landingDescription = 'Investiga a solas o en pareja con cuatro juegos de misterio al mes. Prueba La cinta 87, una demo gratis de 10–15 minutos, sin crear una cuenta.';
-const website={'@context':'https://schema.org','@type':'WebSite',name:'La Última Pieza',url:base+'/',inLanguage:'es'};
-const landing = publicShell
-  .replace(/<title>.*?<\/title>/, () => '<title>'+escape(landingTitle)+'</title>')
-  .replace(/<meta name="description"[^>]*>/, () => '<meta name="description" content="'+escape(landingDescription)+'">')
-  .replace('</head>', () => head(landingTitle, landingDescription, base+'/', base+'/atlas-cuatro-mundos.webp').replace(/<meta property="og:image:(?:width|height)"[^>]*>/g,'')+'<script type="application/ld+json">'+JSON.stringify(website)+'</script></head>')
-  .replace(main+'</main>', () => main+ctx.ExperienceUI.home({stories,canPlay:false,sessions:[]})+'</main>');
-await writeFile(new URL('index.html',publicDir),landing);
+const appShell=publicShell.replace('</head>', '<meta name="robots" content="noindex,follow"></head>');
+await writeFile(new URL('aplicacion.html',publicDir),appShell);
 // Use the same public offer as the live app. The build has no billing session
 // or network configuration; availability is resolved when the visitor arrives.
 ctx.URLSearchParams=URLSearchParams;

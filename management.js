@@ -69,7 +69,7 @@
     const requested=new URLSearchParams((root.location?.hash || '').split('?')[1]).get('seccion');
     currentSection=sections.some(([id])=>id===requested)?requested:'resumen';
     return `<section class="management" id="management-panel" aria-labelledby="management-title">
-      <header class="mg-head"><h1 id="management-title">Administración</h1><a class="mg-return" href="#inicio">Volver al inicio</a></header>
+      <header class="mg-head"><h1 id="management-title">Administración</h1><a class="mg-return" href="/">Volver al inicio</a></header>
       ${sectionNavigation()}
       <div class="mg-toolbar" data-mg-analysis ${isAnalysis()?'':'hidden'}><div class="mg-range" role="group" aria-label="Periodo de análisis">${ranges.map(value => `<button type="button" data-mg-days="${value}" aria-pressed="${value === days}">${value} días</button>`).join('')}</div><button class="mg-refresh" type="button" data-mg-refresh>Actualizar</button></div>
       <p class="mg-status" role="status" aria-live="polite" ${isAnalysis()?'':'hidden'}></p><p class="mg-sr" data-mg-goal-announcement role="status" aria-live="polite" aria-atomic="true"></p>
