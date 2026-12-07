@@ -222,9 +222,9 @@ test('el directorio de Mi cuenta enlaza cada tarea a su panel y conserva el acce
   const expected=[
     ['Mi aventura',/class="pn-dashboard"/],['Los cuatro mundos',/id="universe-heading"/],
     ['Retos extra',/adventure-challenges/],['Mis partidas',/id="pn-sessions-title"/],
-    ['Mi personaje',/<profile-collection data-career>/],['Mi compañero',/<preferred-partner>/],
-    ['Mis llaves',/<profile-collection data-keys>/],['Mis logros',/<profile-collection>/],
-    ['Archivo secreto',/<profile-collection data-archive>/],['Mi colección',/<profile-collection data-collection>/],
+    ['Mi trayectoria',/<profile-collection data-career>/],['Mi compañero',/<preferred-partner>/],
+    ['Mi llavero',/<profile-collection data-keys>/],['Mis logros',/<profile-collection>/],
+    ['Archivo secreto',/<profile-collection data-archive>/],['Mis reliquias',/<profile-collection data-collection>/],
     ['Mi suscripción',/Dar de baja mi suscripción/],['Configuración',/<play-notice-preferences>/]
   ];
   const links=[...menu.matchAll(/<a href="([^"]+)"[^>]*>([^<]+)<\/a>/g)].map(([,href,label])=>({href,label}));
@@ -267,7 +267,7 @@ test('cada entrada del cuaderno muestra la acción de acceso, pareja y archivo e
     await app.bridge.load();
     const main=app.visit('#perfil');
     assert.equal(main.includes('notebook-management'),membership.canManage);
-    assert.doesNotMatch(main,/preferred-partner|Noches para recordar|Mis reliquias|Aún no tienes partidas del archivo clásico/);
+    assert.doesNotMatch(main,/preferred-partner|Noches para recordar|<h2>Mis reliquias|Aún no tienes partidas del archivo clásico/);
     const nav=main.match(/<nav class="notebook-nav"[\s\S]*?<\/nav>/)[0];
     assert.equal(nav.match(/href="#archivo"/g)?.length,1);
     const paired=app.visit('#perfil?seccion=pareja');
