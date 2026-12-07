@@ -89,7 +89,7 @@ export function renderCatalogue(items){
         <h1 id="portada-titulo">Suscripción a <em>juegos de misterio.</em></h1>
         <p class="propuesta">Explora escenarios, escucha grabaciones y une las pistas. Juega online, a solas o en pareja.</p>
         <div class="precio"><p><strong>${price}</strong> <span>/ mes</span></p><small>Por persona · IVA incluido</small></div>
-        <div class="acciones"><a class="boton oro" href="${subscriptionPage.path}" data-oferta>Ver la suscripción</a><a class="demo-link" href="/cinta-87.html"><span class="triangulo" aria-hidden="true"></span>Probar gratis</a></div>
+        <div class="acciones"><a class="boton oro" href="${subscriptionPage.path}" data-oferta>Ver la suscripción</a><a class="demo-link" href="/cinta-87.html"><span class="triangulo" aria-hidden="true"></span>Jugar la demo gratis</a></div>
         <p class="estado" data-estado>Consulta las condiciones y la disponibilidad del pase.</p>
       </div>
       <div class="estuche" id="casos"><div class="estuche-titulo"><h2>Tu primer mes</h2><span>Código Valdemar</span></div>
