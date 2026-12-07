@@ -45,6 +45,43 @@
   }
   function el(tag,cls,text){const node=document.createElement(tag);if(cls)node.className=cls;if(text!=null)node.textContent=text;return node;}
   function button(label,run,cls){const node=el('button',cls,label);node.type='button';node.addEventListener('click',run);return node;}
+  function playingHeader(header){
+    const cover=header.querySelector('.vd-block-cover'),copy=cover.querySelector('.vd-block-copy');
+    const links=header.querySelector('.vd-block-links'),mode=copy.querySelector('.vd-block-mode');
+    const back=el('a','mansion-back-link','Mis partidas');back.href='/#archivo';
+    const account=el('a',null,'Mi cuenta');account.href='/#perfil';
+    const menu=el('details','mansion-utility-menu'),summary=el('summary',null,'Menú de partida');
+    const body=el('div','mansion-menu-body');menu.append(summary,body);
+    menu.addEventListener('keydown',event=>{
+      if(event.key==='Escape'&&menu.open){menu.open=false;summary.focus();}
+    });
+    header.classList.add('season-play-header');
+    return playing=>{
+      if(playing===header.classList.contains('mansion-case-entry'))return;
+      header.classList.toggle('mansion-case-entry',playing);
+      if(playing){
+        links.append(account);body.append(mode,links);
+        header.prepend(back);header.append(menu);
+      }else{
+        menu.open=false;account.remove();menu.remove();back.remove();copy.append(mode);header.prepend(links);
+      }
+    };
+  }
+  function sceneLead(run){
+    const node=el('section','season-scene-lead mansion-next-room');
+    const image=el('img','mansion-next-photo');image.alt='';image.decoding='async';
+    const copy=el('div','mansion-next-copy'),step=el('p','mansion-next-step');
+    const title=el('h2','season-place'),goal=el('p','season-goal');
+    const action=button('',run,'season-next mansion-enter-current');
+    copy.append(step,title,goal,action);node.append(image,copy);
+    let lastImage;
+    return {node,update(data){
+      if(lastImage!==data.image){lastImage=data.image;image.src=lastImage;}
+      for(const [element,value] of [[step,data.step],[title,data.title],[goal,data.goal],[action,data.action]]){
+        if(element.textContent!==value)element.textContent=value;
+      }
+    }};
+  }
   function challengeHeader({id,world,title,photo,caseTitle,embedded=false}){
     const season=boards[world]||boards.valdemar;
     const board=world==='valdemar'?'mapa':world;
@@ -496,7 +533,7 @@
       lastSignature=signature;
       if(caseThreadCard){caseThreadCard.remove();caseThreadCard=null;}
       caseThreadCard=window.ValdemarHour?.caseThreadNode?.(phase,filter)||null;
-      if(caseThreadCard)host.insertBefore(caseThreadCard,stage);
+      if(caseThreadCard)host.append(caseThreadCard);
       const artwork=phase&&window.EscenasDeCaso?.[options.id]?.(state.current);
       photo.src=artwork||options.image;
       photo.alt=artwork?(phase.place||phase.title):(options.alt||options.place||story.title);
@@ -607,15 +644,15 @@
     controls.setAttribute('aria-label','Acciones de la partida');
     for(const key of ['resolver','desenlace','extra'])controls.append(buttonFor(key));
     for(const tab of tabs.children)tab.className='mansion-tab';
-    if(options.world==='valdemar'&&options.id<=12){
-      const show=navigation.show;
-      navigation.show=(key,focus)=>{
-        if(!show(key,focus))return false;
-        const sceneTab=buttonFor('escenario');
-        sceneTab.setAttribute('aria-current',key==='resolver'||key==='desenlace'?'location':'false');
-        return true;
-      };
-    }
+    const show=navigation.show;
+    navigation.show=(key,focus)=>{
+      if(!show(key,focus))return false;
+      buttonFor('escenario').setAttribute('aria-current',key==='resolver'||key==='desenlace'?'location':'false');
+      briefing.hidden=key!=='escenario';
+      if(key==='escenario')briefing.append(dock);
+      else shell.insertBefore(dock,tabs.nextSibling);
+      return true;
+    };
     status.hidden=true;
     shell.append(host,controls);
     const bind=navigation.bind;
@@ -642,7 +679,14 @@
     task.classList.add('mansion-paper-task');
     sidebar.append(el('h3','mansion-tools-heading',objectsTitle),task,objects,guide);
     layout.append(stageArea,sidebar);
-    scenario.prepend(chapter,layout);
+    const explore=el('details','season-explore');
+    explore.append(el('summary',null,'Explorar el escenario y sus objetos'),chapter,layout);
+    let nextAction;
+    const lead=sceneLead(()=>nextAction?.());
+    const briefing=el('details','season-explore');
+    briefing.append(el('summary',null,'Objetivo y papeles de la etapa'));
+    scenario.prepend(lead.node,explore);
+    shell.insertBefore(briefing,controls);
     const markers=photo.querySelector('.ae-markers');
     function syncObjects(){
       objects.replaceChildren();
@@ -671,6 +715,16 @@
     let hour=options.read().hour;
     function refresh(){
       const stage=hour.stage;
+      const paper=frame.dataset.playPaper,roleNumber=paper==='A'?1:2;
+      const material=stage?.materials?.find(item=>!['A','B'].includes(paper)||!item.role||item.role==='AB'||item.role===paper||item.role===roleNumber);
+      nextAction=()=>stage?(material?options.actions('material',material.id):onSelect('resolver',true)):onSelect('desenlace',true);
+      lead.update({
+        image:(stage&&window.EscenasDeCaso?.[options.id]?.(hour.current))||options.image,
+        step:stage?'Etapa '+(hour.current+1)+' de '+hour.stages.length:'Investigación completada',
+        title:stage?.place||options.place||options.story.title,
+        goal:stage?stageObjective(stage,material):'Ya puedes consultar el desenlace de esta investigación.',
+        action:stage?(material?(formats[material.kind]||'Examinar')+' '+material.label:'Resolver la etapa'):'Abrir el desenlace'
+      });
       chapterTitle.textContent=stage?'Capítulo '+(['I','II','III','IV','V'][hour.current]||String(hour.current+1))+' · '+stage.title:'Investigación completada';
       shortcuts.lastElementChild.hidden=!stage;
       if(desk&&stage)shortcuts.lastElementChild.textContent=desk.action(hour.current)||'Resolver la etapa';
@@ -700,11 +754,11 @@
     navigation.progress=hour=>{progress(hour);scenes.update(hour);};
     navigation.destroy=()=>{scenes.destroy();destroy();};
     if(options.id>=3)configureInvestigationDesk(frame,navigation,options,onSelect);
-    const tools=navigation.shell.querySelector('.vd-block-tools')||navigation.shell.querySelector('.case-nav');
+    const tools=navigation.shell.querySelector('.hotel-related')||navigation.shell.querySelector('.case-nav');
     const finding=mountExplorer(tools,frame,options.id);
     const stop=navigation.destroy;
     navigation.destroy=()=>{finding.destroy();stop();};
     return navigation;
   }
-  window.AventuraEscena=Object.freeze({mount,mountExplorer,roomEntry,challengeHeader,hotelNavigation,caseNavigation,dutyLabels,stageDuties});
+  window.AventuraEscena=Object.freeze({mount,mountExplorer,roomEntry,challengeHeader,hotelNavigation,caseNavigation,dutyLabels,stageDuties,playingHeader,sceneLead});
 })();

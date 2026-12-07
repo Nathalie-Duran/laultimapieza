@@ -158,6 +158,11 @@ test('En cada temporada las secciones se sustituyen al abrir un documento, volve
     assert.equal(scene.querySelector('img').src,'/portada.webp');
     assert.equal(scene.nodes().filter(n=>n.tag==='nav').length,0);
     assert.ok(!scene.nodes().some(n=>n.textContent?.includes('Plano de archivo')));
+    const next=scene.querySelector('.season-next');
+    assert.equal(next.textContent,'Examinar Fotografía de campo');
+    next.click();active('evidencias');
+    assert.deepEqual(opened.pop(),['material','foto']);
+    nav.show('escenario',true);
     const item=scene.nodes().find(n=>n.dataset.action==='material');
     item.listeners.click();active('evidencias');
     assert.deepEqual(opened.pop(),['material','foto']);

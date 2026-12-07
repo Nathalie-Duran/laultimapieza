@@ -94,14 +94,21 @@
       d.dataset.mdTranscript='1';d.open=true;
     }
   }
-  function select(c,tab,focus=false) {
+  function select(c,tab,focus=false,writeRoute=true) {
     if(!active(c)||!c.navigation)return;
     if(tab!==c.navigation.active){
       c.hour?.pause();
       if(c.sideVoice)window.ValdemarHour.stopVoice(c.sideVoice);
     }
     if(tab==='extra'&&!c.sideContent.hasChildNodes())renderSide(c);
-    c.navigation.show(tab,focus);
+    if(!c.navigation.show(tab,focus)||!writeRoute)return;
+    const [page,query]=location.hash.split('?'),params=new URLSearchParams(query);
+    if(page!=='#mundos-jugar'||Number(params.get('id'))!==c.item.id)return;
+    c.routeSection=tab==='extra'?'reto':tab;
+    if(params.get('seccion')!==c.routeSection){
+      params.set('seccion',c.routeSection);
+      history.pushState(history.state,'',page+'?'+params);
+    }
   }
   function initialSection(c,section) {
     if(section==='reto')return 'extra';
@@ -222,12 +229,14 @@
     const mode=el('details',null,'vd-block-mode'),summary=el('summary');
     mode.append(summary,c.modeControl.entry);
     copy.append(mode);cover.append(photo,copy);header.append(links,cover);
+    const setPlaying=window.AventuraEscena.playingHeader(header);
     function syncMode(){
       const current=frame.dataset.playMode||'pending';
       if(current===c.headerMode)return;
       const before=c.headerMode,wasChoosing=mode.contains(document.activeElement);
       c.headerMode=current;
       mode.open=current==='pending';header.dataset.state=mode.open?'entry':'playing';
+      setPlaying(current!=='pending');
       summary.textContent=mode.open?'Cómo quieres jugar':'Modalidad · '+(current==='duo'?'En pareja':'En solitario');
       if(before==='pending'&&current!=='pending'&&wasChoosing)heading.focus({preventScroll:true});
     }
@@ -315,7 +324,7 @@
     c.observer=new MutationObserver(enhance);
     c.observer.observe(frame,{childList:true,subtree:true,attributes:true,attributeFilter:['data-play-mode']});
     c.routeSection=query.get('seccion');
-    select(c,initialSection(c,c.routeSection));
+    select(c,initialSection(c,c.routeSection),false,false);
     if(navigation.active==='evidencias')navigation.enter();
   }
   function mountGame(id,bridge,resume=false) {
@@ -326,7 +335,7 @@
       const query=new URLSearchParams(location.hash.split('?')[1]),section=query.get('seccion');
       if(current.returnLink)updateReturnLink(current,query);
       if(current.panels && section!==current.routeSection){
-        current.routeSection=section;select(current,initialSection(current,section),true);
+          current.routeSection=section;select(current,initialSection(current,section),true,false);
       }
       return;
     }

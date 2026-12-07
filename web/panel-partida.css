@@ -1,0 +1,68 @@
+/* Active adventures share the compact navigation of the mansion. */
+body:has(.season-play-header[data-state="playing"]) .app-layout {display:block}
+body:has(.season-play-header[data-state="playing"]) :is(.app-layout > .sidebar,.page > .topbar,.mobile-nav,#mode-note > .paid-banner) {display:none!important}
+body:has(.season-play-header[data-state="playing"]) .app-layout > .page {width:100%;margin:0;padding:0}
+body:has(.season-play-header[data-state="playing"]) #main {
+  box-sizing:border-box;width:min(100%,84rem);max-width:84rem;margin-inline:auto;padding:clamp(.65rem,2vw,1.8rem);
+}
+:is(#valdemar-player,#md-game-host) .season-play-header[data-state="playing"] {
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;
+  margin:0;padding:.3rem .55rem;gap:.45rem 1rem;background:#101b19;color:#fff4db;
+}
+:is(#valdemar-player,#md-game-host) .season-play-header[data-state="playing"] .vd-block-cover {
+  min-width:0;min-height:0;padding:0;background:none;
+}
+:is(#valdemar-player,#md-game-host) .season-play-header .mansion-menu-body {max-height:70vh;overflow:auto}
+:is(#valdemar-player,#md-game-host) .season-play-header[data-state="playing"] .vd-block-copy {padding:0}
+:is(#valdemar-player,#md-game-host) .season-play-header[data-state="playing"] h1 {
+  font:500 clamp(1.15rem,2vw,1.75rem)/1.14 Georgia,serif!important;letter-spacing:normal;margin:0;
+}
+:is(#valdemar-player,#md-game-host) .vd-player :is(.investigation-desk > .vd-block-tools,.hotel-partida > .hotel-tabs) {
+  display:grid;position:static;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  gap:.15rem;margin:0;padding:.25rem;background:#111c19;border:0;border-radius:0;
+}
+:is(#valdemar-player,#md-game-host) .vd-player :is(.investigation-desk > .vd-block-tools,.hotel-tabs) > button {
+  min-width:0;min-height:44px;padding:.3rem .12rem;border:0;border-radius:0;background:transparent;
+  color:#e4e9e2;font:600 clamp(.72rem,2.9vw,.94rem)/1.2 system-ui,sans-serif;
+}
+:is(#valdemar-player,#md-game-host) .vd-player :is(.vd-block-tools,.hotel-tabs) > button:is([aria-pressed=true],[aria-current=location]) {
+  color:#ffe0a2;background:#22342c;box-shadow:inset 0 -2px #e6c48a;
+}
+:is(#valdemar-player,#md-game-host) .season-scene-lead {border:0;border-radius:0;margin:0;width:100%;box-sizing:border-box}
+:is(#valdemar-player,#md-game-host) .season-scene-lead[hidden] {display:none}
+:is(#valdemar-player,#md-game-host) .season-scene-lead .mansion-next-photo {
+  width:100%;height:100%;max-height:none;object-fit:cover;filter:none;border:0;border-radius:0;
+}
+.season-scene-lead .mansion-next-copy {box-sizing:border-box;max-width:43rem}
+:is(#valdemar-player,#md-game-host) .season-scene-lead .season-place {
+  margin:0;color:#fff5df;font:500 clamp(2.4rem,5vw,4.7rem)/1.02 Georgia,serif;letter-spacing:-.035em;text-wrap:balance;
+}
+:is(#valdemar-player,#md-game-host) .season-scene-lead .season-goal {
+  margin:.6rem 0 1rem;padding:0;max-width:52ch;color:#fff3dd;font:400 clamp(1rem,1.35vw,1.16rem)/1.45 system-ui,sans-serif;
+}
+:is(#valdemar-player,#md-game-host) .season-next,.ap-player .mj-next,.pe-game-tools .mj-next {
+  display:inline-flex;align-items:center;justify-content:center;gap:.7rem;max-width:100%;
+  min-height:48px;padding:.7rem 1rem;color:#1e261e;background:#f4d396;border:1px solid #f5d490;
+  border-radius:.32rem;font:700 1rem/1.35 system-ui,sans-serif;cursor:pointer;white-space:normal;
+}
+:is(.ap-player,.pe-game-tools) .mj-next[hidden] {display:none}
+:is(#valdemar-player,#md-game-host) .season-next:hover,.ap-player .mj-next:hover,.pe-game-tools .mj-next:hover {background:#ffe5af}
+:is(#valdemar-player,#md-game-host) .season-explore {background:#1b2c26;border:1px solid #586959;border-radius:.35rem;color:#f5eddb}
+.season-explore > summary {cursor:pointer;min-height:44px;align-content:center;padding:.3rem 1rem;font:600 1rem/1.45 system-ui,sans-serif}
+.season-explore .mj-objective-dock {position:static}
+#cinta87-standalone-host .mesa-juego,.c87-tabs {background:#14251f;color:#f4eddd}
+#cinta87-standalone-host .mj-tool,.c87-tabs button {min-height:44px}
+#cinta87-standalone-host .mj-next:not([hidden]),#cinta87-standalone-host .c87-primary {min-height:48px;color:#1e261e;background:#f4d396;border-color:#f5d490}
+#cinta87-standalone-host .mj-tool[aria-pressed=true],.c87-tabs [aria-pressed=true] {color:#ffe0a2;background:#22342c;box-shadow:inset 0 -2px #e6c48a}
+.season-explore > summary:focus-visible,.season-next:focus-visible {outline:3px solid #ffe4a8;outline-offset:-3px}
+.ap-player .mesa-juego,.pe-game-tools .mesa-juego {background:#14251f;color:#f4eddd;border-color:#637466;border-radius:.45rem}
+:is(.ap-player,.pe-game-tools) .mj-tool {min-height:44px;color:#eee5d3;border-color:#62766a;background:#22372d}
+:is(.ap-player,.pe-game-tools) .mj-tool:focus-visible {outline:3px solid #ffe0a2;outline-offset:1px}
+@media(max-width:700px){
+  :is(#valdemar-player,#md-game-host) .season-play-header[data-state="playing"] {
+    grid-template-columns:44px minmax(0,1fr) auto;gap:.3rem;padding:.2rem;
+  }
+  :is(#valdemar-player,#md-game-host) .season-scene-lead .season-place {font-size:clamp(2rem,8vw,3rem)}
+  :is(#valdemar-player,#md-game-host) .season-next {width:100%}
+  .ap-player .mj-tools,.pe-game-tools .mj-tools {display:flex;flex-wrap:wrap;gap:.25rem}
+}
