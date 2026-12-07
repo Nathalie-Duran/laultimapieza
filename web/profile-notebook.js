@@ -93,11 +93,12 @@
     return session.mode === 'duo' ? 'Investigación en dúo' : 'Investigación en curso';
   }
 
-  function featureCard(image, kicker, heading, description, actions, progress='') {
+  function featureCard(image, kicker, heading, description, actions, progress='', objective='') {
     return '<article class="pn-feature" aria-labelledby="pn-feature-title"><div class="pn-cover"><img src="' +
       escape(image || notebookCover) + '" alt="" fetchpriority="high"></div><div class="pn-feature-copy"><p class="pn-kicker">' +
-      escape(kicker) + '</p><h2 id="pn-feature-title">' + escape(heading) + '</h2><p>' + escape(description) +
-      '</p>'+progress+'<div class="pn-actions">' + actions + '</div></div></article>';
+      escape(kicker) + '</p><h2 id="pn-feature-title">' + escape(heading) + '</h2>'+
+      (description?'<p>'+escape(description)+'</p>':'')+progress+'<div class="pn-actions">' + actions + '</div>'+
+      (objective?'<details class="pn-objective"><summary>Objetivo de la partida</summary><p>'+escape(objective)+'</p></details>':'')+'</div></article>';
   }
 
   function featured(session, stories, canPlay, mayOpen, userId, online, pieces, detail) {
@@ -467,7 +468,7 @@
             const progress=phase&&Number.isInteger(game.current)&&Number.isInteger(game.total)&&game.total>0
               ? '<div class="pn-save-progress"><span>'+escape(phase)+'</span><progress class="pn-meter" aria-label="Etapas completadas" max="'+game.total+'" value="'+game.current+'"></progress></div>' : '';
             const action=link(latest.href.slice(1),'Continuar mi partida',true,latest.title)+link('archivo','Mis partidas',false);
-            card=featureCard(latest.image,context,latest.title,game?.checkpoint?.task||'Retoma tu etapa guardada.',action,progress);
+            card=featureCard(latest.image,context,latest.title,'',action,progress,game?.checkpoint?.task);
           } else if (!this.hasAttribute('data-classic-resume')) {
             const next=nextAdventure(games,access);
             if(next)card=featureCard(next.image,'Siguiente aventura disponible',next.title,next.question,link(next.route,'Abrir la aventura'));

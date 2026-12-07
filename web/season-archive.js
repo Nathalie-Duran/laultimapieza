@@ -30,32 +30,36 @@
     cover.src = first ? story.image : '/mundo-'+game.id+'.webp';
     cover.alt = ''; cover.loading = featured?'eager':'lazy'; cover.decoding = 'async';
     const info = element('div', null, 'sa-card-info');
-    info.append(element('small',season.name),element('h4',story.title));
+    info.append(element('small',season.name),element(featured?'h2':'h3',story.title));
     const stage = game.finished ? 'Desenlace guardado' :
       game.current >= game.total ? 'Pendiente de desenlace' : 'Etapa '+(game.current+1)+' de '+game.total;
-    info.append(element('p',(window.PlayerNotebook?.teamLabel?.(game)||modes[game.mode]||modes.legacy)+' · '+stage));
+    info.append(element('p',(game.mode==='solo'?modes.solo:window.PlayerNotebook?.teamLabel?.(game)||modes[game.mode]||modes.legacy)+' · '+stage));
     if(!game.finished){
       const meter=element('progress',null,'sa-progress');
       meter.max=game.total;meter.value=game.current;meter.setAttribute('aria-label','Etapas completadas de '+story.title);
       info.append(meter);
     }
-    if(featured){
-      const checkpoint=game.checkpoint;
-      if(checkpoint?.title)info.append(element('strong',checkpoint.title,'sa-stage-title'));
-      const objective=checkpoint?.task || (game.current>=game.total?'Contrasta tu deducción y guarda el desenlace de esta historia.':story.question);
-      if(objective)info.append(element('p',objective,'sa-objective'));
-    }
     const actions=element('div',null,'sa-actions');
     if(game.available){
       const href=gameLink(game.id)+(game.finished?'':'&retomar=1');
-      actions.append(actionLink(game.finished?'Ver desenlace':'Continuar',href,story.title));
+      actions.append(actionLink(game.finished?'Ver desenlace':featured?'Continuar mi partida':'Continuar',href,story.title));
     }else info.append(element('small','Requiere acceso'));
     const hasRecap=game.finished && report?.career?.caseResults?.[game.id] && window.PlayerNotebook?.caseRecap;
     if(game.finished && !hasRecap){
       const local=(game.id-1)%12+1;
       actions.append(actionLink('Ver mi sello','#'+season.board+'?lugar='+local+'&seccion=sello',season.seal));
     }
-    item.append(cover,info,actions);
+    if(featured){
+      info.append(actions);
+      const objective=game.checkpoint?.task||story.question;
+      if(objective){
+        const detail=element('details',null,'sa-objective-detail');
+        detail.append(element('summary','Objetivo de la partida'));
+        if(game.checkpoint?.title)detail.append(element('strong',game.checkpoint.title,'sa-stage-title'));
+        detail.append(element('p',objective,'sa-objective'));info.append(detail);
+      }
+      item.append(cover,info);
+    }else item.append(cover,info,actions);
     if(hasRecap){
       const details=element('details',null,'sa-recap'), summary=element('summary','Resumen de la aventura');
       details.append(summary);
@@ -138,7 +142,6 @@
     draw(games,access,report) {
       const ordered=[...games].sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0)||b.current-a.current||a.id-b.id);
       const head = element('div',null,'sa-head');
-      head.append(element('h2','Temporadas'));
       const body = element('div');
       const visibleModes = new Set(games.map(game=>game.mode || 'legacy'));
       let mode='all',board=0;
@@ -151,7 +154,7 @@
           const card=caseCard(resume,true,report,games);
           if(card){
             const group=element('section',null,'sa-group'),list=element('ul',null,'sa-list');
-            list.append(card);group.append(element('h3','Retomar la investigación'),list);body.append(group);
+            list.append(card);group.append(list);body.append(group);
           }
         }else if(mode==='all' && !board && !this.hasAttribute('data-classic-ongoing')){
           const suggestion=nextVisit(ordered,access);
@@ -161,7 +164,7 @@
           const items = visible.filter(game=>game!==resume && Boolean(game.finished)===complete).map(game=>caseCard(game,false,report,games)).filter(Boolean);
           if (!items.length) continue;
           const group = element('section',null,'sa-group');
-          const heading = element('h3',complete ? 'Terminadas' : 'En curso');
+          const heading = element('h2',complete ? 'Terminadas' : 'En curso');
           const list = element('ul',null,'sa-list');
           list.append(...items); group.append(heading,list); body.append(group);
         }
@@ -185,7 +188,9 @@
         filter.append(element('span','Tablero'),select);head.append(filter);
         select.addEventListener('change',()=>{board=Number(select.value);groups();});
       }
-      groups(); this.replaceChildren(head,body);
+      groups();this.replaceChildren();
+      if(head.childElementCount)this.append(head);
+      this.append(body);
     }
   }
   customElements.define('season-archive',SeasonArchive);

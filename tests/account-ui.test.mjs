@@ -272,6 +272,7 @@ test('cada entrada del cuaderno muestra la acción de acceso, pareja y archivo e
     const style=app.visit('#perfil?seccion=estilo');
     assert.match(style,/Tu estilo de juego/);assert.doesNotMatch(style,/class="trait-grid"|Descubre tu sello/);
     const archive=app.visit('#archivo');
+    assert.doesNotMatch(archive,/data-personal-menu|Juegos y partidas/);
     assert.doesNotMatch(archive,/archive-memories/);
     assert.match(archive,/<details class="pn-archive-options">[\s\S]*data-action="progress-reset-open"/);
   }
