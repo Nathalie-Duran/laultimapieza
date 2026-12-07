@@ -141,3 +141,8 @@ footer nav a,footer details{font-size:.84rem}
 }
 @media(max-width:365px){.mast nav>a:first-child{display:none}.rejilla{grid-template-columns:1fr}.foto{aspect-ratio:1.8}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:480px){
+  .mast .nav-largo,.acciones .enlace-pase{display:none}
+  .mast nav{gap:12px}
+  .mast nav a{white-space:nowrap}
+}
