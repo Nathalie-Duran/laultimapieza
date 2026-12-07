@@ -15,7 +15,7 @@ function browser(path,app=false){
     window:{addEventListener:(name,fn)=>events.set(name,fn),scrollTo(){}}
   };
   runInNewContext(source,context);
-  return {url,transitions,visit(hash){url.hash=hash;events.get('hashchange')();}};
+  return {url,transitions,openHome:context.window.openSiteHome,restore(){events.get('pageshow')({persisted:true});},visit(hash){url.hash=hash;events.get('hashchange')();}};
 }
 test('inicio, enlaces de campaña y apartados de la landing se quedan en la portada',()=>{
   for(const path of ['/','/?utm_source=ig','/#inicio','/#demo','/#contenido','/#juegos-incluidos']){
@@ -45,4 +45,17 @@ test('entrar en una ficha o en precios por su enlace directo conserva su página
     assert.equal(view.url.pathname,'/');
     assert.deepEqual(view.transitions,['reload']);
   }
+});
+test('la aplicación abre inicio una sola vez y reacciona al historial restaurado',()=>{
+  const app=browser('/aplicacion.html?utm_source=ig#perfil',true);
+  app.visit('#inicio');
+  app.openHome();
+  assert.deepEqual(app.transitions,['reload']);
+  assert.equal(app.url.pathname+app.url.search,'/?utm_source=ig');
+  app.url.hash='#tableros';
+  app.restore();
+  assert.deepEqual(app.transitions,['reload']);
+  app.url.hash='#inicio';
+  app.restore();
+  assert.deepEqual(app.transitions,['reload','reload']);
 });

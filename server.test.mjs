@@ -12,7 +12,8 @@ test('Entrega páginas y medios; admite búsqueda en vídeo y protege archivos i
     assert.equal(home.status,200);
     const html=await home.text();
     assert.match(html, /Suscripción a <em>juegos de misterio\.<\/em>/);
-    assert.ok(html.includes('href="#juegos-incluidos"') && html.includes('src="/entrada.js"'));
+    assert.ok(html.includes('href="#juegos-incluidos"'));
+    assert.match(html,/src="\/entrada\.js(?:\?v=[a-f0-9]+)?"/);
     assert.doesNotMatch(html, /front-casefile/);
     const audio = await fetch(base+'/media/vera-message.wav',{method:'HEAD'});
     assert.equal(audio.status,200); assert.match(audio.headers.get('content-type'),/audio\/wav/);

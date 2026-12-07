@@ -4,15 +4,17 @@ import {readFile} from 'node:fs/promises';
 import {createContext,runInContext} from 'node:vm';
 
 const source=await readFile(new URL('../public/app.js',import.meta.url),'utf8');
-async function appHarness({fullAccess=false,navLinks=[]}={}){
+async function appHarness({fullAccess=false,navLinks=[],entry=true}={}){
   const elements=new Map();
+  const homeVisits=[];
   const windowEvents=new Map();
   const element=selector=>{if(!elements.has(selector))elements.set(selector,{innerHTML:'',textContent:'',dataset:{},open:false,hidden:false,
     classList:{add(){},remove(){},toggle(){}},addEventListener(){},setAttribute(){},replaceChildren(){this.innerHTML='';},close(){this.open=false;},showModal(){this.open=true;}});return elements.get(selector);};
   let fetcher=async()=>Response.json({}),bridge;
   const context=createContext({crypto:globalThis.crypto,structuredClone,AbortController,Response,URL,URLSearchParams,console,
     document:{body:element('body'),getElementById:id=>element('#'+id),querySelector:element,querySelectorAll:selector=>selector==='[data-nav]'?navLinks:[],addEventListener(){}},
-    location:{hash:'#perfil'},localStorage:{getItem:()=>null,setItem(){}},
+    location:{hash:'#perfil',search:'',replace:path=>homeVisits.push(path)},localStorage:{getItem:()=>null,setItem(){}},
+    openSiteHome:entry?()=>homeVisits.push('/'):undefined,
     history:{replaceState(_state,_title,url){context.location.hash=url.slice(url.indexOf('#'));}},
     requestAnimationFrame(callback){callback();},setTimeout:()=>0,clearTimeout(){},setInterval(){},FormData,
     fetch:(...args)=>fetcher(...args),
@@ -22,7 +24,7 @@ async function appHarness({fullAccess=false,navLinks=[]}={}){
   context.window=context;
   for(const file of ['stories.js','season.js','engine.js','profile-model.js','membership.js',...(fullAccess?['membership-flow.js']:[]),'monthly-access.js','experience-ui.js','profile-notebook.js','archive.js','como-se-juega.js','retos-temporada.js','salas-mundos-catalogo.js','colecciones.js','valdemar-catalog.js','mundos-catalogo.js'])runInContext(await readFile(new URL('../public/'+file,import.meta.url),'utf8'),context);
   runInContext(source,context);bridge.cloud(true);bridge.loading(false);
-  return {bridge,element,membership:context.ClubAccess,setFetch(value){fetcher=value;},credential(value){context.AccountAccess.user=value;},
+  return {bridge,element,homeVisits,membership:context.ClubAccess,setFetch(value){fetcher=value;},credential(value){context.AccountAccess.user=value;},
     followHash(from,hash){
       const oldURL='https://juego.test/'+from;
       context.location.hash=hash;windowEvents.get('hashchange')({oldURL});
@@ -57,8 +59,14 @@ test('el menú de escritorio y el móvil ofrecen los mismos destinos y adaptan l
   verify([...base,'Suscripción'],'casos');
 });
 
-test('el mapa ilustrado conserva los cuatro destinos durante el acceso, al cambiar de cuenta y en la ruta permanente',async()=>{
+test('inicio abre la landing con cualquier cuenta y el mapa se conserva en su ruta',async()=>{
   const app=await appHarness({fullAccess:true});
+  const verifyHome=(hash='#inicio')=>{
+    const calls=app.homeVisits.length;
+    app.element('#main').innerHTML='';
+    assert.equal(app.visit(hash),'');
+    assert.deepEqual(app.homeVisits.slice(calls),['/']);
+  };
   const verify=(html)=>{
     assert.equal(html.split('/atlas-cuatro-mundos.webp').length-1,1);
     const section=html.match(/<nav class="universe-chart"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
@@ -67,21 +75,42 @@ test('el mapa ilustrado conserva los cuatro destinos durante el acceso, al cambi
   };
   for(const loading of [true,false]){
     app.bridge.loading(loading);
-    verify(app.visit('#inicio'));
+    verifyHome();
     verify(app.visit('#tableros?mundo=necropolis'));
   }
   for(const [userId,role,canPlay] of [['libre','member',false],['abonado','member',true],['editor','admin',true]]){
     app.setFetch(async()=>Response.json({profile:{userId,name:userId},sessions:[],membership:{role,canPlay}}));
     await app.bridge.load();
-    const home=app.visit('#inicio');
-    verify(home);
-    if(canPlay)assert.ok(home.startsWith('<section class="universe-front"'));
-    else assert.ok(home.startsWith('<section class="front-casefile"'));
-    assert.match(home,/href="\/#tableros">Ver el recorrido/);
+    verifyHome();
+    verifyHome('');
     verify(app.visit('#tableros?mundo=expedicion'));
     app.bridge.reset();
-    verify(app.visit('#inicio'));
+    verifyHome();
   }
+  const olderShell=await appHarness({entry:false});
+  olderShell.visit('#inicio');
+  assert.deepEqual(olderShell.homeVisits,['/juegos-de-misterio/']);
+});
+
+test('salir espera a la confirmación de la cuenta antes de abrir la landing',async()=>{
+  const targets=[],messages=[];
+  let finish;
+  const context=createContext({
+    AccountAccess:{ready:true,subscribe(){},logout:()=>new Promise(resolve=>{finish=resolve;})},
+    location:{replace:path=>targets.push(path)},document:{addEventListener(){}},addEventListener(){}
+  });
+  context.window=context;
+  runInContext(await readFile(new URL('../web/account-ui.js',import.meta.url),'utf8'),context);
+  await context.AccountUI.start({cloud(){},loading(){},close(){},reset(){},toast:m=>messages.push(m)});
+  const pending=context.AccountUI.expired();
+  assert.deepEqual(targets,[]);
+  finish();
+  await pending;
+  assert.deepEqual(targets,['/']);
+  context.AccountAccess.logout=async()=>{throw Error('offline');};
+  await context.AccountUI.expired();
+  assert.deepEqual(targets,['/']);
+  assert.match(messages.at(-1),/No se pudo cerrar/);
 });
 
 test('la guía se abre sin cuenta incluso durante la carga y el catálogo la enlaza en un clic',async()=>{
@@ -177,11 +206,6 @@ test('al abrir Mis hallazgos desde el perfil o una partida el foco va a las mues
 
 test('el directorio de Mi cuenta enlaza cada tarea a su panel y conserva el acceso directo a la suscripción',async()=>{
   const app=await appHarness({fullAccess:true});
-  const home=app.visit('#inicio');
-  assert.match(home,/Cuatro juegos de misterio al mes/);
-  assert.match(home,/demo gratis/i);
-  assert.match(home,/Los cuatro misterios de tu primera cuota/);
-  assert.ok(home.indexOf('class="front-cases"')<home.indexOf('class="universe-front"'));
   assert.doesNotMatch(app.visit('#perfil'),/data-personal-menu/);
   app.setFetch(async()=>Response.json({profile:{userId:'jugadora',name:'Ada'},sessions:[],membership:{canPlay:false}}));
   await app.bridge.load();

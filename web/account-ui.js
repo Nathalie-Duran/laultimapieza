@@ -46,9 +46,10 @@
     catch(e){if(run!==sequence)return;bridge.loading(false);bridge.render();bridge.toast(e.message);}
   }
   async function logout(){
-    ++sequence;lastIdentity=undefined;afterAccess='';bridge.reset();bridge.close();location.hash='inicio';bridge.render();
-    try{await A().logout();bridge.toast('Has cerrado sesión. Tus partidas siguen guardadas en tu cuenta.');}
-    catch{bridge.toast('No se pudo cerrar el acceso. Vuelve a pulsar «Cerrar sesión».');}
+    ++sequence;afterAccess='';
+    try{await A().logout();}
+    catch{bridge.toast('No se pudo cerrar el acceso. Vuelve a pulsar «Cerrar sesión».');return;}
+    lastIdentity=undefined;bridge.reset();bridge.close();location.replace('/');
   }
   function signInPanel(){
     if(A().user&&!A().user.emailVerified)return `<section class="account-card"><span class="eyebrow sage">TU CUENTA</span><h1>Confirma tu correo.</h1><p>Verifica ${esc(A().user.email)} para empezar a guardar tus partidas.</p><div class="account-actions">${action('Comprobar verificación','auth-check',true)}${action('Reenviar correo','auth-resend')}${action('Cerrar sesión','auth-logout')}</div></section>`;
