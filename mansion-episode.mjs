@@ -18,7 +18,7 @@ import {irrigationEdition,irrigationHint,irrigationStatus} from './mansion-riego
 import {mailEdition,mailEvidenceAvailable,mailHint,mailMove,mailView} from './mansion-tunel.mjs';
 import {echoEdition,echoEvidenceAvailable,echoHint,echoMove,echoReplay,echoStatus} from './mansion-eco.mjs';
 import {canStartGreenhouseRoute,greenhouseRoute} from './mansion-route.mjs';
-import {wellDecision,wellEdition,wellEvidenceAvailable,wellHint,wellPlates,wellRecovered,wellView} from './mansion-pozo.mjs';
+import {wellDecision,wellEdition,wellEvidenceAvailable,wellGuide,wellHint,wellPlates,wellRecovered,wellView} from './mansion-pozo.mjs';
 import './web/motor-aventuras.js';
 
 const A='A', B='B', both='both';
@@ -211,7 +211,7 @@ function compileMansion(edition,modern){
     const [id,title]=room;
     const stage=s.completed?null:{number:s.current,chapter:chapters[Math.floor((s.current-1)/3)],title:level.title,
       room:level.room,brief:level.brief,evidence:seenBy(level.evidence,role,s),controls:controlViews(level,s,role),
-      actions:actionViews(level,s,role),guide:mansionGuide(level,role),
+      actions:actionViews(level,s,role),guide:level.sceneEncounter==='pozo'?wellGuide(level,s,role):mansionGuide(level,role),
       ...(level.sceneEncounter?{sceneEncounter:level.sceneEncounter}:{}),
       ready:level.sceneEncounter==='pozo'?wellRecovered(level,s):(level.requires || []).every(action=>hasAction(s,action))};
     if (stage && s.current===15) stage.panelStatus={A:s.panels.includes(A),B:s.panels.includes(B)};
@@ -530,7 +530,7 @@ function compileMansion(edition,modern){
       if(level.sceneEncounter==='pozo'&&action.id==='pescar'){
         if(!hasAction(s,'atar')||!s.wellDepth)return unchanged('Monta la sonda y ajusta la cuerda antes de confirmar la extracción.');
         if(input.depth!==undefined&&input.depth!==s.wellDepth)throw new ApiError(409,'El torno ha cambiado. Comprueba el ajuste antes de confirmar la extracción.');
-        if(s.wellDepth!==level.well.target)return {...unchanged('El imán no llega a la llave en esa posición. Comprobad las dos medidas y el ajuste del torno.'),
+        if(s.wellDepth!==level.well.target)return {...unchanged((s.wellDepth<level.well.target?'El imán se ha quedado por encima de la repisa.':'El imán ha bajado más allá de la repisa.')+' Comprobad las dos medidas y el ajuste del torno.'),
           adjudicated:true,trialAnswer:{extractionTurns:s.wellDepth}};
       }
       if(level.well && action.id==='pescar' && s.wellDepth!==level.well.target) {

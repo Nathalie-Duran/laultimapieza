@@ -78,16 +78,21 @@
       '<g transform="translate(-10 0) scale(1.24)">'+imprint(stamp)+'</g></g>';
     return drawing(400,157,art,'Ampliación del sello de la llave. Un '+stamp.symbol+' grabado junto a '+stamp.notches+' muescas.');
   }
-  function plaque(lock){
+  function plaqueImage(lock){
     if(!marked(lock)||typeof lock.label!=='string')return null;
-    let outline='<rect x="14" y="13" width="112" height="80" rx="7"/>';
+    let outline='<rect x="24" y="7" width="92" height="92" rx="6"/>';
     if(lock.label.includes('ovalada'))outline='<ellipse cx="70" cy="53" rx="63" ry="41"/>';
     if(lock.label.includes('esquinas'))outline='<path d="M24 13h92l13 14v52l-13 14H24L11 78V27z"/>';
     const art='<g fill="url(#metal)" stroke="'+ink+'" stroke-width="2.5">'+outline+'</g>'+
-      '<g fill="#64553d"><circle cx="22" cy="53" r="2.5"/><circle cx="118" cy="53" r="2.5"/></g>'+
+      '<g fill="#64553d"><circle cx="30" cy="53" r="2.5"/><circle cx="110" cy="53" r="2.5"/></g>'+
       '<g transform="translate(69 53)">'+imprint(lock)+'</g>';
+    return drawing(140,106,art,lock.symbol+' y '+lock.notches+' muescas.');
+  }
+  function plaque(lock){
+    const image=plaqueImage(lock);
+    if(!image)return null;
     const card=node('div','well-print-plaque');
-    card.append(drawing(140,106,art,lock.symbol+' y '+lock.notches+' muescas.'),node('span',null,lock.label));
+    card.append(image,node('span',null,lock.label));
     return card;
   }
   function evidence(item){
@@ -109,5 +114,5 @@
     }
     return figure;
   }
-  window.MansionPozo=Object.freeze({evidence});
+  window.MansionPozo=Object.freeze({evidence,plaqueImage});
 })();

@@ -1178,9 +1178,7 @@
         else if(clockHere&&!onDevice)tools.append(el('p','mansion-paper-task',world==='A'?
           'Examina la huella de la aguja corta. La otra casa necesita saber qué hora acababa de pasar.':
           'Mira a qué cifra llega la raya del cristal. Tu pareja la necesita para colocar el minutero.'));
-        else if(localStage&&!onDevice&&stage.sceneEncounter==='pozo')tools.append(el('p','mansion-paper-task',world==='A'?
-          'Inspecciona el torno y el cordón. La escala que necesitas para calcular el descenso se ve desde la casa abandonada.':
-          'Busca el imán en el cajón y mira la escala del pozo. Quien maneja el torno necesita tus dos medidas.'));
+        else if(localStage&&!onDevice&&stage.sceneEncounter==='pozo'&&stage.guide?.houses?.[world])tools.append(el('p','mansion-paper-task',stage.guide.houses[world].act));
         else if(task)tools.append(el('p','mansion-paper-task',task));
       }
       if(details.childElementCount)tools.append(details);
@@ -1574,9 +1572,10 @@
         previousFocus?.closest?.('.mansion-greenhouse-work')&&
         !state.stage?.greenhouseStatus?.sent&&next.stage?.greenhouseStatus?.sent;
       const readingSignalClue=signalArriving&&previousFocus.closest('.greenhouse-reference');
+      const previousGoal=state.stage?.guide?.goal;
       const advanced=apply(value);
       if(advanced===undefined)return;
-      if(!advanced&&onMap&&tab==='scene'&&!state.ending){
+      if(!advanced&&onMap&&tab==='scene'&&!state.ending&&previousGoal===state.stage?.guide?.goal){
         // Partner activity updates the objectives; room access depends only on the stage.
         drawStageGuide(state.stage);return;
       }
