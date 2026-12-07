@@ -57,7 +57,8 @@ test('la portada presenta la suscripción, la cuota mensual y los cuatro primero
   assert.match(html,/un mismo dispositivo/);
   assert.match(html,/cada persona entra con su cuenta y su propia suscripción/);
   assert.match(html,/<img src="\/brand-logo\.png\?v=eye-1"/);
-  assert.ok(html.includes('type="image/png" href="/brand-logo.png"'));
+  assert.ok(html.includes('<link rel="icon" type="image/svg+xml" sizes="any" href="/favicon-pieza.svg">'));
+  assert.ok(renderSearchPage(ValdemarCatalog.items).includes('<link rel="icon" type="image/svg+xml" sizes="any" href="/favicon-pieza.svg">'));
   assert.equal((html.match(/<details class="mes">/g)||[]).length,2);
   const {itemListElement}=JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1])['@graph'][1];
   assert.deepEqual(itemListElement.map(item=>item.url),Array.from(ValdemarCatalog.items,item=>'https://www.laultimapieza.es'+ValdemarCatalog.path(item.id)));

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="260 14 740 740">
+  <title>La Última Pieza</title>
+  <style>
+    .pieza { fill: #10151b }
+    @media (prefers-color-scheme: dark) { .pieza { fill: #f7edda } }
+  </style>
+  <g class="pieza">
+    <path fill-rule="evenodd" d="M349 235 517 209Q541 205 525 180C482 116 530 38 606 37 676 35 719 107 695 163Q675 194 705 186L866 160Q907 154 917 197L936 315Q940 337 920 334C853 321 805 367 807 434 809 498 866 548 928 527Q956 516 953 546L945 621Q943 654 911 663L404 732Q363 739 355 698L304 294Q297 245 349 235Z M372 452Q572 242 783 445 583 653 372 452Z"/>
+    <ellipse cx="582" cy="450" rx="77" ry="80"/>
+  </g>
+</svg>
