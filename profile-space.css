@@ -491,6 +491,9 @@ aventura-resumen {display:block;min-width:0;margin-block:1rem}
 .pn-save-progress .pn-meter::-webkit-progress-bar { background:#d8cbb1; }
 .pn-save-progress .pn-meter::-webkit-progress-value { background:#416451; }
 .pn-save-progress .pn-meter::-moz-progress-bar { background:#416451; }
+.pn-content .pn-objective { margin-top:.4rem; color:#354836; }
+.pn-content .pn-objective>summary { width:fit-content; min-height:44px; align-content:center; cursor:pointer; font:600 .85rem/1.35 system-ui,sans-serif; }
+.pn-content .pn-objective>p { color:#354836; margin:.2rem 0; line-height:1.5; }
 .pn-content :is(.pn-overview>section,.pn-career,.account-card,.pp-preference,.pn-key-challenge) { min-width:0; box-sizing:border-box; border:1px solid var(--account-line); border-radius:.55rem; background:#172821; color:#f4ecd8; }
 .pn-content :is(.pn-career,.account-card) { width:100%; max-width:none; margin-inline:0; padding:clamp(1.05rem,2.1vw,2rem); }
 .pn-content :is(.pn-career,.account-card,.pp-preference) h2 { margin-top:0; font:500 clamp(1.65rem,2.45vw,2.6rem)/1.12 Georgia,serif; color:#fff0d4; }

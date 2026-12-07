@@ -118,7 +118,7 @@ wideNotebook?.addEventListener?.('change',event=>{
   const index=document.querySelector('.pn-section-index');
   if(index)index.open=event.matches;
 });
-function notebookNav(section,inProfile=false){
+function notebookNav(section){
   const shortcuts=[['progreso','Mi aventura','#perfil'],...(cloudMode?[['suscripcion','Mi suscripción','#suscripcion']]:[]),['cuenta','Configuración']];
   const exploration=[['tableros','Los cuatro mundos','#tableros'],['desafios','Retos extra','#desafios'],['partidas','Mis partidas','#archivo']];
   const character=cloudMode?[['trayectoria','Mi personaje'],['pareja','Mi compañero'],['llaves','Mis llaves'],['logros','Mis logros'],['archivo-secreto','Archivo secreto'],['coleccion','Mi colección']]:[];
@@ -128,11 +128,8 @@ function notebookNav(section,inProfile=false){
   }
   function group(title,rows){
     if(!rows.length)return '';
-    if(inProfile)return '<section class="pn-index-group"><h2>'+title+'</h2>'+links(rows)+'</section>';
-    const selected=rows.find(([id])=>id===section);
-    return '<details class="pn-menu-group"'+(selected?' open':'')+'><summary>'+title+'</summary><div>'+links(rows)+'</div></details>';
+    return '<section class="pn-index-group"><h2>'+title+'</h2>'+links(rows)+'</section>';
   }
-  if(inProfile){
     const account=shortcuts.filter(([id])=>id!=='progreso');
     if(window.ClubAccess.state?.canManage===true)account.push(['gestion','Gestión de la web','#gestion']);
     const partner=character.filter(([id])=>id==='pareja');
@@ -140,13 +137,9 @@ function notebookNav(section,inProfile=false){
     const nav=group('Jugar',play)+group('Mi cuaderno',character.filter(([id])=>id!=='pareja'))+group('Cuenta',account);
     return '<details class="pn-section-index"'+(wideNotebook?.matches?' open':'')+'><summary>Secciones de mi cuenta</summary>'+
       '<nav class="notebook-nav" aria-label="Secciones de mi cuenta" data-personal-menu>'+nav+'</nav></details>';
-  }
-  return '<nav class="notebook-nav" aria-label="Secciones de mi cuenta" data-personal-menu><div class="pn-menu-shortcuts">'+links(shortcuts)+
-    (window.ClubAccess.state?.canManage===true?'<a class="notebook-management" href="#gestion">Gestión de la web</a>':'')+'</div><div class="pn-menu-groups">'+
-    group('Juegos y partidas',exploration)+group('Personaje y recompensas',character)+'</div></nav>';
 }
 function notebookHeader(p,section){
-  return `<header class="profile-heading notebook-heading">${avatar(p,true)}<div><span class="eyebrow sage">Mi cuenta</span><h1>${esc(p.name)}</h1></div>${button('Editar perfil y avatar','edit-profile')}</header>`+notebookNav(section,true);
+  return `<header class="profile-heading notebook-heading">${avatar(p,true)}<div><span class="eyebrow sage">Mi cuenta</span><h1>${esc(p.name)}</h1></div>${button('Editar perfil y avatar','edit-profile')}</header>`+notebookNav(section);
 }
 function notebookAccess(archive=false){
   if(window.AccountAccess?.user)return window.AccountUI.signInPanel();
@@ -316,13 +309,13 @@ function archivePage(){
   const p=me();
   if(cloudMode&&!online)return notebookAccess(true);
   if(!p)return '<section class="archive-landing"><h1>Mis partidas</h1><p>Crea tu perfil para guardar tus investigaciones.</p>'+button('Crear mi perfil','new-profile','',true)+'</section>';
-  if(sealRequested()&&data.sessions.some(s=>s.members?.some(member=>member.userId===p.userId)&&story(s.caseId)?.season===1))return notebookNav('partidas')+window.ExperienceUI.map(experienceModel());
+  if(sealRequested()&&data.sessions.some(s=>s.members?.some(member=>member.userId===p.userId)&&story(s.caseId)?.season===1))return '<a class="text-link" href="#archivo">Volver a mis partidas</a>'+window.ExperienceUI.map(experienceModel());
   const list=window.PlayerNotebook.archive(playerViewModel(p,data.sessions));
   const pieces=(journeyState?.completed||0)>0?'<p><a class="button" href="/#archivo?seccion=piezas">Ver mis piezas de Las doce noches</a></p>':'';
   const finished=data.sessions.some(s=>s.status==='finished' && s.members?.some(member=>member.userId===p.userId));
   const memories=finished?'<details class="archive-memories"><summary>Mis desenlaces guardados</summary>'+
     window.NightArchive.render(archiveArgs()).replace(/<h1(\s[^>]*)?>/,'<h2$1>').replace('</h1>','</h2>')+'</details>':'';
-  return notebookNav('partidas')+list+'<aventuras-publicadas en-curso></aventuras-publicadas>'+pieces+memories+'<details class="pn-archive-options"><summary>Opciones de guardado</summary><div class="pn-actions">'+button('Reiniciar mi progreso','progress-reset-open')+'</div></details>';
+  return list+'<aventuras-publicadas en-curso></aventuras-publicadas>'+pieces+memories+'<details class="pn-archive-options"><summary>Opciones de guardado</summary><div class="pn-actions">'+button('Reiniciar mi progreso','progress-reset-open')+'</div></details>';
 }
 function openProgressReset(){
   const userId=me()?.userId;
