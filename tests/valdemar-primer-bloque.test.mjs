@@ -21,7 +21,7 @@ test('las doce fichas comparten la portada, los modos y los accesos sin mezclar 
     const {id,month}=item,html=catalog.detail(id),hero=header(html),code=String(id).padStart(2,'0');
     const shelf=catalog.list({month});
     assert.equal(catalog.path(id),'/valdemar/'+code+'/');
-    assert.ok(hero.includes('Código Valdemar · Bloque '+month+' · Juego '+code));
+    assert.ok(hero.includes(id===1?'Código Valdemar · Caso 01':'Código Valdemar · Bloque '+month+' · Juego '+code));
     assert.ok(hero.includes('<h1 tabindex="-1">'+item.title+'</h1>'));
     assert.ok(hero.includes(item.question)&&hero.includes(item.coverAlt));
     assert.equal(item.duration,id===1?'75–90 min':'60 min');
@@ -46,6 +46,10 @@ test('las doce fichas comparten la portada, los modos y los accesos sin mezclar 
   assert.ok(catalog.detail(1).indexOf('id="carta-de-ada"')<catalog.detail(1).indexOf('id="vd-file-roles-title"'));
   assert.ok(catalog.detail(1).includes('id="carta-de-ada"'));
   assert.ok(catalog.mansionCover().includes('/valdemar/01/?carta=1'));
+  const first=catalog.detail(1);
+  assert.ok(first.includes('Incluido en el primer mes de la suscripción.'));
+  assert.match(first,/<details class="mansion-guide-row"><summary>Plano y actividades opcionales<\/summary>[\s\S]*?Situar la mansión en el plano<\/a>/);
+  assert.ok(first.includes('/mansion-ruin-1.webp') && !catalog.detail(2).includes('mansion-guide-row'));
   for(const item of catalog.items){
     const html=catalog.detail(item.id);
     assert.equal(html.includes('class="vd-club-sample"'),item.id===11);
