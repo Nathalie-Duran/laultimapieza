@@ -122,7 +122,7 @@
 .calendar-evidence summary:focus-visible {outline:3px solid #ffdc91; outline-offset:3px}
 
 .extras-hall.extras-hub { --hub-ink:#182c24; --hub-cream:#f5edda; --hub-gold:#f1ce8b; }
-.extras-hub .hub-heading { display:grid; grid-template-columns:auto minmax(0,34rem); align-items:end; justify-content:space-between; gap:.6rem 3rem; padding-bottom:clamp(.95rem,2vw,1.55rem); border-bottom:1px solid #485046; }
+.extras-hub .hub-heading { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,26rem); align-items:end; gap:.6rem 3rem; max-width:none; margin:0; padding-bottom:clamp(.95rem,2vw,1.55rem); border-bottom:1px solid #485046; }
 .extras-hub .hub-heading h1 { margin:0; max-width:none; font:500 clamp(2.6rem,5vw,4.7rem)/.98 var(--serif,Georgia,serif); letter-spacing:-.045em; color:var(--hub-cream); }
 .extras-hub .hub-heading .extras-intro { margin:0; max-width:42ch; font:400 clamp(1rem,1.5vw,1.15rem)/1.5 var(--sans,system-ui,sans-serif); }
 .extras-hub .hub-picker { margin:clamp(.9rem,2vw,1.4rem) 0 1rem; }
