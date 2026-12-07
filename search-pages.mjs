@@ -17,9 +17,9 @@ export const subscriptionPage=Object.freeze({
   description:'Descubre qué incluye la suscripción de La Última Pieza, los cuatro primeros juegos, el precio por persona y las condiciones para jugar en pareja.'
 });
 const catalogue=Object.freeze({
-  path:'/juegos-de-misterio/', title:'Juegos de misterio online en español · Código Valdemar · La Última Pieza',
-  description:'Juegos de misterio en español para investigar a solas o en pareja. Prueba gratis La cinta 87 y descubre los doce casos de Código Valdemar.',
-  image:'/misterio-mesa-de-pistas.webp',imageAlt:'Un magnetófono con la cinta 87 y la tecla de reproducción encendida, junto a una fotografía y un registro manuscrito.'
+  path:'/juegos-de-misterio/', title:'Suscripción a juegos de misterio online · La Última Pieza',
+  description:'Cuatro juegos de misterio online cada mes. Descubre los primeros cuatro casos de Código Valdemar y prueba la demo gratuita La cinta 87.',
+  image:'/mansion-room-1.webp',imageAlt:'La mansión de Valdemar, escenario del primer juego de la suscripción.'
 });
 export const searchPages=Object.freeze([page,catalogue]);
 
@@ -61,50 +61,55 @@ export function renderCatalogue(items){
     {'@type':'CollectionPage','@id':url,url,name:catalogue.title,description:catalogue.description,inLanguage:'es',mainEntity:{'@id':list['@id']}},
     list
   ]};
-  const card=item=>{
-    const href=casePath(item);
-    const question=item.id===1?'Reconocéis vuestras caras en la foto que os envía Ada. Ninguno recuerda haber estado en esa casa. ¿Quién más estaba allí?':item.question;
-    return `<article class="caso"><a class="caso-enlace" href="${href}" aria-labelledby="caso-${item.id}"><span class="caso-foto"><img src="${esc(item.image)}" width="764" height="508" loading="lazy" decoding="async" alt="${esc(item.coverAlt)}"></span>
-      <div class="caso-texto"><h4 id="caso-${item.id}">${esc(item.title)}</h4><p>${esc(question)}</p><small>${esc(item.duration)} estimados</small></div></a></article>`;
+  const card = (item, firstMonth) => {
+    const duration = esc(item.duration);
+    return `<article class="caso"><a class="cartel" href="${casePath(item)}" aria-labelledby="caso-${item.id}">
+      <img src="${esc(item.image)}" width="764" height="508" alt="${esc(item.coverAlt)}" ${firstMonth ? 'loading="eager"' : 'loading="lazy"'} decoding="async">
+      <div class="cartel-info"><h3 id="caso-${item.id}">${esc(item.title)}</h3><span class="duracion">${duration}<span class="sr"> estimados</span></span></div>
+    </a></article>`;
   };
-  const blocks=[1,2,3].map(month=>`<section class="coleccion" aria-labelledby="mes-${month}"><h3 id="mes-${month}">${['Casos 01–04','Casos 05–08','Casos 09–12'][month-1]} <span>${['Primera cuota','Segunda cuota','Tercera cuota'][month-1]}</span></h3><div class="rejilla">${items.filter(item=>item.month===month).map(card).join('')}</div></section>`).join('');
+  const months = ['Primer mes','Segundo mes','Tercer mes'];
+  const groups = months.map((label, index) => {
+    const cards = items.filter(item => item.month === index + 1).map(item => card(item,index === 0)).join('');
+    return `<section class="coleccion" aria-label="${label}"><div class="rejilla">${cards}</div></section>`;
+  });
+  const sessionLinks = groups.slice(1).map((group, index) =>
+    `<details class="mes"><summary>${months[index+1]}<span class="mini">Casos ${index ? '09–12' : '05–08'}</span></summary>${group}</details>`).join('');
   return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
     <title>${esc(catalogue.title)}</title><meta name="description" content="${esc(catalogue.description)}"><link rel="canonical" href="${url}">
     <meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="La Última Pieza"><meta property="og:title" content="${esc(catalogue.title)}"><meta property="og:description" content="${esc(catalogue.description)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${origin+catalogue.image}"><meta property="og:image:alt" content="${esc(catalogue.imageAlt)}"><meta name="twitter:card" content="summary_large_image">
-    <link rel="icon" type="image/png" href="/brand-logo.png"><link rel="stylesheet" href="${page.path}pareja.css"><link rel="stylesheet" href="/brand.css?v=eye-1"><link rel="stylesheet" href="/juegos-de-misterio/catalogo.css?v=5"><script type="application/ld+json">${json(discovery)}</script><script defer src="/marketing-medicion.js?v=87b009e8750d"></script></head>
-    <body class="misterio-catalogo"><a class="saltar" href="#contenido">Saltar al contenido</a>
-    <header class="misterio-cabecera"><div class="barra"><a class="marca" href="/" aria-label="La Última Pieza, inicio"><span class="brand-icon" aria-hidden="true"><img src="/brand-logo.png?v=eye-1" width="1280" height="1280" alt=""></span><span class="marca-nombre">La Última Pieza<small>Misterios para compartir</small></span></a>
-    <nav aria-label="Principal"><a href="#casos">Los juegos</a><a class="nav-pase" href="${subscriptionPage.path}">Ver suscripción</a></nav></div></header>
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon-pieza.svg"><link rel="stylesheet" href="/brand.css?v=eye-1"><link rel="stylesheet" href="/juegos-de-misterio/catalogo.css?v=8">
+    <script type="application/ld+json">${json(discovery)}</script><script defer src="/marketing-medicion.js?v=87b009e8750d"></script><script defer src="/juegos-de-misterio/portada.js?v=2"></script></head>
+    <body><a class="saltar" href="#contenido">Saltar al contenido</a>
+    <header class="mast"><div class="barra"><a class="marca" href="/" aria-label="La Última Pieza, inicio"><span class="brand-icon" aria-hidden="true"><img src="/brand-logo.png?v=eye-1" width="1280" height="1280" alt=""></span><span>La Última Pieza</span></a>
+      <nav aria-label="Principal"><a href="#casos">Los juegos</a><a href="#demo">Demo gratis</a></nav></div></header>
     <main id="contenido" tabindex="-1">
-    <section class="misterio-portada" aria-labelledby="portada-titulo">
-      <figure class="misterio-imagen"><img src="${catalogue.image}" width="1080" height="720" fetchpriority="high" alt="${esc(catalogue.imageAlt)}"></figure>
-      <div class="misterio-apertura"><p class="misterio-serie">Juegos de misterio online en español</p>
-        <h1 id="portada-titulo">¿Qué esconde <em>la cinta 87?</em></h1>
-        <p>Dale al play. Una persona escucha la grabación y la otra contrasta las pistas. ¿Coinciden vuestras versiones? También puedes investigar los dos papeles a solas.</p>
-        <div class="acciones"><a class="primaria" href="/cinta-87.html">Jugar la demo gratis<span aria-hidden="true"> →</span></a><a class="secundaria" href="${subscriptionPage.path}">Ver el pase mensual</a></div>
-        <small class="misterio-demo-datos">La cinta 87 · Demo de 10–15 minutos · Sin registro</small>
+    <section class="misterio-portada" id="pase" aria-labelledby="portada-titulo"><div class="portada-interior marco">
+      <div class="presentacion"><p class="ritmo"><span class="filete"></span>4 juegos cada mes</p>
+        <h1 id="portada-titulo">Suscripción a <em>juegos de misterio.</em></h1>
+        <p class="propuesta">Explora escenarios, escucha grabaciones y une las pistas. Juega online, a solas o en pareja.</p>
+        <div class="precio"><p><strong>${price}</strong> <span>/ mes</span></p><small>Por persona · IVA incluido</small></div>
+        <div class="acciones"><a class="boton oro" href="${subscriptionPage.path}" data-oferta>Ver la suscripción</a><a class="demo-link" href="/cinta-87.html"><span class="triangulo" aria-hidden="true"></span>Jugar la demo gratis</a></div>
+        <p class="estado" data-estado>Consulta las condiciones y la disponibilidad del pase.</p>
       </div>
-    </section>
-    <section class="misterio-papeles" aria-labelledby="papeles-titulo"><div class="misterio-contexto">
-      <p class="misterio-serie">Dentro del primer caso · Código Valdemar</p>
-      <h2 id="papeles-titulo">El mismo vestíbulo.<br>Treinta años de diferencia.</h2>
-      <p>En la casa habitada, encuentras la funda que Ada bordó para los medallones. En la abandonada queda el cuaderno del guarda. Comparad el dibujo con lo que él anotó aquella noche para abrir el salón.</p>
-      <a href="${casePath(items[0])}">Descubrir <em>${esc(items[0].title)}</em> →</a>
-      </div><div class="misterio-par">
-        <details class="misterio-vista"><summary><img src="/mansion-vestibulo-A.webp" alt="El llavero de la casa habitada" width="480" height="270" loading="lazy"><strong>Casa habitada</strong><span>Examinar la funda de Ada</span></summary><div><img src="/mansion-bordado-ada.webp" alt="Una huella y una pluma unidas por un hilo dorado" width="480" height="270" loading="lazy"><p>En un extremo del hilo hay un nudo. En el otro, un cabo suelto. ¿Por dónde empezaba Elías?</p></div></details>
-        <details class="misterio-vista"><summary><img src="/mansion-vestibulo-B.webp" alt="El mismo vestíbulo treinta años después" width="480" height="270" loading="lazy"><strong>Casa abandonada</strong><span>Abrir el cuaderno del guarda</span></summary><div><img src="/mansion-parte-guarda.svg" alt="Dos entradas en el cuaderno, una de noche y otra al alba" width="480" height="270" loading="lazy"><p>El guarda registró dos visitas bajo la misma ventana. ¿Qué fue lo que oyó después de anochecer?</p></div></details>
+      <div class="estuche" id="casos"><div class="estuche-titulo"><h2>Tu primer mes</h2><span>Código Valdemar</span></div>
+        ${groups[0]}
       </div>
-    </section>
-    <section class="misterio-pase" id="pase" aria-labelledby="pase-titulo"><div><p class="misterio-serie">Pase mensual</p><h2 id="pase-titulo">Cuatro juegos de misterio cada mes.</h2>
-      <p>La primera cuota abre los cuatro primeros casos de Código Valdemar. En solitario puedes investigar ambos papeles. En pareja, cada persona entra con su cuenta y su propia suscripción. <a href="${page.path}">Cómo jugar en pareja</a></p></div>
-      <div class="misterio-precio"><p><strong>${price}</strong> por persona al mes, IVA incluido</p><a class="comprar-pase" href="${subscriptionPage.path}">Ver la suscripción y sus condiciones <span aria-hidden="true">→</span></a></div></section>
-    <section class="misterio-casos" aria-labelledby="casos"><h2 id="casos">Los doce casos de Código Valdemar</h2>
-      ${blocks}
-    </section>
-    <section class="misterio-demo" aria-labelledby="demo-titulo"><div><h2 id="demo-titulo">¿Tenéis diez minutos para un caso?</h2>
-      <p>Probad <em>La cinta 87</em> por turnos en un mismo dispositivo. También puedes investigar los dos puestos a solas. La grabación incluye transcripción.</p>
-      </div><div class="acciones"><a class="primaria" href="/cinta-87.html">Jugar a La cinta 87 <span aria-hidden="true">→</span></a></div></section>
-    </main>${publicFooter()}</body></html>`;
+    </div></section>
+    <section class="demo" id="demo" aria-labelledby="demo-titulo"><div class="marco demo-interior">
+      <div class="demo-imagen"><img src="/cinta87-mesa.webp" alt="Un magnetófono, una fotografía y el registro de Radio Valdemar." width="1536" height="1024" loading="lazy">
+        <div class="reproductor" hidden><button type="button" class="escucha" aria-label="Escuchar la pista de audio"><i aria-hidden="true"></i><strong>Escuchar una pista</strong></button>
+        <audio preload="none" src="/cinta87-piloto.wav"></audio><details class="transcripcion"><summary>Transcripción</summary><p>Dos tonos cortos y uno largo, seguidos de un soplo.</p></details><p class="audio-estado sr" role="status"></p></div>
+      </div>
+      <div class="demo-texto"><p class="rotulo">Demo gratuita</p><h2 id="demo-titulo">La cinta <em>87.</em></h2>
+      <p>Alguien ha extraviado la última emisión de Radio Valdemar. Escucha la cinta y compara las fichas del archivo. ¿En qué caja está el original?</p>
+      <a class="boton tinta" href="/cinta-87.html"><span class="triangulo" aria-hidden="true"></span>Jugar la demo gratis</a><small>10–15 minutos · Sin registro</small></div>
+    </div></section>
+    <section class="detalle marco" aria-labelledby="mas-titulo"><div class="detalle-titulo"><h2 id="mas-titulo">Sobre la suscripción</h2><a href="${subscriptionPage.path}">Ver todas las condiciones</a></div>
+    <div class="detalles"><details><summary>¿Qué juegos se abren después?</summary><p>Cada cuota abre cuatro juegos más. Estos ocho completan la temporada Código Valdemar.</p>${sessionLinks}</details>
+    <details><summary>¿Podemos jugar en pareja?</summary><p>En los juegos de la suscripción, cada persona entra con su cuenta y su propia suscripción. Comparad las pistas que veis en cada pantalla. En la demo podéis turnaros en un mismo dispositivo.</p><a href="${page.path}">Cómo jugar en pareja</a></details>
+    <details><summary>¿Cómo se renueva la suscripción?</summary><p>La cuota es mensual. Puedes cancelar antes del siguiente cobro. Si completas las doce cuotas de las cuatro temporadas, la suscripción termina automáticamente.</p></details></div>
+    </section></main>${publicFooter()}</body></html>`;
 }
 export function renderSearchPage(items){
   const stories=[1,3].map(id=>{
@@ -117,7 +122,7 @@ export function renderSearchPage(items){
 <meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="La Última Pieza">
 <meta property="og:title" content="${esc(page.title)}"><meta property="og:description" content="${esc(page.description)}"><meta property="og:url" content="${canonical}"><meta property="og:image" content="${origin+page.image}"><meta property="og:image:alt" content="La verja y la fachada de la mansión de Valdemar.">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(page.title)}"><meta name="twitter:description" content="${esc(page.description)}"><meta name="twitter:image" content="${origin+page.image}">
-<link rel="icon" href="/brand-logo.png" type="image/png"><link rel="stylesheet" href="${page.path}pareja.css">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/favicon-pieza.svg"><link rel="stylesheet" href="${page.path}pareja.css">
 <script type="application/ld+json">${json(schema)}</script><script defer src="/marketing-medicion.js?v=87b009e8750d"></script></head>
 <body>
 <a class="saltar" href="#contenido">Saltar al contenido</a>
