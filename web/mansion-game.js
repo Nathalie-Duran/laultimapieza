@@ -205,7 +205,7 @@
     const reader=displayName(options.playerName)||(paired&&!options.editorialRolePreview?displayName((options.names||state?.names)?.[role]):'');
     let world=paired?role:'A',tab='scene',onMap=true,disposed=false,busy=false,requestId=0,activeDevice=false,selectedEvidence=null;
     let encounterSpoken=false;
-    let mapArrival='';
+    let mapArrival='',salonArrival=null;
     let openMission=null,missionSource=null,roomId=state?.explore?.id||state?.stage?.room||rooms[0],notice='',noticeError=false,saveText=options.resumed?'Partida recuperada':'';
     let explore=state?.explore?.id===roomId?state.explore:null;
     const perspectiveKey=options.playerId&&!paired?'lup.mansion.perspectiva.'+encodeURIComponent(options.playerId):null;
@@ -310,6 +310,7 @@
       if(advanced){
         stopAudio();onMap=true;tab='scene';roomId=state.stage?.room||roomId;
         directoryOpen=false;
+        salonArrival=state.stage?.sceneEncounter==='elias'?{score:''}:null;
         mapArrival=state.rooms.find(room=>room.id===state.stage?.room)?.entry||state.journal?.findings?.at(-1)?.text||'';
         activeDevice=false;selectedEvidence=null;openMission=null;missionSource=null;pendingHint=null;
       }
@@ -331,10 +332,14 @@
         saveText=failed?'Respuesta comprobada':'Progreso guardado';
         const feedback=result?.message||result?.feedback;
         if(stageChanged&&mapArrival===feedback)mapArrival='';
-        say([feedback,window.MesaDeJuego?.trialFeedback?.(result?.trialScore,!failed)].filter(Boolean).join(' '),failed);
+        const score=window.MesaDeJuego?.trialFeedback?.(result?.trialScore,!failed)||'';
+        const confirmed=!failed&&!stageChanged&&input.op==='solve'&&!input.mission&&partialRack(state.stage)&&state.stage.contributions[input.world]?.done;
+        if(stageChanged&&salonArrival)salonArrival.score=score;
+        say(confirmed||(stageChanged&&salonArrival)?'':[feedback,score].filter(Boolean).join(' '),failed);
         if(!failed&&!stageChanged)after?.(result);
         draw();
         if(stageChanged)focusArrival();
+        else if(confirmed)focusTarget('.mansion-puzzle-title','start');
         else if(!failed&&afterDraw)afterDraw();
         else if(notice)message.focus({preventScroll:true});
       }catch(err){if(!disposed&&id===requestId){saveText='Última acción sin confirmar';shared?.update({saved:saveText});say(err?.message||'No se ha podido guardar. Puedes volver a intentarlo.',true);message.focus();}}
@@ -346,7 +351,7 @@
       stopAudio();
       await act({op:'inspect',roomId:id},result=>{
         const incoming=result?.mansion||result?.state||result;
-        mapArrival='';
+        mapArrival='';salonArrival=null;
         roomId=id;explore=incoming.explore||null;onMap=false;activeDevice=openDevice&&id===state.stage?.room&&!['elias','invernadero','riego'].includes(state.stage?.sceneEncounter);selectedEvidence=null;tab='scene';devicePreviewOrigin='';
         if(fromHistory)lastSection=currentSection();
       },()=>{
@@ -381,7 +386,7 @@
       const names=options.names||state.names||{};
       const preview=paired&&options.editorialRolePreview===true;
       if(resolving){
-        stageGuide.append(el('h2','mansion-guide-title',guide.goal));
+        stageGuide.append(el('h2','mansion-guide-title',partialRack(stage)?'Dos de cuatro medallones encajados':guide.goal));
         resolverGuide=buildResolverGuide(stage,guide,names,preview);
         return;
       }
@@ -393,7 +398,7 @@
         if(directions.open)expandedClues.add(directionsKey);else expandedClues.delete(directionsKey);
       });
       directions.append(el('summary',null,'Instrucciones de la prueba'));
-      stageGuide.append(el('h2','mansion-guide-title',guide.goal),directions);
+      stageGuide.append(el('h2','mansion-guide-title',stage.sceneEncounter==='elias'?'El álbum de Elías':guide.goal),directions);
       if(resolving)directions.append(evidenceGuide());
       if(!paired){
         const mode=(reader?reader+', en':'En')+' solitario haces las dos partes.';
@@ -485,9 +490,22 @@
       sheet.append(actions);setOpen(expandedClues.has(key),false);
       return sheet;
     }
+    function partialRack(stage){
+      return stage?.number===1&&stage.title==='El llavero del vestíbulo'&&Boolean(stage.contributions?.A?.done||stage.contributions?.B?.done);
+    }
+    function selectHouse(id,focusPuzzle=false){
+      if(paired||world===id||busy)return;
+      stopAudio();say('');world=id;selectedEvidence=null;
+      if(['elias','invernadero','riego'].includes(state.stage?.sceneEncounter))activeDevice=false;
+      try{if(perspectiveKey)sessionStorage.setItem(perspectiveKey,JSON.stringify({stage:state.current,world}));}catch{}
+      draw();
+      if(focusPuzzle)focusTarget('.mansion-puzzle-title','start');
+      else root.querySelector('.mansion-worlds')?.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+    }
     function drawHeader(){
       header.replaceChildren();root.dataset.world=world;root.dataset.tab=tab;
       root.dataset.location=state.ending?'ending':onMap?'map':'room';
+      root.dataset.encounter=state.stage?.sceneEncounter||'';
       root.dataset.device=String(tab==='scene'&&activeDevice&&state.stage?.room===roomId);
       const chapter=Math.max(1,Math.min(5,Number(state.stage?.chapter)||Math.ceil(Math.min(state.current||1,15)/3)));
       const completed=state.ending?15:Math.max(0,Math.min(15,(state.current||1)-1));
@@ -498,24 +516,17 @@
       drawStageGuide(state.stage);
       if(shared){
         const stage=state.stage;
-        shared.update({progress:completed+'/15 pruebas resueltas'+(stage?.title?' · '+stage.title:''),saved:saveText,
+        shared.update({progress:(partialRack(stage)?'Prueba 1 de 15':completed+'/15 pruebas resueltas')+(stage?.title?' · '+stage.title:''),saved:saveText,
           objective:stage?.guide||(tab==='scene'&&onMap&&!state.ending)?'':stage?.brief||'Revisa la fotografía final y lee el desenlace que has guardado.',
         tutorial:stage&&!stage.guide&&tab==='scene'&&!onMap&&completed===0&&!activeDevice?'Examina los objetos de esta casa. Lo que descubras quedará en Evidencias. '+(paired?'Coméntalo con tu pareja y colocad los medallones en el llavero.':'Cambia de casa para comparar lo que has encontrado.'):'',help:{context:paired?'duo':'solo',
             text:({bag:'Aquí ves los objetos que has recogido en esta casa y las misiones opcionales disponibles.',evidence:'El cuaderno guarda las observaciones de tu casa y las grabaciones que ya has descubierto.',hints:'Elige hasta dónde quieres que te ayude Ada. Verás el coste en llaves antes de confirmar.'})[tab]||(paired?'Cada persona observa una realidad de la casa. Comparad lo que ocurre en la misma habitación.':'Puedes alternar entre la casa habitada y la abandonada para comparar la misma habitación.'),
             steps:tab==='scene'?(onMap?['Elige la estancia marcada para abrir la prueba en tu casa.']:['Examina los detalles de la sala y consulta tus anotaciones en Evidencias.','Vuelve al plano para visitar otra estancia abierta.']):[]},
           next:stage&&tab==='scene'&&!onMap&&stage.room!==roomId?{label:'Ir al objetivo',run:()=>travel(stage.room,!state.rooms.some(room=>room.id===stage.room&&room.wing))}:null});
-      }else header.append(el('p','mansion-progress',completed+'/15 pruebas resueltas'));
+      }else header.append(el('p','mansion-progress',partialRack(state.stage)?'Prueba 1 de 15':completed+'/15 pruebas resueltas'));
       const worlds=el('div','mansion-worlds');worlds.setAttribute('role','group');worlds.setAttribute('aria-label',paired?'Tu casa asignada':'Época de la mansión');
       const names=options.names||state.names;
       for(const id of paired?[world]:['A','B']){
-        const control=paired?el('span','mansion-world-name'):button('',()=>{
-          if(world===id||busy)return;
-          stopAudio();world=id;selectedEvidence=null;
-          if(['elias','invernadero','riego'].includes(state.stage?.sceneEncounter))activeDevice=false;
-          try{if(perspectiveKey)sessionStorage.setItem(perspectiveKey,JSON.stringify({stage:state.current,world}));}catch{}
-          draw();
-          root.querySelector('.mansion-worlds')?.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
-        },'mansion-world-choice');
+        const control=paired?el('span','mansion-world-name'):button('',()=>selectHouse(id),'mansion-world-choice');
         if(!paired)control.setAttribute('aria-pressed',String(world===id));
         const image=el('img','mansion-world-photo'),exterior=id==='A'?'/mansion-room-1.webp':'/mansion-ruin-1.webp';
         image.src=onMap||state.ending?exterior:scenePhoto(roomId,id,state.stage)||exterior;
@@ -691,11 +702,12 @@
       const choices=el('div','guardian-detail-choices'),caption=el('p','guardian-detail-caption');
       choices.setAttribute('role','group');choices.setAttribute('aria-label','Examinar el bordado');
       caption.setAttribute('role','status');
-      const views=[{label:'Funda completa',detail:sleeve.intro},...sleeve.ends];
+      const views=[{label:'Cojín entero',detail:sleeve.intro},...sleeve.ends];
       const controls=views.map((view,index)=>button(view.label,()=>select(index),'guardian-detail-choice'));
       function select(index){
         frame.dataset.view=['all','paw','feather'][index];
-        photo.alt=index?views[index].label:item.imageAlt;
+        photo.src=index?(sleeve.closeup||item.image):item.image;
+        photo.alt=index?'Detalle del bordado: '+views[index].label.toLowerCase():item.imageAlt;
         controls.forEach((control,i)=>control.setAttribute('aria-pressed',String(i===index)));
         caption.textContent=views[index].detail;
       }
@@ -825,6 +837,8 @@
         guardianNotes:!mission && stage.number===1 ? observations().filter(item=>
           isLetterBack(item) || (isGuardianClue(item) && (!paired || (item.world||item.role)===world))) : [],
         stage:shownStage,mission,world,mode:paired?'duo':'solo',inventory:state.inventory,draft:drafts.get(key),actions:(stage.actions||[]).filter(item=>roleAllowed(item,world)),
+        continueLock:id=>selectHouse(id,true),
+        readEvidence:()=>{switchTab('evidence');builtTabs.get('evidence')?.focus();},
         encounterSpoken:world==='A'&&encounterSpoken,
         encounterRead:stage.sceneEncounter==='elias'&&(stage.evidence||[]).some(item=>
           item.role===world&&(item.dialogue||item.frontImage)&&observed.has(item.title+'|'+item.text)),
@@ -834,7 +848,7 @@
         submit:answers=>act({op:'solve',...params,answers,world})
       });
       const bench=dressWorkbench(puzzle,shownStage.controls,drafts.get(key));
-      window.MesaDeJuego?.showTrial?.(bench,stage.score);
+      if(bench.dataset.guardianState!=='confirmed')window.MesaDeJuego?.showTrial?.(bench,stage.score);
       return bench;
     }
     function appendStory(parent,showClosing=false){
@@ -972,18 +986,29 @@
         track.max=total;track.value=stage.number;track.setAttribute('aria-hidden','true');
         progress.append(position,track);step.append(progress);
       }
+      const salon=stage?.sceneEncounter==='elias';
+      if(salon&&salonArrival){
+        const result=el('div','mansion-salon-unlock');
+        result.append(el('strong',null,'Llavero resuelto'),el('span',null,'Has conseguido la llave del salón.'));
+        if(salonArrival.score){
+          const score=el('details','mansion-salon-score');
+          score.append(el('summary',null,'Ver puntuación'),el('p',null,salonArrival.score));result.append(score);
+        }
+        copy.append(result);
+      }
       copy.append(heading);
       const route=el('p','mansion-map-route');
       route.id='mansion-map-next';heading.setAttribute('aria-describedby',route.id);
       const firstLock=target?.id==='vestibulo'&&stage?.number===1&&Boolean(state.journal||stage.title==='El llavero del vestíbulo');
       if(target){
         const objective=firstLock?'El llavero de la pared guarda la llave del salón. Examina sus cuatro medallones.':stage.guide?.goal||stage.title;
-        route.append(el('span',null,objective));
+        const salonEntry=world==='A'?'Tras la puerta, Elías te hace sitio en el sofá. Tiene un álbum abierto sobre las rodillas.':'La puerta cede. En el salón vacío, una fotografía descansa sobre la mesa donde Elías guardaba su álbum.';
+        route.append(el('span',null,salon?salonEntry:objective));
       }
-      if(target&&mapArrival)route.append(el('span','mansion-route-cause',' '+mapArrival));
+      if(target&&mapArrival&&!salon)route.append(el('span','mansion-route-cause',' '+mapArrival));
       copy.append(route);
       if(target?.unlocked){
-        const action=firstLock?'Examinar el llavero':'Explorar la estancia';
+        const action=firstLock?'Examinar el llavero':salon?'Entrar en el salón':'Explorar la estancia';
         const enter=button(action,()=>travel(target.id,firstLock||!target.wing),'mansion-enter-current');
         enter.setAttribute('aria-label',action+' · '+target.title);
         copy.append(enter);
@@ -1032,6 +1057,8 @@
       const localItems=allowed.filter((item,i)=>!isLetterBack(item)&&(!inVestibule||!isRoomDescription(item))&&allowed.findIndex(other=>noteKey(other,world)===noteKey(item,world))===i);
       const scene=el('section','mansion-stage'),frame=el('div','mansion-scene'),photo=el('img','mansion-photo');
       const meetingHere=localStage&&stage.sceneEncounter==='elias';
+      const salonAction=world==='A'?'Hablar con Elías':'Examinar la fotografía';
+      let salonPreview=null;
       const clockHere=localStage&&stage.sceneEncounter==='reloj';
       const drawerHere=localStage&&stage.sceneEncounter==='elementos';
       const platesHere=localStage&&stage.sceneEncounter==='placas';
@@ -1106,10 +1133,11 @@
           const rackPhoto=world==='A'?'/mansion-llavero-fondo.webp':'/mansion-vestibulo-B.webp';
           const dedicated=stage.number===1?rackPhoto:subject?.frontImage||
             (subject?.dialogue?'/mansion-elias.webp':clockHere?'/mansion-instrument-reloj.webp':stage.number===11?'/mansion-instrument-radio.webp':null);
-          const target=button(stage.number===1?'Ampliar el llavero':'Ver de cerca',()=>openDevice(true));
-          target.setAttribute('aria-label',stage.number===1?'Ampliar el llavero del vestíbulo':'Ver de cerca · '+label);
+          const target=button(stage.number===1?'Ampliar el llavero':meetingHere?salonAction:'Ver de cerca',()=>openDevice(true));
+          target.setAttribute('aria-label',stage.number===1?'Ampliar el llavero del vestíbulo':meetingHere?salonAction:'Ver de cerca · '+label);
           if(stage.number===1&&world==='B')target.dataset.oldRack='true';
           addPreview(target,dedicated||photo.src,'mansion-device-preview',dedicated?null:point);
+          if(meetingHere)salonPreview=target;
         }
         if(platesHere){
           const plate=related.find(entry=>entry.role===world&&entry.kind==='photo-grid');
@@ -1177,8 +1205,11 @@
       frame.append(caption);
       if(meetingHere&&!activeDevice){
         const story=el('header','mansion-meeting-story');
-        const title=el('h3','mansion-meeting-title',stage.title);title.tabIndex=-1;
-        story.append(title,el('p',null,stage.brief));scene.append(story);
+        const title=el('h3','mansion-meeting-title',world==='A'?'Una página vacía':'La fotografía de la mesa');title.tabIndex=-1;
+        const line=world==='A'?'Elías sujeta la página para que no se cierre. «Aquí iba la de aquella tarde». Pídele que te cuente qué recuerda.':'La luz de la ventana cae sobre una foto de los dos hermanos. Levántala para descubrir qué dejó Ada en el reverso.';
+        story.append(el('span','mansion-salon-place',labels[world]+' · Salón de Elías'),title,el('p',null,line));
+        if(salonPreview)story.append(salonPreview);
+        scene.append(story);
       }
       scene.append(frame);
       const tools=el('aside','mansion-objective mansion-scene-tools');
@@ -1186,7 +1217,7 @@
       if(!onDevice)panel.append(scene);
       if(inVestibule){
         const setting=el('details','mansion-room-description');
-        setting.append(el('summary',null,'Descripción del vestíbulo'),el('p',null,description?.text||(world==='A'?'Al lado de la puerta del salón cuelga la funda bordada de los medallones.':'Junto al viejo llavero, una esquina de papel asoma detrás del cajetín.')));
+        setting.append(el('summary',null,'Descripción del vestíbulo'),el('p',null,description?.text||(world==='A'?'El cojín bordado de Ada está sobre el banco, junto al llavero.':'Junto al viejo llavero, una esquina de papel asoma detrás del cajetín.')));
         tools.append(setting);
       }
       if(stage){

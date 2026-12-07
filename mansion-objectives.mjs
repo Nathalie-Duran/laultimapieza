@@ -3,9 +3,9 @@
 const objectives = {
   escudo1: {
     goal:'Encaja los cuatro medallones del llavero para recuperar la llave del salón.',
-    A:['Examina la funda y coloca los medallones III y IV.', 'Observa qué figura está junto al nudo y cuál junto al cabo suelto. Gira la foto de la carta.', 'Describe tu funda a la otra casa. Para tus dos huecos, pide las horas, las visitas y la nota de Ada del cuaderno del guarda.'],
-    B:['Lee el cuaderno del guarda y coloca los medallones I y II.', 'Anota qué pasó de noche y qué encontró el guarda al alba. Lee la nota al pie.', 'Cuenta a tu pareja las dos visitas. Pídele los detalles de la funda y gira la fotografía para ordenar tus dos piezas.'],
-    together:'¿Desde qué extremo leía Elías la funda? ¿Qué dos visitas quiso recordar Ada en los últimos huecos?'
+    A:['Examina el cojín y coloca los medallones III y IV.', 'Observa qué figura está junto al nudo y cuál junto al cabo suelto. Gira la foto de la carta.', 'Describe el bordado de tu cojín a la otra casa. Para tus dos huecos, pide las horas, las visitas y la nota de Ada del cuaderno del guarda.'],
+    B:['Lee el cuaderno del guarda y coloca los medallones I y II.', 'Anota qué pasó de noche y qué encontró el guarda al alba. Lee la nota al pie.', 'Cuenta a tu pareja las dos visitas. Pídele los detalles del cojín y gira la fotografía para ordenar tus dos piezas.'],
+    together:'¿Desde qué extremo seguía Elías el hilo del cojín? ¿Qué dos visitas quiso recordar Ada en los últimos huecos?'
   },
   figura: {
     goal:'Ayuda a Elías a recuperar la figura de Ada y a completar la página de su álbum.',
@@ -116,7 +116,7 @@ const soloActions={
   eco:['Anota dónde se levanta la cinta. Cambia al puesto de escucha y fija el eco para apartar la sombra del cruce. Vuelve a las pasarelas y cruza hacia el laboratorio.', 'Golpea los conductos de uno en uno y observa las huellas. Consulta dónde se levanta la cinta en la casa habitada. Fija el eco en el otro paso y cambia de casa para cruzar.'],
   correo:['Monta el paraguas con el hilo. Examina las tres bocas en la casa abandonada y vuelve con la insignia de la que conserva rastros del correo. Cuelga el paraguas ahí y anota el exlibris. Cuando regrese, recoge el envío.', 'Examina las bocas y apunta la insignia de la que tiene papel y lacre. Envía el paraguas desde la casa habitada. Frota los sobres, compara sus marcas con el exlibris de la otra casa y devuelve la carta que encaje.'],
   pulso1:['Examina la marca del cristal en la casa abandonada. Vuelve a las tiras, busca ese contorno y transmite los tres destellos desde la muesca.', 'Anota la silueta del cristal y cambia a la casa habitada para transmitir. Vuelve al receptor, lee los destellos y ajusta cada aguja según su propia leyenda.'],
-  escudo1:['Examina la funda y gira la foto. Usa esa lectura para I y II en la casa abandonada. Allí encontrarás el cuaderno que explica tus huecos III y IV.', 'Lee el folio del guarda para III y IV. Para colocar aquí I y II, visita la casa habitada y compara los dos bordados con el recuerdo del reverso de la foto.'],
+  escudo1:['Examina el cojín y gira la foto. Usa esa lectura para I y II en la casa abandonada. Allí encontrarás el cuaderno que explica tus huecos III y IV.', 'Lee el folio del guarda para III y IV. Para colocar aquí I y II, visita la casa habitada y compara los dos bordados con el recuerdo del reverso de la foto.'],
   figura:['Habla con Elías para averiguar dónde jugaban. Cambia a la casa abandonada, mira el dibujo del reverso y vuelve para entregarle esa figura.', 'Gira la fotografía para reconocer la figura. Escucha a Elías en la casa habitada y vuelve al álbum para anotar dónde jugaban los hermanos.'],
   puerta:['Recoge el cordón y lee la placa del torno. Consulta las dos alturas en la casa abandonada y regresa para ajustar las vueltas. Después de recuperar la llave, elige aquí su cerradura.', 'Recoge el imán del cajón y mide la repisa desde el fondo. Ajusta el torno en la casa habitada y vuelve para confirmar la extracción. Anota el punzón y las muescas de la llave.'],
   agujaHoras:['Localiza la aguja corta. Consulta la marca del cristal en la otra casa y usa su numeral para ajustar el minutero.', 'Observa la marca de la aguja larga. Ajusta la aguja de las horas con la posición que viste en la esfera de la casa habitada.'],
@@ -145,7 +145,7 @@ export function mansionGuide(level,role) {
       houses[side]={observe,act:role==='solo'?soloActions[key][side==='A'?0:1]:act};
       if(key==='escudo1'){
         const solo=role==='solo';
-        houses[side].find=side==='A'?'Examina la funda bordada y gira la fotografía de Ada.':'Lee el folio del guarda y la nota de Ada al pie.';
+        houses[side].find=side==='A'?'Examina el cojín bordado y gira la fotografía de Ada.':'Lee el folio del guarda y la nota de Ada al pie.';
         houses[side].place=side==='A'?
           (solo?'Usa las dos visitas del cuaderno de la casa abandonada para colocar III y IV.':'Pide a tu pareja las dos visitas del cuaderno para colocar III y IV.'):
           (solo?'Usa el bordado y el reverso de la foto de la casa habitada para colocar I y II.':'Pide a tu pareja los detalles del bordado y de la foto para colocar I y II.');

@@ -1,5 +1,6 @@
 const sleeve={
-  intro:'Al sacar la funda, caen dos motas de latón. Los medallones ya no están. Un hilo dorado une las dos figuras que Ada bordó en el lino.',
+  intro:'Sobre el banco del vestíbulo hay un cojín de lino. Ada unió los dos bordados con un hilo dorado. Acércate a cada figura y mira cómo termina el hilo.',
+  closeup:'/mansion-bordado-ada.webp',
   ends:[
     {label:'La huella',detail:'Cuatro dedos con uñas marcan la tela. Bajo la huella, el cabo suelto se deshace en hebras.'},
     {label:'La pluma',detail:'La pluma es negra hasta la punta. En la base, el hilo dorado forma un nudo tan grueso que se reconoce al tacto.'}
@@ -16,11 +17,11 @@ const watchLog={
 };
 const evidence={
   A:{
-    title:'La funda bordada de Ada',
+    title:'El cojín bordado de Ada',
     sleeve,
     text:[sleeve.intro,...sleeve.ends.map(end=>end.detail),'En el forro hay una nota. '+sleeve.slip].join(' '),
-    image:'/mansion-bordado-ada.webp',
-    imageAlt:'En la izquierda de la tela, una huella de cuatro dedos con uñas junto al cabo suelto. En la derecha, una pluma negra junto al nudo.'
+    image:'/mansion-cojin-ada.jpg',
+    imageAlt:'Cojín de lino sobre un banco. Un hilo dorado une dos bordados, una huella a la izquierda y una pluma negra a la derecha.'
   },
   B:{
     title:'El cuaderno del guarda',
@@ -42,11 +43,11 @@ const parts={
     feedback:'El cajetín sigue cerrado. Vuelve al folio 17: ¿qué visitante vio el guarda con el farol? Ada le reservó el hueco III. El rastro junto al portón corresponde a IV.',
     success:'Cede el pestillo derecho. Desde el salón, Elías susurra: «Esos dos los vio el guarda de verdad».'
   },
-  B:{objective:'Usa la funda y el recuerdo del reverso de la foto para ordenar I y II.',
+  B:{objective:'Usa el bordado del cojín y el recuerdo del reverso de la foto para ordenar I y II.',
     memory:'La puerta del salón lleva treinta años cerrada. La madera está húmeda. Al apoyar la oreja se distingue, imposible pero nítido, el roce de una página.',
-    guidance:{open:'Para I y II necesitas dos recuerdos de la casa habitada. La funda indica qué figuras buscas. El reverso de la fotografía explica en qué orden leerlas.',
-      second:'Localiza el nudo y el cabo suelto en la funda. En I va el animal bordado junto al nudo, donde Ada ponía el pulgar de Elías. Sigue el hilo hasta el otro animal para II.'},
-    feedback:'Los medallones no sueltan el pestillo. Mira dónde apoyaba Elías el pulgar en el reverso de la foto. Pon en I el motivo de ese extremo de la funda y en II el del extremo opuesto.',
+    guidance:{open:'Para I y II necesitas dos recuerdos de la casa habitada. El cojín indica qué figuras buscas. El reverso de la fotografía explica en qué orden leerlas.',
+      second:'Localiza el nudo y el cabo suelto en el cojín. En I va el animal bordado junto al nudo, donde Ada ponía el pulgar de Elías. Sigue el hilo hasta el otro animal para II.'},
+    feedback:'Los medallones no sueltan el pestillo. Mira dónde apoyaba Elías el pulgar en el reverso de la foto. Pon en I el motivo de ese extremo del cojín y en II el del extremo opuesto.',
     success:'Cede el pestillo izquierdo. En la habitación vacía suena la risa de una niña. Por un instante parece venir del otro lado de la puerta.'}
 };
 
@@ -59,7 +60,7 @@ export function guardianEdition(edition){
   const revisedEntries=new Map();
   for(const [world,oldTitle] of [['A','Versos bordados por Ada'],['B','Dos escudos de bronce']]){
     const candidates=level.evidence.filter(item=>item.role===world);
-    const entry=candidates.find(item=>item.title===oldTitle||item.title===evidence[world].title)||
+    const entry=candidates.find(item=>item.title===oldTitle||item.title===evidence[world].title||(world==='A'&&item.title==='La funda bordada de Ada'))||
       (candidates.length===1?candidates[0]:null);
     if(!entry)return edition;
     revisedEntries.set(entry,{...entry,...evidence[world]});
@@ -87,7 +88,7 @@ export function guardianEdition(edition){
   return {...edition,levels:[revised,...edition.levels.slice(1)],
     rooms:edition.rooms.map(room=>room[0]===level.room?[
       ...room.slice(0,3),
-      'A la derecha de la puerta del salón hay un llavero de pared. Bajo las cuatro posiciones se lee «Salón». De uno de los tiradores cuelga la funda de lino en la que Ada guardaba dos medallones.',
+      'A la derecha de la puerta del salón hay un llavero de pared. Bajo las cuatro posiciones se lee «Salón». En el banco de al lado descansa el cojín de lino que bordó Ada.',
       'En la pared del vestíbulo quedan el llavero y su cajetín. Por la rendija que hay detrás de la madera asoma una hoja doblada del cuaderno del guarda.',
       ...room.slice(5)]:room),
     explanations:[contributions.B.solutionHint+' '+contributions.A.solutionHint,...edition.explanations.slice(1)]};

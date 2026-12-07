@@ -48,7 +48,7 @@
   }
   function showTrial(container,score){
     const budget=trialScore(score,Boolean(container?.querySelector('.guardian-form')));
-    if(!container||!budget)return;
+    if(!container||!budget||container.dataset.guardianState==='confirmed')return;
     container.querySelector('.mj-trial-score')?.remove();
     container.insertBefore(budget,container.firstChild||null);
   }

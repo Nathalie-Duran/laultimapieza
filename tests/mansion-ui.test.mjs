@@ -327,6 +327,48 @@ test('El llavero muestra cuatro huecos y deja manipular solo los dos de la casa 
   }
 });
 
+test('el pestillo confirmado muestra los medallones y permite actuar sin volver a responder',async()=>{
+  for(const role of ['solo','A','B']){
+    const world=role==='B'?'B':'A',other=world==='A'?'B':'A';
+    const state=simulatedEpisode(1,role).state(),values=['cuervo','lobo','búho','ciervo'];
+    state.stage.title='El llavero del vestíbulo';
+    state.stage.controls=values.map((_,i)=>({id:'escudo'+(i+1),role:i<2?'B':'A',options:values.map(value=>({value,label:value}))}));
+    state.stage.contributions={[world]:{done:true,medals:Object.fromEntries(state.stage.controls.filter(c=>c.role===world).map(c=>{
+      const value=values[Number(c.id.slice(-1))-1];return [c.id,{value,label:value}];
+    }))},[other]:{done:false}};
+    const ui=await view(1,role,{state:()=>state,act:()=>({correct:true,mansion:state})});
+    await ui.handle.openSection('resolver');
+    assert.equal(ui.host.querySelector('.guardian-arch'),undefined);
+    assert.equal(ui.host.querySelector('.guardian-earned').querySelectorAll('img').length,2);
+    assert.match(ui.host.querySelector('.mansion-puzzle-title').textContent,/Has abierto el pestillo/);
+    await ui.host.querySelector('.guardian-continue').events.click();
+    if(role==='solo'){
+      assert.ok(ui.host.querySelector('.guardian-arch'));
+      assert.equal(ui.document.activeElement,ui.host.querySelector('.mansion-puzzle-title'));
+      assert.equal(ui.host.querySelectorAll('.guardian-slot').filter(s=>s.dataset.movable==='true').length,2);
+    }else assert.equal(ui.document.activeElement.textContent,'Evidencias');
+    assert.equal(ui.calls.filter(call=>call.op==='solve').length,0);
+  }
+});
+
+test('la entrada al salón conduce a la conversación o a la foto según la casa',async()=>{
+  for(const role of ['A','B']){
+    const state=simulatedEpisode(2,role).state();
+    state.stage.sceneEncounter='elias';
+    const ui=await view(2,role,{state:()=>state,act:()=>({correct:true,mansion:state})});
+    await ui.click('Entrar en el salón');
+    const card=ui.host.querySelector('.mansion-meeting-story');
+    assert.equal(card.querySelector('.mansion-meeting-title').textContent,role==='A'?'Una página vacía':'La fotografía de la mesa');
+    const action=card.querySelector('.mansion-device-preview');
+    assert.equal(action.attrs['aria-label'],role==='A'?'Hablar con Elías':'Examinar la fotografía');
+    assert.ok(ui.host.querySelector('.mansion-scene-tools'));
+    await action.events.click();
+    assert.ok(ui.host.querySelector('.mansion-puzzle'));
+    await ui.click('Volver al escenario');
+    assert.equal(ui.document.activeElement,ui.host.querySelector('.mansion-device-preview'));
+  }
+});
+
 test('la carta de Ada se abre en el vestíbulo y en Evidencias con la fotografía, la firma y una sola lectura',async()=>{
   for(const role of ['A','B','solo']){
     const ui=await view(1,role);
@@ -523,7 +565,8 @@ test('los bordados se amplían, la fotografía conserva su descubrimiento y el f
     assert.match(ui.host.querySelector('.guardian-detail-caption').textContent,word);
     assert.equal(ui.find('button',label).attrs['aria-pressed'],'true');
   }
-  await ui.click('Funda completa');
+  await ui.click('Cojín entero');
+  assert.equal(frame.querySelector('img').src,'/mansion-cojin-ada.jpg');
   assert.equal(frame.dataset.view,'all');
   await ui.click('Ver la fotografía de Ada');
   const flip=ui.host.querySelector('.mansion-letter-flip');
