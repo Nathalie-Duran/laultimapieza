@@ -880,6 +880,10 @@ test('las quince llegadas separan el plano, la guía del puesto y el relato cons
       assert.equal(guide.hidden,true);
       assert.equal(guide.childElementCount,0);
       const route=ui.host.querySelector('.mansion-map-route');
+      const progress=ui.host.querySelector('.mansion-trial-progress');
+      assert.equal(progress.value,n);
+      assert.equal(progress.max,15);
+      assert.equal(ui.host.querySelector('.mansion-trial-index').textContent,'Prueba '+n+' de 15');
       if(n===1){
         assert.match(route.textContent,/llavero de la pared.*cuatro medallones/);
         assert.equal(ui.host.querySelector('.mansion-enter-current').textContent,'Examinar el llavero');

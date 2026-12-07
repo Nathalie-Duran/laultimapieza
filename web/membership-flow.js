@@ -70,9 +70,21 @@ function blockGames(number,block){
    return `<li><a href="${link}"><img src="${esc(image)}" alt="" width="400" height="248" loading="lazy" decoding="async"><div class="pase-cartela"><small>Juego ${id}${game.duration?' · '+esc(game.duration):''}</small><strong>${esc(game.title)}</strong>${clue?'<p>'+esc(clue)+'</p>':''}</div></a></li>`;
   }).join('')}</ol></section>`;
 }
-function adminCard(){
- const billing=renewalControls()+(state.hasCustomer?'<button class="button" data-action="billing-portal">Ver mis facturas</button>':'');
- return '<section class="account-card"><span class="club-kicker">Acceso editorial</span><h2>Tienes los 48 juegos abiertos</h2><p>Para jugar en pareja, guarda a tu compañero en Mi cuenta y pulsad «En pareja» en el mismo juego desde vuestras cuentas.</p><a class="button" href="/#casos">Abrir Juegos</a> <a class="button" href="/#perfil?seccion=pareja">Ver mi compañero de juego</a><h3>Facturación personal</h3>'+billing+'</section>';
+function adminCard(standalone=false){
+ const invoices=state.hasCustomer===true?'<button class="editorial-link" data-action="billing-portal">Ver mis facturas</button>':'';
+ if(renewalRequested())return '<section class="account-card">'+renewalControls()+invoices+'</section>';
+ const title=standalone?'h1':'h2';
+ const subheading=standalone?'h2':'h3';
+ const billing=state.hasCustomer===false?'<p>Tu acceso editorial es gratuito. Esta cuenta no tiene una suscripción de pago.</p>':invoices+renewalControls();
+ return `<section class="pase-temporada editorial-pass${standalone?'':' editorial-embedded'}">
+  <div class="editorial-cover"><div class="editorial-intro"><p class="pase-supra">Acceso editorial</p><${title}>48 juegos abiertos</${title}>
+   <p>Elige un misterio de cualquiera de las cuatro temporadas o continúa una partida guardada.</p>
+   <div class="editorial-actions"><a class="editorial-primary" href="/#casos">Elegir un juego <span aria-hidden="true">→</span></a><a class="editorial-link" href="/#archivo">Mis partidas</a></div></div>
+   <a class="editorial-atlas" href="/#tableros"><img src="/atlas-cuatro-mundos.webp" alt="" width="900" height="600" decoding="async"><span>Mapa de temporadas <b aria-hidden="true">→</b></span></a></div>
+  <div class="editorial-services"><section><${subheading}>Jugar en pareja</${subheading}><p>Guarda a tu compañero en Mi cuenta. Después, abrid el mismo juego y elegid «En pareja» desde vuestras cuentas.</p>
+   <a class="editorial-link" href="/#perfil?seccion=pareja">Ver mi compañero de juego</a></section>
+   <section><${subheading}>Facturación personal</${subheading}>${billing}</section></div>
+  ${standalone?'<a class="editorial-link editorial-help" href="/#planes?seccion=preguntas">Preguntas frecuentes</a>':''}</section>`;
 }
 function catalogPaid(access){return (access?.seasons||[]).reduce((sum,season)=>sum+season.paidBlocks.length,0)>=12;}
 function duesRemaining(access,held){
@@ -290,11 +302,11 @@ function plans(){
  if(params.get('gestion')==='aviso')return noticeManagement();
  if(params.get('seccion')==='preguntas')return '<div class="pase-temporada pase-ayuda"><nav class="pase-links" aria-label="Gestiones de suscripción">'+back+' '+renewalLink()+'</nav>'+questions()+'</div>';
  if(params.get('checkout')==='complete')return paymentReturn(signed);
+ if(state.role==='admin'&&!renewalRequested())return adminCard(true);
  if(page==='#suscripcion'||(page==='#alta-club'&&signed&&state.ownAccess)){
    if(signed)return '<section class="pase-temporada pase-sencillo"><h1>Mi suscripción</h1>'+root.ClubAccess.account(true)+'<p class="pase-links">'+help+'</p></section>';
    return '<section class="pase-temporada pase-sencillo"><article class="pase-ficha"><h1>Mi suscripción</h1>'+(!renewalRequested()?'<p>Entra para consultar tus bloques y gestionar tu pase personal.</p><button class="button primary" data-action="auth-login">Entrar con mi cuenta</button>':'')+renewalControls()+'<p class="pase-links"><a href="/suscripcion/">Ver el pase</a></p></article></section>';
  }
- if(state.role==='admin')return '<section class="pase-temporada pase-sencillo"><h1>Tu acceso editorial</h1>'+adminCard()+'<p class="pase-links">'+help+'</p></section>';
  const access=state.seasonAccess;
  const offer=access?.nextPurchase;
  const current=access?.seasons?.filter(s=>s.paidBlocks.length && s.previousReady!==false).at(-1);
@@ -313,6 +325,7 @@ root.ClubAccess={plans,enrollment:plans,mountRenewal,renewalRequested,get offerA
 },banner(){
  if(state.role!=='admin')return '';
  const page=typeof location==='undefined'?'':location.hash.split('?')[0];
+ if(!page&&/^\/suscripcion\/?$/.test(root.location?.pathname||''))return '';
  if(['#planes','#alta-club','#suscripcion','#gestion'].includes(page))return '';
  return '<aside class="paid-banner" aria-label="Acceso editorial"><span class="paid-dot" aria-hidden="true"></span><p><strong>Acceso editorial</strong> · 48 aventuras disponibles.</p></aside>';
 },get partnerDiscountAvailable(){return Boolean(partnerTerms());},get salesState(){return configStatus==='ready'?(config.checkoutAvailable?'open':'waitlist'):'unknown';},get price(){return monthlyPrice();},get checkoutAvailable(){return config.checkoutAvailable===true;},get canPlay(){return state.canPlay===true;},get state(){return state;},set(value){if(!value||state.hasCustomer!==value.hasCustomer)review=null;state=value||{canPlay:false};},account(standalone=false){

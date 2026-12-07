@@ -334,6 +334,25 @@ test('El catálogo abonado, el plan antiguo y el acceso editorial no ofrecen otr
   assert.doesNotMatch(shop.page.ClubAccess.plans(),/billing-checkout|data-notice|Suscribirme/);
 });
 
+test('el acceso editorial da prioridad a jugar y solo ofrece facturas cuando se conoce el cliente',async()=>{
+  const shop=await storefront(false);
+  shop.login(1);
+  shop.location.pathname='/suscripcion/';shop.location.hash='';
+  shop.page.ClubAccess.set({role:'admin',hasCustomer:false});
+  assert.equal(shop.page.ClubAccess.banner(),'');
+  for(const hash of ['','#planes','#suscripcion']){
+    shop.location.hash=hash;
+    const page=shop.page.ClubAccess.plans();
+    assert.match(page,/<h1>48 juegos abiertos<\/h1>/);
+    for(const href of ['/#casos','/#archivo','/#tableros','/#perfil?seccion=pareja'])assert.ok(page.includes('href="'+href+'"'));
+    assert.match(page,/acceso editorial es gratuito/);
+    assert.doesNotMatch(page,/billing-portal|data-renewal="review"|billing-checkout/);
+  }
+  shop.page.ClubAccess.set({role:'admin',hasCustomer:true,renewal:{status:'scheduled'}});
+  assert.match(shop.page.ClubAccess.plans(),/data-action="billing-portal"/);
+  assert.match(shop.page.ClubAccess.plans(),/Baja programada/);
+});
+
 test('Una configuración sin disponibilidad confirmada ofrece reintentar y conserva la demo',async()=>{
   const shop=await storefront(null);
   assert.equal(shop.page.ClubAccess.salesState,'unknown');
