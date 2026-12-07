@@ -353,14 +353,22 @@
       stageGuide.dataset.mode=paired?'duo':'solo';
       const names=options.names||state.names||{};
       const preview=paired&&options.editorialRolePreview===true;
-      stageGuide.append(el('h2','mansion-guide-title',guide.goal));
-      if(resolving)stageGuide.append(evidenceGuide());
+      const directions=el('details','mansion-trial-directions');
+      const directionsKey='guide-'+stage.number;
+      directions.open=expandedClues.has(directionsKey);
+      directions.addEventListener('toggle',()=>{
+        if(!root.contains(directions))return;
+        if(directions.open)expandedClues.add(directionsKey);else expandedClues.delete(directionsKey);
+      });
+      directions.append(el('summary',null,'Instrucciones de la prueba'));
+      stageGuide.append(el('h2','mansion-guide-title',guide.goal),directions);
+      if(resolving)directions.append(evidenceGuide());
       if(!paired){
         const name=typeof options.playerName==='string'?options.playerName.trim():'';
         const mode=(name?name+', en':'En')+' solitario haces las dos partes.';
-        stageGuide.append(el('p','mansion-guide-mode',resolving||tab==='evidence'?mode:mode+' Usa los botones Casa habitada y Casa abandonada para cambiar de casa. Reúne lo que descubras en ambas antes de confirmar la solución.'));
+        directions.append(el('p','mansion-guide-mode',resolving||tab==='evidence'?mode:mode+' Usa los botones Casa habitada y Casa abandonada para cambiar de casa. Reúne lo que descubras en ambas antes de confirmar la solución.'));
       }else if(preview){
-        stageGuide.append(el('p','mansion-guide-mode','Vista editorial del papel de la '+labels[role].toLowerCase()+'.'));
+        directions.append(el('p','mansion-guide-mode','Vista editorial del papel de la '+labels[role].toLowerCase()+'.'));
       }
       const homes=el('div','mansion-guide-houses');
       const confirmed=id=>stage.contributions?.[id]?.done??stage.panelStatus?.[id];
@@ -382,11 +390,11 @@
         if(confirmed(id)===true)home.append(el('small','mansion-guide-confirmed','Parte confirmada'));
         homes.append(home);
       }
-      stageGuide.append(homes);
+      directions.append(homes);
       if(guide.together){
         const conclusion=el('p','mansion-guide-joint');
         conclusion.append(el('strong',null,paired&&!preview?'Juntos, resolved esta pregunta. ':'Compara ambas casas y resuelve la pregunta. '),el('span',null,guide.together));
-        stageGuide.append(conclusion);
+        directions.append(conclusion);
       }
       const other=world==='A'?'B':'A';
       if(confirmed(world)===true&&confirmed(other)===false){
@@ -821,23 +829,21 @@
       const stage=state.stage,target=state.rooms.find(place=>place.id===stage?.room);
       heading.textContent=target?.title||'Explora la mansión';
       const card=el('div','mansion-next-room'),copy=el('div','mansion-next-copy');
-      copy.append(el('p','mansion-next-step',stage?'Prueba '+stage.number+' de '+(state.total||15):'Estancias abiertas'),heading);
-      const names=options.names||state.names||{};
-      const player=paired&&!options.editorialRolePreview?names[world]:!paired?options.playerName:'';
+      const step=stage?'Prueba '+stage.number+' de '+(state.total||15):'Estancias abiertas';
+      copy.append(el('p','mansion-next-step',step+' · '+labels[world]),heading);
       const route=el('p','mansion-map-route');
       route.id='mansion-map-next';heading.setAttribute('aria-describedby',route.id);
-      const actor=el('strong','mansion-route-actor',(typeof player==='string'&&player.trim()?player.trim()+' · ':'')+labels[world]+'. ');
-      route.append(actor);
+      const firstLock=target?.id==='vestibulo'&&stage?.number===1&&Boolean(state.journal||stage.title==='El llavero del vestíbulo');
       if(target){
-        const firstVestibule=target.id==='vestibulo'&&stage.number===1&&state.journal;
-        route.append(el('span',null,firstVestibule?'Entra en el vestíbulo y examina el llavero de la pared.':
-          'Entra en '+target.title+' para jugar la prueba '+stage.number+' de '+(state.total||15)+' · '+stage.title+'.'));
+        const objective=firstLock?'El llavero de la pared guarda la llave del salón. Examina sus cuatro medallones.':stage.guide?.goal||stage.title;
+        route.append(el('span',null,objective));
       }
       if(target&&mapArrival)route.append(el('span','mansion-route-cause',' '+mapArrival));
       copy.append(route);
       if(target?.unlocked){
-        const enter=button('Explorar la estancia',()=>travel(target.id,!target.wing),'mansion-enter-current');
-        enter.setAttribute('aria-label','Explorar la estancia · '+target.title);
+        const action=firstLock?'Examinar el llavero':'Explorar la estancia';
+        const enter=button(action,()=>travel(target.id,firstLock||!target.wing),'mansion-enter-current');
+        enter.setAttribute('aria-label',action+' · '+target.title);
         copy.append(enter);
       }
       card.append(copy);
@@ -1389,6 +1395,10 @@
       else if(!mapPage){
         const afterDock=options.blockEntry?panel:toolbar;
         if(dock.nextElementSibling!==afterDock)root.insertBefore(dock,afterDock);
+      }
+      if(options.blockEntry){
+        const beforeHeader=mapPage?panel:toolbar;
+        if(beforeHeader.nextElementSibling!==header)root.insertBefore(header,beforeHeader.nextElementSibling);
       }
       drawHeader();
       for(const [key,node] of builtTabs){node.setAttribute('aria-selected',String(tab===key));node.tabIndex=tab===key?0:-1;}
