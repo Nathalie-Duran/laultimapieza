@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {test} from 'node:test';
+import {runInNewContext} from 'node:vm';
+
+const source=await readFile(new URL('../web/entrada.js',import.meta.url),'utf8');
+function browser(path,app=false){
+  const url=new URL(path,'https://prueba.example');
+  const events=new Map(), transitions=[];
+  url.replace=path=>transitions.push(path);
+  url.reload=()=>transitions.push('reload');
+  const context={
+    location:url, history:{replaceState:(_state,_title,path)=>{url.href=new URL(path,url);}},
+    document:{currentScript:{hasAttribute:()=>app},getElementById:id=>['demo','contenido','juegos-incluidos','pase'].includes(id)},
+    window:{addEventListener:(name,fn)=>events.set(name,fn),scrollTo(){}}
+  };
+  runInNewContext(source,context);
+  return {url,transitions,visit(hash){url.hash=hash;events.get('hashchange')();}};
+}
+test('inicio, enlaces de campaña y apartados de la landing se quedan en la portada',()=>{
+  for(const path of ['/','/?utm_source=ig','/#inicio','/#demo','/#contenido','/#juegos-incluidos']){
+    const visit=browser(path);
+    assert.deepEqual(visit.transitions,[]);
+    if(path==='/#inicio')assert.equal(visit.url.hash,'');
+  }
+});
+test('los enlaces compartidos abren su destino y conservan la dirección y los parámetros',()=>{
+  for(const route of ['#casos','#perfil','#archivo','#alta-club','#valdemar-jugar?id=1&retomar=1&seccion=escenario','#mundos-jugar?id=48']){
+    const home=browser('/?utm_source=ig');
+    home.visit(route);
+    assert.deepEqual(home.transitions,['/aplicacion.html?utm_source=ig'+route]);
+    const game=browser(home.transitions[0],true);
+    assert.equal(game.url.pathname+game.url.search+game.url.hash,'/?utm_source=ig'+route);
+    assert.deepEqual(game.transitions,[]);
+    game.visit('#inicio');
+    assert.deepEqual(game.transitions,['reload']);
+    assert.equal(game.url.hash,'');
+  }
+});
+test('entrar en una ficha o en precios por su enlace directo conserva su página',()=>{
+  for(const path of ['/valdemar/01/','/suscripcion/']){
+    const view=browser(path,true);
+    assert.deepEqual(view.transitions,[]);
+    view.visit('#inicio');
+    assert.equal(view.url.pathname,'/');
+    assert.deepEqual(view.transitions,['reload']);
+  }
+});

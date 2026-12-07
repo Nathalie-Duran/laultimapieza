@@ -90,7 +90,7 @@ export function messageTemplate(type,data){
       'Fecha de contratación: '+new Date(data.contractDate).toLocaleDateString('es-ES',{timeZone:'Europe/Madrid'}),
       ...data.contractCopy);
   }
-  const url='https://laultimapieza.es/'+(welcome?'#inicio':'#perfil');
+  const url='https://www.laultimapieza.es/#perfil';
   return {subject,text:subject+'\n\n'+lines.join('\n\n')+'\n\nEntrar: '+url+'\n\nLa última pieza · Mensaje sobre tu cuenta, sin publicidad.',html:`<!doctype html><html lang="es"><body style="margin:0;background:#0b1320;color:#e9eff5;font-family:Arial,sans-serif"><div style="max-width:600px;margin:auto;padding:32px"><p style="color:#efc17b;letter-spacing:3px">LA ÚLTIMA PIEZA</p><h1 style="font-size:28px;line-height:1.3">${esc(subject)}</h1>${lines.map(l=>`<p style="font-size:16px;line-height:1.7">${esc(l)}</p>`).join('')}<p style="margin:30px 0"><a href="${url}" style="display:inline-block;padding:14px 22px;border-radius:8px;background:#efc17b;color:#101820;text-decoration:none;font-weight:bold">Entrar en mi cuenta</a></p><p style="font-size:12px;color:#aebccc">Mensaje sobre tu cuenta, sin publicidad. No respondas con contraseñas ni datos de pago.</p></div></body></html>`};
 }
 export function createMailer(env=process.env,fetcher=fetch){

@@ -10,7 +10,7 @@ test('ayuda y privacidad tienen rutas de vuelta, enlaces internos válidos y con
     assert.match(source,/<html lang="es">/);
     assert.equal((source.match(/<h1>/g)||[]).length,1);
     assert.match(source,/href="mailto:info@laultimapieza.es"/);
-    assert.match(source,/href="\/#inicio">Volver al inicio</);
+    assert.match(source,/href="\/">Volver al inicio</);
     assert.match(source,/href="\/#accesibilidad\?volver=(?:ayuda|privacidad)"/);
     assert.match(source,/href="\/#planes\?seccion=preguntas"/);
     if(name==='privacidad.html'){
@@ -50,7 +50,7 @@ test('los documentos del servicio solo se ofrecen cuando hay una URL publicada v
 
 test('accesibilidad ofrece una sola vuelta a la guía de origen y conserva los dos ajustes por dispositivo',async()=>{
   const source=await readFile(new URL('display-preferences.js',web),'utf8');
-  for(const [origin,expected] of [['ayuda','/ayuda.html'],['privacidad','/privacidad.html'],['perfil','/#perfil?seccion=cuenta'],['https://otras.example','/#inicio']]){
+  for(const [origin,expected] of [['ayuda','/ayuda.html'],['privacidad','/privacidad.html'],['perfil','/#perfil?seccion=cuenta'],['https://otras.example','/']]){
     class Item {
       constructor(){this.children=[];this.dataset={};this.events={};}
       append(...items){this.children.push(...items);}

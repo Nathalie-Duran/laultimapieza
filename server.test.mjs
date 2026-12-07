@@ -10,7 +10,10 @@ test('Entrega páginas y medios; admite búsqueda en vídeo y protege archivos i
   try {
     const home = await fetch(base);
     assert.equal(home.status,200);
-    assert.match(await home.text(), /<title>Escape room online para dos \| La Última Pieza<\/title>/);
+    const html=await home.text();
+    assert.match(html, /Suscripción a <em>juegos de misterio\.<\/em>/);
+    assert.ok(html.includes('href="#juegos-incluidos"') && html.includes('src="/entrada.js"'));
+    assert.doesNotMatch(html, /front-casefile/);
     const audio = await fetch(base+'/media/vera-message.wav',{method:'HEAD'});
     assert.equal(audio.status,200); assert.match(audio.headers.get('content-type'),/audio\/wav/);
     const video = await fetch(base+'/media/camera-309.webm',{headers:{Range:'bytes=0-15'}});
