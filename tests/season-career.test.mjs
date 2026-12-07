@@ -139,14 +139,22 @@ test('Account navigation renders collectible progress and the key history for th
   collection.hasAttribute = () => false;
   await collection.connectedCallback();
   assert.match(collection.innerHTML,/Mis logros/);
+  assert.match(collection.innerHTML,/medallas conseguidas/);
+  assert.match(collection.innerHTML,/Acierta una deducción final/);
+  assert.match(collection.innerHTML,/Salas de minijuegos/);
+  assert.equal((collection.innerHTML.match(/<progress /g)||[]).length,career.achievements.length);
   assert.doesNotMatch(collection.innerHTML,/Mis reliquias/);
   collection.hasAttribute=name=>name==='data-collection';
   await collection.connectedCallback();
   assert.doesNotMatch(collection.innerHTML,/Mis logros/);
   assert.match(collection.innerHTML,/1 de 12 piezas/);
   assert.match(collection.innerHTML,/Inventario de las aventuras/);
+  assert.match(collection.innerHTML,/Aún no has guardado objetos/);
+  assert.match(collection.innerHTML,/href="#board0\?seccion=sello"/);
   collection.hasAttribute=name=>name==='data-career';
   await collection.connectedCallback();
+  assert.match(collection.innerHTML,/180 XP/);
+  assert.match(collection.innerHTML,/value="320" max="500"/);
   for(const text of ['Mi trayectoria','Aprendiz','Especializaciones','En solitario','En cooperación','Mis ocho habilidades']){
     assert.ok(collection.innerHTML.includes(text));
   }
@@ -156,6 +164,7 @@ test('Account navigation renders collectible progress and the key history for th
   keyring.querySelector = () => ({append:node=>assert.equal(node,historyNode)});
   await keyring.connectedCallback();
   assert.match(keyring.innerHTML,/2 llaves disponibles/);
+  for(const price of ['1 llave','2 llaves','3 llaves'])assert.ok(keyring.innerHTML.includes('<small>'+price+'</small>'));
   assert.deepEqual(paths,['/api/valdemar/partidas','/api/valdemar/partidas','/api/valdemar/partidas','/api/valdemar/seasons']);
 });
 

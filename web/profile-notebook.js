@@ -65,6 +65,14 @@
     return [game.partnerName?'Con '+game.partnerName:'En pareja',game.role?'Tu papel '+game.role:''].filter(Boolean).join(' · ');
   }
 
+  function meter(value, max, label) {
+    return '<progress class="pn-meter" value="'+Math.min(value,max)+'" max="'+max+'" aria-label="'+escape(label)+'"></progress>';
+  }
+
+  function folioHero(title, description, reading) {
+    return '<header class="pn-folio-hero"><div><h2>'+escape(title)+'</h2><p>'+escape(description)+'</p>'+reading+'</div></header>';
+  }
+
   function collectionPanel(pieces,inventory=[],cases=[],available=[]) {
     const seasons=root.Colecciones?.seasons||[];
     const holdings=cases.map(item=>{
@@ -72,13 +80,20 @@
       const entry=game&&available.includes(item.id)?link(game.route+'&retomar=1','Abrir la aventura',false,game.title):'';
       return '<li><strong>'+escape(game?.title||'Aventura '+item.id)+'</strong><span>'+item.count+(item.count===1?' objeto':' objetos')+'</span>'+entry+'</li>';
     });
-    return '<section class="pn-career pn-collection"><h2>Mis reliquias</h2><p>Recupera las doce piezas de cada temporada para abrir su epílogo.</p><ul class="pn-relics">'+pieces.map((count,i)=>{
-      const s=seasons[i];if(!s)return '';
+    const complete=pieces.filter(count=>count>=12).length;
+    const hero=folioHero('Mis reliquias','Cada aventura terminada te da una pieza. Reúne las doce de una temporada para abrir su epílogo.',
+      '<strong class="pn-hero-stat">'+complete+' de '+seasons.length+' reliquias completas</strong>');
+    const relics=seasons.map((s,i)=>{
+      const count=pieces[i]||0;
       return '<li><a href="#'+escape(s.board)+'?seccion=sello">'+(s.art?'<img src="/'+escape(s.art)+'" alt="" loading="lazy">':'')+
-        '<div><small>'+escape(s.name)+'</small><strong>'+escape(s.seal)+'</strong><span>'+(count===12?'Reliquia conseguida · ':'')+
-        count+' de 12 piezas</span><progress class="pn-meter" max="12" value="'+count+'" aria-label="Piezas de '+escape(s.seal)+'"></progress></div></a></li>';
-    }).join('')+'</ul>'+(inventory.length?'<h3>Inventario de las aventuras</h3><p>Objetos y pruebas recogidos en cada temporada.</p><ul class="pn-career-grid">'+
-      inventory.map((count,i)=>'<li><strong>'+escape(seasons[i]?.name||'Temporada '+(i+1))+'</strong><span>'+count+(count===1?' objeto guardado':' objetos guardados')+'</span></li>').join('')+'</ul>':'')+
+        '<div><small>'+escape(s.name)+'</small><strong>'+escape(s.seal)+'</strong><span>'+count+' de 12 piezas</span>'+
+        meter(count,12,'Piezas de '+s.seal)+'<b>'+(count>=12?'Ver la reliquia completa':'Ver las piezas')+' <i aria-hidden="true">→</i></b></div></a></li>';
+    });
+    const stock=inventory.map((count,i)=>count?'<li><strong>'+escape(seasons[i]?.name||'Temporada '+(i+1))+'</strong><span>'+count+
+      (count===1?' objeto guardado':' objetos guardados')+'</span></li>':'').join('');
+    return '<section class="pn-career pn-folio pn-collection">'+hero+'<ul class="pn-specimens">'+relics.join('')+'</ul>'+
+      (inventory.length?'<section class="pn-paper"><h3>Inventario de las aventuras</h3>'+
+        (stock?'<ul class="pn-stock">'+stock+'</ul>':'<p>Aún no has guardado objetos. Los que recojas durante una aventura aparecerán aquí.</p>')+'</section>':'')+
       (holdings.length?'<details><summary>Ver los objetos por aventura</summary><p>Abre una aventura para inspeccionar los objetos de tu inventario.</p><ul class="pn-career-grid">'+holdings.join('')+'</ul></details>':'')+'</section>';
   }
 
@@ -245,38 +260,59 @@
       (input.online && input.userId ? '<button type="button" class="text-button" data-action="join">Unirme con un código de partida</button>' : '') + '</section>';
   }
 
-  function careerPanel(career, achievementsOnly = false) {
-    const {xp, level, nextLevelXp, skills, achievements, rewards} = career;
-    if (achievementsOnly) {
-      const cards = achievements.map(item => {
-        const earned = item.progress >= item.goal;
-        return '<li class="' + (earned ? 'is-earned' : '') + '"><strong>' + escape(item.name) +
-          '</strong><small>' + (earned ? 'Medalla conseguida' : Math.min(item.progress, item.goal) + ' de ' +
-          item.goal + ' · ' + escape(item.unit)) + '</small></li>';
-      });
-      return '<section class="pn-career"><h2>Mis logros</h2><p>Cada medalla indica qué necesitas resolver para conseguirla.</p><ul class="pn-career-grid">' +
-        cards.join('') + '</ul></section>';
+  const medalCriteria={
+    'Primera deducción':'Acierta una deducción final.',
+    'El despertar de Valdemar':'Llega al desenlace de la mansión de Valdemar.',
+    'Investigación en equipo':'Resuelve una prueba en cooperación.',
+    'Especialista en retos':'Supera cuatro retos de aventura.',
+    'Colección completa':'Reúne las cuatro reliquias de temporada.',
+    'Primera edición resuelta':'Resuelve una edición de los retos extra.'
+  };
+
+  function medalCard(item) {
+    const earned=item.progress>=item.goal;
+    const state=earned?'Conseguida':item.progress?'En curso':'Pendiente';
+    const criterion=medalCriteria[item.name]||(item.unit==='minijuegos'?'Resuelve los seis minijuegos de esta sala.':item.unit);
+    return '<li class="pn-medal'+(earned?' is-earned':item.progress?' is-started':'')+'"><div class="pn-medal-top"><span class="pn-medal-mark" aria-hidden="true">'+
+      (earned?'✓':'✧')+'</span><small>'+state+'</small></div><h4>'+escape(item.name)+'</h4><p>'+escape(criterion)+'</p><div class="pn-medal-progress">'+
+      meter(item.progress,item.goal,item.name)+'<span>'+Math.min(item.progress,item.goal)+' / '+item.goal+'</span></div></li>';
+  }
+
+  function achievementsPanel(achievements) {
+    const count=achievements.filter(item=>item.progress>=item.goal).length;
+    function group(title,items) {
+      return items.length?'<section class="pn-folio-group"><h3>'+title+'</h3><ul class="pn-medals">'+items.map(medalCard).join('')+'</ul></section>':'';
     }
-    const cards = skills.map(skill => '<li><strong>' + escape(skill.name) + '</strong><span>' + skill.points +
-      (skill.points === 1 ? ' punto' : ' puntos') + '</span><small>' + escape(skill.criterion) + '</small></li>');
+    return '<section class="pn-career pn-folio pn-honours">'+folioHero('Mis logros','Cada medalla tiene un objetivo. Consulta qué te falta para conseguirla.',
+      '<strong class="pn-hero-stat">'+count+' de '+achievements.length+' medallas conseguidas</strong>')+
+      group('Aventuras y retos',achievements.filter(item=>item.unit!=='minijuegos'))+
+      group('Salas de minijuegos',achievements.filter(item=>item.unit==='minijuegos'))+'</section>';
+  }
+
+  function careerPanel(career) {
+    const {xp, level, nextLevelXp, skills, rewards} = career;
+    const cards = skills.map(skill => '<li><div><strong>' + escape(skill.name) + '</strong><small>' + skill.points +
+      (skill.points === 1 ? ' punto' : ' puntos') + '</small></div><p>' + escape(skill.criterion) + '</p></li>');
     const lines = rewards.filter(item=>item.count>0).map(item => '<li><span>' + escape(item.name) + '</span><strong>' +
       item.count + ' × ' + item.unit + ' XP</strong></li>');
     const modes=career.modes;
     const resolved=n=>n+(n===1?' etapa resuelta':' etapas resueltas');
-    const statistics=modes?'<h3>Etapas de la historia</h3><ul class="pn-career-grid"><li><strong>En solitario</strong><span>'+resolved(modes.solo)+
-      '</span></li><li><strong>En cooperación</strong><span>'+resolved(modes.cooperative)+'</span></li></ul>'+
-      (modes.unknown?'<p>'+resolved(modes.unknown)+' en guardados antiguos sin modalidad registrada.</p>':''):'';
+    const statistics=modes?'<section class="pn-paper"><h3>Etapas de la historia</h3><ul class="pn-modes"><li><b>'+modes.solo+
+      '</b><span>En solitario</span></li><li><b>'+modes.cooperative+'</b><span>En cooperación</span></li></ul>'+
+      (modes.unknown?'<p>'+resolved(modes.unknown)+' en guardados antiguos sin modalidad registrada.</p>':'')+'</section>':'';
     const rooms=career.roomStats;
     const arcade=rooms?.completed?'<p>Salas de minijuegos · '+rooms.completed+' de 24 resueltos. En cooperación · '+rooms.cooperative+'.</p>':'';
-    const specializations=Array.isArray(career.specializations)?'<h3>Especializaciones</h3>'+
-      (career.specializations.length?'<ul class="pn-career-grid">'+career.specializations.map(name=>'<li><strong>'+escape(name)+'</strong></li>').join('')+'</ul>':'')+
-      '<p>Cada habilidad abre su especialización al alcanzar cinco puntos.</p>':'';
-    return '<section class="pn-career pn-character"><div class="pn-section-heading"><h2>Mi trayectoria</h2><span class="pn-count">Nivel ' +
-      level + '</span></div>'+(career.rank?'<p>Rango · <strong>'+escape(career.rank)+'</strong>'+(career.nextRank?' · '+escape(career.nextRank.name)+' a partir del nivel '+career.nextRank.level:'')+'</p>':'')+'<p><strong>' + xp + ' XP</strong> · ' + (nextLevelXp - xp) + ' XP para el nivel ' +
-      (level + 1) + '</p><progress class="pn-meter" max="500" value="' + (xp % 500) +
-      '" aria-label="Avance dentro del nivel ' + level + '"></progress><details><summary>Cómo he ganado experiencia</summary>' +
-      (lines.length?'<ul class="pn-xp-list">' + lines.join('') + '</ul>':'<p>Tu primera prueba resuelta aparecerá aquí.</p>')+'</details>'+statistics+arcade+'<h3>Mis ocho habilidades</h3>' +
-      '<ul class="pn-career-grid">' + cards.join('') + '</ul>'+specializations+'</section>';
+    const specializations=Array.isArray(career.specializations)?'<details><summary>Especializaciones</summary><p>Al sumar cinco puntos en una habilidad consigues su especialización.</p>'+
+      (career.specializations.length?'<ul>'+career.specializations.map(name=>'<li>'+escape(name)+'</li>').join('')+'</ul>':'')+'</details>':'';
+    const hero=folioHero('Mi trayectoria','Ganas puntos de experiencia (XP) al resolver pruebas y completar aventuras.',
+      '<strong class="pn-hero-stat">Nivel '+level+(career.rank?' · '+escape(career.rank):'')+'</strong>');
+    return '<section class="pn-career pn-folio pn-character">'+hero+'<section class="pn-paper pn-next-level"><h3>Camino al nivel '+(level+1)+'</h3><p>Te faltan <strong>'+
+      (nextLevelXp-xp)+' XP</strong> para subir de nivel.</p>'+meter(xp%500,500,'Avance dentro del nivel '+level)+
+      '<div class="pn-scale"><span>'+xp+' XP en total</span><span>Meta: '+nextLevelXp+' XP</span></div>'+
+      (career.nextRank?'<p>Próximo rango: <strong>'+escape(career.nextRank.name)+'</strong> en el nivel '+career.nextRank.level+'.</p>':'')+
+      '<details><summary>Cómo he ganado experiencia</summary>'+
+      (lines.length?'<ul class="pn-xp-list">'+lines.join('')+'</ul>':'<p>Tu primera prueba resuelta aparecerá aquí.</p>')+'</details></section>'+
+      statistics+arcade+'<section class="pn-paper"><h3>Mis ocho habilidades</h3><ul class="pn-skills">'+cards.join('')+'</ul>'+specializations+'</section></section>';
   }
 
   if (root.customElements && !root.customElements.get('play-notice-preferences')) {
@@ -392,10 +428,24 @@
   function keyChallenge(result) {
     const id=result.availableCases?.find(id=>id>1&&!result.wallet.won?.includes(id));
     const next=id&&root.RetosTemporada?.ficha(id);
-    if(!next)return '<div class="pn-key-challenge">'+link('desafios','Explorar las actividades opcionales',false)+'</div>';
+    if(!next)return '<section class="pn-paper pn-reward"><div><h3>Ganar más llaves</h3><p>Consulta los retos y sus recompensas.</p></div>'+link('desafios','Explorar los retos',true)+'</section>';
     const action=root.RetosTemporada.enlace(id,true);
-    return '<div class="pn-key-challenge"><h3>Ganar más llaves</h3><p>'+escape(next.title)+' · '+next.prize+
-      (next.prize===1?' llave':' llaves')+'</p><a class="button" href="'+escape(action.href)+'">Jugar al reto de aventura</a></div>';
+    return '<section class="pn-paper pn-reward"><div><h3>Ganar más llaves</h3><p>Resuelve <strong>'+escape(next.title)+'</strong> para ganar '+next.prize+
+      (next.prize===1?' llave':' llaves')+'.</p></div><a class="button primary" href="'+escape(action.href)+'">Jugar al reto de aventura</a></section>';
+  }
+
+  function keyPanel(result) {
+    const balance=result.wallet.balance;
+    const tips=[
+      ['Pista orientativa','lupa','Te señala por dónde empezar.'],
+      ['Pista detallada','cuaderno','Te guía en el siguiente paso.'],
+      ['Solución explicada','carta','Te muestra la respuesta y su explicación.']
+    ];
+    const prices=tips.map(([label,art,description],i)=>'<li><img src="/mansion-pista-'+art+'.webp" alt="" loading="lazy"><div><small>'+
+      (i===0?'1 llave':(i+1)+' llaves')+'</small><h4>'+label+'</h4><p>'+description+'</p></div></li>');
+    return '<section class="pn-career pn-folio pn-wallet">'+folioHero('Mi llavero','Usa las llaves para abrir pistas cuando te atasques en una aventura.',
+      '<strong class="pn-hero-stat">'+escape(balance)+(balance===1?' llave disponible':' llaves disponibles')+'</strong>')+
+      keyChallenge(result)+'<section class="pn-folio-group"><h3>¿Cuánto cuesta cada pista?</h3><ul class="pn-prices">'+prices.join('')+'</ul></section></section>';
   }
 
   if (root.customElements && !root.customElements.get('profile-collection')) {
@@ -419,12 +469,10 @@
           } else if(collection) {
             this.innerHTML=collectionPanel(result.career.pieces,result.career.inventory,result.career.inventoryCases,result.access?.availableCases);
           } else if (keys) {
-            this.innerHTML = '<section class="pn-career"><h2>Mi llavero</h2><p><strong>' +
-              escape(result.wallet.balance) + (result.wallet.balance === 1 ? ' llave disponible' : ' llaves disponibles') +
-              '</strong></p><p>Una pista orientativa cuesta 1 llave, una detallada cuesta 2 y una solución explicada cuesta 3.</p>'+keyChallenge(result)+'</section>';
+            this.innerHTML = keyPanel(result);
             this.querySelector('section').append(root.Keyring.history(result.wallet));
           } else {
-            this.innerHTML = careerPanel(result.career, true);
+            this.innerHTML = achievementsPanel(result.career.achievements);
           }
         } catch {
           if (!this.isConnected || this.readToken !== token || !bridge.isSignedIn()) return;

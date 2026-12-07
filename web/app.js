@@ -121,7 +121,7 @@ wideNotebook?.addEventListener?.('change',event=>{
 function notebookNav(section){
   const shortcuts=[['progreso','Mi aventura','#perfil'],...(cloudMode?[['suscripcion','Mi suscripción','#suscripcion']]:[]),['cuenta','Configuración']];
   const exploration=[['tableros','Los cuatro mundos','#tableros'],['desafios','Retos extra','#desafios'],['partidas','Mis partidas','#archivo']];
-  const character=cloudMode?[['trayectoria','Mi personaje'],['pareja','Mi compañero'],['llaves','Mis llaves'],['logros','Mis logros'],['archivo-secreto','Archivo secreto'],['coleccion','Mi colección']]:[];
+  const character=cloudMode?[['trayectoria','Mi trayectoria'],['pareja','Mi compañero'],['llaves','Mi llavero'],['logros','Mis logros'],['archivo-secreto','Archivo secreto'],['coleccion','Mis reliquias']]:[];
   if(!cloudMode||section==='estilo'||data.sessions.some(s=>s.members?.some(m=>m.userId===me()?.userId)))character.push(['estilo','Mi estilo de juego']);
   function links(rows){
     return rows.map(([id,label,href='#perfil?seccion='+id])=>'<a href="'+href+'"'+(id==='gestion'?' class="notebook-management"':'')+(section===id?' aria-current="page"':'')+'>'+label+'</a>').join('');
@@ -391,7 +391,7 @@ function updatePageTitle(route){
   let label=fixed[route];
   if(route==='perfil'&&online){
     const section=new URLSearchParams(location.hash.split('?')[1]).get('seccion');
-    const names={trayectoria:'Mi personaje',pareja:'Mi compañero',llaves:'Mis llaves',logros:'Mis logros','archivo-secreto':'Archivo secreto',coleccion:'Mi colección',cuenta:'Configuración',estilo:'Mi estilo de juego'};
+    const names={trayectoria:'Mi trayectoria',pareja:'Mi compañero',llaves:'Mi llavero',logros:'Mis logros','archivo-secreto':'Archivo secreto',coleccion:'Mis reliquias',cuenta:'Configuración',estilo:'Mi estilo de juego'};
     label=Object.hasOwn(names,section)?names[section]:'Mi aventura';
   }
   if(route==='casos'&&window.Colecciones)label='Juegos · '+window.Colecciones.catalogBoard().name;
