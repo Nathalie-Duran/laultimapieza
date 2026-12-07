@@ -22,7 +22,7 @@ test('las doce fichas comparten la portada, los modos y los accesos sin mezclar 
     const shelf=catalog.list({month});
     assert.equal(catalog.path(id),'/valdemar/'+code+'/');
     assert.ok(hero.includes(id===1?'Código Valdemar · Caso 01':'Código Valdemar · Bloque '+month+' · Juego '+code));
-    assert.ok(hero.includes('<h1 tabindex="-1">'+item.title+'</h1>'));
+    assert.equal(hero.match(/<h1 tabindex="-1">([\s\S]*?)<\/h1>/)[1].replace(/<\/?em>/g,''),item.title);
     assert.ok(hero.includes(item.question)&&hero.includes(item.coverAlt));
     assert.equal(item.duration,id===1?'75–90 min':'60 min');
     assert.ok(hero.includes(item.duration+' estimados')&&hero.includes('A solas o en pareja'));

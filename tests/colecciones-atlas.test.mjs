@@ -27,11 +27,8 @@ test('el atlas público abre Valdemar y conserva las doce paradas oficiales de c
       const href=index?'/#'+season.board+'?lugar='+i+'&amp;seccion=ficha':'/valdemar/'+String(i).padStart(2,'0')+'/';
       assert.ok(html.includes('href="'+href+'" data-atlas-state="preview" data-atlas-game="'+(12*index+i)+'"'));
     }
-    for(let month=1;month<=3;month++){
-      const href=catalog.catalogRoute(season.board,month).replaceAll('&','&amp;');
-      assert.ok(html.includes('href="'+href+'">Ver catálogo del mes '+(3*index+month)+' '));
-    }
-    assert.ok(html.includes('href="/#'+season.board+'">Explorar el mapa de '+season.name));
+    assert.ok(html.includes('data-season-map="'+season.board+'"><summary>Plano ilustrado de '+season.name));
+    assert.ok(!html.includes('href="/#'+season.board+'">Explorar el mapa'));
   }
   assert.doesNotMatch(html,/\/#[^"]+-jugar\?id=/);
 });

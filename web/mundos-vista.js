@@ -40,7 +40,8 @@
   const number = n => String(n).padStart(2,'0');
   const catalog = () => window.MundosCatalogo || [];
   const story = id => catalog().find(item=>item.id===Number(id));
-  const route = (world,id) => '#'+world+'?lugar='+(id-editions[world].offset);
+  const fileRoute=(world,id)=>'#'+world+'?lugar='+(id-editions[world].offset)+'&amp;seccion=ficha';
+  const route=(world,id)=>location.hash.startsWith('#tableros')?'#tableros?mundo='+world+'&vista=plano&lugar='+(id-editions[world].offset):'#'+world+'?lugar='+(id-editions[world].offset);
   const nameOf = world => editions[world]?.title || '';
   let board, intent;
 
@@ -95,7 +96,7 @@
     box.innerHTML=markup;
     if(active)box.querySelector(nextFocus)?.focus({preventScroll:true});
   }
-  function view(world,options={}) {
+  function view(world,options={},embedded=false) {
     const {edition,candidates,item}=boardData(world);
     if (!edition || !item) return '<section class="md-missing"><h1>Colección no disponible</h1><a href="#casos">Volver a los juegos</a></section>';
     const local=item.id-edition.offset, previous=candidates[(local+10)%12], next=candidates[local%12];
@@ -110,7 +111,7 @@
     const figureCaption=(egypt?'Nivel '+levels[level]+' · ':'')+edition.station+' '+number(local);
     const focused=new URLSearchParams(location.hash.split('?')[1]||'').get('seccion')==='ficha';
     const heading=focused?'h1':'h2';
-    const placeLink=entry=>route(world,entry.id)+(focused?'&amp;seccion=ficha':'');
+    const placeLink=entry=>focused?fileRoute(world,entry.id):route(world,entry.id);
     const catalogLink='/#casos?mundo='+world+'&amp;mes='+(level+1);
     const card=`<article class="md-file" id="md-file" aria-labelledby="md-case-title"><figure><img src="/mundo-${item.id}.webp" width="768" height="512" alt="" decoding="async"><figcaption>${esc(figureCaption)}</figcaption></figure><div class="md-file-copy">
         <p class="md-caption">${esc(item.place)}</p><${heading} id="md-case-title" tabindex="-1">${esc(item.title)}</${heading}><p class="md-question">${esc(item.question)}</p>
@@ -125,15 +126,15 @@
       return `<section class="md-world md-standalone-file" data-md-world="${world}" data-md-selected="${item.id}" aria-labelledby="md-case-title">
         <nav class="md-catalog-links" aria-label="Volver al territorio"><a href="${catalogLink}">Volver al bloque ${level+1}</a><a data-md-map-return href="${route(world,item.id)}">Situar en el mapa de ${esc(edition.short)}</a></nav>${card}</section>`;
     }
-    return `<section class="md-world" data-md-world="${world}" data-md-selected="${item.id}" data-md-editor="${editorial}" aria-labelledby="md-world-title">
-      <header class="md-mast"><div><p class="md-caption">Temporada ${number(edition.number)} · ${esc(edition.genre)}</p><h1 id="md-world-title">${esc(edition.title)}</h1></div><div class="md-mast-end"><p>${esc(edition.intro)}</p><a class="extra-mapa-link" href="/#desafios?mundo=${world}">Ver los retos de aventura</a>${window.RetosTemporada?.puertaSala(world)||''}${world==='umbravia'||egypt?sealLink(edition,world,local):''}</div></header>
+    return `<section class="md-world" data-md-world="${world}" data-md-selected="${item.id}" data-md-editor="${editorial}" ${embedded?'aria-label="'+esc(edition.boardLabel)+'"':'aria-labelledby="md-world-title"'}>
+      ${embedded?'':`<header class="md-mast"><div><p class="md-caption">Temporada ${number(edition.number)} · ${esc(edition.genre)}</p><h1 id="md-world-title">${esc(edition.title)}</h1></div><div class="md-mast-end"><p>${esc(edition.intro)}</p><a class="extra-mapa-link" href="/#desafios?mundo=${world}">Ver los retos de aventura</a>${window.RetosTemporada?.puertaSala(world)||''}${world==='umbravia'||egypt?sealLink(edition,world,local):''}</div></header>`}
       <div class="md-atlas"><div class="md-board">
         <div class="md-map-window" data-zoom="${!!enlarged}" role="region" tabindex="0" aria-label="${esc(edition.boardLabel)}"><div class="md-surface">
           <img class="md-map-art" src="${edition.image}" width="1536" height="1024" alt="${esc(edition.imageAlt)}" fetchpriority="high">
           <div class="md-pins">${candidates.map(v=>pin(edition,world,v,item.id,allowed.has(v.id),done.has(v.id))).join('')}${edition.sealCenter?sealLink(edition,world,local,true):''}</div></div></div>
         ${egypt?chamberLevels(edition,world,level):''}<div class="md-board-tools"><span class="md-board-status" data-md-progress>${access?candidates.filter(v=>done.has(v.id)).length+' de 12 '+esc(edition.progress):'12 '+esc(edition.count)}</span>${world==='expedicion'?'<button type="button" class="md-roll" aria-describedby="md-roll-note" disabled>Mover el peón</button>':''}<button type="button" class="md-zoom" aria-pressed="${!!enlarged}">${enlarged?'Ver completo':'Ampliar'}</button></div>${world==='expedicion'?'<p id="md-roll-note" class="md-board-note" aria-live="polite"></p>':''}</div>
         ${card}</div>
-      <nav class="md-catalog-links" aria-label="Explorar el territorio"><a href="/#casos?mundo=${world}&amp;mes=${level+1}">Ver los juegos de este bloque</a><a href="/#tableros?mundo=${world}">Ver todas las temporadas</a></nav><details class="md-directory"${open?' open':''}><summary>${esc(edition.index)} <span>12</span></summary><ol>${candidates.map(v=>indexEntry(edition,world,v,item.id,allowed.has(v.id),done.has(v.id))).join('')}</ol></details></section>`;
+      ${embedded?'':`<nav class="md-catalog-links" aria-label="Explorar el territorio"><a href="/#casos?mundo=${world}&amp;mes=${level+1}">Ver los juegos de este bloque</a><a href="/#tableros?mundo=${world}">Ver todas las temporadas</a></nav>`}<details class="md-directory"${open?' open':''}><summary>${esc(edition.index)} <span>12</span></summary><ol>${candidates.map(v=>indexEntry(edition,world,v,item.id,allowed.has(v.id),done.has(v.id))).join('')}</ol></details></section>`;
   }
   function center(node,pin) {
     if (!pin || node.scrollWidth<=node.clientWidth+2 && node.scrollHeight<=node.clientHeight+2) return;

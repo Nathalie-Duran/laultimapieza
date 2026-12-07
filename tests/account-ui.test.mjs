@@ -76,6 +76,12 @@ test('inicio abre la landing con cualquier cuenta y el mapa se conserva en su ru
     app.bridge.loading(loading);
     verifyHome();
     verify(app.visit('#tableros?mundo=necropolis'));
+    for(const world of ['mapa','expedicion','umbravia','necropolis']){
+      const html=app.visit('#'+world);
+      verify(html);
+      assert.ok(html.includes('data-atlas-board="'+world+'" role="tab" aria-controls="atlas-panel-'+(['mapa','expedicion','umbravia','necropolis'].indexOf(world)+1)+'" aria-selected="true"'));
+      assert.doesNotMatch(html,/Plano secreto de|Explorar el mapa de/);
+    }
   }
   for(const [userId,role,canPlay] of [['libre','member',false],['abonado','member',true],['editor','admin',true]]){
     app.setFetch(async()=>Response.json({profile:{userId,name:userId},sessions:[],membership:{role,canPlay}}));

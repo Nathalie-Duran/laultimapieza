@@ -14,6 +14,17 @@ async function publicSite(){
   return page;
 }
 
+test('el plano opcional conserva el lugar y la temporada sin repetir la cabecera',async()=>{
+  const page=await publicSite();
+  for(const [index,season] of page.Colecciones.seasons.entries()){
+    page.location.hash='#tableros?mundo='+season.board+'&vista=plano&lugar=2';
+    const html=index?page.Mundos.view(season.board,{},true):page.ValdemarPlano.view({},true);
+    assert.doesNotMatch(html,/<h1\b|class="colecciones-nav|Ver todas las temporadas/);
+    assert.ok(html.includes('mundo='+season.board+'&vista=plano&lugar=3'));
+    assert.ok(html.includes(index?'data-md-selected="'+(index*12+2)+'"':'data-place="2"'));
+  }
+});
+
 test('la ficha 12 ofrece la copia al carbón al visitante y permite a un jugador retomar su expediente',async()=>{
   const {ValdemarCatalog}=await publicSite();
   const guest=ValdemarCatalog.detail(12);
