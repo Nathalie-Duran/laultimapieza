@@ -97,6 +97,26 @@ test('Elegir pareja sin compañero conduce directamente al formulario de pareja 
   assert.equal(link.href,'/#perfil?seccion=pareja');
 });
 
+test('la entrada de la mansión ofrece ambas modalidades y reserva las herramientas editoriales',async()=>{
+  const {window,document}=await load('modalidad-juego.js');
+  for(const editorialPreview of [false,true]){
+    const saved=[];
+    const frame=document.createElement('main');
+    const control=window.ModalidadJuego.create(frame,{roles:[]},null,async mode=>{
+      saved.push(mode);return {mode};
+    },null,{caseId:1,mansionStart:true,data:{editorialPreview}});
+    const [solo,duo]=control.entry.querySelector('.gm-options').children;
+    assert.equal(solo.children[0].textContent,'Jugar en solitario');
+    assert.equal(duo.children[0].textContent,'Jugar en pareja');
+    assert.equal(control.entry.querySelector('h2').textContent,'¿Cómo quieres jugar?');
+    const tools=control.entry.querySelector('.mansion-start-editor');
+    assert.equal(Boolean(tools),editorialPreview);
+    if(tools){assert.equal(tools.tag,'details');assert.ok(!tools.open);}
+    await solo.listeners.click();
+    assert.deepEqual(saved,['solo']);
+  }
+});
+
 test('Hotel Medianoche muestra una sola vista y abre el desenlace al completar las cinco etapas',async()=>{
   const {window,document}=await load('aventura-escena.js');
   const frame=document.createElement('main');

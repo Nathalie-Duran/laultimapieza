@@ -401,6 +401,24 @@
     c.modeControl=window.ModalidadJuego.create(c.frame,story,c.data.mode,save,onPaper,options);
     host.append(c.modeControl.entry);
   }
+  function mansionStart(c,controls) {
+    const item=window.ValdemarCatalog.get(1);
+    const header=element('header',null,'mansion-start');
+    const cover=element('div',null,'mansion-start-cover');
+    const photo=element('img');photo.src=item.image;photo.alt=item.coverAlt;
+    photo.width=764;photo.height=508;photo.decoding='async';
+    const copy=element('div',null,'mansion-start-copy');
+    const heading=element('h1',item.title);heading.tabIndex=-1;
+    copy.append(element('p','Código Valdemar · Caso 1','mansion-start-series'),heading,
+      element('p','Ada te envía una foto de tu infancia frente a una mansión que no recuerdas. ¿Qué pasó en esa casa?','mansion-start-story'));
+    cover.append(copy,photo);
+    const actions=element('div',null,'mansion-start-actions');actions.append(controls);
+    const nav=element('nav',null,'vd-block-links');nav.setAttribute('aria-label','Navegación del juego');
+    nav.append(link('Volver a la ficha','/valdemar/01/'),link('Mapa de la temporada','/#mapa?mes=1&lugar=1'));
+    header.append(cover,actions,nav);
+    c.frame.dataset.blockEntry='true';
+    return header;
+  }
   function blockEntry(c,{title,question,photo,alt,mode,modeHelp,locked,mapLabel='Ver en el plano'}={}) {
     const number=String(c.id).padStart(2,'0'),item=window.ValdemarCatalog?.get(c.id)||{};
     const block=Math.ceil(c.id/4);
@@ -802,7 +820,7 @@
       paper=nextPaper;
       act({op:'inspect'}).then(result=>{if(sessionLive(c)&&paper===nextPaper)mountGame(result.mansion);}).catch(error=>c.bridge.toast?.(errorMessage(error)));
     },{
-      caseId:1,partner:data.partner,data,partners:(path,body)=>c.bridge.request(path,body),
+      caseId:1,mansionStart:!data.mansion,partner:data.partner,data,partners:(path,body)=>c.bridge.request(path,body),
       readState:()=>request(c,'pair-state'),readDossier:()=>request(c,'mansion'),
       onState:latest=>{
         if(latest.edition!==data.edition){reopen(c);return true;}
@@ -818,11 +836,11 @@
       if(!window.MansionGame?.mount)throw Error('La mansión no se ha cargado. Vuelve a abrir la partida.');
       mountGame(data.mansion);
     }
-    const header=blockEntry(c,{
+    const header=data.mansion?blockEntry(c,{
       title:'El secreto de los dos mundos',mode:c.modeControl,mapLabel:'Mapa de la temporada',
       modeHelp:'A solas, cambia de casa para comparar lo que encuentres. En pareja, cada persona explora su propia versión de la mansión desde su cuenta. Contad qué veis y usad las pistas del otro para mover vuestro mecanismo.'
-    });
-    header.classList.add('mansion-case-entry');
+    }):mansionStart(c,c.modeControl.entry);
+    if(data.mansion)header.classList.add('mansion-case-entry');
     if(!data.mansion)activities.append(roomEntry);
     const utilities=element('div',null,'mansion-case-utilities');
     const links=header.querySelector('.vd-block-links');
@@ -878,7 +896,7 @@
     else notice.append(button('Volver a intentar',()=>{const {id,bridge,catalog,resume}=c;clear();render(id,bridge,{catalogHref:catalog,resume});}));
     if(common){
       c.balance=null;
-      c.frame.replaceChildren(blockEntry(c,{locked:notice}));
+      c.frame.replaceChildren(c.id===1?mansionStart(c,notice):blockEntry(c,{locked:notice}));
     }else{
       c.frame.replaceChildren(element('h1','La mesa de Código Valdemar'),notice,link('Volver al catálogo',c.catalog,'vd-link'));
     }
