@@ -49,11 +49,13 @@ test('Entrega páginas y medios; admite búsqueda en vídeo y protege archivos i
     assert.equal(home.status,200);
     const html=await home.text();
     assert.match(html, /Suscripción a <em>juegos de misterio\.<\/em>/);
-    assert.ok(html.includes('href="/#casos" data-nav="casos"'));
+    assert.ok(html.includes('href="#juegos-incluidos">Los juegos</a>'));
+    assert.ok(html.includes('href="#demo">Demo gratis</a>'));
     assert.ok(html.includes('href="/#perfil?acceso=login">Entrar</a>'));
     for(const path of ['/','/suscripcion/','/valdemar/01/','/aplicacion.html','/cinta-87.html','/escape-room-online-en-pareja/','/ayuda.html','/aviso-legal.html','/privacidad.html','/condiciones.html','/desistimiento.html']){
       const page=await (await fetch(path)).text();
-      assert.equal((page.match(/id="site-menu"/g)||[]).length,1,path);
+      const header=path==='/' ? /<header class="mast">/g : /id="site-menu"/g;
+      assert.equal((page.match(header)||[]).length,1,path);
       assert.equal((page.match(/id="site-footer"/g)||[]).length,1,path);
       assert.match(page,/¿Cómo se renueva la suscripción\?/);
     }
