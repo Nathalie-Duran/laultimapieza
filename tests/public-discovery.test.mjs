@@ -65,6 +65,17 @@ test('la portada presenta la suscripción, la cuota mensual y los cuatro primero
   assert.deepEqual(itemListElement.map(item=>item.url),Array.from(ValdemarCatalog.items,item=>'https://www.laultimapieza.es'+ValdemarCatalog.path(item.id)));
 });
 
+test('la cabecera de la landing conserva únicamente sus tres accesos públicos',()=>{
+  const html=renderCatalogue(publicApp().ValdemarCatalog.items);
+  const header=html.match(/<header\b[^>]*>([\s\S]*?)<\/header>/)[1];
+  const nav=header.match(/<nav aria-label="Principal">([\s\S]*?)<\/nav>/)[1];
+  assert.deepEqual(Array.from(nav.matchAll(/<a href="([^"]+)">([^<]+)<\/a>/g), link=>[link[2],link[1]]),[
+    ['Los juegos','#juegos-incluidos'],['Demo gratis','#demo'],['Entrar','/#perfil?acceso=login']
+  ]);
+  assert.equal((header.match(/<(?:a|button)\b/g)||[]).length,4); // Logo más tres enlaces.
+  for(const id of ['juegos-incluidos','demo'])assert.ok(html.includes('id="'+id+'"'));
+});
+
 test('el pase se puede prerenderizar sin acceder a pagos ni abrir una cuenta',()=>{
   const app=publicApp();
   assert.equal(app.ClubAccess.salesState,'unknown');
