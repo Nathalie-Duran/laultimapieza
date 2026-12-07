@@ -133,3 +133,90 @@
 @media(forced-colors:active){.mansion-game .mansion-door {border:1px solid ButtonText}.mansion-game .mansion-door[aria-current] {outline:2px solid Highlight}}
 
 @container (min-width:58rem){.mansion-route-sheet:has(.mansion-architect-plan[open]) {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:1rem;align-items:start}.mansion-route-sheet .mansion-named-route {grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.mansion-game .mansion-map-home {
+  border:1px solid #536459;background:#182520;border-radius:.5rem;
+}
+.mansion-next-room {
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);
+  color:#243b33;background:#f4eedf;min-width:0;
+}
+.mansion-next-copy {align-self:center;min-width:0;padding:clamp(1.3rem,3.8vw,3rem)}
+.mansion-next-copy .mansion-next-step {
+  color:#486050;margin:0 0 .45rem;font:700 .77rem/1.4 system-ui,sans-serif;
+  letter-spacing:.1em;text-transform:uppercase;
+}
+.mansion-game .mansion-next-copy h2.mansion-map-heading {
+  display:block;margin:0;padding:0;background:transparent;color:#203a32;
+  font:500 clamp(2.2rem,4vw,3.8rem)/1.07 Georgia,serif;letter-spacing:-.035em;text-wrap:balance;
+}
+.mansion-next-copy .mansion-map-heading::before {content:none}
+.mansion-game .mansion-map-home .mansion-next-copy .mansion-map-route {
+  border:0;background:none;color:#354b42;padding:0;margin:.65rem 0 1.15rem;max-width:48ch;font:1rem/1.5 system-ui,sans-serif;
+}
+.mansion-next-copy .mansion-map-route .mansion-route-actor {
+  display:block;color:#55675d;font:600 .85rem/1.45 system-ui,sans-serif;margin:0 0 .28rem;
+}
+.mansion-game .mansion-next-copy .mansion-enter-current {
+  min-height:46px;padding:.65rem 1.2rem;border:1px solid #174c42;border-radius:.3rem;
+  font:700 1rem/1.4 system-ui,sans-serif;color:white;background:#185349;cursor:pointer;
+}
+.mansion-game .mansion-enter-current:is(:hover,:focus-visible) {background:#0b3f36}
+.mansion-game .mansion-enter-current:focus-visible {outline:3px solid #a34a10;outline-offset:3px}
+.mansion-next-photo {display:block;align-self:stretch;width:100%;height:100%;min-height:0;max-height:24rem;object-fit:cover}
+.mansion-map-home details.mansion-route-sheet {padding:0;background:#1a3028;color:#faf1de}
+.mansion-directory-toggle {
+  grid-column:1/-1;display:flex;align-items:center;gap:.45rem 1rem;list-style:none;padding:.75rem clamp(1rem,2vw,1.6rem);
+  min-height:3.1rem;cursor:pointer;border-top:1px solid #687c70;font:1rem/1.4 system-ui,sans-serif;
+}
+.mansion-directory-toggle::-webkit-details-marker {display:none}
+.mansion-directory-toggle strong {color:#f5ecda}
+.mansion-directory-toggle span {color:#d8e1d7;font-size:.86rem}
+.mansion-directory-toggle::after {
+  content:"";width:.55rem;height:.55rem;flex:none;margin-inline-start:auto;border-right:2px solid #eed39b;border-bottom:2px solid #eed39b;transform:rotate(45deg);
+}
+.mansion-route-sheet[open] > .mansion-directory-toggle::after {transform:rotate(225deg)}
+.mansion-route-sheet[open] > .mansion-architect-plan,.mansion-route-sheet[open] > .mansion-named-route {margin:.75rem 1rem 1rem}
+.mansion-utility-menu > summary {
+  width:fit-content;min-height:44px;align-content:center;padding:.3rem .85rem;color:#f0d7a4;
+  cursor:pointer;font:600 .9rem/1.4 system-ui,sans-serif;
+}
+.mansion-utility-menu > .vd-block-links {margin:0}
+.vd-player .mansion-case-entry:has(.mansion-utility-menu) .vd-block-copy {padding:.6rem 1.1rem .25rem}
+.vd-player .mansion-case-entry:has(.mansion-utility-menu) .vd-block-copy .vd-block-label {display:none}
+.vd-player .mansion-case-entry:has(.mansion-utility-menu) h1 {font:500 clamp(1.35rem,2.4vw,2rem)/1.15 Georgia,serif!important}
+.vd-player .mansion-case-entry:has(.mansion-utility-menu) .vd-block-mode {margin-block:.15rem 0}
+.vd-player .mansion-case-entry .mansion-utility-menu {margin-inline:.3rem}
+.mansion-game-area .mansion-game .mansion-header .mansion-worlds {
+  display:flex;flex-wrap:wrap;width:auto;gap:.35rem;
+}
+.mansion-game-area .mansion-header .mansion-worlds :is(.mansion-world-choice,.mansion-world-name) {
+  display:flex;align-items:center;gap:.45rem;width:auto;min-width:0;height:auto;min-height:44px;
+  padding:.25rem .55rem .25rem .3rem;border-radius:.35rem;background:#25342b;color:#f4e9d2;
+}
+.mansion-game-area .mansion-header .mansion-worlds .mansion-world-photo {
+  position:static;inset:auto;width:2.1rem;height:1.75rem;object-fit:cover;border-radius:.18rem;
+}
+.mansion-game-area .mansion-header .mansion-worlds .mansion-world-caption {
+  position:static;inset:auto;display:inline;margin:0;padding:0;background:none;font:600 .83rem/1.25 system-ui,sans-serif;color:inherit;
+}
+.mansion-game-area .mansion-worlds .mansion-world-current {display:none}
+@media(max-width:700px){
+  .mansion-next-room {grid-template-columns:1fr}
+  .mansion-next-copy {padding:1.05rem 1.1rem}
+  .mansion-next-photo {grid-row:1;aspect-ratio:3.35;width:100%;height:auto;max-height:9.5rem}
+  .mansion-game .mansion-map-home .mansion-next-copy .mansion-map-route {margin:.35rem 0 .7rem}
+  .mansion-game .mansion-next-copy .mansion-enter-current {width:100%}
+  .mansion-directory-toggle {display:grid;grid-template-columns:1fr auto;gap:.12rem .6rem}
+  .mansion-directory-toggle span {grid-column:1}
+  .mansion-directory-toggle::after {grid-column:2;grid-row:1/3}
+  .vd-player .mansion-case-entry:has(.mansion-utility-menu) .vd-block-copy {padding-inline:.7rem}
+  .vd-player .mansion-case-entry .mansion-utility-menu {margin-inline:0}
+  .mansion-game-area .mansion-game .mansion-primary-actions .vd-block-tools {
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.15rem;margin:0;padding:.22rem;
+  }
+  .mansion-game-area .mansion-primary-actions .vd-block-tools > button {min-width:0;min-height:44px;padding:.25rem .1rem;font-size:.8rem}
+  .mansion-game-area .mansion-header .mansion-worlds :is(.mansion-world-choice,.mansion-world-name) {gap:.3rem;padding-inline:.3rem}
+  .mansion-game-area .mansion-header .mansion-worlds .mansion-world-photo {width:1.55rem;height:1.55rem}
+  .mansion-game-area .mansion-header .mansion-worlds .mansion-world-caption {font-size:.77rem}
+}
