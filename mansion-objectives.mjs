@@ -143,6 +143,13 @@ export function mansionGuide(level,role) {
     if(role===side||role==='solo'){
       const [,observe,act]=objective[side];
       houses[side]={observe,act:role==='solo'?soloActions[key][side==='A'?0:1]:act};
+      if(key==='escudo1'){
+        const solo=role==='solo';
+        houses[side].find=side==='A'?'Examina la funda bordada y gira la fotografía de Ada.':'Lee el folio del guarda y la nota de Ada al pie.';
+        houses[side].place=side==='A'?
+          (solo?'Usa las dos visitas del cuaderno de la casa abandonada para colocar III y IV.':'Pide a tu pareja las dos visitas del cuaderno para colocar III y IV.'):
+          (solo?'Usa el bordado y el reverso de la foto de la casa habitada para colocar I y II.':'Pide a tu pareja los detalles del bordado y de la foto para colocar I y II.');
+      }
     }
   }
   return {goal:objective.goal,roles:{A:objective.A[0],B:objective.B[0]},houses,together:objective.together};

@@ -918,7 +918,14 @@ test('las quince llegadas separan el plano, la guía del puesto y el relato cons
         assert.equal(ui.host.querySelector('.mansion-route-cause'),undefined);
         await ui.click('Examinar el llavero');
         assert.ok(ui.host.querySelector('.mansion-puzzle'));
-        assert.equal(ui.host.querySelector('.mansion-trial-directions').open,false);
+        const sheet=ui.host.querySelector('.mansion-field-guide');
+        assert.equal(sheet.hidden,true);
+        await ui.click('Instrucciones de la prueba');
+        assert.equal(sheet.hidden,false);
+        assert.equal(sheet.querySelector('.mansion-field-house').dataset.house,role==='B'?'B':'A');
+        assert.equal(ui.host.querySelector('.mansion-field-toggle').attrs['aria-expanded'],'true');
+        await ui.click('Volver al llavero');
+        assert.equal(sheet.hidden,true);
         assert.deepEqual(ui.calls.map(input=>input.op),['inspect']);
         await ui.click('Volver al plano');
       }else{
