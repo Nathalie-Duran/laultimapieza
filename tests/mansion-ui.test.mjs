@@ -178,6 +178,31 @@ test('el selector enseña la foto de cada casa en solitario y solo la del puesto
   }
 });
 
+test('Ada escribe al jugador que lee en cada casa, también al retomar una partida',async()=>{
+  const solo=await view(1,'solo',undefined,{playerName:'  Mar  Sol ',playerId:'ensayo',blockEntry:true,
+    storage:{getItem:()=>JSON.stringify({stage:1,world:'B'}),setItem(){}}});
+  const recipient=ui=>ui.host.querySelector('.mansion-note-recipient').textContent;
+  const ink=ui=>ui.host.querySelector('.mansion-note-ink').textContent;
+  assert.equal(solo.host.querySelector('.mansion-map-home').dataset.world,'B');
+  const faded=ink(solo);
+  assert.equal(recipient(solo),'Para Mar Sol');
+  await solo.click('Casa habitada');
+  assert.equal(recipient(solo),'Para Mar Sol');
+  assert.notEqual(ink(solo),faded);
+  assert.equal(solo.host.querySelectorAll('.mansion-worlds').length,1);
+  assert.equal(solo.document.activeElement.attrs['aria-pressed'],'true');
+  assert.deepEqual(solo.calls,[]);
+  for(const [role,playerName,wanted] of [['A','Luz','Luz'],['B','','Joana']]){
+    const duo=await view(1,role,undefined,{playerName,names:{A:'Luz',B:'Joana'}});
+    assert.equal(recipient(duo),'Para '+wanted);
+    assert.equal(duo.host.querySelector('.mansion-trial-meta').querySelectorAll('button').length,0);
+    await duo.enterScene();
+    assert.ok(duo.host.querySelector('.mansion-location-world').textContent.endsWith(' · '+wanted));
+  }
+  const visitor=await view(1,'solo',undefined,{playerName:'test@example.com',names:{A:'Ajeno'}});
+  assert.equal(recipient(visitor),'Para ti');
+});
+
 test('restaurar una sección de la mansión conserva las cuatro pestañas, el foco y las llaves',async()=>{
   let roomVisits=0;
   const {handle,click,find,document,sections,calls,host}=await view(1,'solo',undefined,{openRoom:()=>roomVisits++});

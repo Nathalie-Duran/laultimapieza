@@ -9,6 +9,30 @@
   }
   const chapters=['I','II','III','IV','V'];
   const labels={A:'Casa habitada',B:'Casa abandonada'};
+  // Ada's correspondence follows the room, including in older saved editions.
+  const houseLetters={
+    vestibulo:['He dejado encendida la luz del recibidor. Desde el salón se oyen tus pasos.','Treinta años después, quizá crujan las mismas tablas cuando entres. Yo reconocería tus pasos.'],
+    salon:['Cuando Elías abre el álbum, siempre me hace sitio a su lado. Hoy ese sitio es tuyo.','Hay una tarde entera en esa fotografía. A veces pienso que seguimos allí.'],
+    patio:['De pequeños nos asomábamos al pozo sólo para oír cómo nos devolvía la voz.','El brocal seguirá frío, incluso al sol. Aún recuerdo su tacto en las manos.'],
+    estudio:['El reloj del estudio se oye hasta en el pasillo. Me ha acompañado mientras te escribía.','Intento recordar esta habitación en silencio. En mi memoria el reloj sigue sonando.'],
+    gabinete:['El químico siempre acaba con una mancha de tinta en el pulgar. Hoy me ha pasado a mí.','Si encuentras una mancha azul en este papel, es mía. Nunca aprendí a escribir sin mancharme.'],
+    galeria:['Al cruzar la galería despacio, los retratos parecen devolverte la mirada.','Lo que más recuerdo de la galería son las caras. Podría dibujarlas con los ojos cerrados.'],
+    observatorio:['A Elías le gusta fingir que el cielo entero cabe en esta mesa. A mí también.','Aquí mirábamos las estrellas incluso de día. Para eso teníamos nuestro pequeño cielo de latón.'],
+    invernadero:['Te escribo entre las macetas. Aquí dentro huele a tierra aunque fuera no llueva.','Echo de menos el olor a tierra mojada. Es lo primero que me viene al pensar en este lugar.'],
+    semillero:['La campanilla del semillero acaba de sonar. Desde aquí parece el timbre de una bicicleta.','Qué sonido tan pequeño tenía aquella campanilla para un lugar que ahora imagino tan grande.'],
+    tunel:['Bajo la casa, hasta el roce de mi abrigo contra la pared parece un paso detrás de mí.','Aquí abajo siempre contaba mis pasos. Era mi manera de hacerme compañía.'],
+    pasarelas:['Escribo con el farol a mis pies. Mi sombra llega antes que yo a la otra pasarela.','Me pregunto cómo recordará este lugar alguien que nunca lo vio a la luz de aquel farol.'],
+    laboratorio:['Me he acercado tanto a la radio que el borde de la mesa se ha marcado en mis brazos.','Cuando pienso en esta mesa, todavía llevo un instante la mano al dial.'],
+    'cabina-telegrafia':['Al oír el telégrafo, Elías tamborilea en la mesa como si estuviera contestando.','Bastan dos golpecitos en la madera para que vuelva a acordarme de esta cabina.'],
+    'taller-optico':['Desde este lado del banco la luz me calienta los dedos. Ojalá pudiera pasártela.','Lo extraño de este taller era sentir tan cerca a quien trabajaba al otro lado del muro.'],
+    'archivo-actas':['Las hojas del archivo suenan como alas cuando paso el pulgar por el borde.','Siempre pensé que alguien acabaría leyendo estas páginas después de nosotros.'],
+    'camara-sincronizacion':['He llegado hasta aquí. Después de tantas habitaciones, ya casi reconozco tus pasos junto a los míos.','Si has llegado hasta aquí, ya conoces las dos casas en las que he vivido. Gracias por volver.']
+  };
+  function displayName(value){
+    if(typeof value!=='string')return '';
+    const name=value.trim().replace(/\s+/gu,' ');
+    return name.includes('@')?'':name;
+  }
   const coordinates=[
     [[32,54],[66,44],[48,31]],[[53,45],[25,48],[72,62]],[[48,54],[28,46],[72,51]],[[59,52],[30,55],[74,34]],
     [[49,46],[25,48],[69,54]],[[49,60],[25,54],[73,39]],[[53,56],[24,54],[73,39]],[[51,51],[25,56],[72,52]]
@@ -178,6 +202,7 @@
   function mount(host,options){
     let state=presentationState(options.state?.mansion||options.state),role=options.role||state?.role;
     const paired=role==='A'||role==='B';
+    const reader=displayName(options.playerName)||(paired&&!options.editorialRolePreview?displayName((options.names||state?.names)?.[role]):'');
     let world=paired?role:'A',tab='scene',onMap=true,disposed=false,busy=false,requestId=0,activeDevice=false,selectedEvidence=null;
     let encounterSpoken=false;
     let mapArrival='';
@@ -364,8 +389,7 @@
       stageGuide.append(el('h2','mansion-guide-title',guide.goal),directions);
       if(resolving)directions.append(evidenceGuide());
       if(!paired){
-        const name=typeof options.playerName==='string'?options.playerName.trim():'';
-        const mode=(name?name+', en':'En')+' solitario haces las dos partes.';
+        const mode=(reader?reader+', en':'En')+' solitario haces las dos partes.';
         directions.append(el('p','mansion-guide-mode',resolving||tab==='evidence'?mode:mode+' Usa los botones Casa habitada y Casa abandonada para cambiar de casa. Reúne lo que descubras en ambas antes de confirmar la solución.'));
       }else if(preview){
         directions.append(el('p','mansion-guide-mode','Vista editorial del papel de la '+labels[role].toLowerCase()+'.'));
@@ -432,7 +456,7 @@
           if(['elias','invernadero','riego'].includes(state.stage?.sceneEncounter))activeDevice=false;
           try{if(perspectiveKey)sessionStorage.setItem(perspectiveKey,JSON.stringify({stage:state.current,world}));}catch{}
           draw();
-          header.querySelector('.mansion-worlds')?.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+          root.querySelector('.mansion-worlds')?.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
         },'mansion-world-choice');
         if(!paired)control.setAttribute('aria-pressed',String(world===id));
         const image=el('img','mansion-world-photo'),exterior=id==='A'?'/mansion-room-1.webp':'/mansion-ruin-1.webp';
@@ -830,14 +854,16 @@
       heading.textContent=target?.title||'Explora la mansión';
       const card=el('div','mansion-next-room'),copy=el('div','mansion-next-copy');
       const step=el('div','mansion-trial-meta');
-      step.append(el('p','mansion-next-step',labels[world]));
+      const worlds=header.querySelector('.mansion-worlds');
+      if(worlds)step.append(worlds);
       if(stage){
+        const progress=el('div','mansion-trial-count');
         const total=state.total||15,track=el('progress','mansion-trial-progress');
         const position=el('span','mansion-trial-index','Prueba '+stage.number+' de '+total);
         track.max=total;track.value=stage.number;track.setAttribute('aria-hidden','true');
-        step.append(position,track);
+        progress.append(position,track);step.append(progress);
       }
-      copy.append(step,heading);
+      copy.append(heading);
       const route=el('p','mansion-map-route');
       route.id='mansion-map-next';heading.setAttribute('aria-describedby',route.id);
       const firstLock=target?.id==='vestibulo'&&stage?.number===1&&Boolean(state.journal||stage.title==='El llavero del vestíbulo');
@@ -859,7 +885,18 @@
         const image=el('img','mansion-next-photo');image.src=art;image.alt='';image.width=800;image.height=500;image.decoding='async';image.fetchPriority='high';
         card.append(image);
       }
-      map.append(card,areaAtlas(count));appendStory(map);return map;
+      if(target){
+        const lines=houseLetters[target.id]||houseLetters[target.wing];
+        if(lines){
+          const letter=el('aside','mansion-ada-note');
+          const recipient=reader?'Para '+reader:'Para ti';
+          letter.setAttribute('aria-label','Nota de Ada');
+          letter.append(el('p','mansion-note-recipient',recipient),
+            el('p','mansion-note-ink',lines[world==='B'?1:0]),el('p','mansion-note-signature','Ada'));
+          card.append(letter);
+        }
+      }
+      map.append(step,card,areaAtlas(count));appendStory(map);return map;
     }
     function drawScene(){
       const stage=state.stage;
@@ -1027,7 +1064,7 @@
       }
       const caption=el('div','mansion-caption'),location=el('h3','mansion-room-title',room.title);
       location.tabIndex=-1;
-      caption.append(el('span','mansion-location-world',labels[world]),location);
+      caption.append(el('span','mansion-location-world',reader?labels[world]+' · '+reader:labels[world]),location);
       frame.append(caption);
       if(meetingHere&&!activeDevice){
         const story=el('header','mansion-meeting-story');
