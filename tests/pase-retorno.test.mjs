@@ -83,7 +83,50 @@ test('El alta por correo mantiene la revisión del pase y el acceso normal conse
   assert.equal(focused,true);
   location.hash='#perfil';
   page.AccountUI.open();
-  assert.match(modal,/Vuelve a tu historia/);
+  assert.match(modal,/Entra en tu cuenta/);
+});
+
+test('Cambiar entre acceso, alta y recuperación conserva el correo y descarta la contraseña',async()=>{
+  const source=await readFile(new URL('../web/account-ui.js',import.meta.url),'utf8');
+  const location={hash:'',pathname:'/valdemar/01/'};
+  let html='',fields;
+  const document={
+    addEventListener(){},
+    querySelector(selector){
+      if(!fields||!['#modal[open] #account-form','#modal #account-form'].includes(selector))return null;
+      return {elements:{namedItem:name=>fields[name]}};
+    }
+  };
+  const page=createContext({location,document,addEventListener(){},AccountAccess:{ready:Promise.resolve(true),subscribe(){}}});
+  page.window=page;
+  runInContext(source,page);
+  await page.AccountUI.start({cloud(){},loading(){},modal(value){
+    html=value;
+    fields={email:{value:''}};
+    if(html.includes('name="password"')){
+      fields.password={value:''};
+      fields.remember={checked:false};
+    }
+  }});
+  page.AccountUI.open();
+  assert.match(html,/autocomplete="current-password"/);
+  fields.email.value='jugadora@example.test';
+  fields.password.value='solo-para-el-test';
+  fields.remember.checked=true;
+  page.AccountUI.open('register');
+  assert.equal(fields.email.value,'jugadora@example.test');
+  assert.equal(fields.password.value,'');
+  assert.equal(fields.remember.checked,true);
+  assert.match(html,/autocomplete="new-password"/);
+  page.AccountUI.open('reset');
+  assert.equal(fields.email.value,'jugadora@example.test');
+  assert.equal(fields.password,undefined);
+  assert.match(html,/Volver a iniciar sesión/);
+  page.AccountUI.open();
+  assert.equal(fields.email.value,'jugadora@example.test');
+  assert.equal(fields.password.value,'');
+  assert.equal(location.pathname,'/valdemar/01/');
+  assert.equal(location.hash,'');
 });
 
 test('El enlace de revisión respeta tanto la temporada elegible como la preapertura',async()=>{
