@@ -86,7 +86,7 @@ export function renderCatalogue(items){
     <script type="application/ld+json">${json(discovery)}</script><script defer src="/marketing-medicion.js?v=87b009e8750d"></script><script defer src="/juegos-de-misterio/portada.js?v=1"></script></head>
     <body><a class="saltar" href="#contenido">Saltar al contenido</a>
     <header class="mast"><div class="barra"><a class="marca" href="/" aria-label="La Última Pieza, inicio"><span class="brand-icon" aria-hidden="true"><img src="/brand-logo.png?v=eye-1" width="1280" height="1280" alt=""></span><span>La Última Pieza</span></a>
-      <nav aria-label="Principal"><a href="#casos">Los juegos</a><a href="#pase" class="nav-pase">El pase mensual</a></nav></div></header>
+      <nav aria-label="Principal"><a href="#casos">Juegos</a><a href="#pase" class="nav-pase">El pase<span class="nav-largo">&nbsp;mensual</span></a></nav></div></header>
     <main id="contenido" tabindex="-1">
     <section class="misterio-portada" aria-labelledby="portada-titulo">
       <div class="escenario"><img src="/cinta87-mesa.webp" alt="${esc(catalogue.imageAlt)}" width="1536" height="1024" fetchpriority="high"></div>
