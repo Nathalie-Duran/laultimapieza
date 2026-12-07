@@ -122,10 +122,11 @@
     }).join('');
     const guest=!opts.canPlay&&!opts.admin&&!window.ClubAccess?.canPlay&&!seasonAccess?.availableCases?.length&&!allowed.size;
     const offer=window.ClubAccess?.offerAction||{href:'/suscripcion/',label:'Ver la suscripción'};
+    const offerHref=offer.label==='Ver la suscripción'?'/suscripcion/':offer.href;
     const price=window.ClubAccess?.price;
     const demo=`<a class="catalog-demo" href="/cinta-87.html"><img src="/cinta87-mesa.webp" alt="" width="1536" height="1024" decoding="async">
       <span class="catalog-demo-copy"><small>Demo gratis · 10–15 min</small><strong>La cinta 87</strong><span>Jugar sin registro <b aria-hidden="true">→</b></span></span></a>`;
-    const offerLine=`<div class="catalog-pass"><p class="catalog-offer"><strong>Suscripción mensual</strong><span>4 juegos${price?' · '+esc(price)+' por persona al mes':''}</span></p><a class="catalog-offer-link" href="${esc(offer.href)}">${esc(offer.label)}</a></div>`;
+    const offerLine=`<div class="catalog-pass"><p class="catalog-offer"><strong>Suscripción mensual</strong><span>4 juegos${price?' · '+esc(price)+' por persona al mes':''}</span></p><a class="catalog-offer-link" href="${esc(offerHref)}">${esc(offer.label)}</a></div>`;
     return `<section class="vd-section vd-list" data-catalog-world="${world}">
       <header class="catalog-intro"><div class="catalog-intro-copy"><h1>Juegos de misterio</h1>
         <p>${guest?'Investiga a solas o en pareja. Examina las pistas y descubre qué ocurrió.':'Elige un caso disponible o retoma el que dejaste a medias.'}</p>
