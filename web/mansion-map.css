@@ -366,3 +366,32 @@ body:has(.mansion-game-area .mansion-game) #main {
  .mansion-game .mansion-map-home .mansion-next-copy .mansion-map-route { margin:.45rem 0 .75rem; }
  .mansion-game .mansion-map-home .mansion-ada-note { margin:0 1rem 1rem; padding:.65rem .85rem .52rem; }
 }
+
+.mansion-game .mansion-floor-legend { margin:.6rem 1rem; color:#e4ddc8; font:400 .9rem/1.45 system-ui,sans-serif; }
+.mansion-game .mansion-route-sheet .mansion-named-route {
+  display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:clamp(.3rem,.8vw,.65rem);
+  padding:clamp(.6rem,1.3vw,1.2rem); margin:.6rem 1rem 1rem; list-style:none;
+  background:linear-gradient(#15211cdb,#17251ee8),url('/mansion-estancias-plano.webp') center/cover;
+  border:3px double #887858; border-radius:.35rem;
+}
+.mansion-game .mansion-named-route .mansion-door {
+  min-width:0; width:100%; min-height:6.3rem; height:100%; padding:.5rem;
+  display:flex; flex-direction:column; align-items:flex-start; justify-content:flex-end; gap:.18rem;
+  position:relative; isolation:isolate; overflow:hidden; background:#16201d;
+  border:1px solid #536257; border-radius:.18rem; text-align:left; color:#eee9d9;
+}
+.mansion-game .mansion-named-route .mansion-door-portrait { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; filter:grayscale(.95) brightness(.46); }
+.mansion-game .mansion-named-route .mansion-door-number { width:auto; min-width:1.55rem; aspect-ratio:auto; padding:.1rem .25rem; border-radius:.2rem; font-size:.75rem; }
+.mansion-game .mansion-named-route .mansion-door-title { align-self:auto; font-size:clamp(.82rem,1.12vw,1.08rem); }
+.mansion-game .mansion-named-route .mansion-door-state { font-size:.76rem; }
+.mansion-game .mansion-named-route [data-room-state="next"] { border:2px solid #9ed5be; }
+.mansion-game .mansion-named-route .mansion-door[data-solved="true"] { border:2px solid #e8ba6e; box-shadow:0 0 .65rem #f3bb5757,inset 0 0 .5rem #f7c06769; }
+.mansion-game .mansion-named-route [data-solved="true"] .mansion-door-portrait { filter:sepia(.3) saturate(1.35) brightness(1.12); }
+.mansion-game .mansion-named-route [data-solved="true"] .mansion-door-state { color:#ffe49e; font-weight:700; }
+.mansion-game [data-solved="true"] .mansion-door-state::before { content:'✓ '; }
+@media(max-width:750px){
+  .mansion-game .mansion-route-sheet .mansion-named-route { grid-template-columns:repeat(3,minmax(0,1fr)); margin-inline:.4rem; }
+}
+@media(max-width:400px){
+  .mansion-game .mansion-route-sheet .mansion-named-route { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}

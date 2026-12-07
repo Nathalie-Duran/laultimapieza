@@ -31,7 +31,7 @@
   function displayName(value){
     if(typeof value!=='string')return '';
     const name=value.trim().replace(/\s+/gu,' ');
-    return name.includes('@')?'':name;
+    return name.includes('@')?'':name.split(' ')[0];
   }
   const coordinates=[
     [[32,54],[66,44],[48,31]],[[53,45],[25,48],[72,62]],[[48,54],[28,46],[72,51]],[[59,52],[30,55],[74,34]],
@@ -229,7 +229,7 @@
     const root=el('section','mansion-game'), header=el('header','mansion-header'),tabs=el('div','mansion-tabs');
     const panel=el('div','mansion-panel'),message=el('p','mansion-status');
     const narrowMap=window.matchMedia?.('(max-width:879px)');
-    let compactMapOpen=false, directoryOpen=false;
+    let compactMapOpen=false, directoryOpen=true;
     narrowMap?.addEventListener('change',placeRoomLocator);
     message.setAttribute('role','status');message.tabIndex=-1;
     root.setAttribute('aria-label','El secreto de los dos mundos');tabs.setAttribute('role','tablist');
@@ -320,7 +320,7 @@
       state=presentationState(next);
       if(advanced){
         stopAudio();onMap=true;tab='scene';roomId=state.stage?.room||roomId;
-        directoryOpen=false;
+        directoryOpen=true;
         salonArrival=state.stage?.sceneEncounter==='elias'?{score:''}:null;
         mapArrival=state.rooms.find(room=>room.id===state.stage?.room)?.entry||state.journal?.findings?.at(-1)?.text||'';
         activeDevice=false;selectedEvidence=null;openMission=null;missionSource=null;pendingHint=null;
@@ -924,7 +924,8 @@
       for(const [index,room] of list.entries()){
         const number=String(index+1).padStart(2,'0');
         const here=room.id===current?.id,active=room.id===state.stage?.room;
-        const status=here?'Estás aquí':active?'Prueba actual':room.unlocked?'Abierta':'Cerrada';
+        const solved=Boolean(state.ending)||Number(room.opensAt||index+1)<state.current;
+        const status=solved?(here?'Resuelta · Estás aquí':'Resuelta'):here?'Estás aquí':active?'Prueba actual':room.unlocked?'Abierta':'Cerrada';
         const item=el('li');item.dataset.wing=room.wing||room.id;
         const choice=button('',()=>{
           if(room.unlocked)return travel(room.id,!compact&&active&&!room.wing);
@@ -932,6 +933,7 @@
           message.textContent=lockedNotice(room,prior);message.hidden=false;item.append(message);
         },compact?'mansion-locator-pin mansion-door':'mansion-room mansion-route-stop mansion-wing-pin mansion-door');
         choice.dataset.room=room.id;
+        choice.dataset.solved=String(solved);
         choice.dataset.roomState=here?'current':active?'next':room.unlocked?'open':'locked';
         choice.setAttribute('aria-label',number+' · '+room.title+' · '+status);
         if(here||(!compact&&active))choice.setAttribute('aria-current',here?'location':'step');
@@ -955,30 +957,8 @@
       const summary=el('summary','mansion-directory-toggle');
       summary.append(el('strong',null,'Mapa de la mansión'),el('span',null,count));
       sheet.addEventListener('toggle',()=>{if(root.contains(sheet))directoryOpen=sheet.open;});
-      const view=el('details','mansion-architect-plan'),art=el('img');
-      art.src='/mansion-estancias-plano.webp';art.alt='Plano antiguo de las dos galerías de la mansión';art.loading='lazy';
-      const drawing=el('div','mansion-floor-drawing'),doors=routeDoors(null);
-      drawing.append(art);
-      const names=['Vestíbulo','Salón','Patio','Estudio','Galería','Invernadero','Túnel','Laboratorio'];
-      const reset=button('Ver todas las estancias',()=>filter(''),'mansion-filter-reset');
-      const wingButtons=[];
-      function filter(id){
-        for(const item of doors.children)item.hidden=Boolean(id)&&item.dataset.wing!==id;
-        for(const mark of wingButtons)mark.setAttribute('aria-pressed',String(mark.dataset.wing===id));
-        reset.hidden=!id;
-      }
-      rooms.forEach((wing,index)=>{
-        if(!state.rooms.some(room=>(room.wing||room.id)===wing))return;
-        const mark=button(names[index],()=>filter(mark.getAttribute('aria-pressed')==='true'?'':wing),'mansion-wing-zone');
-        mark.dataset.wing=wing;mark.setAttribute('aria-label','Mostrar estancias de '+names[index]);
-        mark.style.setProperty('--wing-x',[16,39,62,84][index%4]+'%');
-        mark.style.setProperty('--wing-y',(index<4?36:77)+'%');mark.setAttribute('aria-pressed','false');
-        drawing.append(mark);wingButtons.push(mark);
-      });
-      reset.hidden=true;
-      view.append(el('summary',null,'Explorar el plano por zonas'),drawing,reset);
-      view.addEventListener('toggle',()=>{if(!view.open)filter('');});
-      sheet.append(summary,view,doors);return sheet;
+      const legend=el('p','mansion-floor-legend','Cada sala guarda una prueba. Las salas doradas ya están resueltas.');
+      sheet.append(summary,legend,routeDoors(null));return sheet;
     }
     function roomLocator(current){
       const locator=el('details','mansion-room-locator'),summary=el('summary','mansion-locator-heading');
@@ -1010,8 +990,7 @@
       map.dataset.world=world;
       map.setAttribute('aria-labelledby','mansion-map-title');
       const heading=el('h2','mansion-map-heading');heading.id='mansion-map-title';heading.tabIndex=-1;
-      const unlocked=state.rooms.filter(room=>room.unlocked).length;
-      const count=unlocked+' de '+state.rooms.length+' estancias abiertas';
+      const count=Math.min(state.rooms.length,Math.max(0,state.current-1))+' de '+state.rooms.length+' pruebas resueltas';
       const stage=state.stage,target=state.rooms.find(place=>place.id===stage?.room);
       heading.textContent=target?.title||'Explora la mansión';
       const card=el('div','mansion-next-room'),copy=el('div','mansion-next-copy');
@@ -1078,7 +1057,7 @@
         appendStory(end,true);
         if(state.ending.recording)end.append(recording(state.ending.recording));
         const rewards=el('aventura-resumen');rewards.dataset.case='1';end.append(rewards);
-        panel.append(end);return;
+        panel.append(end,areaAtlas(state.rooms.length+' de '+state.rooms.length+' pruebas resueltas'));return;
       }
       if(onMap){panel.append(drawMap());return;}
       const room=state.rooms.find(entry=>entry.id===roomId)||state.rooms[0];if(!room)return;

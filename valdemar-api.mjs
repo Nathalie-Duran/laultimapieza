@@ -1,3 +1,4 @@
+import {firstName} from './companion-invitations.mjs';
 import {banqueteStory} from './banquete-etapas.mjs';
 import {rifaStory} from './rifa-etapas.mjs';
 import {oficinaStory} from './oficina-etapas.mjs';
@@ -339,8 +340,8 @@ async function mansionSession({store,data,uid,scope,editorial,pair,mode,partner,
   const names={};
   if(pair){
     const [owner,guest]=await Promise.all([store.getProfile?.(pair.ownerId),store.getProfile?.(pair.guestId)]);
-    names.A=owner?.name||pair.ownerName;
-    names.B=guest?.name||pair.guestName;
+    names.A=firstName(owner?.name||pair.ownerName);
+    names.B=firstName(guest?.name||pair.guestName);
     partner={...partner,name:names[role==='A'?'B':'A']};
   }
   const view = record => {

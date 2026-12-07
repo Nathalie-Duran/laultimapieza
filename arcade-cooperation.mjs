@@ -1,3 +1,4 @@
+import {firstName} from './companion-invitations.mjs';
 import {randomInt,randomUUID} from 'node:crypto';
 import './web/motor-aventuras.js';
 import {ApiError} from './auth-provider.mjs';
@@ -80,7 +81,7 @@ export function arcadePairView(pair){
     }
     stations[id]=state;
   }
-  const view={partnerId:row.id,partnerName:(role==='A'?row.guestName:row.ownerName)||'Tu compañero',role,stations};
+  const view={partnerId:row.id,partnerName:firstName(role==='A'?row.guestName:row.ownerName)||'Tu compañero',role,stations};
   if(row.caseId===1){
     view.workshops={};
     for(const [id,run] of Object.entries(row.progress.adaStations||{})){

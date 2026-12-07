@@ -174,12 +174,7 @@
             <span class="mansion-postcard-turn">Dar la vuelta a la foto</span>
             <span class="mansion-postcard-return">Volver a ver la foto</span>
           </summary>
-        </details></div>
-        <div class="mansion-threshold"><h3>Al otro lado de la verja</h3><p>Examina la entrada desde los ojos de cada protagonista.</p>
-        <div class="mansion-era-controls" role="group" aria-label="Perspectiva"><button type="button" data-mansion-world="A" aria-pressed="true">La casa habitada</button><button type="button" data-mansion-world="B" aria-pressed="false">La casa abandonada</button></div>
-        <figure><img data-mansion-threshold-image src="/mansion-room-1.webp" width="800" height="520" alt="La entrada de la mansión habitada" loading="lazy"><figcaption data-mansion-threshold-note aria-live="polite">Hay luz en las ventanas. El guardián espera junto a la verja.</figcaption></figure>
-        <p>Cinco capítulos, ocho escenarios y quince pruebas os separan de la cámara de resonancia.</p>
-        </div></details>`;
+        </details></div></details>`;
   }
   const perspectives=[
     ['La casa habitada','La casa abandonada'],['Recepción','El turno de noche'],
@@ -221,11 +216,6 @@
     return `<section class="mansion-guide" aria-labelledby="vd-file-roles-title">
       <h2 id="vd-file-roles-title">Cómo se juega</h2>
       <p>Investiga la misma mansión en dos épocas. A solas, exploras ambas. En pareja, cada persona ve una distinta y comparte sus pistas con la otra.</p>
-      <details class="mansion-guide-row"><summary>Las dos versiones de la mansión</summary>
-        <div class="mansion-worlds">
-          <figure><img src="${item.image}" alt="" width="764" height="508" loading="lazy"><figcaption><strong>La casa habitada</strong>${esc(item.roleA)}</figcaption></figure>
-          <figure><img src="/mansion-ruin-1.webp" alt="" width="764" height="508" loading="lazy"><figcaption><strong>La casa abandonada</strong>${esc(item.roleB)}</figcaption></figure>
-        </div></details>
       <details class="mansion-guide-row"><summary>Cómo preparar una partida en pareja</summary>
         <div class="mansion-guide-body"><p>Cada persona necesita su cuenta y su suscripción. Elegíos como compañeros en el perfil y seleccionad «En pareja» al entrar en el juego.</p>
         <a href="/#perfil">Ir a mi perfil</a> <a href="/#como-se-juega">Ver la guía de juego</a></div></details>

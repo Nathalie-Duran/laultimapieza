@@ -239,6 +239,10 @@ export function createGameApi({config,storageReady=true,verify,withStore,engine,
         if(path==='/api/me/progress/reset'&&method==='POST')
           return resetPersonalProgress(store,uid,input,isAdministrator(user),user.emailVerified===true?user.email:'');
         if(path==='/api/bootstrap'&&method==='GET'){
+          if(user.emailVerified===true && store.setCompanionInvite){
+            const member=await store.getMemberData(uid);
+            if(member.preferredPartnerEmail)await store.setCompanionInvite(uid,user.email.trim().toLowerCase(),member.preferredPartnerEmail);
+          }
           if(user.emailVerified===true)await store.visitForNotices?.(uid,user.email);
           if(isAdministrator(user)&&store.markEditorial)await store.markEditorial(uid);
           if(billing?.refreshOfferIdentity)await billing.refreshOfferIdentity(store,user,isAdministrator(user)===true);

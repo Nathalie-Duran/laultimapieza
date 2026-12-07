@@ -5,6 +5,7 @@ import {challengeSchema,stageMetricsSchema,challengeStore} from './published-cha
 import {noticesSchema,publicationNoticeSchema,noticeStore} from './play-notices.mjs';
 import {mailKey} from './mail-service.mjs';
 import {partnerOfferSchema,partnerOfferStore} from './partner-offer-store.mjs';
+import {companionSchema,companionStore} from './companion-invitations.mjs';
 import {authorSchema,authorStore} from './aventuras-autor-store.mjs';
 import {withdrawalSchema,withdrawalStore} from './withdrawals.mjs';
 
@@ -62,6 +63,7 @@ const schema = [
     FOREIGN KEY(session_id) REFERENCES lup_sessions(id) ON DELETE CASCADE
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`,
   ...partnerOfferSchema,
+  ...companionSchema,
   ...authorSchema
 ];
 function profile(row) {
@@ -100,6 +102,7 @@ export function createDatabase(env=process.env) {
         ...challengeStore(query),
         ...noticeStore(query),
         ...partnerOfferStore(query),
+        ...companionStore(query),
         async lockCasePair(bucket){
           // Transaction-scoped mutual exclusion for reciprocal choices made at the same time.
           // At most 4096 anonymous lock rows, independent of the number of accounts.

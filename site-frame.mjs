@@ -1,0 +1,48 @@
+import {readFileSync} from 'node:fs';
+
+const shell=readFileSync(new URL('./web/index.html',import.meta.url),'utf8');
+const sidebar=shell.match(/<aside class="sidebar">[\s\S]*?<\/aside>/)[0];
+const esc=value=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+
+export function siteHeader(app=false){
+  let html=sidebar.replace('<aside class="sidebar">','<header id="site-menu" class="'+(app?'sidebar':'standalone-menu')+'">')
+    .replace('</aside>','</header>').replace('<nav aria-label="Principal">','<button type="button" class="site-menu-toggle" hidden aria-controls="site-menu-links" aria-expanded="false">Menú</button><div id="site-menu-links"><nav aria-label="Principal">')
+    .replace('<div class="sidebar-bottom">','</div><div class="sidebar-bottom">');
+  if(!app)html=html.replace(/<div class="sidebar-bottom">.*?<\/div><\/div>/,'')
+    .replace('href="#gestion"','href="/#gestion"')
+    .replace(/<button class="([^"]*)" data-action="auth-(login|register)">([^<]+)<\/button>/g,
+      '<a class="$1" href="/#perfil?acceso=$2">$3</a>');
+  return html.replace('<button type="button" class="site-menu-toggle"','<a class="companion-alert" href="/#perfil?seccion=pareja" hidden></a><button type="button" class="site-menu-toggle"');
+}
+
+export function caseGroup(items,month){
+  const label=['Primer mes','Segundo mes','Tercer mes'][month-1];
+  return '<section class="coleccion" aria-label="'+label+'"><div class="rejilla">'+items.filter(item=>item.month===month).map(item=>
+    '<article class="caso"><a class="cartel" href="/valdemar/'+String(item.id).padStart(2,'0')+'/" aria-labelledby="caso-'+item.id+'">'+
+    '<img src="'+esc(item.image)+'" width="764" height="508" alt="'+esc(item.coverAlt)+'" loading="'+(month===1?'eager':'lazy')+'" decoding="async">'+
+    '<div class="cartel-info"><h3 id="caso-'+item.id+'">'+esc(item.title)+'</h3><span class="duracion">'+esc(item.duration)+'<span class="sr"> estimados</span></span></div></a></article>').join('')+'</div></section>';
+}
+
+export function siteFooter(items){
+  const months=[2,3].map(month=>'<details class="mes"><summary>'+(month===2?'Segundo mes':'Tercer mes')+'</summary>'+caseGroup(items,month)+'</details>').join('');
+  return '<footer id="site-footer"><section aria-labelledby="site-faq-title" class="site-faq"><div><h2 id="site-faq-title">Sobre la suscripción</h2><a href="/condiciones.html">Ver todas las condiciones</a></div>'+
+    '<div class="site-answers"><details><summary>¿Qué juegos se abren después?</summary><p>Cada cuota abre cuatro juegos más. Estos ocho completan la temporada Código Valdemar.</p>'+months+'</details>'+
+    '<details><summary>¿Podemos jugar en pareja?</summary><p>En los juegos de la suscripción, cada persona entra con su cuenta y su propia suscripción. Comparad las pistas que veis en cada pantalla. En la demo podéis turnaros en un mismo dispositivo.</p><a href="/escape-room-online-en-pareja/">Cómo jugar en pareja</a></details>'+
+    '<details><summary>¿Cómo se renueva la suscripción?</summary><p>La cuota es mensual. Puedes cancelar antes del siguiente cobro. Si completas las doce cuotas de las cuatro temporadas, la suscripción termina automáticamente.</p></details></div></section>'+
+    '<div class="site-legal"><a href="/">La Última Pieza</a><nav aria-label="Ayuda e información legal"><a href="/ayuda.html">Ayuda y contacto</a><a href="/aviso-legal.html">Aviso legal</a><a href="/condiciones.html">Condiciones</a><a href="/desistimiento.html">Desistir del contrato aquí</a><a href="/privacidad.html">Privacidad y datos</a><a href="/#accesibilidad">Accesibilidad</a><a href="https://www.instagram.com/ultimapiez/" rel="me">Instagram</a></nav></div></footer>';
+}
+
+export function frameAssets(html,standalone=true){
+  let assets='<link rel="stylesheet" href="/site-frame.css"><script defer src="/site-frame.js"></script>';
+  if(standalone&&!html.includes('src="/auth-client.js'))assets='<script defer src="/auth-client.js"></script>'+assets;
+  if(!html.includes('src="/marketing-medicion.js'))assets+='<script defer src="/marketing-medicion.js"></script>';
+  return html.replace('</head>',()=>assets+'</head>');
+}
+
+export function frameStandalone(html,items){
+  const mast=/<header class="mast">[\s\S]*?<\/header>/;
+  const header=siteHeader(), footer=siteFooter(items);
+  html=mast.test(html)?html.replace(mast,()=>header):html.replace(/<main\b/,()=>header+'<main');
+  html=/<footer class="end">/.test(html)?html.replace(/<footer class="end">[\s\S]*?<\/footer>/,()=>footer):html.replace('</body>',()=>footer+'</body>');
+  return frameAssets(html);
+}

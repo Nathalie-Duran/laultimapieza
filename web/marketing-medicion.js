@@ -79,7 +79,7 @@
     session.demo=true;save();record('inicia_demo');
   }
   window.MedicionComercial={source,consent,demo};
-  const footer=document.querySelector('footer');
+  const footer=document.querySelector('#site-footer')||document.querySelector('footer');
   if(footer){
     const details=document.createElement('details'),summary=document.createElement('summary'),label=document.createElement('label');
     summary.textContent='Medición opcional';

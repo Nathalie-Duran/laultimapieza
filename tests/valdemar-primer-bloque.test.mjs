@@ -31,7 +31,7 @@ test('las doce fichas comparten la portada, los modos y los accesos sin mezclar 
     assert.ok(html.includes('href="/#casos?mes='+month+'">Volver al bloque '+month+'</a>'));
     assert.ok(html.includes('href="/#mapa?mes='+month+'&amp;lugar='+id+'"'));
     assert.ok(html.includes('href="/#como-se-juega"')&&html.includes('href="/#perfil"'));
-    assert.ok(html.includes(item.roleA)&&html.includes(item.roleB));
+    if(id!==1)assert.ok(html.includes(item.roleA)&&html.includes(item.roleB));
     assert.ok(!html.includes('data-vd-play=')&&!hero.includes('Atender la llamada')&&!hero.includes('Abrir la carta'));
     assert.ok(shelf.includes(item.image)&&shelf.includes(catalog.path(id)));
     assert.ok(shelf.includes(item.duration)&&shelf.includes(item.coverAlt)&&shelf.includes('class="vd-block-shelf"'));
@@ -49,7 +49,8 @@ test('las doce fichas comparten la portada, los modos y los accesos sin mezclar 
   const first=catalog.detail(1);
   assert.ok(first.includes('Incluido en el primer mes de la suscripción.'));
   assert.match(first,/<details class="mansion-guide-row"><summary>Plano y actividades opcionales<\/summary>[\s\S]*?Situar la mansión en el plano<\/a>/);
-  assert.ok(first.includes('/mansion-ruin-1.webp') && !catalog.detail(2).includes('mansion-guide-row'));
+  assert.doesNotMatch(first,/data-mansion-world|mansion-threshold|Las dos versiones de la mansión|mansion-ruin-1\.webp/);
+  assert.ok(!catalog.detail(2).includes('mansion-guide-row'));
   for(const item of catalog.items){
     const html=catalog.detail(item.id);
     assert.equal(html.includes('class="vd-club-sample"'),item.id===11);
