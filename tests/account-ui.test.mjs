@@ -68,10 +68,9 @@ test('inicio abre la landing con cualquier cuenta y el mapa se conserva en su ru
     assert.deepEqual(app.homeVisits.slice(calls),['/']);
   };
   const verify=(html)=>{
-    assert.equal(html.split('/atlas-cuatro-mundos.webp').length-1,1);
-    const section=html.match(/<nav class="universe-chart"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
-    assert.ok(section);
-    assert.deepEqual([...section.matchAll(/href="\/#([^"]+)"/g)].map(match=>match[1]),['mapa','expedicion','umbravia','necropolis']);
+    assert.equal(html.split('role="tablist"').length-1,1);
+    assert.deepEqual([...html.matchAll(/data-atlas-board="([^"]+)"/g)].map(match=>match[1]),['mapa','expedicion','umbravia','necropolis']);
+    assert.equal((html.match(/role="tab"[^>]*aria-selected="true"/g)||[]).length,1);
   };
   for(const loading of [true,false]){
     app.bridge.loading(loading);
