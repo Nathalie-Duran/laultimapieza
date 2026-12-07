@@ -266,3 +266,52 @@ body:has(.mansion-game-area .mansion-game) #main {
   .mansion-game-area .mansion-header .mansion-worlds .mansion-world-photo {width:1.55rem;height:1.55rem}
   .mansion-game-area .mansion-header .mansion-worlds .mansion-world-caption {font-size:.77rem}
 }
+
+/* The room illustration and its current objective share one open case file. */
+#valdemar-player .mansion-case-entry:has(.mansion-utility-menu) { gap:.25rem .75rem; margin-bottom:.45rem; padding:.25rem .55rem; background:transparent; border-color:#48594d; }
+#valdemar-player .mansion-case-entry:has(.mansion-utility-menu) .vd-block-cover,
+#valdemar-player .mansion-case-entry:has(.mansion-utility-menu) .vd-block-copy,
+#valdemar-player .mansion-case-entry .mansion-utility-menu { margin:0; padding:0; min-height:0; border:0; }
+#valdemar-player .mansion-case-entry .mansion-utility-menu>summary { border:1px solid #536054; padding:.45rem .7rem; border-radius:.3rem; }
+#valdemar-player .mansion-game-area .mansion-game .mansion-primary-actions { padding:.3rem .55rem; background:#14241e; }
+#valdemar-player .mansion-game-area .mansion-game .mansion-primary-actions .vd-block-tools { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.18rem; padding:0; margin:0; border:0; background:none; }
+#valdemar-player .mansion-game-area .mansion-game .mansion-primary-actions .vd-block-tools>.mansion-tab {
+ min-width:0; min-height:44px; margin:0; padding:.4rem .2rem; border:0; border-radius:.22rem; background:transparent; color:#d5ded2; box-shadow:none; line-height:1.2;
+}
+#valdemar-player .mansion-game-area .mansion-game .mansion-primary-actions .vd-block-tools>.mansion-tab[aria-selected="true"] { background:#294436; color:#ffe6ae; box-shadow:inset 0 -3px #e8c37d; }
+#valdemar-player .mansion-primary-actions .mansion-tab:focus-visible { outline:2px solid #ffdfa0; outline-offset:-3px; }
+.mansion-game .mansion-map-home .mansion-next-room {
+ display:grid; grid-template-columns:minmax(0,.84fr) minmax(0,1.3fr); grid-template-areas:"brief room"; align-items:stretch;
+ min-height:clamp(20rem,31vw,28rem); overflow:hidden; background:#f2e7ce; color:#21372c;
+}
+.mansion-game .mansion-map-home .mansion-next-room::before { content:none; }
+.mansion-game .mansion-map-home .mansion-next-room:not(:has(.mansion-next-photo)) { grid-template-columns:1fr; grid-template-areas:"brief"; }
+.mansion-game .mansion-map-home .mansion-next-photo {
+ grid-area:room; position:relative; inset:auto; z-index:0; display:block; width:100%; height:100%; min-height:0; min-width:0;
+ aspect-ratio:1.6; object-fit:cover; object-position:61% 47%; border:0; border-radius:0; filter:none;
+}
+.mansion-game .mansion-map-home .mansion-next-copy { grid-area:brief; align-self:center; box-sizing:border-box; width:100%; max-width:none; padding:clamp(1.3rem,3.2vw,3rem); color:#21372c; }
+.mansion-game .mansion-trial-meta { display:flex; flex-wrap:wrap; align-items:baseline; gap:.3rem .7rem; margin:0 0 clamp(1.15rem,2.2vw,1.9rem); }
+.mansion-game .mansion-next-copy .mansion-next-step { color:#415944; margin:0 auto 0 0; font:750 .73rem/1.35 system-ui,sans-serif; text-transform:uppercase; letter-spacing:.1em; }
+.mansion-game .mansion-next-copy .mansion-next-step::before { content:none; }
+.mansion-game .mansion-trial-index { color:#57523f; font:600 .8rem/1.4 system-ui,sans-serif; }
+.mansion-game .mansion-trial-progress { display:block; flex:1 0 100%; width:100%; height:3px; margin:.1rem 0 0; padding:0; border:0; appearance:none; color:#7e6537; background:#d4c7a6; accent-color:#7e6537; }
+.mansion-trial-progress::-webkit-progress-bar { background:#d4c7a6; }
+.mansion-trial-progress::-webkit-progress-value { background:#7e6537; }
+.mansion-trial-progress::-moz-progress-bar { background:#7e6537; }
+.mansion-game .mansion-map-home .mansion-next-copy h2.mansion-map-heading { color:#1e352a; margin:0; font:500 clamp(2.6rem,4.7vw,4.7rem)/.99 Georgia,serif; letter-spacing:-.048em; text-wrap:balance; overflow-wrap:break-word; }
+.mansion-game .mansion-map-home .mansion-next-copy .mansion-map-route { color:#38473b; margin:.7rem 0 1.15rem; max-width:39ch; font:400 clamp(1rem,1.2vw,1.12rem)/1.5 system-ui,sans-serif; }
+.mansion-game .mansion-map-home .mansion-next-copy .mansion-enter-current { min-height:48px; margin:0; padding:.68rem 1.1rem; gap:.9rem; color:#fff5da; border:1px solid #214c3c; border-radius:.3rem; background:#214c3c; }
+.mansion-game .mansion-map-home .mansion-next-copy .mansion-enter-current:hover { background:#143a2c; }
+.mansion-game .mansion-map-home .mansion-enter-current:focus-visible { outline:3px solid #77572e; outline-offset:3px; }
+@media(max-width:700px) {
+ #valdemar-player .mansion-case-entry:has(.mansion-utility-menu) { gap:.25rem; padding:.2rem 0; }
+ #valdemar-player .mansion-case-entry .mansion-utility-menu>summary { padding:.35rem; font-size:.78rem; }
+ #valdemar-player .mansion-game-area .mansion-game .mansion-primary-actions { padding:.2rem; }
+ .mansion-game .mansion-map-home .mansion-next-room { grid-template-columns:minmax(0,1fr); grid-template-areas:"room" "brief"; min-height:0; }
+ .mansion-game .mansion-map-home .mansion-next-photo { height:clamp(8.7rem,40vw,14rem); aspect-ratio:auto; object-position:60% 44%; }
+ .mansion-game .mansion-map-home .mansion-next-copy { padding:1rem 1.1rem 1.15rem; }
+ .mansion-game .mansion-trial-meta { margin-bottom:.72rem; }
+ .mansion-game .mansion-map-home .mansion-next-copy h2.mansion-map-heading { font-size:clamp(2.4rem,9vw,3.3rem); }
+ .mansion-game .mansion-map-home .mansion-next-copy .mansion-map-route { margin:.48rem 0 .8rem; }
+}

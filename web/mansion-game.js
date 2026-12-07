@@ -829,8 +829,15 @@
       const stage=state.stage,target=state.rooms.find(place=>place.id===stage?.room);
       heading.textContent=target?.title||'Explora la mansión';
       const card=el('div','mansion-next-room'),copy=el('div','mansion-next-copy');
-      const step=stage?'Prueba '+stage.number+' de '+(state.total||15):'Estancias abiertas';
-      copy.append(el('p','mansion-next-step',step+' · '+labels[world]),heading);
+      const step=el('div','mansion-trial-meta');
+      step.append(el('p','mansion-next-step',labels[world]));
+      if(stage){
+        const total=state.total||15,track=el('progress','mansion-trial-progress');
+        const position=el('span','mansion-trial-index','Prueba '+stage.number+' de '+total);
+        track.max=total;track.value=stage.number;track.setAttribute('aria-hidden','true');
+        step.append(position,track);
+      }
+      copy.append(step,heading);
       const route=el('p','mansion-map-route');
       route.id='mansion-map-next';heading.setAttribute('aria-describedby',route.id);
       const firstLock=target?.id==='vestibulo'&&stage?.number===1&&Boolean(state.journal||stage.title==='El llavero del vestíbulo');
@@ -849,7 +856,7 @@
       card.append(copy);
       const art=target&&scenePhoto(target.id,world,stage);
       if(art){
-        const image=el('img','mansion-next-photo');image.src=art;image.alt='';image.width=800;image.height=500;
+        const image=el('img','mansion-next-photo');image.src=art;image.alt='';image.width=800;image.height=500;image.decoding='async';image.fetchPriority='high';
         card.append(image);
       }
       map.append(card,areaAtlas(count));appendStory(map);return map;

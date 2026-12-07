@@ -500,3 +500,38 @@
 }
 @media (max-width:350px) { .pase-edicion .pase-caratulas { grid-template-columns: 1fr; } }
 @media (forced-colors:active) { .pase-edicion .pase-escenario { opacity: .14; } }
+
+.pase-temporada.editorial-pass { max-width:80rem; margin:0 auto; background:transparent; color:#f4ead8; }
+.editorial-pass .editorial-cover { display:grid; grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr); overflow:hidden; border:1px solid #6c735e; border-radius:.55rem; background:#142c24; }
+.editorial-pass .editorial-intro { align-self:center; padding:clamp(1.3rem,3.8vw,3.4rem); }
+.editorial-pass .editorial-intro .pase-supra { display:flex; align-items:center; gap:.65rem; margin:0 0 .7rem; color:#e7cc8e; font:700 .75rem/1.35 system-ui,sans-serif; text-transform:uppercase; letter-spacing:.12em; }
+.editorial-pass .pase-supra::before { content:""; width:1.55rem; border-top:1px solid currentColor; }
+.editorial-pass .editorial-intro :is(h1,h2) { margin:0; max-width:12ch; color:#fff1d2; font:500 clamp(2.7rem,5.2vw,5.3rem)/.99 Georgia,serif; letter-spacing:-.05em; text-wrap:balance; }
+.editorial-pass .editorial-intro p:not(.pase-supra) { margin:.85rem 0 1.15rem; max-width:38ch; color:#e2e8da; font:400 1.03rem/1.5 system-ui,sans-serif; }
+.editorial-pass .editorial-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.3rem 1.25rem; }
+.editorial-pass :is(.editorial-primary,.editorial-link) { display:inline-flex; align-items:center; gap:.7rem; min-height:44px; font:650 .96rem/1.3 system-ui,sans-serif; }
+.editorial-pass .editorial-primary { padding:.68rem 1.2rem; color:#1e2b21; background:#f0d093; border-radius:.28rem; text-decoration:none; }
+.editorial-pass .editorial-primary:hover { background:#ffe3ac; }
+.editorial-pass .editorial-link { padding:.24rem 0; color:#f1d9a8; background:none; border:0; text-decoration:underline; text-underline-offset:.2em; cursor:pointer; }
+.editorial-pass .editorial-atlas { display:grid; position:relative; isolation:isolate; justify-items:end; align-items:end; min-height:19rem; padding:1.1rem; text-decoration:none; }
+.editorial-atlas img { position:absolute; inset:0; z-index:-1; width:100%; height:100%; object-fit:cover; object-position:50% 49%; }
+.editorial-atlas span { display:inline-flex; align-items:center; gap:1rem; min-height:44px; padding:.46rem .8rem; color:#293c2d; background:#f7ecd3; border:1px solid #97875f; box-shadow:0 .25rem .7rem #10171066; font:600 1rem/1.25 Georgia,serif; }
+.editorial-atlas:hover span { background:#fff5e0; text-decoration:underline; }
+.editorial-pass .editorial-services { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(.65rem,1.4vw,1.2rem); margin:1rem 0 .35rem; }
+.editorial-services>section { min-width:0; padding:clamp(1rem,2vw,1.7rem); border-radius:.45rem; border:1px solid #4e5e52; background:#182823; }
+.editorial-services>section:first-child { background:#f0e7d2; color:#233b2e; border-color:#a29a7d; }
+.editorial-pass .editorial-services :is(h2,h3) { margin:0 0 .4rem; color:inherit; font:500 clamp(1.45rem,2.2vw,2.1rem)/1.13 Georgia,serif; letter-spacing:-.025em; }
+.editorial-pass .editorial-services p { margin:.3rem 0; max-width:48ch; font:400 .97rem/1.52 system-ui,sans-serif; }
+.editorial-services>section:first-child .editorial-link { color:#235440; }
+.editorial-services .renewal-controls { margin:.2rem 0 0; padding:0; border:0; }
+.editorial-services .renewal-controls .renewal-open { min-height:44px; padding:.4rem 0; border:0; background:none; color:#ebd5aa; text-decoration:underline; text-underline-offset:.2em; }
+.editorial-pass .editorial-help { font-size:.88rem; }
+.editorial-pass .editorial-atlas:focus-visible { outline-offset:-4px; }
+.editorial-pass.editorial-embedded .editorial-atlas { min-height:12rem; }
+.editorial-pass.editorial-embedded .editorial-intro :is(h1,h2) { font-size:clamp(2rem,4vw,3rem); }
+@media(max-width:700px) {
+ .editorial-pass .editorial-cover,.editorial-pass .editorial-services { grid-template-columns:1fr; }
+ .editorial-pass .editorial-atlas,.editorial-pass.editorial-embedded .editorial-atlas { min-height:clamp(8.5rem,34vw,14rem); padding:.6rem; }
+ .editorial-pass .editorial-intro { padding:1.15rem; }
+ .editorial-pass .editorial-services { margin-top:.7rem; }
+}
