@@ -81,16 +81,17 @@
     const contents='<div class="vd-cards">'+games.map(item=>{
       const local=(item.id-1)%12+1;
       const href=item.world?'/#'+item.world+'?lugar='+local+'&amp;seccion=ficha':path(item.id);
-      const photo=`<div class="vd-photo"><img src="${item.image||'/mundo-'+item.id+'.webp'}" alt="${valdemarShelf?esc(item.coverAlt):''}" width="764" height="508" loading="lazy" decoding="async"><span class="vd-location">${esc(item.place)}</span></div>`;
+      const photoLabel=listing?(item.duration||'≈ 60 min'):item.place;
+      const photo=`<div class="vd-photo"><img src="${item.image||'/mundo-'+item.id+'.webp'}" alt="${valdemarShelf?esc(item.coverAlt):''}" width="764" height="508" loading="lazy" decoding="async"><span class="vd-location">${esc(photoLabel)}</span></div>`;
       const summary=`<h3>${esc(item.title)}</h3><p>${esc(item.question)}</p>`;
       if(!listing)return `<article class="vd-card"><a href="${href}" aria-label="Ver ${esc(item.title)}">${photo}<div class="vd-card-copy">${summary}<div class="vd-card-foot"><span>${item.duration} · A solas o en pareja</span><span class="vd-open" aria-hidden="true">→</span></div></div></a></article>`;
       const available=listing.allowed.has(item.id),recovered=listing.done.has(item.id);
       const extra=available?`<a class="vd-card-info" href="${href}" aria-label="Ver ficha de ${esc(item.title)}">Ficha</a>`:'';
-      const facts=[valdemarShelf?item.duration:'',recovered?'Pieza recuperada':listing.member&&!available?'Bloque pendiente':''].filter(Boolean);
-      const mainAction=available?playLink(item,recovered,listing.progress,'vd-card-action'):`<a class="vd-card-action" href="${href}" aria-label="Ver ficha · ${esc(item.title)}">Ver ficha</a>`;
-      return `<article class="vd-card"><div class="vd-card-layout">${photo}<div class="vd-card-copy">${summary}${facts.length?'<small class="vd-card-state">'+facts.join(' · ')+'</small>':''}<div class="vd-card-foot">${mainAction}${extra}</div></div></div></article>`;
+      const state=recovered?'Pieza recuperada':listing.member&&!available?'Pendiente de desbloqueo':'';
+      const mainAction=available?playLink(item,recovered,listing.progress,'vd-card-action'):`<a class="vd-card-action" href="${href}" aria-label="Descubrir el caso · ${esc(item.title)}">Descubrir el caso</a>`;
+      return `<article class="vd-card"><div class="vd-card-layout">${photo}<div class="vd-card-copy">${summary}${state?'<small class="vd-card-state">'+state+'</small>':''}<div class="vd-card-foot">${mainAction}${extra}</div></div></div></article>`;
     }).join('')+'</div>';
-    return listing?`<vd-block-progress${valdemarShelf?' class="vd-block-shelf"':''}${listing.progress?' data-progress-known':''}>${contents}</vd-block-progress>`:contents;
+    return listing?`<vd-block-progress class="vd-block-shelf"${listing.progress?' data-progress-known':''}>${contents}</vd-block-progress>`:contents;
   }
   function home() {
     return `<section class="vd-section vd-home" aria-labelledby="shelf-title"><header class="vd-head"><div><p class="vd-label">Código Valdemar · Primer mes</p><h2 id="shelf-title" tabindex="-1">Cuatro historias para tu próxima noche.</h2></div><nav class="vd-route-links" aria-label="Explorar Código Valdemar"><a class="vd-textlink" href="/#casos">Ver los 12 juegos</a><a class="vd-textlink" href="/#mapa">Plano secreto</a></nav></header>${cards(1)}</section>`;
@@ -108,17 +109,32 @@
     if(opts.admin||window.ClubAccess?.state?.role==='admin')inWorld.forEach(item=>allowed.add(item.id));
     else if(world==='mapa'&&!seasonAccess)items.filter(item=>access(item,opts)).forEach(item=>allowed.add(item.id));
     const map=world==='mapa'?'mapa?mes='+month:world+'?lugar='+first;
-    const monthLink=n=>collections?.catalogRoute?.(world,n)||'/#casos?mes='+n;
-    const guest=!opts.canPlay&&!opts.admin&&!window.ClubAccess?.canPlay;
+    const seasons=collections?.seasons||[season];
+    const selectedMonth=(games[0]?.month)||month;
+    const picker=seasons.map((entry,index)=>{
+      const links=[1,2,3].map(n=>{
+        const href=collections?.catalogRoute?.(entry.board,n)||'/#casos?mes='+n;
+        const current=entry.board===world&&n===month?' aria-current="page"':'';
+        return `<a href="${esc(href)}"${current}>Mes ${index*3+n}</a>`;
+      }).join('');
+      return `<div class="catalog-season"><div><strong>${esc(entry.name)}</strong><small>${esc(entry.genre)}</small></div><nav aria-label="Meses de ${esc(entry.name)}">${links}</nav></div>`;
+    }).join('');
+    const guest=!opts.canPlay&&!opts.admin&&!window.ClubAccess?.canPlay&&!seasonAccess?.availableCases?.length&&!allowed.size;
     const offer=window.ClubAccess?.offerAction||{href:'/#planes',label:'Ver la suscripción'};
     const price=window.ClubAccess?.price;
-    const intro=guest?'Abre una ficha para descubrir qué misterio te espera. La suscripción empieza con los cuatro primeros juegos de Código Valdemar. Cada temporada reúne doce.':'Elige una temporada para ver sus juegos. Abre una ficha o continúa una aventura disponible.';
-    const actions=guest?`<nav class="vd-actions" aria-label="Suscripción y demo"><a class="vd-cta" href="${esc(offer.href)}">${esc(offer.label)}</a><a class="vd-textlink" href="/cinta-87.html" data-action="preview-open">Probar la demo sin cuenta</a></nav>`:'';
-    return `<section class="vd-section vd-list" data-catalog-world="${world}"><header class="vd-head"><div><h1>Juegos</h1><p class="vd-catalog-intro">${intro}</p><p class="vd-label">1–2 participantes${world==='mapa'?'':' · ≈ 60 min por juego'}${guest&&price?' · '+esc(price)+' por persona al mes':''}</p>${actions}</div><nav class="vd-route-links" aria-label="Mapa y guía"><a class="vd-textlink" href="/#${map}">Ver el mapa de esta temporada ↗</a>${guest?'':'<a class="vd-textlink" href="/#como-se-juega">Cómo se juega</a>'}</nav></header>
-      ${collections?.menu?.('casos')||''}
-      <nav class="vd-months" aria-label="Bloques de ${esc(season.name)}">${[1,2,3].map(n=>`<a href="${esc(monthLink(n))}"${month===n?' aria-current="page"':''}>Bloque ${n} <small>${number((n-1)*4+1)}–${number(n*4)}</small></a>`).join('')}</nav>
+    const demo=`<a class="catalog-demo" href="/cinta-87.html"><img src="/cinta87-mesa.webp" alt="" width="1536" height="1024" decoding="async">
+      <span class="catalog-demo-copy"><small>Demo gratis · 10–15 min</small><strong>La cinta 87</strong><span>Jugar sin registro <b aria-hidden="true">→</b></span></span></a>`;
+    const offerLine=`<p class="catalog-offer"><strong>Suscripción mensual</strong><span>4 juegos${price?' · '+esc(price)+' por persona':''}</span></p><a class="catalog-offer-link" href="${esc(offer.href)}">${esc(offer.label)}</a>`;
+    return `<section class="vd-section vd-list" data-catalog-world="${world}">
+      <header class="catalog-intro"><div class="catalog-intro-copy"><h1>Juegos de misterio</h1>
+        <p>${guest?'Explora escenarios, compara pistas y resuelve el caso. Juega online, a solas o en pareja.':'Elige un caso disponible o retoma el que dejaste a medias.'}</p>
+        ${guest?offerLine:'<a class="catalog-offer-link" href="/#archivo">Mis partidas</a>'}</div>${guest?demo:''}</header>
+      <div class="catalog-selection"><div class="catalog-current"><p>Mes ${selectedMonth} de la suscripción</p>
+        <h2 tabindex="-1" id="catalog-season-title">${esc(season.name)}</h2></div>
+        <details class="catalog-picker"><summary>Cambiar mes o temporada</summary><div class="catalog-options">${picker}</div></details>
+      </div>
       ${collections?.proximoBloque?.(games[0]?.id)||''}${cards(month,{games,done,allowed,progress:opts.games,member:!guest})}
-      </section>`;
+      <nav class="catalog-more" aria-label="Más sobre estos juegos"><a href="/#${map}">Ver el mapa de ${esc(season.name)}</a><a href="/#como-se-juega">Cómo se juega</a></nav></section>`;
   }
   function hotelCall() {
     return `<section class="vd-sampler" aria-labelledby="vd-call-title"><div class="vd-sampler-intro"><p class="vd-label">Prueba gratis · 1 min</p><h2 id="vd-call-title">Recepción de noche</h2><p>Candela acaba de pedir una manta. Al colgar, suena la línea de servicio. Escucha el aviso y usa la guía para averiguar desde qué ala llega.</p></div>

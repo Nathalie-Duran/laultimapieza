@@ -46,7 +46,7 @@ test('el menú de escritorio y el móvil ofrecen los mismos destinos y adaptan l
     assert.deepEqual(showing.filter(link=>link['aria-current']).map(link=>link.dataset.nav),[active]);
   });
   const base=['Juegos','Mapa de temporadas','Retos extra'];
-  assert.match(app.visit('#casos'),/<h1>Juegos<\/h1>/);
+  assert.match(app.visit('#casos'),/<h1>Juegos de misterio<\/h1>/);
   verify([...base,'Suscripción'],'casos');
   assert.match(app.visit('#tableros'),/<h1 id="universe-heading">Mapa de temporadas<\/h1>/);
   verify([...base,'Suscripción'],'tableros');
@@ -100,7 +100,7 @@ test('Los enlaces antiguos llevan al único catálogo y los guardados personales
   const app=await appHarness({fullAccess:true,navLinks:[nav]});
   for(const route of ['#historias-clasicas','#archivo-clasico?mes=2','#invitacion']){
     const page=app.visit(route);
-    assert.match(page,/<h1>Juegos<\/h1>/);
+    assert.match(page,/<h1>Juegos de misterio<\/h1>/);
     assert.doesNotMatch(page,/archivo clásico|href="\/?#archivo-clasico/i);
   }
   const catalogueAction=/<a class="button primary" href="\/#casos">Elegir un juego<\/a>/;
