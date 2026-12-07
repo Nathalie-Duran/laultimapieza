@@ -241,7 +241,7 @@ body:has(.mansion-game-area .mansion-game) #main {
 }
 .mansion-game-area .mansion-worlds .mansion-world-current {display:none}
 @media(max-width:700px){
-  .mansion-next-room {min-height:clamp(23rem,56svh,30rem)}
+  .mansion-next-room {min-height:clamp(20rem,51svh,28rem)}
   .mansion-next-room::before {background:linear-gradient(0deg,#0c1917 2%,rgba(12,25,23,.88) 33%,rgba(12,25,23,.26) 67%,transparent 100%)}
   .mansion-next-copy {padding:clamp(1rem,5vw,1.7rem)}
   .mansion-next-photo {object-position:67% 38%}
@@ -256,10 +256,12 @@ body:has(.mansion-game-area .mansion-game) #main {
   .mansion-back-link::before {width:10px;height:10px}
   .mansion-utility-menu > summary {font-size:.82rem;padding:.25rem}
   .vd-player .mansion-case-entry:has(.mansion-utility-menu) h1 {text-align:start;font-size:1.16rem!important}
-  .mansion-game-area .mansion-game .mansion-primary-actions .vd-block-tools {
-    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.15rem;margin:0;padding:.22rem;
+  #valdemar-player .mansion-game-area .mansion-game .mansion-primary-actions .vd-block-tools {
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:.12rem;margin:0;padding:.15rem;
   }
-  .mansion-game-area .mansion-primary-actions .vd-block-tools > button {min-width:0;min-height:44px;padding:.25rem .1rem;font-size:.8rem}
+  #valdemar-player .mansion-game-area .mansion-primary-actions .vd-block-tools > button {
+    min-width:0;min-height:44px;padding:.25rem .1rem;font-size:clamp(.72rem,3.2vw,.82rem);
+  }
   .mansion-game-area .mansion-header .mansion-worlds :is(.mansion-world-choice,.mansion-world-name) {gap:.3rem;padding-inline:.3rem}
   .mansion-game-area .mansion-header .mansion-worlds .mansion-world-photo {width:1.55rem;height:1.55rem}
   .mansion-game-area .mansion-header .mansion-worlds .mansion-world-caption {font-size:.77rem}
