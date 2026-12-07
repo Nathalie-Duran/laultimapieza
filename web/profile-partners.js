@@ -30,18 +30,18 @@
     connectedCallback() {
       this.innerHTML = `<section class="pp-preference" aria-labelledby="pp-preference-title">
         <div class="pp-preference-intro"><h2 id="pp-preference-title">Tu compañero de juego</h2>
-        <p id="pp-preference-help">Guardad el correo del otro para jugar juntos en los cuatro tableros.</p></div>
+        <p id="pp-preference-help">Invita a tu compañero por su correo. Podrá aceptar la invitación desde su cuenta.</p></div>
         <form class="pp-preference-form"><label for="pp-preferred-email">Correo de tu compañero de juego</label>
         <div class="pp-preference-controls"><input id="pp-preferred-email" type="email" name="email" required maxlength="254"
           autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="nombre@ejemplo.es" aria-describedby="pp-preference-help">
-        <button class="button primary" type="submit">Guardar correo</button></div>
+        <button class="button primary" type="submit">Enviar invitación</button></div>
         <div class="pp-preference-feedback"><span role="status" aria-live="polite"></span>
         <button class="text-button" type="button" data-pref-remove hidden>Quitar correo</button>
         <button class="text-button" type="button" data-pref-retry hidden>Volver a intentar</button></div>
         <div class="pp-confirm" role="group" aria-labelledby="pp-confirm-title" hidden><strong id="pp-confirm-title">Revisa el cambio de compañero</strong>
         <p data-pref-impact></p><div><button type="button" class="button" data-pref-cancel>Conservar mi correo</button>
         <button type="button" class="button primary" data-pref-confirm>Confirmar cambio</button></div></div></form>
-        <aside class="pp-offer" aria-label="Promoción para jugar en pareja" hidden></aside></section>`;
+        <div class="pp-requests" aria-live="polite"></div><aside class="pp-offer" aria-label="Promoción para jugar en pareja" hidden></aside></section>`;
       const form = this.querySelector('form');
       form.onsubmit = event => {
         event.preventDefault();
@@ -60,28 +60,52 @@
         this.dismissChange();
         if (pending) this.sync(pending);
       };
+      this.onInbox=()=>this.renderRequests();
+      window.addEventListener('companion-inbox',this.onInbox);
+      this.querySelector('.pp-requests').onclick=event=>{
+        const button=event.target.closest('button[data-decision]');
+        if(!button||this.busy)return;
+        const item=window.CompanionInbox?.read().incoming.find(row=>row.id===button.dataset.invite);
+        if(!item)return;
+        if(button.dataset.decision==='accept')this.change(item.email,item.id);
+        else this.sync({id:item.id,decision:'decline'});
+      };
       this.sync();
+      window.CompanionInbox?.refresh();
     }
 
-    disconnectedCallback() { this.readToken = null; this.busy = false; }
+    disconnectedCallback() { this.readToken = null; this.busy = false; window.removeEventListener('companion-inbox',this.onInbox); }
+
+    renderRequests(){
+      const panel=this.querySelector('.pp-requests'), data=window.CompanionInbox?.read();
+      if(!data)return;
+      const messages={pending:'Invitación enviada. Esperando respuesta.',accepted:'Invitación aceptada. Ya sois compañeros.',declined:'Tu invitación se ha rechazado.',ended:'La pareja ya no está activa.'};
+      const markup=(this.savedEmail&&data.outgoing?'<p>'+esc(messages[data.outgoing])+'</p>':'')+
+        data.incoming.map(item=>'<article><p><strong>'+esc(item.name||'Un jugador')+'</strong> ('+esc(item.email)+') quiere jugar contigo.</p>'+
+          '<button class="button primary" type="button" data-invite="'+esc(item.id)+'" data-decision="accept">Aceptar invitación</button>'+
+          '<button class="button" type="button" data-invite="'+esc(item.id)+'" data-decision="decline">Rechazar</button></article>').join('');
+      if(this.lastInbox!==markup){panel.innerHTML=markup;this.lastInbox=markup;}
+    }
 
     dismissChange() {
       this.pendingChange = null;
       this.querySelector('.pp-confirm').hidden = true;
     }
 
-    change(email) {
+    change(email,invitation) {
       if (this.busy) return;
       const same = (email || '').toLowerCase() === (this.savedEmail || '').toLowerCase();
       const membership = window.ClubAccess?.state;
       const paid = membership?.ownAccess === true && membership.role !== 'admin';
       const changesPrice = paid && this.offer?.status === 'eligible' && this.offer.eligible === true;
-      if (same || !this.hasPartnerGames && !changesPrice) {
+      const body=invitation?{email,id:invitation,decision:'accept'}:{email};
+      if (same || !this.hasPartnerGames && !changesPrice && !(invitation && this.savedEmail)) {
         this.dismissChange();
-        this.sync({email});
+        this.sync(body);
         return;
       }
       const impact = [];
+      if(invitation&&this.savedEmail)impact.push('Aceptar esta invitación sustituirá a tu compañero actual.');
       if (this.hasPartnerGames) {
         impact.push(email ? 'Se cerrarán las solicitudes y las partidas en pareja que no correspondan al nuevo compañero.' :
           'Se cerrarán las solicitudes pendientes y las partidas en pareja con este compañero.');
@@ -93,7 +117,7 @@
         impact.push('La promoción de vuestra pareja terminará. Las próximas cuotas aún no emitidas volverán a la tarifa habitual' + price + ', salvo que se cumplan de nuevo las condiciones del descuento.');
       }
       const confirmation = this.querySelector('.pp-confirm');
-      this.pendingChange = {email};
+      this.pendingChange = body;
       confirmation.querySelector('[data-pref-impact]').textContent = impact.join(' ');
       confirmation.querySelector('[data-pref-confirm]').textContent = email ? 'Confirmar y cambiar el correo' : 'Confirmar y quitar el correo';
       confirmation.hidden = false;
@@ -114,13 +138,17 @@
       this.setAttribute('aria-busy','true');
       status.textContent = reading ? 'Cargando…' : 'Guardando…';
       try {
-        const data = reading ? undefined : {...body, expectPartnerGames:this.hasPartnerGames,
+        const data = reading ? undefined : {...body, expectPreferredEmail:this.savedEmail||null, expectPartnerGames:this.hasPartnerGames,
           ...(typeof this.offer?.eligible === 'boolean' ? {expectEligible:this.offer.eligible} : {})};
-        const response = await window.GameAccountBridge.request('/api/partners/preferred', data);
+        const bridge=window.GameAccountBridge;
+        let response=await bridge.request(body?.decision?'/api/partners/contacts':'/api/partners/preferred',data);
+        if(body?.decision==='decline')response=await bridge.request('/api/partners/preferred');
         if (this.readToken !== token) return;
         this.applyPreference(response);
         email.value = this.savedEmail;
-        status.textContent = reading ? '' : this.savedEmail ? 'Correo guardado.' : 'Correo retirado.';
+        status.textContent = reading ? '' : body.decision==='decline'?'Invitación rechazada.':body.decision==='accept'?'Invitación aceptada.':this.savedEmail?'Invitación guardada.':'Compañero retirado.';
+        this.renderRequests();
+        if(!reading)window.CompanionInbox?.refresh();
         if(!reading)this.parentElement?.querySelector('profile-partners')?.refresh();
       } catch (error) {
         if (this.readToken !== token) return;

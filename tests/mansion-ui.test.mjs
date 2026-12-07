@@ -130,9 +130,9 @@ test('El plano abre con ocho salas y al entrar se puede cambiar de casa y de pes
   assert.equal(document.activeElement.textContent,'Pistas');
 });
 
-test('la estancia actual se abre desde el objetivo con el directorio plegado y conserva el progreso',async()=>{
+test('la estancia actual se abre desde el objetivo con el plano visible y conserva el progreso',async()=>{
   const {host,calls,click}=await view(1);
-  assert.equal(host.querySelector('.mansion-route-sheet').open,false);
+  assert.equal(host.querySelector('.mansion-route-sheet').open,true);
   assert.equal(host.querySelector('.mansion-next-copy').querySelectorAll('button').length,1);
   assert.equal(calls.length,0);
   await click('Explorar la estancia');
@@ -217,9 +217,9 @@ test('Ada escribe al jugador que lee en cada casa, también al retomar una parti
   const ink=ui=>ui.host.querySelector('.mansion-note-ink').textContent;
   assert.equal(solo.host.querySelector('.mansion-map-home').dataset.world,'B');
   const faded=ink(solo);
-  assert.equal(recipient(solo),'Para Mar Sol');
+  assert.equal(recipient(solo),'Para Mar');
   await solo.click('Casa habitada');
-  assert.equal(recipient(solo),'Para Mar Sol');
+  assert.equal(recipient(solo),'Para Mar');
   assert.notEqual(ink(solo),faded);
   assert.equal(solo.host.querySelectorAll('.mansion-worlds').length,1);
   assert.equal(solo.document.activeElement.attrs['aria-pressed'],'true');
@@ -970,10 +970,9 @@ test('el itinerario conserva el cuaderno y abre cada destino en el escenario cor
   assert.equal(new Set(pins.map(pin=>pin.textContent)).size,15);
   assert.deepEqual(pins.map(pin=>pin.querySelector('.mansion-door-number').textContent),route.map((_,i)=>String(i+1).padStart(2,'0')));
   assert.deepEqual(pins.map(pin=>pin.querySelector('.mansion-door-title').textContent),route.map(room=>room.title));
-  const wing=ui.host.querySelectorAll('.mansion-wing-zone').find(zone=>zone.dataset.wing==='laboratorio');
-  wing.events.click();
-  assert.deepEqual(pins.filter(pin=>!pin.parent.hidden).map(pin=>pin.dataset.room),route.filter(room=>room.wing==='laboratorio').map(room=>room.id));
-  ui.host.querySelector('.mansion-filter-reset').events.click();assert.ok(pins.every(pin=>!pin.parent.hidden));
+  assert.equal(pins.filter(pin=>pin.dataset.solved==='true').length,10);
+  assert.equal(pins[10].dataset.solved,'false');
+  assert.ok(pins.every(pin=>!pin.parent.hidden));
   const closed=pins.find(pin=>pin.dataset.room==='archivo-actas'),calls=ui.calls.length;
   await closed.events.click();
   assert.match(ui.host.querySelector('.mansion-map-message').textContent,/Archivo de actas.*prueba 13/);
@@ -986,6 +985,7 @@ test('el itinerario conserva el cuaderno y abre cada destino en el escenario cor
   assert.equal(reply.mansion.current,12);ui.handle.update(reply);
   assert.equal(ui.document.activeElement,ui.host.querySelector('.mansion-map-heading'));
   assert.equal(mapDoor(ui,'cabina-telegrafia').dataset.roomState,'next');
+  assert.equal(ui.host.querySelectorAll('.mansion-route-stop').filter(pin=>pin.dataset.solved==='true').length,11);
   assert.equal(mapDoor(ui,'taller-optico').dataset.roomState,'locked');
   await ui.enter('cabina-telegrafia');
   assert.equal(ui.document.activeElement,ui.host.querySelector('.mansion-room-title'));

@@ -157,19 +157,19 @@ test('Los enlaces antiguos llevan al único catálogo y los guardados personales
 test('Cambiar de cuenta limpia la vista y una respuesta anterior no puede restaurar sus datos',async()=>{
   const app=await appHarness();
   app.setFetch(async()=>Response.json({profile:{userId:'alice',name:'Alice privada'},sessions:[],activeSessionId:null,membership:{canPlay:true}}));
-  await app.bridge.load();app.bridge.render();assert.match(app.element('#main').innerHTML,/Alice privada/);
+  await app.bridge.load();app.bridge.render();assert.match(app.element('#main').innerHTML,/>Alice</);assert.doesNotMatch(app.element('#main').innerHTML,/Alice privada/);
   assert.equal(app.membership.canPlay,true);
   let release,started;const issued=new Promise(resolve=>{started=resolve;});
   app.setFetch(()=>new Promise(resolve=>{release=resolve;started();}));
   const pending=app.bridge.load();await issued;
-  app.bridge.reset();app.bridge.render();assert.doesNotMatch(app.element('#main').innerHTML,/Alice privada/);
+  app.bridge.reset();app.bridge.render();assert.doesNotMatch(app.element('#main').innerHTML,/Alice/);
   assert.equal(app.membership.canPlay,false);
   release(Response.json({profile:{userId:'alice',name:'Alice privada'},sessions:[],activeSessionId:null}));
   await assert.rejects(pending,/cuenta ha cambiado/);
   app.setFetch(async()=>Response.json({profile:{userId:'bob',name:'Bob independiente'},sessions:[],activeSessionId:null}));
   await app.bridge.load();app.bridge.render();
   assert.equal(app.membership.canPlay,false);
-  assert.match(app.element('#main').innerHTML,/Bob independiente/);assert.doesNotMatch(app.element('#main').innerHTML,/Alice privada/);
+  assert.match(app.element('#main').innerHTML,/>Bob</);assert.doesNotMatch(app.element('#main').innerHTML,/Alice|Bob independiente/);
 });
 test('Cerrar sesión durante una carga quita el estado de espera y los datos de la cuenta',async()=>{
   const app=await appHarness();app.bridge.loading(true);assert.match(app.element('#main').innerHTML,/Cargando/);

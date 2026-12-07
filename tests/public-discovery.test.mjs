@@ -36,7 +36,7 @@ test('el catálogo público enlaza los doce expedientes y conserva sus bloques y
 test('la guía para parejas presenta dos casos del primer bloque, el precio y la demo sin spoilers',()=>{
   const {items}=publicApp().ValdemarCatalog;
   const html=renderSearchPage(items);
-  assert.deepEqual([...new Set(Array.from(html.matchAll(/href="(\/valdemar\/\d+\/)"/g),match=>match[1]))],['/valdemar/01/','/valdemar/03/']);
+  assert.deepEqual([...new Set(Array.from(html.split('<footer')[0].matchAll(/href="(\/valdemar\/\d+\/)"/g),match=>match[1]))],['/valdemar/01/','/valdemar/03/']);
   assert.ok(html.includes('href="'+subscriptionPage.path+'">Ver precio y suscripción'));
   assert.ok(html.includes('href="/cinta-87.html"'));
   assert.ok(html.includes('75 y 90') && html.includes('60 minutos'));
@@ -46,7 +46,7 @@ test('la portada presenta la suscripción, la cuota mensual y los cuatro primero
   const {ValdemarCatalog,ClubAccess}=publicApp();
   const html=renderCatalogue(ValdemarCatalog.items);
   const hero=html.slice(html.indexOf('<section class="misterio-portada"'),html.indexOf('<section class="demo"'));
-  const demo=html.slice(html.indexOf('<section class="demo"'),html.indexOf('<section class="detalle '));
+  const demo=html.slice(html.indexOf('<section class="demo"'),html.indexOf('<footer'));
   assert.ok(hero.includes('Suscripción a <em>juegos de misterio.</em>'));
   assert.ok(hero.includes('4 juegos cada mes'));
   assert.ok(hero.includes('<strong>'+ClubAccess.price+'</strong> <span>/ mes</span>'));
@@ -77,7 +77,7 @@ test('el pase se puede prerenderizar sin acceder a pagos ni abrir una cuenta',()
 test('las dos páginas independientes mantienen las tres gestiones legales accesibles en el pie',async()=>{
   const {items}=publicApp().ValdemarCatalog;
   for(const html of [renderCatalogue(items),renderSearchPage(items)]){
-    const footer=html.match(/<footer>([\s\S]*?)<\/footer>/)[1];
+    const footer=html.match(/<footer id="site-footer">([\s\S]*?)<\/footer>/)[1];
     for(const [file,label] of [['aviso-legal','Aviso legal'],['condiciones','Condiciones'],['desistimiento','Desistir del contrato aquí']]){
       assert.ok(footer.includes('href="/'+file+'.html">'+label+'</a>'));
       assert.ok((await readFile(new URL('../web/'+file+'.html',import.meta.url),'utf8')).includes('<h1'));

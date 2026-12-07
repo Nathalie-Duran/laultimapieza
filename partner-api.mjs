@@ -7,6 +7,7 @@ import {hasCaseActivity,recordCaseActivity} from './season-activity.mjs';
 import {mergeStageEvidence} from './season-career.mjs';
 import {notifyEnding} from './play-notices.mjs';
 import {publicPartnerOffer} from './partner-offer.mjs';
+import {firstName} from './companion-invitations.mjs';
 
 const day=86400000;
 const emailAddress=value=>typeof value==='string'?value.trim().toLowerCase():'';
@@ -28,7 +29,7 @@ export async function partnerCases(store,billing,uid,{poll=false,editorial=false
 function visible(row,uid){
   const sent=row.ownerId===uid;
   return {id:row.id,caseId:row.caseId,direction:sent?'sent':'received',status:row.status,
-    partnerName:sent?row.guestName:row.ownerName,partnerEmail:otherEmail(row,uid)||null,
+    partnerName:firstName(sent?row.guestName:row.ownerName),partnerEmail:otherEmail(row,uid)||null,
     expiresAt:row.status==='pending'?row.expiresAt:null};
 }
 
@@ -77,7 +78,7 @@ async function startWaiting(store,user,id,email,now,scope){
   if(!await store.reservePartner(uid,id,row.id))throw occupied();
   data.partnerMailTimes=[...recent,now];
   await store.saveMemberData(uid,data);
-  await store.enqueueMail(mailKey('case_invitation',row.id),email,'case_invitation',{caseId:id,inviterName:row.ownerName});
+  await store.enqueueMail(mailKey('case_invitation',row.id),email,'case_invitation',{caseId:id,inviterName:firstName(row.ownerName)});
   return {ok:true,status:'pending',partner:null};
 }
 
@@ -143,6 +144,8 @@ async function clearOtherPartners(store,rows,uid,email){
 async function changePreferred(store,billing,uid,address,newEmail,editorial,expected,now){
   const data=await store.getMemberData(uid);
   const before=data.preferredPartnerEmail || null;
+  if(Object.hasOwn(expected,'expectPreferredEmail') && before!==expected.expectPreferredEmail)
+    throw new ApiError(409,'Tu compañero ha cambiado. Actualiza la página antes de confirmar.','PARTNER_CHANGED');
   const rows=await store.listPartners(uid,address,now);
   const hasPartnerGames=rows.some(row=>hasGameConsent(row)&&hasOwnChoice(row,uid));
   const previousOffer=await offerFor(store,billing,uid,before,editorial);
@@ -150,7 +153,10 @@ async function changePreferred(store,billing,uid,address,newEmail,editorial,expe
     throw new ApiError(409,'La promoción ha cambiado. Revisa tu próxima cuota antes de confirmar.','PARTNER_OFFER_CHANGED');
   if(typeof expected.expectPartnerGames==='boolean' && expected.expectPartnerGames!==hasPartnerGames)
     throw new ApiError(409,'El estado de tus partidas ha cambiado. Revisa tu compañero antes de confirmar.','PARTNER_GAMES_CHANGED');
-  if(before===newEmail)return {preferredEmail:before,partnerOffer:previousOffer,hasPartnerGames,changed:false};
+  if(before===newEmail){
+    if(newEmail)await store.setCompanionInvite?.(uid,address,newEmail);
+    return {preferredEmail:before,partnerOffer:previousOffer,hasPartnerGames,changed:false};
+  }
   // Ending a pair writes its personal checkpoints. Read the member again afterwards
   // so saving the email cannot overwrite those writes.
   await clearOtherPartners(store,rows,uid,newEmail);
@@ -158,6 +164,7 @@ async function changePreferred(store,billing,uid,address,newEmail,editorial,expe
   if(newEmail)latest.preferredPartnerEmail=newEmail;
   else delete latest.preferredPartnerEmail;
   await store.saveMemberData(uid,latest);
+  await store.setCompanionInvite?.(uid,address,newEmail);
   const partnerOffer=billing?.updatePartnerPreference
     ? await billing.updatePartnerPreference(store,uid,before,newEmail,editorial)
     : await offerFor(store,billing,uid,newEmail,editorial);
@@ -218,10 +225,23 @@ export async function partnerRequest({path,method,input,user,withStore,billing,e
   if(user.emailVerified!==true||!emailValid(email))throw new ApiError(403,'Verifica tu correo para gestionar tus invitaciones.','EMAIL_NOT_VERIFIED');
   const match=/^\/api\/partners\/([a-f\d]{8}-[a-f\d]{4}-4[a-f\d]{3}-[89ab][a-f\d]{3}-[a-f\d]{12})\/(accept|decline|revoke)$/.exec(path);
   const preference=path==='/api/partners/preferred';
+  const inbox=path==='/api/partners/contacts';
   const play=path==='/api/partners/play';
-  if(!match && !preference && !play && path!=='/api/partners')throw unavailable();
+  if(!match && !preference && !inbox && !play && path!=='/api/partners')throw unavailable();
   const result=await withValdemarTransaction(withStore,async store=>{
     const now=Date.now();
+    if(inbox){
+      if(method==='GET')return {incoming:await store.companionInbox(uid,email),outgoing:await store.companionStatus(uid)};
+      if(method!=='POST'||!['accept','decline'].includes(input?.decision)||typeof input.id!=='string'||input.id.length!==36)throw unavailable();
+      const request=await store.lockCompanionInvite(input.id,email);
+      if(!request||request.owner===uid||request.status!=='pending')throw unavailable();
+      if(input.decision==='decline'){
+        await store.declineCompanionInvite(input.id);
+        return {ok:true};
+      }
+      if(!Object.hasOwn(input,'expectPreferredEmail'))throw unavailable();
+      return changePreferred(store,billing,uid,email,request.email,editorial,input,now);
+    }
     if(preference){
       if(method==='GET'){
         const preferredEmail=(await store.getMemberData(uid,{readOnly:true})).preferredPartnerEmail || null;
@@ -267,7 +287,7 @@ export async function partnerRequest({path,method,input,user,withStore,billing,e
 }
 
 export function partnerInfo(row,uid){
-  return row?{id:row.id,name:row.ownerId===uid?row.guestName:row.ownerName,role:row.ownerId===uid?'A':'B'}:null;
+  return row?{id:row.id,name:firstName(row.ownerId===uid?row.guestName:row.ownerName),role:row.ownerId===uid?'A':'B'}:null;
 }
 
 // Advance both personal albums without overwriting a more advanced solo checkpoint

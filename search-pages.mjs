@@ -1,3 +1,4 @@
+import {siteHeader,siteFooter,caseGroup,frameAssets} from './site-frame.mjs';
 import {mkdir,writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -45,12 +46,6 @@ function storyCard(story){
   </article>`;
 }
 
-function publicHeader(){
-  return '<header><div class="barra"><a class="marca" href="/" aria-label="La Última Pieza, inicio"><img src="/brand-logo.png" width="44" height="44" alt=""><span>La Última Pieza</span></a><nav aria-label="Principal"><a href="/#casos">Juegos</a><a href="/suscripcion/">Suscripción</a></nav></div></header>';
-}
-function publicFooter(){
-  return '<footer><div class="barra"><a href="/">La Última Pieza</a><nav aria-label="Ayuda e información legal"><a href="/ayuda.html">Ayuda y contacto</a><a href="/aviso-legal.html">Aviso legal</a><a href="/condiciones.html">Condiciones</a><a href="/desistimiento.html">Desistir del contrato aquí</a><a href="/privacidad.html">Privacidad y datos</a><a href="/#accesibilidad">Accesibilidad</a><a href="https://www.instagram.com/ultimapiez/" rel="me">Instagram</a></nav></div></footer>';
-}
 export function renderCatalogue(items){
   const url=origin+'/';
   const gamesId='juegos-incluidos';
@@ -62,28 +57,13 @@ export function renderCatalogue(items){
     {'@type':'CollectionPage','@id':url,url,name:catalogue.title,description:catalogue.description,inLanguage:'es',mainEntity:{'@id':list['@id']}},
     list
   ]};
-  const card = (item, firstMonth) => {
-    const duration = esc(item.duration);
-    return `<article class="caso"><a class="cartel" href="${casePath(item)}" aria-labelledby="caso-${item.id}">
-      <img src="${esc(item.image)}" width="764" height="508" alt="${esc(item.coverAlt)}" ${firstMonth ? 'loading="eager"' : 'loading="lazy"'} decoding="async">
-      <div class="cartel-info"><h3 id="caso-${item.id}">${esc(item.title)}</h3><span class="duracion">${duration}<span class="sr"> estimados</span></span></div>
-    </a></article>`;
-  };
-  const months = ['Primer mes','Segundo mes','Tercer mes'];
-  const groups = months.map((label, index) => {
-    const cards = items.filter(item => item.month === index + 1).map(item => card(item,index === 0)).join('');
-    return `<section class="coleccion" aria-label="${label}"><div class="rejilla">${cards}</div></section>`;
-  });
-  const sessionLinks = groups.slice(1).map((group, index) =>
-    `<details class="mes"><summary>${months[index+1]}<span class="mini">Casos ${index ? '09–12' : '05–08'}</span></summary>${group}</details>`).join('');
-  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  return frameAssets(`<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
     <title>${esc(catalogue.title)}</title><meta name="description" content="${esc(catalogue.description)}"><link rel="canonical" href="${url}">
     <meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="La Última Pieza"><meta property="og:title" content="${esc(catalogue.title)}"><meta property="og:description" content="${esc(catalogue.description)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${origin+catalogue.image}"><meta property="og:image:alt" content="${esc(catalogue.imageAlt)}"><meta name="twitter:card" content="summary_large_image">
     <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon-pieza.svg"><link rel="stylesheet" href="/brand.css?v=eye-1"><link rel="stylesheet" href="/juegos-de-misterio/catalogo.css?v=9">
     <script type="application/ld+json">${json(discovery)}</script><script defer src="/marketing-medicion.js?v=87b009e8750d"></script><script defer src="/juegos-de-misterio/portada.js?v=2"></script><script defer src="/entrada.js?v=78bcc878e77f"></script></head>
     <body><a class="saltar" href="#contenido">Saltar al contenido</a>
-    <header class="mast"><div class="barra"><a class="marca" href="/" aria-label="La Última Pieza, inicio"><span class="brand-icon" aria-hidden="true"><img src="/brand-logo.png?v=eye-1" width="1280" height="1280" alt=""></span><span>La Última Pieza</span></a>
-      <nav aria-label="Principal"><a href="#${gamesId}">Los juegos</a><a href="#demo">Demo gratis</a><a href="/#perfil">Entrar</a></nav></div></header>
+    ${siteHeader()}
     <main id="contenido" tabindex="-1">
     <section class="misterio-portada" id="pase" aria-labelledby="portada-titulo"><div class="portada-interior marco">
       <div class="presentacion"><p class="ritmo"><span class="filete"></span>4 juegos cada mes</p>
@@ -94,7 +74,7 @@ export function renderCatalogue(items){
         <p class="estado" data-estado>Consulta las condiciones y la disponibilidad del pase.</p>
       </div>
       <div class="estuche" id="${gamesId}"><div class="estuche-titulo"><h2>Tu primer mes</h2><span>Código Valdemar</span></div>
-        ${groups[0]}
+        ${caseGroup(items,1)}
       </div>
     </div></section>
     <section class="demo" id="demo" aria-labelledby="demo-titulo"><div class="marco demo-interior">
@@ -106,18 +86,14 @@ export function renderCatalogue(items){
       <p>Alguien ha extraviado la última emisión de Radio Valdemar. Escucha la cinta y compara las fichas del archivo. ¿En qué caja está el original?</p>
       <a class="boton tinta" href="/cinta-87.html"><span class="triangulo" aria-hidden="true"></span>Jugar la demo gratis</a><small>10–15 minutos · Sin registro</small></div>
     </div></section>
-    <section class="detalle marco" aria-labelledby="mas-titulo"><div class="detalle-titulo"><h2 id="mas-titulo">Sobre la suscripción</h2><a href="/condiciones.html">Ver todas las condiciones</a></div>
-    <div class="detalles"><details><summary>¿Qué juegos se abren después?</summary><p>Cada cuota abre cuatro juegos más. Estos ocho completan la temporada Código Valdemar.</p>${sessionLinks}</details>
-    <details><summary>¿Podemos jugar en pareja?</summary><p>En los juegos de la suscripción, cada persona entra con su cuenta y su propia suscripción. Comparad las pistas que veis en cada pantalla. En la demo podéis turnaros en un mismo dispositivo.</p><a href="${page.path}">Cómo jugar en pareja</a></details>
-    <details><summary>¿Cómo se renueva la suscripción?</summary><p>La cuota es mensual. Puedes cancelar antes del siguiente cobro. Si completas las doce cuotas de las cuatro temporadas, la suscripción termina automáticamente.</p></details></div>
-    </section></main>${publicFooter()}</body></html>`;
+    </main>${siteFooter(items)}</body></html>`);
 }
 export function renderSearchPage(items){
   const stories=[1,3].map(id=>{
     const {title,image,coverAlt,question,roleA,roleB}=items.find(item=>item.id===id);
     return {path:'/valdemar/'+String(id).padStart(2,'0')+'/',title,image,alt:coverAlt,question,a:roleA,b:roleB};
   });
-  return `<!doctype html>
+  return frameAssets(`<!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(page.title)}</title><meta name="description" content="${esc(page.description)}"><link rel="canonical" href="${canonical}">
 <meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="La Última Pieza">
@@ -127,7 +103,7 @@ export function renderSearchPage(items){
 <script type="application/ld+json">${json(schema)}</script><script defer src="/marketing-medicion.js?v=87b009e8750d"></script></head>
 <body>
 <a class="saltar" href="#contenido">Saltar al contenido</a>
-${publicHeader()}
+${siteHeader()}
 <main id="contenido" tabindex="-1">
   <section class="portada" aria-labelledby="pagina"><div class="portadilla">
     <h1 id="pagina">Escape room online <em>en pareja</em></h1>
@@ -145,7 +121,7 @@ ${publicHeader()}
     <details><summary>¿Por dónde empezamos si queremos probar un juego?</summary><p>Podéis abrir la <a href="/cinta-87.html">demo de La cinta 87</a> desde el navegador. En el catálogo, cada ficha presenta el misterio y los papeles de la aventura.</p></details>
   </div></section>
   <section class="lectura oferta"><h2>Vuestra primera noche de misterio</h2><div><p>La primera cuota abre cuatro juegos de Código Valdemar. Si ambos tenéis suscripción activa y os añadís mutuamente, podéis ahorrar un 50 % desde la siguiente cuota. Consultad el precio por persona y las condiciones.</p><div class="acciones"><a class="primaria" href="/suscripcion/">Ver precio y suscripción</a></div></div></section>
-</main>${publicFooter()}</body></html>`;
+</main>${siteFooter(items)}</body></html>`);
 }
 
 const css=`

@@ -1,8 +1,9 @@
-import {readFile,writeFile,mkdir} from 'node:fs/promises';
+import {readFile,writeFile,mkdir,readdir} from 'node:fs/promises';
 import vm from 'node:vm';
 import {fileURLToPath} from 'node:url';
 import {postalArchive,documentSvg} from './postal-archive.mjs';
-import {homeDiscoveryLink,subscriptionPage,writeSearchPages} from './search-pages.mjs';
+import {frameAssets,frameStandalone,siteHeader,siteFooter} from './site-frame.mjs';
+import {subscriptionPage,writeSearchPages} from './search-pages.mjs';
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function wrap(s,width=44){const lines=[];let line='';for(const word of s.split(/\s+/)){if((line+' '+word).trim().length>width&&line){lines.push(line);line='';}line+=(line?' ':'')+word;}if(line)lines.push(line);return lines;}
 const text=(s,x,y,size=23,color='#172b36')=>`<text x="${x}" y="${y}" font-size="${size}" fill="${color}">${escape(s)}</text>`;
@@ -65,9 +66,15 @@ for(const s of stories){if(!/^[a-z0-9-]+$/.test(s.id))throw Error('Identificador
  await writeFile(new URL('index.html',dir),html);
 }
 const main='<main id="main" tabindex="-1">';
-// The app hydrates #main. Keep the public guide in the shell footer so the
-// same ordinary link works before and after the first render.
-const publicShell=source.replace('<meta charset="utf-8">', '<meta charset="utf-8"><script src="/entrada.js?v=78bcc878e77f" data-aplicacion></script>').replace(/<nav\b[^>]*\bclass="pase-footer"[^>]*>/, tag=>tag+homeDiscoveryLink());
+const items=ctx.ValdemarCatalog.items;
+const publicShell=frameAssets(source.replace('<meta charset="utf-8">','<meta charset="utf-8"><script src="/entrada.js" data-aplicacion></script>')
+  .replace(/<aside class="sidebar">[\s\S]*?<\/aside>/,()=>siteHeader(true))
+  .replace(/<footer>[\s\S]*?<\/footer>/,()=>siteFooter(items)),false);
+for(const name of ['ayuda','aviso-legal','condiciones','desistimiento','privacidad','cinta-87']){
+  const file=name+'.html';
+  const html=await readFile(new URL('./web/'+file,import.meta.url),'utf8');
+  await writeFile(new URL(file,publicDir),frameStandalone(html,items));
+}
 const valdemarPaths = [];
 for (const item of ctx.ValdemarCatalog.items) {
   const path = ctx.ValdemarCatalog.path(item.id);
@@ -104,6 +111,19 @@ const pricePage=publicShell
 await mkdir(priceDirectory,{recursive:true});
 await writeFile(new URL('index.html',priceDirectory),pricePage);
 const searchPaths = await writeSearchPages(publicDir,ctx.ValdemarCatalog.items);
+// Clues keep their document layout inside a game. Standalone visits also get
+// the site navigation and subscription footer.
+const documents=['00_email_apertura.html','00_email_tomas.html','05_expediente_tomas.html','06_expediente_marta.html','bellamar/index.html'];
+for(const directory of ['season','evidence']){
+  for(const name of await readdir(new URL(directory+'/',publicDir),{recursive:true})){
+    if(name.endsWith('.html'))documents.push(directory+'/'+name.replaceAll('\\','/'));
+  }
+}
+const documentFrame='<template id="site-document-frame">'+siteHeader()+siteFooter(items)+'</template><script defer src="/document-frame.js"></script>';
+for(const name of documents){
+  const file=new URL(name,publicDir),html=await readFile(file,'utf8');
+  if(!html.includes('id="site-document-frame"'))await writeFile(file,html.replace(/(<\/body>|<\/html>)/i,tag=>documentFrame+tag));
+}
 const publicPaths = ['/', '/cinta-87.html', pricePath, ...valdemarPaths, ...searchPaths];
 const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n'
   + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
