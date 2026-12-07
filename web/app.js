@@ -139,7 +139,11 @@ function notebookNav(section){
       '<nav class="notebook-nav" aria-label="Secciones de mi cuenta" data-personal-menu>'+nav+'</nav></details>';
 }
 function notebookHeader(p,section){
-  return `<header class="profile-heading notebook-heading">${avatar(p,true)}<div><span class="eyebrow sage">Mi cuenta</span><h1>${esc(p.name)}</h1></div>${button('Editar perfil y avatar','edit-profile')}</header>`+notebookNav(section);
+  const nameTag=section==='partidas'?'p':'h1';
+  return `<header class="profile-heading notebook-heading">${avatar(p,true)}<div><span class="eyebrow sage">Mi cuenta</span><${nameTag} class="pn-profile-name">${esc(p.name)}</${nameTag}></div>${button('Editar perfil y avatar','edit-profile')}</header>`+notebookNav(section);
+}
+function notebookWorkspace(p,section,content){
+  return '<div class="profile-dashboard pn-workspace"><div class="pn-index">'+notebookHeader(p,section)+'</div>'+content+'</div>';
 }
 function notebookAccess(archive=false){
   if(window.AccountAccess?.user)return window.AccountUI.signInPanel();
@@ -276,8 +280,7 @@ function profile(initialSection){
   const model=window.ProfileModel.describe(data.sessions,p.userId,window.STORIES),t=model.totals,sessions=data.sessions.filter(s=>s.members.some(m=>m.userId===p.userId));
   const requested=initialSection||new URLSearchParams(location.hash.split('?')[1]||'').get('seccion');
   const section=['estilo','cuenta',...(cloudMode?['pareja','trayectoria','coleccion','logros','archivo-secreto','llaves']:[])].includes(requested)?requested:'progreso';
-  return '<div class="profile-dashboard pn-workspace"><div class="pn-index">'+notebookHeader(p,section)+'</div>'+
-    profileContent(section,p,sessions,t,model)+'</div>';
+  return notebookWorkspace(p,section,profileContent(section,p,sessions,t,model));
 }
 function profileContent(section,p,sessions,t,model){
   const top='<div class="pn-content">';
@@ -309,13 +312,14 @@ function archivePage(){
   const p=me();
   if(cloudMode&&!online)return notebookAccess(true);
   if(!p)return '<section class="archive-landing"><h1>Mis partidas</h1><p>Crea tu perfil para guardar tus investigaciones.</p>'+button('Crear mi perfil','new-profile','',true)+'</section>';
-  if(sealRequested()&&data.sessions.some(s=>s.members?.some(member=>member.userId===p.userId)&&story(s.caseId)?.season===1))return '<a class="text-link" href="#archivo">Volver a mis partidas</a>'+window.ExperienceUI.map(experienceModel());
+  if(sealRequested()&&data.sessions.some(s=>s.members?.some(member=>member.userId===p.userId)&&story(s.caseId)?.season===1))return notebookWorkspace(p,'partidas','<div class="pn-content"><a class="text-link" href="#archivo">Volver a mis partidas</a>'+window.ExperienceUI.map(experienceModel())+'</div>');
   const list=window.PlayerNotebook.archive(playerViewModel(p,data.sessions));
   const pieces=(journeyState?.completed||0)>0?'<p><a class="button" href="/#archivo?seccion=piezas">Ver mis piezas de Las doce noches</a></p>':'';
   const finished=data.sessions.some(s=>s.status==='finished' && s.members?.some(member=>member.userId===p.userId));
   const memories=finished?'<details class="archive-memories"><summary>Mis desenlaces guardados</summary>'+
     window.NightArchive.render(archiveArgs()).replace(/<h1(\s[^>]*)?>/,'<h2$1>').replace('</h1>','</h2>')+'</details>':'';
-  return list+'<aventuras-publicadas en-curso></aventuras-publicadas>'+pieces+memories+'<details class="pn-archive-options"><summary>Opciones de guardado</summary><div class="pn-actions">'+button('Reiniciar mi progreso','progress-reset-open')+'</div></details>';
+  const content=list+'<aventuras-publicadas en-curso></aventuras-publicadas>'+pieces+memories+'<details class="pn-archive-options"><summary>Opciones de guardado</summary><div class="pn-actions">'+button('Reiniciar mi progreso','progress-reset-open')+'</div></details>';
+  return notebookWorkspace(p,'partidas','<div class="pn-content">'+content+'</div>');
 }
 function openProgressReset(){
   const userId=me()?.userId;
