@@ -94,7 +94,7 @@
     '/mansion-indicio-bronce-fotografia.webp':'/mansion-parte-guarda.svg'
   };
   function isGuardianClue(item){
-    return Object.hasOwn(guardianPhotos,item.image)||Object.values(guardianPhotos).includes(item.image);
+    return Boolean(item.watchLog||item.sleeve)||Object.hasOwn(guardianPhotos,item.image)||Object.values(guardianPhotos).includes(item.image);
   }
   function isRoomDescription(item){
     return /-entorno-[AB]$/.test(item.id||'')||item.title===labels.A||item.title===labels.B;
@@ -570,7 +570,7 @@
       return album.find(item=>item.id==='carta')||(state.recordings?.carta?album[0]:null);
     }
     function isLetterBack(item){return item.kind==='letter-back'||Boolean(item.id&&item.id===archivedLetter()?.reverseClue?.id);}
-    function letterTrigger(){
+    function letterTrigger(showPhoto=false){
       const letter=archivedLetter();
       const recording=state.recordings?.carta;
       const reverseClue=letter?.reverseClue||state.stage?.evidence?.find(isLetterBack);
@@ -626,11 +626,11 @@
           nativeAudio.pause?.();audioPlayers.delete(nativeAudio);dialog.remove();letterViewer=null;
           if(!disposed)(trigger.isConnected?trigger:root.querySelector('.mansion-letter-trigger'))?.focus({preventScroll:true});
         },{once:true});
-        letterViewer=dialog;root.append(dialog);dialog.showModal();title.focus();
-      },'mansion-letter-trigger');
+        letterViewer=dialog;root.append(dialog);dialog.showModal();(showPhoto?turn:title).focus();
+      },showPhoto?'guardian-photo-link':'mansion-letter-trigger');
       trigger.setAttribute('aria-haspopup','dialog');
-      const envelope=el('img');envelope.src='/mansion-cuaderno-carta.webp';envelope.width=96;envelope.height=72;envelope.alt='';
-      trigger.append(envelope,el('span',null,'Abrir la carta de Ada'));
+      const envelope=el('img');envelope.src=showPhoto?'/mansion-photo.webp':'/mansion-cuaderno-carta.webp';envelope.width=96;envelope.height=72;envelope.alt='';
+      trigger.append(envelope,el('span',null,showPhoto?'Ver la fotografía de Ada':'Abrir la carta de Ada'));
       return trigger;
     }
     function evidencePlate(marks){
@@ -674,8 +674,52 @@
       bench.append(scale,trigger,readout);
       return bench;
     }
+    function guardFolio(log){
+      const folio=el('div','guardian-folio'),entries=el('div','guardian-log-entries');
+      for(const entry of log.entries){
+        const row=el('section','guardian-log-entry'),time=el('time',null,entry.time);
+        time.setAttribute('datetime',entry.time);
+        row.append(time,el('h5',null,entry.place),el('p',null,entry.text));entries.append(row);
+      }
+      const note=el('aside','guardian-margin-note');
+      note.append(el('strong',null,'Al margen, con la letra de Ada'),el('blockquote',null,log.note));
+      folio.append(entries,note);return folio;
+    }
+    function sleeveInspection(item){
+      const sleeve=item.sleeve,body=el('div','guardian-sleeve'),frame=el('div','guardian-fabric-frame');
+      const photo=el('img');photo.src=item.image;photo.alt=item.imageAlt;photo.decoding='async';frame.append(photo);
+      const choices=el('div','guardian-detail-choices'),caption=el('p','guardian-detail-caption');
+      choices.setAttribute('role','group');choices.setAttribute('aria-label','Examinar el bordado');
+      caption.setAttribute('role','status');
+      const views=[{label:'Funda completa',detail:sleeve.intro},...sleeve.ends];
+      const controls=views.map((view,index)=>button(view.label,()=>select(index),'guardian-detail-choice'));
+      function select(index){
+        frame.dataset.view=['all','paw','feather'][index];
+        photo.alt=index?views[index].label:item.imageAlt;
+        controls.forEach((control,i)=>control.setAttribute('aria-pressed',String(i===index)));
+        caption.textContent=views[index].detail;
+      }
+      choices.append(...controls);select(0);
+      const slip=el('aside','guardian-margin-note');
+      slip.append(el('strong',null,'Una nota en el forro'),el('blockquote',null,sleeve.slip));
+      const trigger=letterTrigger(true);if(trigger)slip.append(trigger);
+      body.append(frame,choices,caption,slip);return body;
+    }
     function evidenceCard(item,placeId=roomId,latest=false){
       const card=el('article','mansion-note-sheet'),body=el('div','mansion-note-body');
+      if(item.watchLog||item.sleeve){
+        card.className+=' mansion-illustrated-clue guardian-evidence';
+        const header=el('header','guardian-evidence-head'),title=el('h4','mansion-note-title',item.title);
+        title.tabIndex=-1;
+        if(item.watchLog){
+          header.className+=' guardian-log-cover';
+          header.append(el('small','guardian-folio-number',item.watchLog.folio));
+        }
+        header.append(title,el('small','guardian-origin',guardianSource(item.role)));
+        card.append(header,item.watchLog?guardFolio(item.watchLog):sleeveInspection(item));
+        const audio=soundControls(item);if(audio)card.append(audio);
+        return card;
+      }
       if(isLetterBack(item)){
         const title=el('h4','mansion-note-title',item.title);
         card.classList.add('mansion-illustrated-clue');

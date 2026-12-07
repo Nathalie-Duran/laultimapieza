@@ -503,6 +503,48 @@ test('girar la foto desde el llavero descubre la instrucción una sola vez y los
   }
 });
 
+test('los bordados se amplían, la fotografía conserva su descubrimiento y el folio se lee una sola vez por visita',async()=>{
+  const game=playableMap(1,edition=>{
+    const level=edition.levels[0],options=['cuervo','lobo','búho','ciervo'].map(value=>({value,label:value}));
+    level.title='El llavero del vestíbulo';
+    level.controls=options.map((_,i)=>({id:'escudo'+(i+1),type:'select',options}));
+    level.solution=Object.fromEntries(level.controls.map((field,i)=>[field.id,options[i].value]));
+    level.contributions={A:{controlIds:['escudo3','escudo4']},B:{controlIds:['escudo1','escudo2']}};
+  });
+  const ui=await view(1,'solo',game.as('solo'));
+  await ui.enterScene('vestibulo');
+  const inspect=()=>ui.host.querySelector('.mansion-examine').querySelector('button').events.click();
+  await inspect();
+  const frame=ui.host.querySelector('.guardian-fabric-frame');
+  assert.equal(frame.dataset.view,'all');
+  for(const [label,view,word] of [['La huella','paw',/cabo suelto/],['La pluma','feather',/nudo/]]){
+    await ui.click(label);
+    assert.equal(frame.dataset.view,view);
+    assert.match(ui.host.querySelector('.guardian-detail-caption').textContent,word);
+    assert.equal(ui.find('button',label).attrs['aria-pressed'],'true');
+  }
+  await ui.click('Funda completa');
+  assert.equal(frame.dataset.view,'all');
+  await ui.click('Ver la fotografía de Ada');
+  const flip=ui.host.querySelector('.mansion-letter-flip');
+  assert.equal(ui.document.activeElement,flip);
+  assert.equal(game.as('solo').state().notebook.some(item=>item.kind==='letter-back'),false);
+  await flip.events.click();
+  assert.equal(game.as('solo').state().notebook.filter(item=>item.kind==='letter-back').length,1);
+  await ui.click('Cerrar la carta');
+  assert.equal(ui.document.activeElement,ui.host.querySelector('.guardian-photo-link'));
+  await ui.click('Volver al escenario');await ui.click('Casa abandonada');await inspect();
+  const log=game.as('B').state().notebook.find(item=>item.watchLog).watchLog;
+  for(const tab of ['Escenario','Evidencias']){
+    if(tab==='Evidencias')await ui.click(tab);
+    const folio=ui.host.querySelector('.guardian-folio');
+    assert.deepEqual(folio.querySelectorAll('time').map(node=>node.textContent),['23:10','06:15']);
+    for(const entry of log.entries)assert.equal(folio.parent.textContent.split(entry.text).length,2);
+    assert.equal(folio.querySelector('blockquote').textContent,log.note);
+  }
+  ui.handle.destroy();
+});
+
 test('el vestíbulo conserva sus dos indicios en solitario y mantiene privada la observación de la pareja',async()=>{
   const episode=playableMap(1,edition=>{
     for(const [index,item] of edition.levels[0].evidence.entries()){

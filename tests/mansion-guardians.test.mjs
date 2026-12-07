@@ -63,7 +63,7 @@ test('la tela identifica los extremos, solo el reverso indica desde dónde conta
   assert.doesNotMatch(reverse.text,/pluma|huella|cuervo|lobo|derecha|izquierda/);
   assert.doesNotMatch(cloth.text+' '+cloth.imageAlt,/pluma.{0,8}primera|huella.{0,8}segunda|desde el nudo|empieza por/i);
   assert.equal(cloth.image,'/mansion-bordado-ada.webp');
-  assert.equal(plate.image,'/mansion-parte-guarda.svg');
+  assert.equal(plate.image,'/mansion-pista-cuaderno.webp');
   assert.match(plate.text,/23:10.+alas.+06:15.+cuerna.+III.+noche.+IV.+alba/);
   assert.doesNotMatch(plate.text+' '+plate.imageAlt,/búho|ciervo|nudo|bordado/i);
   assert.equal(a.stage.evidence.some(entry=>entry.id===plate.id),false);

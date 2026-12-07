@@ -1,15 +1,33 @@
+const sleeve={
+  intro:'Al sacar la funda, caen dos motas de latón. Los medallones ya no están. Un hilo dorado une las dos figuras que Ada bordó en el lino.',
+  ends:[
+    {label:'La huella',detail:'Cuatro dedos con uñas marcan la tela. Bajo la huella, el cabo suelto se deshace en hebras.'},
+    {label:'La pluma',detail:'La pluma es negra hasta la punta. En la base, el hilo dorado forma un nudo tan grueso que se reconoce al tacto.'}
+  ],
+  slip:'Ada, hoy he vuelto a intentarlo con los ojos cerrados. Mis dedos aún reconocen los dos bordados. Lo que he olvidado es por cuál empezábamos. Menos mal que lo escribiste detrás de nuestra foto. —Elías'
+};
+const watchLog={
+  folio:'Folio 17',
+  entries:[
+    {time:'23:10',place:'Bajo el alero',text:'Desde la viga llegó un «uh-ú». Alcé el farol y vi dos ojos redondos. El ave abrió las alas y pasó tan cerca que le rozó el pelo a Elías. Ni él ni yo oímos el vuelo.'},
+    {time:'06:15',place:'Junto al portón',text:'Seguí unas huellas de pezuña partida hasta el zarzal. Entre las ramas encontré una cuerna de cinco puntas. Ada se la llevó al salón. «Así Elías me creerá cuando se despierte».'}
+  ],
+  note:'Elías, cuando vuelvas a abrir el salón, pon en III a quien oíste de noche. En IV, a quien me dejó su regalo al alba. —Ada'
+};
 const evidence={
   A:{
     title:'La funda bordada de Ada',
-    text:'La funda de lino aún tiene dos bolsillos del tamaño de una moneda. En uno, Ada bordó una huella de cuatro dedos con uñas junto al cabo suelto. En el otro, una pluma negra junto al nudo. Los dos motivos están unidos por el mismo hilo. Del forro sobresale una esquina de papel con la letra de Elías: «Siempre olvido por dónde empezábamos. Mira detrás de la foto».',
+    sleeve,
+    text:[sleeve.intro,...sleeve.ends.map(end=>end.detail),'En el forro hay una nota. '+sleeve.slip].join(' '),
     image:'/mansion-bordado-ada.webp',
     imageAlt:'En la izquierda de la tela, una huella de cuatro dedos con uñas junto al cabo suelto. En la derecha, una pluma negra junto al nudo.'
   },
   B:{
     title:'El cuaderno del guarda',
-    text:'Folio 17. A las 23:10 el guarda alzó el farol al oír un «uh-ú». En la viga brillaron dos ojos redondos. El visitante desplegó las alas y cruzó el patio sin un solo aleteo. A las 06:15, junto al portón, unas pezuñas partidas lo llevaron hasta una cuerna de cinco puntas. La dejó en el alféizar para los niños. Al pie, con otra letra: «Para nuestro llavero: en III, el visitante de la noche. En IV, el del alba. —Ada».',
-    image:'/mansion-parte-guarda.svg',
-    imageAlt:'Folio 17 del cuaderno del guarda. Hay dos observaciones, a las 23:10 y a las 06:15. La nota de Ada al pie asigna la visita nocturna a III y la del alba a IV.'
+    watchLog,
+    text:[watchLog.folio,...watchLog.entries.map(entry=>entry.time+'. '+entry.place+'. '+entry.text),'Al margen, Ada escribió: '+watchLog.note].join(' '),
+    image:'/mansion-pista-cuaderno.webp',
+    imageAlt:'Cuaderno de tapas verdes con un cierre de latón.'
   }
 };
 const reverseClue={
