@@ -2,6 +2,31 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createApp } from './server.mjs';
 import { request } from './tests/http-harness.mjs';
+import {createHash} from 'node:crypto';
+
+test('la dirección antigua de la portada conserva las campañas y los recursos de la demo, el pase y el juego coinciden con la edición servida',async()=>{
+  const server=createApp();
+  try{
+    for(const path of ['/juegos-de-misterio','/juegos-de-misterio/','/juegos-de-misterio/index.html','/index.html']){
+      const response=await request(server,path+'?utm_source=ig');
+      assert.equal(response.status,308);
+      assert.equal(response.headers.get('location'),'/?utm_source=ig');
+    }
+    const checks=new Map();
+    for(const path of ['/','/suscripcion/','/valdemar/01/','/aplicacion.html','/cinta-87.html']){
+      const html=await (await request(server,path)).text();
+      assert.doesNotMatch(html,/<script[^>]+src="\/membership\.js/);
+      for(const match of html.matchAll(/(?:src|href)="(\/[\w./-]+\.(?:js|css))\?v=([^"]+)"/g)){
+        if(!checks.has(match[1])){
+          const bytes=await (await request(server,match[1])).arrayBuffer();
+          checks.set(match[1],createHash('sha256').update(Buffer.from(bytes)).digest('hex').slice(0,12));
+        }
+        assert.equal(match[2],checks.get(match[1]),path+' '+match[1]);
+      }
+    }
+    assert.ok(checks.has('/membership-flow.js')&&checks.has('/colecciones.js'));
+  }finally{server.close();}
+});
 
 test('Entrega páginas y medios; admite búsqueda en vídeo y protege archivos internos', async () => {
   const server = createApp();

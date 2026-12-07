@@ -21,7 +21,7 @@ const catalogue=Object.freeze({
   description:'Cuatro juegos de misterio online cada mes. Descubre los primeros cuatro casos de Código Valdemar y prueba la demo gratuita La cinta 87.',
   image:'/mansion-room-1.webp',imageAlt:'La mansión de Valdemar, escenario del primer juego de la suscripción.'
 });
-export const searchPages=Object.freeze([page,catalogue]);
+export const searchPages=Object.freeze([page]);
 
 const escapes={'&':'&amp;','"':'&quot;',"'":'&#39;','<':'&lt;','>':'&gt;'};
 const esc=s=>String(s).replace(/[&"'<>]/g,c=>escapes[c]);
@@ -46,14 +46,14 @@ function storyCard(story){
 }
 
 function publicHeader(){
-  return '<header><div class="barra"><a class="marca" href="/" aria-label="La Última Pieza, inicio"><img src="/brand-logo.png" width="44" height="44" alt=""><span>La Última Pieza</span></a><nav aria-label="Principal"><a href="/juegos-de-misterio/">Juegos</a><a href="/suscripcion/">Suscripción</a></nav></div></header>';
+  return '<header><div class="barra"><a class="marca" href="/" aria-label="La Última Pieza, inicio"><img src="/brand-logo.png" width="44" height="44" alt=""><span>La Última Pieza</span></a><nav aria-label="Principal"><a href="/#casos">Juegos</a><a href="/suscripcion/">Suscripción</a></nav></div></header>';
 }
 function publicFooter(){
   return '<footer><div class="barra"><a href="/">La Última Pieza</a><nav aria-label="Ayuda e información legal"><a href="/ayuda.html">Ayuda y contacto</a><a href="/aviso-legal.html">Aviso legal</a><a href="/condiciones.html">Condiciones</a><a href="/desistimiento.html">Desistir del contrato aquí</a><a href="/privacidad.html">Privacidad y datos</a><a href="/#accesibilidad">Accesibilidad</a><a href="https://www.instagram.com/ultimapiez/" rel="me">Instagram</a></nav></div></footer>';
 }
-export function renderCatalogue(items,{home=false}={}){
+export function renderCatalogue(items){
   const url=origin+'/';
-  const gamesId=home?'juegos-incluidos':'casos';
+  const gamesId='juegos-incluidos';
   const casePath=item=>'/valdemar/'+String(item.id).padStart(2,'0')+'/';
   const price=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'}).format(regularAmountCents/100).replace(/\s/g,' ');
   const list={'@type':'ItemList','@id':url+'#lista',name:'Los casos de Código Valdemar',numberOfItems:items.length,
@@ -80,7 +80,7 @@ export function renderCatalogue(items,{home=false}={}){
     <title>${esc(catalogue.title)}</title><meta name="description" content="${esc(catalogue.description)}"><link rel="canonical" href="${url}">
     <meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="La Última Pieza"><meta property="og:title" content="${esc(catalogue.title)}"><meta property="og:description" content="${esc(catalogue.description)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${origin+catalogue.image}"><meta property="og:image:alt" content="${esc(catalogue.imageAlt)}"><meta name="twitter:card" content="summary_large_image">
     <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon-pieza.svg"><link rel="stylesheet" href="/brand.css?v=eye-1"><link rel="stylesheet" href="/juegos-de-misterio/catalogo.css?v=9">
-    <script type="application/ld+json">${json(discovery)}</script><script defer src="/marketing-medicion.js?v=87b009e8750d"></script><script defer src="/juegos-de-misterio/portada.js?v=2"></script>${home?'<script defer src="/entrada.js?v=78bcc878e77f"></script>':''}</head>
+    <script type="application/ld+json">${json(discovery)}</script><script defer src="/marketing-medicion.js?v=87b009e8750d"></script><script defer src="/juegos-de-misterio/portada.js?v=2"></script><script defer src="/entrada.js?v=78bcc878e77f"></script></head>
     <body><a class="saltar" href="#contenido">Saltar al contenido</a>
     <header class="mast"><div class="barra"><a class="marca" href="/" aria-label="La Última Pieza, inicio"><span class="brand-icon" aria-hidden="true"><img src="/brand-logo.png?v=eye-1" width="1280" height="1280" alt=""></span><span>La Última Pieza</span></a>
       <nav aria-label="Principal"><a href="#${gamesId}">Los juegos</a><a href="#demo">Demo gratis</a><a href="/#perfil">Entrar</a></nav></div></header>
@@ -209,9 +209,10 @@ export async function writeSearchPages(publicDir,items){
   await mkdir(target,{recursive:true});
   await writeFile(join(target,'index.html'),renderSearchPage(items),'utf8');
   await writeFile(join(target,'pareja.css'),css,'utf8');
-  await writeFile(join(root,'index.html'),renderCatalogue(items,{home:true}),'utf8');
+  await writeFile(join(root,'index.html'),renderCatalogue(items),'utf8');
   const listTarget=join(root,catalogue.path.slice(1));
   await mkdir(listTarget,{recursive:true});
-  await writeFile(join(listTarget,'index.html'),renderCatalogue(items),'utf8');
+  // Static hosts also forward old shared links, including campaign parameters and fragments.
+  await writeFile(join(listTarget,'index.html'),'<!doctype html><html lang="es"><meta charset="utf-8"><title>La Última Pieza</title><link rel="canonical" href="'+origin+'/"><meta name="robots" content="noindex,follow"><script>location.replace("/"+location.search+location.hash)</script><noscript><meta http-equiv="refresh" content="0;url=/"></noscript><a href="/">Abrir La Última Pieza</a></html>','utf8');
   return searchPages.map(({path})=>path);
 }

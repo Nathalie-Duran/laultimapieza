@@ -59,3 +59,13 @@ test('la aplicación abre inicio una sola vez y reacciona al historial restaurad
   app.restore();
   assert.deepEqual(app.transitions,['reload','reload']);
 });
+
+test('los enlaces antiguos simples abren la suscripción y la ficha vigentes sin interferir con las gestiones',()=>{
+  for(const app of [true,false]){
+    assert.deepEqual(browser('/?utm_source=ig#planes',app).transitions,['/suscripcion/?utm_source=ig']);
+    assert.deepEqual(browser('/?via=carta#valdemar?id=5',app).transitions,['/valdemar/05/?via=carta']);
+  }
+  for(const hash of ['#planes?revisar=1','#planes?gestion=aviso','#planes?checkout=complete','#suscripcion','#valdemar-jugar?id=1&retomar=1']){
+    assert.deepEqual(browser('/'+hash,true).transitions,[]);
+  }
+});

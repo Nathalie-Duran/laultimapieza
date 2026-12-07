@@ -56,3 +56,5 @@ await writeFile(engineFile,(await readFile(engineFile,'utf8'))+'\n'+await readFi
 const {buildEvidence,buildInvitations}=await import('./build-evidence.mjs');
 await buildEvidence();
 await buildInvitations();
+const {versionPublicAssets}=await import('./version-public-assets.mjs');
+await versionPublicAssets(root);

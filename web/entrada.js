@@ -17,6 +17,15 @@
 
   function navigate() {
     const hash = location.hash;
+    if (hash === '#planes') {
+      location.replace('/suscripcion/' + location.search);
+      return;
+    }
+    const oldCase = /^#valdemar\?id=(0?[1-9]|1[0-2])$/.exec(hash);
+    if (oldCase) {
+      location.replace('/valdemar/' + oldCase[1].padStart(2,'0') + '/' + location.search);
+      return;
+    }
     const home = hash.split('?')[0] === '#inicio';
     const root = location.pathname === '/' || location.pathname === '/index.html';
     if (app) {
