@@ -199,6 +199,22 @@
     </section>`;
   }
   const casePrologues={1:mansionLetter,2:hotelCall,11:clubPrologue,12:officePrologue};
+  function mansionGuide(item,extra,relic) {
+    return `<section class="mansion-guide" aria-labelledby="vd-file-roles-title">
+      <h2 id="vd-file-roles-title">Cómo se juega</h2>
+      <p>Investiga la misma mansión en dos épocas. A solas, exploras ambas. En pareja, cada persona ve una distinta y comparte sus pistas con la otra.</p>
+      <details class="mansion-guide-row"><summary>Las dos versiones de la mansión</summary>
+        <div class="mansion-worlds">
+          <figure><img src="${item.image}" alt="" width="764" height="508" loading="lazy"><figcaption><strong>La casa habitada</strong>${esc(item.roleA)}</figcaption></figure>
+          <figure><img src="/mansion-ruin-1.webp" alt="" width="764" height="508" loading="lazy"><figcaption><strong>La casa abandonada</strong>${esc(item.roleB)}</figcaption></figure>
+        </div></details>
+      <details class="mansion-guide-row"><summary>Cómo preparar una partida en pareja</summary>
+        <div class="mansion-guide-body"><p>Cada persona necesita su cuenta y su suscripción. Elegíos como compañeros en el perfil y seleccionad «En pareja» al entrar en el juego.</p>
+        <a href="/#perfil">Ir a mi perfil</a> <a href="/#como-se-juega">Ver la guía de juego</a></div></details>
+      <details class="mansion-guide-row"><summary>Plano y actividades opcionales</summary>
+        <div class="mansion-guide-body"><a href="/#mapa?mes=1&amp;lugar=1">Situar la mansión en el plano</a>${extra}${relic}</div></details>
+    </section>`;
+  }
   function detail(id,opts={}) {
     const item=get(id);
     if(!item)return '<section class="vd-section"><h1>Historia no encontrada</h1><a class="vd-textlink" href="/#casos">Volver a los juegos</a></section>';
@@ -208,30 +224,33 @@
     const mainAction=unlocked
       ? playLink(item,finished,opts.games,'vd-cta')
       : `<a class="vd-cta" href="${opts.canPlay?'/#suscripcion':'/suscripcion/'}">${opts.canPlay?'Ver mi suscripción':'Ver la suscripción'}</a>`;
-    const demo=unlocked?'':`<a class="vd-textlink" href="/cinta-87.html?caso=${number(item.id)}">Probar la demo gratuita</a>`;
+    const mansion=item.id===1;
+    const demo=unlocked?'':`<a class="vd-textlink" href="/cinta-87.html?caso=${number(item.id)}">${mansion?'Demo gratis · La cinta 87':'Probar la demo gratuita'}</a>`;
     const extra=window.RetosTemporada?.acceso(item.id,unlocked)||'';
     const sample=casePrologues[item.id]?.()||'';
     const availability=opts.canPlay?`Se abre en el mes ${item.month} de tu pase.`:`Incluida en el mes ${item.month} de tu temporada.`;
-    return `<article class="vd-detail vd-case-file">
-      <nav class="vd-route-links" aria-label="Explorar Código Valdemar"><a class="vd-back" href="/#casos?mes=${item.month}">Volver al bloque ${item.month}</a><a class="vd-back" href="/#mapa?mes=${item.month}&amp;lugar=${item.id}">Situar en el plano</a></nav>
+    const upcoming=unlocked?'':window.Colecciones?.proximoBloque?.(item.id)||'';
+    const relic=window.Colecciones?.reliquiaDeJuego?.(item.id,opts.seasonAccess)||'';
+    const price=window.ClubAccess?.price;
+    const firstMonth=opts.canPlay?'Este caso se abre con el primer mes de tu pase.':`Incluido en el primer mes de la suscripción.${price?' '+esc(price)+' por persona al mes.':''}`;
+    return `<article class="vd-detail vd-case-file${mansion?' mansion-case':''}">
+      <nav class="vd-route-links" aria-label="Explorar Código Valdemar"><a class="vd-back" href="/#casos?mes=${item.month}">Volver al bloque ${item.month}</a>${mansion?'':`<a class="vd-back" href="/#mapa?mes=${item.month}&amp;lugar=${item.id}">Situar en el plano</a>`}</nav>
       <header class="vd-file-hero">
-        <figure class="vd-file-photo"><img src="${item.image}" alt="${esc(item.coverAlt)}" width="764" height="508" fetchpriority="high"><figcaption>${esc(item.place)}</figcaption></figure>
-        <div class="vd-file-intro"><p class="vd-label">Código Valdemar · Bloque ${item.month} · Juego ${number(item.id)}</p>
+        <figure class="vd-file-photo"><img src="${item.image}" alt="${esc(item.coverAlt)}" width="764" height="508" fetchpriority="high">${mansion?`<figcaption class="mansion-snapshot"><img src="/mansion-photo.webp" alt="Dos niños ante la verja de la mansión" width="640" height="420"><span>La fotografía de Ada</span></figcaption>`:`<figcaption>${esc(item.place)}</figcaption>`}</figure>
+        <div class="vd-file-intro"><p class="vd-label">${mansion?'Código Valdemar · Caso 01':`Código Valdemar · Bloque ${item.month} · Juego ${number(item.id)}`}</p>
           <h1 tabindex="-1">${esc(item.title)}</h1><p class="vd-hook">${esc(item.question)}</p>
           <ul class="vd-file-facts" aria-label="Datos del juego"><li>${item.duration} estimados</li><li>A solas o en pareja</li></ul>
           <vd-block-progress${opts.games?' data-progress-known':''}><div class="vd-actions">${mainAction}${demo}</div></vd-block-progress>
-          ${unlocked?'':'<p class="vd-availability">'+esc(availability)+'</p>'}
+          ${unlocked?'':'<p class="vd-availability">'+(mansion?firstMonth:esc(availability))+'</p>'}
         </div>
       </header>
-      ${item.id===1?sample:''}
+      ${mansion?sample+mansionGuide(item,extra,relic)+upcoming:`
       <section class="vd-brief vd-file-roles" aria-labelledby="vd-file-roles-title"><div><h2 id="vd-file-roles-title">Las dos perspectivas</h2><p>A solas investigas con las dos perspectivas. En pareja, cada persona sigue una y comparte sus hallazgos.</p><a class="vd-textlink" href="/#como-se-juega">Cómo se juega</a>
         <details class="vd-modes-help"><summary>Preparar la partida en pareja</summary><p>Elegíos en vuestros perfiles y seleccionad «En pareja» al entrar. Cada persona recibirá sus propias pistas.</p><a class="vd-textlink" href="/#perfil">Ver mi compañero de juego</a></details></div>
         <ol><li><strong>${roles[0]}</strong>${esc(item.roleA)}</li><li><strong>${roles[1]}</strong>${esc(item.roleB)}</li></ol>
       </section>
-      ${unlocked?'':window.Colecciones?.proximoBloque?.(item.id)||''}
-      ${item.id===1?'':sample}
-      ${item.id===1&&extra?`<aside class="vd-file-leisure"><div><h2>Minijuegos opcionales</h2><p>En el taller de Ada puedes investigar seis objetos y ganar una llave al reconstruir la noche de la tormenta.</p></div>${extra}</aside>`:extra}
-      ${window.Colecciones?.reliquiaDeJuego?.(item.id,opts.seasonAccess)||''}${nearbyFiles(item)}
+      ${upcoming}${sample}${extra}${relic}`}
+      ${nearbyFiles(item)}
     </article>`;
   }
   window.ValdemarCatalog=Object.freeze({items:Object.freeze(items),get,path,access,home,list,detail,mansionCover});
