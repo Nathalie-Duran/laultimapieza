@@ -813,7 +813,11 @@
     const links=header.querySelector('.vd-block-links');
     utilities.append(activities,c.balance);
     links.insertBefore(utilities,links.children[0]);
-    header.append(links);
+    if(data.mansion){
+      const menu=element('details',null,'mansion-utility-menu');
+      menu.append(element('summary','Opciones de partida'),links);
+      header.append(menu);
+    }else header.append(links);
     c.frame.replaceChildren(header,game);
     let rewardRead=0;
     c.frame.addEventListener('mansion-arcade-reward',async()=>{

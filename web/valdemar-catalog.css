@@ -385,12 +385,12 @@ vd-block-progress {display:block;min-width:0}
 }
 .mansion-guide-row[open] > summary::after {transform:rotate(225deg)}
 .mansion-guide-row > summary:hover {color:var(--brass)}
-.mansion-worlds {display:grid;grid-template-columns:1fr 1fr;gap:1rem;padding:0 0 1rem}
-.mansion-worlds figure {margin:0;background:#192a25;border-radius:.25rem;overflow:hidden}
-.mansion-worlds img {display:block;width:100%;height:auto;aspect-ratio:2.4;object-fit:cover}
-.mansion-worlds figcaption,.mansion-guide-body {font:.96rem/1.55 system-ui,sans-serif;color:#d6e0d6}
-.mansion-worlds figcaption {padding:.8rem 1rem}
-.mansion-worlds strong {display:block;color:#f5ebd6;margin-bottom:.25rem}
+.mansion-guide .mansion-worlds {display:grid;grid-template-columns:1fr 1fr;gap:1rem;padding:0 0 1rem}
+.mansion-guide .mansion-worlds figure {margin:0;background:#192a25;border-radius:.25rem;overflow:hidden}
+.mansion-guide .mansion-worlds img {display:block;width:100%;height:auto;aspect-ratio:2.4;object-fit:cover}
+.mansion-guide .mansion-worlds figcaption,.mansion-guide-body {font:.96rem/1.55 system-ui,sans-serif;color:#d6e0d6}
+.mansion-guide .mansion-worlds figcaption {padding:.8rem 1rem}
+.mansion-guide .mansion-worlds strong {display:block;color:#f5ebd6;margin-bottom:.25rem}
 .mansion-guide-body {padding:0 0 1rem}
 .mansion-guide-body p {max-width:65ch;margin:0 0 .45rem}
 .mansion-guide-body a:not(.season-room-door) {display:inline-flex;align-items:center;min-height:44px;color:#edce95;margin-inline-end:1.25rem}
@@ -414,5 +414,5 @@ vd-block-progress {display:block;min-width:0}
   .mansion-case .vd-letter-summary {gap:.55rem}
   .mansion-case .vd-letter-summary img {width:3.2rem;height:3.1rem}
   .mansion-case .vd-letter-action span {font-size:.8rem}
-  .mansion-worlds {grid-template-columns:1fr}
+  .mansion-guide .mansion-worlds {grid-template-columns:1fr}
 }
