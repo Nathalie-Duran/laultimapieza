@@ -54,6 +54,12 @@ function testScenes(data,rules,js){
     boot();results.resumed++;assert(journal().includes('value="'+(i+1)+'"'),id+' no guardado');
   }
   assert(journal().includes('Fin del prólogo'),game.id+' sin final');
+  const ending=journal(), world=Math.floor((game.id-1)/12), number=(game.id-1)%12+1;
+  const file=world===0?'/valdemar/'+String(number).padStart(2,'0')+'/':'/#'+['','expedicion','umbravia','necropolis'][world]+'?lugar='+number+'&amp;seccion=ficha';
+  assert(ending.includes('href="'+file+'"'),game.id+' sin ficha');
+  assert(ending.includes('href="/suscripcion/"'),game.id+' sin precio');
+  assert(ending.includes('href="/prologos/?temporada='+(world+1)+'"'),game.id+' sin catálogo');
+  assert(ending.includes(game.id<=4?'forman parte del primer mes':'bloque '+Math.ceil(number/4)+' de'),game.id+' bloque incorrecto');
   use('again');use('restart');assert(Object.values(store)[0]==='0','reset');
   results.count++;
  }

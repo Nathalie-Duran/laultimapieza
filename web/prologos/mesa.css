@@ -74,3 +74,13 @@ li+li{margin-top:.6rem}
 .invitation .copied:empty{display:none}
 .invitation textarea{width:100%;min-height:6rem;font:inherit}
 @media(max-width:700px){.invitation{grid-template-columns:1fr}}
+
+.after{padding-top:1rem;border-top:1px solid var(--line);margin:1.35rem 0 1rem}
+.after h3{font:400 1.6rem/1.15 Georgia,serif;margin:0 0 .6rem;color:var(--gold)}
+.after p{color:var(--dim);font-size:.97rem}
+.after .price-link, .after .more{text-decoration:underline;text-underline-offset:.24em}
+.after .price-link{color:var(--gold)}
+.after .more{font-size:.92rem;color:var(--dim)}
+footer details{flex-basis:100%;margin-top:0;font-size:.9rem}
+footer details label{display:block;max-width:74ch}
+footer details input{accent-color:var(--gold)}
