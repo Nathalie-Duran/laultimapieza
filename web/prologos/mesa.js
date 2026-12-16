@@ -10,17 +10,27 @@
   const game=stories.find(s=>s.id===Number(query.get('caso')));
   const world=game?Math.floor((game.id-1)/12):Math.max(0,Math.min(3,Number.parseInt(query.get('temporada'),10)-1||0));
   const key=id=>'lup:prologo:1:'+id;
+  if(root.dataset)root.dataset.world=String(world+1);
   function read(s){try{const n=Number(localStorage.getItem(key(s.id)));return Number.isInteger(n)&&n>=0&&n<=s.steps.length?n:0;}catch{return 0;}}
   function save(){try{localStorage.setItem(key(game.id),String(level));}catch{persistent=false;}}
-  const entry=id=>'/prologos/?caso='+id;
+  const entry=id=>'/pareja/?caso='+id;
+  function progress(g){
+    try{
+      const latest=localStorage.getItem('lup:duo:recent-'+g.id);
+      if(latest&&Number(localStorage.getItem('lup:duo:until-'+g.id))>Date.now()){
+        return localStorage.getItem('lup:duo:done-'+g.id)===latest?'Resuelto en pareja':'Retomar la sala';
+      }
+    }catch{}
+    return read(g)===g.steps.length?'Resuelto a solas':read(g)?'En curso a solas':'Prólogo '+pad((g.id-1)%12+1);
+  }
   const shelf=idx=>'/prologos/?temporada='+(idx+1);
   const detail=id=>id<=12?'/valdemar/'+pad(id)+'/':'/#'+['','expedicion','umbravia','necropolis'][world]+'?lugar='+((id-1)%12+1)+'&amp;seccion=ficha';
   const btn=(act,label,other='',style='')=>'<button type="button" class="'+style+'" data-act="'+act+'" '+other+'>'+label+'</button>';
   if(!game){
     const group=stories.slice(world*12,world*12+12);
-    root.innerHTML='<p class="eyebrow">48 prólogos gratuitos</p><h1>Elige una escena</h1><p>Busca objetos, úsalos en el escenario y resuelve una prueba. Cada prólogo es independiente de la partida completa.</p>'+
+    root.innerHTML='<p class="eyebrow">48 prólogos gratuitos</p><h1>Elige una escena</h1><p>Cread una sala en dos dispositivos. Una persona explora y la otra interpreta las pistas. También puedes elegir jugar a solas. Cada prólogo es independiente de la partida completa.</p>'+
       '<nav class="seasons" aria-label="Temporadas">'+worlds.map((w,i)=>'<a href="'+shelf(i)+'" '+(world===i?'aria-current="page"':'')+'>'+w+'</a>').join('')+'</nav>'+
-      '<section class="grid" aria-label="'+worlds[world]+'">'+group.map(g=>'<a href="'+entry(g.id)+'"><img alt="" loading="lazy" src="'+g.art+'"><span class="eyebrow">'+(read(g)===g.steps.length?'Resuelto':read(g)?'Continuar':'Prólogo '+pad((g.id-1)%12+1))+'</span><strong>'+esc(g.name)+'</strong></a>').join('')+'</section>';
+      '<section class="grid" aria-label="'+worlds[world]+'">'+group.map(g=>'<a href="'+entry(g.id)+'"><img alt="" loading="lazy" src="'+g.art+'"><span class="eyebrow">'+progress(g)+'</span><strong>'+esc(g.name)+'</strong></a>').join('')+'</section>';
     window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
     return;
   }
@@ -30,24 +40,17 @@
   const current=()=>game.steps[level];
   const ready=()=>!done() && current().at===spot && (current().use||'')===held;
   const renderSpot=(s,i)=>btn('spot',i+1,'data-n="'+i+'" aria-label="'+esc(s[0])+'" aria-pressed="'+(spot===i)+'" style="left:'+s[1]+'%;top:'+s[2]+'%"','spot');
-  root.innerHTML='<div class="top"><a href="'+shelf(world)+'">Todos los prólogos</a><a href="'+detail(game.id)+'">Ficha del juego</a></div>'+
-    '<p class="eyebrow">'+worlds[world]+' · Prólogo gratuito</p><h1>'+esc(game.name)+'</h1><p class="intro">'+esc(game.intro)+'</p>'+
+  root.innerHTML='<div class="top"><a href="'+shelf(world)+'">Todos los prólogos</a><a class="primary" href="'+entry(game.id)+'">Jugar en dos pantallas</a><a href="'+detail(game.id)+'">Ficha del juego</a></div>'+
+    '<p class="eyebrow">'+worlds[world]+' · Prólogo en solitario</p><h1>'+esc(game.name)+'</h1><p class="intro">'+esc(game.intro)+'</p>'+
     '<div class="board"><section aria-label="Explorar"><div class="scene"><img alt="Escenario de '+esc(game.name)+'" src="'+game.art+'">'+game.spots.map(renderSpot).join('')+'</div>'+
     '<div class="places">'+game.spots.map((s,i)=>btn('spot','<b>'+(i+1)+'</b> '+esc(s[0]),'data-n="'+i+'" aria-pressed="false"')).join('')+'</div>'+
     '<div id="bag"></div></section><section class="journal" aria-label="Cuaderno de investigación" tabindex="-1"></section></div>'+
-    '<div class="info"><details><summary>Cómo jugar a solas o en pareja</summary><p>Examina los puntos de la imagen y lee el cuaderno. Si encuentras un objeto, selecciónalo en el inventario y toca el lugar donde quieras usarlo. Pulsa el objeto otra vez para soltarlo. Puedes volver sobre tus pasos sin perder hallazgos.</p><p>En pareja, una persona explora y la otra interpreta las pistas. Cambiad de papel después de cada hallazgo. Este prólogo se juega en una pantalla y se guarda solo en este navegador.</p></details><a href="/cinta-87.html">Jugar a La cinta 87</a></div>';
+    '<div class="info"><details><summary>Cómo jugar a solas o en pareja</summary><p>Examina los puntos de la imagen y lee el cuaderno. Si encuentras un objeto, selecciónalo en el inventario y toca el lugar donde quieras usarlo. Pulsa el objeto otra vez para soltarlo. Puedes volver sobre tus pasos sin perder hallazgos.</p><p>Para investigar juntos, elegid «Jugar en dos pantallas». Una persona crea la sala y la otra introduce el código en su dispositivo.</p></details><a href="/cinta-87.html">Jugar a La cinta 87</a></div>';
   const journal=root.querySelector('.journal');
   const invite=document.createElement('section');
   invite.className='invitation';
-  const personalUrl=new URL(entry(game.id)+'&via=invitacion','https://www.laultimapieza.es').href;
-  const pitch='¿Lo resolvemos juntos esta noche? '+game.name+' · Prólogo gratis sin registro. '+personalUrl;
-  invite.innerHTML='<div><h2>¿Quién verá la pista primero?</h2><p>Invita a alguien a resolver la misma escena. Cada uno podrá probar su teoría sin ver la respuesta del otro.</p></div><button type="button" class="copy">Copiar invitación</button><div class="copied" role="status"></div>';
+  invite.innerHTML='<div><h2>¿Y si lo investigáis juntos?</h2><p>En pareja, una pantalla tiene las notas y la otra los mandos. Compartid el código de la sala y contad en voz alta lo que veis.</p></div><a class="primary" href="'+entry(game.id)+'">Crear una sala</a>';
   root.append(invite);
-  invite.querySelector('.copy').addEventListener('click',async()=>{
-    const status=invite.querySelector('.copied');
-    try{await navigator.clipboard.writeText(pitch);status.textContent='Invitación copiada. No incluye tu progreso.';}
-    catch{const field=document.createElement('textarea');field.readOnly=true;field.value=pitch;field.setAttribute('aria-label','Invitación para copiar');status.replaceChildren(field);field.select();}
-  });
   function enigma(p) {
     const labels={order:'Pulsa las opciones en orden. Repite una para quitarla.',pick:'Marca todas las que correspondan.',talk:'Elige una respuesta.',balance:'Combina los valores hasta alcanzar el objetivo.',dial:'Toca cada rueda para cambiarla.',route:'Traza el camino por lados. Pulsa un punto visitado para volver.'};
     let html='<h2>'+esc(current().verb)+'</h2><p>'+esc(p.q)+'</p><p class="note">'+labels[p.type]+'</p>';

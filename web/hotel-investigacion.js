@@ -620,6 +620,12 @@
     if(index===4)note('Candela atiende a partir de las '+new Date(shift.opensAt).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'})+'. Mientras tanto puedes investigar las estancias y jugar el reto del conserje.');
     const next=btn(index===4?'Llamar a Candela':'Continuar la investigación',async()=>{if(busy)return;busy=true;next.disabled=true;try{const r=await controller.submit(index,['guardia-completa']);if(r.correct||r.hour?.current!==index&&r.hour){if(index===4)speak('Soy Candela. Gracias por llamarme primero. Ahora sí, podéis pasarme con Simón.');refresh(r.hour,r.feedback);}else status.textContent=r.feedback;}catch(e){status.textContent=e.message;}finally{busy=false;next.disabled=false;}});
     work.append(next);
+    if(index===4&&shift.opensAt>Date.now()){
+      next.disabled=true;
+      const until=shift.opensAt-Date.now();
+      next.textContent='Línea cerrada hasta las '+new Date(shift.opensAt).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
+      setTimeout(()=>{if(next.isConnected){next.disabled=false;next.textContent='Llamar a Candela';}},Math.min(3600100,until+100));
+    }
    }
   }
   async function send(operation,positions){if(busy)return;busy=true;const side=state.side;

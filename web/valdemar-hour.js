@@ -308,7 +308,7 @@
     function update() {
       const full=sources.size===spec.count;
       for(const input of inputs)input.disabled=full && !input.checked;
-      count.textContent=sources.size+' de '+spec.count+' fuentes seleccionadas.'+
+      count.textContent=sources.size+' de '+spec.count+(spec.kind && spec.kind!=='sources'?' opciones.':' fuentes seleccionadas.')+
         (full?' Desmarca una para cambiarla.':'');
     }
     for(const option of spec.options) {
@@ -470,6 +470,15 @@
     form.updateScore(stage.score);
     return form;
   }
+  function relayText(relay,reporting){
+    if(!relay.finding)return reporting
+      ? 'Tú envías la primera pista. Pregunta qué ha encontrado tu pareja y contrástalo con tus evidencias.'
+      : 'Tú resuelves esta etapa. Describe tus evidencias a tu pareja para que pueda enviar la primera pista desde su pantalla.';
+    const title={sources:'Fuentes contrastadas',first:'Primer paso',fact:'Indicio confirmado',exclude:'Opción descartada'}[relay.kind];
+    return title+' · '+relay.finding.join(' · ')+'. '+(reporting
+      ? 'Tu pareja ya puede resolver la prueba. Explícale cómo llegaste a esa conclusión.'
+      : 'Tu pareja ha enviado su hallazgo. Combínalo con tus evidencias para cerrar la etapa.');
+  }
   function decisionControls(stage,index,controller,refresh) {
     if(controller.caseId===2 && controller.hotelShift && window.HotelGuardia)
       return window.HotelGuardia({stage,index,controller,refresh});
@@ -480,16 +489,29 @@
     const selected=[];
     const list=el('div',null,'vhour-options'), order=el('ol',null,'vhour-order');
     const status=live();
-    const submit=el('button','Contrastar respuesta','vd-primary');submit.type='submit';
+    const relay=stage.relay,reporting=relay && controller.role===relay.reporter;
+    const question=reporting?relay:relay?null:stage.corroboration;
+    const submit=el('button',reporting?'Enviar mi hallazgo':'Contrastar respuesta','vd-primary');submit.type='submit';
+    let reportReceived=Boolean(relay?.finding);
+    if(relay){
+      const notice=live();
+      notice.textContent=relayText(relay,reporting);
+      form.append(el('h4',reporting?'Tu parte de la investigación':'Tu turno de resolver','vhour-decision-title'),notice);
+      if(!reporting)form.receiveFinding=value=>{
+        reportReceived=true;notice.textContent=relayText(value,false);submit.disabled=!ready();
+      };
+    }
     const options=stage.options||[];
     const ordering=stage.mode==='order';
     const required = Number.isInteger(stage.requiredCount) && stage.requiredCount>0 && stage.requiredCount<=options.length
       ? stage.requiredCount : null;
     const sources=new Set();
     const ready=()=>{
+      if(reporting)return sources.size===question.count;
+      if(relay&&!reportReceived)return false;
       const count=required||Number(field.dataset.requiredChoices)||(stage.interaction==='improntas'?2:0);
       return (count?selected.length===count:selected.length>0) &&
-        (!stage.corroboration || sources.size===stage.corroboration.count);
+        (!question || sources.size===question.count);
     };
     let sending=false;
     const special={centralita:switchboard,boyas:buoyRoute,puertas:doorLineup,improntas:rubbingDesk}[stage.interaction];
@@ -586,10 +608,17 @@
       }
       field.append(list);submit.disabled=true;
     }
-    form.append(el('h4','Tu hipótesis','vhour-decision-title'),field);
+    if(reporting){
+      // Keep role-specific instruments available even when the partner submits the full solution.
+      form.append(el('p',stage.task),fold('Probar la hipótesis con mis instrumentos',field));
+      if(reportReceived){
+        form.addEventListener('submit',event=>event.preventDefault());
+        return form;
+      }
+    }else form.append(el('h4','Tu hipótesis','vhour-decision-title'),field);
     let sourceField;
-    if(stage.corroboration) {
-      sourceField=corroborationField(stage.corroboration,sources,()=>{
+    if(question) {
+      sourceField=corroborationField(question,sources,()=>{
         status.textContent='';submit.disabled=!ready();
       });
       form.append(sourceField);
@@ -602,7 +631,7 @@
       if(sourceField)sourceField.disabled=true;
       status.textContent='Contrastando la respuesta…';
       try {
-        const choice=islandReadings?[...selected,...islandReadings()]:selected.slice();
+        const choice=reporting?[]:islandReadings?[...selected,...islandReadings()]:selected.slice();
         const reply=await (sourceField
           ? controller.submit(index,choice,Array.from(sources))
           : controller.submit(index,choice));
@@ -869,7 +898,9 @@
           for(const card of shelf.querySelectorAll('.vhour-material'))card.setAttribute('name',group);
           const first=[...shelf.querySelectorAll('.vhour-material')].find(card=>!card.hidden);
           if(first)first.open=true;
-          const evidenceGuide=el('p','En Evidencias puedes volver a consultar todas las pistas que has reunido para esta prueba. Compara sus detalles antes de responder.');
+          const evidenceGuide=el('p',stage.relay
+            ? (controller.role===stage.relay.reporter?'En Resolver te toca enviar una pista.':'En Resolver te toca cerrar la prueba con la pista de tu pareja.')+' Cada uno ve su propio expediente. Hablad sin enseñaros las pantallas.'
+            :'En Evidencias puedes volver a consultar todas las pistas que has reunido para esta prueba. Compara sus detalles antes de responder.');
           const evidenceNodes=[head('h2',stage.title),evidenceGuide,el('p',stage.task,controller.screens?'case-consigna':'hotel-consigna'),shelf];
           if(controller.screens&&stage.brief&&stage.brief!==stage.task)evidenceNodes.push(fold('Leer el encargo',el('p',stage.brief)));
           if(initial.hotel&&index===3&&controller.visitHotel)evidenceNodes.push(control('Volver a entrevistar a los testigos',controller.visitHotel,'vd-link'));
@@ -934,6 +965,14 @@
     }
     return {
       update:next=>render(next),
+      receiveFinding(next){
+        if(hour.current!==next.current||!currentTask?.receiveFinding||!next.stage?.relay?.finding)return false;
+        // Do not discard the receiver's draft or interrupt a recording when the message arrives.
+        hour.reportStep=next.reportStep;
+        hour.stage.relay=next.stage.relay;
+        currentTask.receiveFinding(next.stage.relay);
+        return true;
+      },
       updateScore(score){
         if(!score||hour.score?.key!==score.key||hour.score.errors>score.errors)return;
         hour.score=score;currentTask?.updateScore?.(score);

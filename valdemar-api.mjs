@@ -19,7 +19,7 @@ import {ApiError} from './auth-provider.mjs';
 import {CASE_ORDER} from './progression.mjs';
 import {worldSeasonAccess, valdemarWallet, withValdemarTransaction, WORLD_CASE_COUNT, hintFees, parallelPrize} from './valdemar-wallet.mjs';
 import {readValdemarRelease} from './valdemar-release.mjs';
-import {evaluateHourStage,readHour,requireHourComplete,roleMaterials} from './valdemar-hour.mjs';
+import {evaluateHourStage,readHour,requireHourComplete,roleMaterials,relayFor,checkReport} from './valdemar-hour.mjs';
 import {hasCaseActivity,recordCaseActivity} from './season-activity.mjs';
 import {rememberStage,seasonCareer} from './season-career.mjs';
 import {notifyEnding} from './play-notices.mjs';
@@ -248,6 +248,27 @@ async function progressAction(store,uid,scope,story,action,input,pair) {
   }
   if (action === 'stage') {
     const index=record.hourStep||0;
+    const reporter=pair && relayFor(story,index);
+    if(reporter && input.index===index && !record.choice){
+      const role=partnerInfo(pair,uid).role;
+      const stage=story.hour.stages[index];
+      const reported=record.teamReport?.step===index+1;
+      const report=Array.isArray(input.choice)&&!input.choice.length;
+      if(report){
+        if(role!==reporter)throw new ApiError(409,'Tu pareja aporta la primera pista. A ti te toca resolver la prueba.');
+        if(!reported){
+          if(!checkReport(stage,input.sources))return {correct:false,feedback:'Esa observación no encaja. Compara tus pistas con las que tiene tu pareja y vuelve a intentarlo.'};
+          record.teamReport={step:index+1,ids:[...input.sources]};
+          await save('inventory');
+        }
+        return {correct:true,feedback:'Hallazgo enviado. Ayuda a tu pareja a interpretar las pruebas.',hour:readHour(story,record,role,true)};
+      }
+      if(role===reporter || !reported)return {correct:false,feedback:role===reporter
+        ?'Tu pareja debe cerrar esta prueba. Si no ves dónde aportar tu pista, actualiza la página.'
+        :'Antes de resolver, espera el hallazgo de tu pareja.'};
+      // Only a validated submission from the authenticated partner can supply the sources.
+      if(stage.corroboration)input={...input,sources:record.teamReport.ids};
+    }
     if(([4,5,6].includes(story.id)) && pair && input.index===index && index<story.hour.stages.length){
       const reporter=index%2===0?'A':'B';
       const role=partnerInfo(pair,uid)?.role;
@@ -281,7 +302,7 @@ async function progressAction(store,uid,scope,story,action,input,pair) {
       rememberStage(record,input.index,story.hour.stages[input.index],Boolean(pair));
       await save('advance');
     }
-    return {correct,feedback,hour:readHour(story,record,partnerInfo(pair,uid)?.role)};
+    return {correct,feedback,hour:readHour(story,record,partnerInfo(pair,uid)?.role,Boolean(pair))};
   }
   if (action === 'deduce') {
     if (!record.deduced) requireHourComplete(story,record);
@@ -523,7 +544,7 @@ export async function valdemarRequest({path,method,input,uid,editorial,withStore
     const record=pair?pair.progress:personal;
     const mode=pair?'duo':accepted || !editorial && personal?.mode==='duo'?'solo':playModes.has(personal?.mode)?personal.mode:null;
     if(poll)return pair
-      ? {partner,mode,waitingForPartner:false,...(id===1?{mansionRevision:record.mansion?.revision||0,edition:record.mansionEdition}:{}),sharedHintCount:record.sharedHints?.length||0,hour:{...([4,5,6].includes(id)?{radioStep:record.radioHandoff?.step||0}:{}),...(id===3?{trainMechanism:record.trainMechanism||0}:{}),current:record.choice?5:record.hourStep||0,inventory:{revision:record.inventoryRevision||0}},progress:{deduced:record.deduced===true,choice:record.choice||null}}
+      ? {partner,mode,waitingForPartner:false,...(id===1?{mansionRevision:record.mansion?.revision||0,edition:record.mansionEdition}:{}),sharedHintCount:record.sharedHints?.length||0,hour:{...(id>=7?{reportStep:record.teamReport?.step||0}:{}),...([4,5,6].includes(id)?{radioStep:record.radioHandoff?.step||0}:{}),...(id===3?{trainMechanism:record.trainMechanism||0}:{}),current:record.choice?5:record.hourStep||0,inventory:{revision:record.inventoryRevision||0}},progress:{deduced:record.deduced===true,choice:record.choice||null}}
       : {partner:null,mode,waitingForPartner};
     if(explorer){
       const story=releasedStory(await loadRelease(store),id);
@@ -593,7 +614,7 @@ export async function valdemarRequest({path,method,input,uid,editorial,withStore
     if (action !== 'read') return {wallet,hints,keyChallenge,hintOptions,sharedHintCount,...(newWorld && action==='reward' ? {feedback:story.side.success} : {})};
     const role=partner?.role;
     const legacyRecord=record?.choice===mansionEnding?{...record,choice:null}:record;
-    const dossier = {story:visibleStory(story,role),hour:readHour(story,legacyRecord,role),wallet,hints,progress:visibleProgress(legacyRecord,story),
+    const dossier = {story:visibleStory(story,role),hour:readHour(story,legacyRecord,role,Boolean(pair)),wallet,hints,progress:visibleProgress(legacyRecord,story),
       mode,partner,waitingForPartner,keyChallenge,hintOptions,sharedHintCount,parallelPrize:parallelPrize(id),editorialPreview:editorial===true};
     if (newWorld) return {...dossier,side:visibleSide(story.side,role)};
     const gameScript = await asset('valdemar-challenges-'+Math.ceil(id/4)+'.js');

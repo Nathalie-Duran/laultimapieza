@@ -8,8 +8,10 @@ import {partnerOfferSchema,partnerOfferStore} from './partner-offer-store.mjs';
 import {companionSchema,companionStore} from './companion-invitations.mjs';
 import {authorSchema,authorStore} from './aventuras-autor-store.mjs';
 import {withdrawalSchema,withdrawalStore} from './withdrawals.mjs';
+import {duoSchema,duoStore} from './duo-preview.mjs';
 
 const schema = [
+  duoSchema,
   withdrawalSchema,
   challengeSchema,
   stageMetricsSchema,
@@ -97,6 +99,7 @@ export function createDatabase(env=process.env) {
       await initialized;
       await connection.beginTransaction();
       const store = {
+          ...duoStore(query),
         ...withdrawalStore(query),
         ...authorStore(query),
         ...challengeStore(query),

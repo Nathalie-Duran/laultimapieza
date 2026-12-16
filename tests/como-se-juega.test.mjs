@@ -41,6 +41,10 @@ test('la práctica combina dos objetos reales, anuncia el resultado y permite ca
   assert.match(html,/role="status" aria-live="polite"/);
   for(const [,img] of html.matchAll(/<img src="\/([^"]+)"/g))await access(new URL('../web/'+img,import.meta.url));
   assert.match(html,/misma cuenta|propia cuenta/);
+  assert.ok(html.includes('href="/pareja/?caso=87"'));
+  assert.match(html,/dos dispositivos/);
+  assert.match(html,/entra con el código/);
+  assert.doesNotMatch(html,/En la demo compartís una pantalla/);
   assert.match(html,/cuatro juegos/);
   const control=new (registry.get('guide-comparison'))();
   const buttons=[0,1].map(index=>{const node=doc.createElement('button');node.dataset.inspect=String(index);node.setAttribute('aria-pressed','false');control.append(node);return node;});
@@ -61,7 +65,7 @@ test('la ayuda respeta un diálogo de juego abierto, usa foco modal y devuelve e
     const dialog=doc.modals[1],items=children(dialog),back=items.find(n=>n.tag==='button'),more=items.find(n=>n.tag==='a');
     assert.equal(doc.activeElement,back);assert.equal(back.type,'button');
     assert.equal(more.target,'_blank');assert.equal(more.rel,'noopener');assert.equal(more.href,'/#como-se-juega');
-    assert.ok(items.some(n=>n.textContent?.includes('misma pantalla')));assert.ok(items.some(n=>n.textContent==='Paso propio.'));
+    assert.ok(items.some(n=>n.textContent?.includes('dos dispositivos')&&n.textContent.includes('código')));assert.ok(items.some(n=>n.textContent==='Paso propio.'));
     win.ComoSeJuega.open(trigger);assert.equal(doc.modals.length,2);
     if(how==='button')back.emit('click');
     else{let stopped=false;dialog.emit('cancel',{stopPropagation(){stopped=true;}});assert.ok(stopped);dialog.close();}

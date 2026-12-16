@@ -219,8 +219,8 @@ const auctionDesks = [
   },
   {
     "title": "Preparar el sobre de caución",
-    "a": "Ensayo en la mesa auxiliar. Hay tres fichas de muestra. La casa retiene una para autenticar el resguardo al final. Solo se recuperan las fichas de los lotes descartados antes del cierre de la ronda.",
-    "b": "Una de tus tres fichas está depositada en otro lote y sigue abierto. El depósito del lote de ensayo cuesta dos. Decide qué hacer primero y cuántas fichas quedan libres después de constituir el depósito y apartar la reserva.",
+    "a": "Ensayo en la mesa auxiliar. Hay tres fichas de muestra. Antes de pujar, la casa aparta una ficha y la conserva para autenticar el resguardo al final. Solo se recuperan las fichas de los lotes descartados antes del cierre de la ronda.",
+    "b": "De tus tres fichas, una está reservada y otra está depositada en un lote que sigue abierto. El depósito del lote de ensayo cuesta dos. Decide qué hacer primero y cuántas fichas quedan libres después de constituir el depósito y apartar la reserva.",
     "fields": [
       [
         "Primera operación",
@@ -307,7 +307,43 @@ function savedCount(record,total) {
   return Number.isInteger(record?.hourStep) ? Math.max(0,Math.min(total,record.hourStep)) : 0;
 }
 
-export function readHour(story,record,role=null) {
+// A paired reading uses the same evidence and answers as the released edition.
+// The first player can establish a partial finding but cannot close the stage.
+function reportTask(stage) {
+  if(stage.corroboration?.answer?.length) return {
+    kind:'sources', prompt:stage.corroboration.prompt || '¿Qué fuentes respaldan la hipótesis?',
+    count:stage.corroboration.answer.length, options:stage.materials
+  };
+  if(stage.mode==='order') return {kind:'first', prompt:'Identifica el primer paso de la secuencia.',count:1,options:stage.options};
+  // Some older instruments offer a single verifiable finding, without a distractor.
+  if(stage.mode==='multi' || stage.options.length===1) return {kind:'fact', prompt:'Elige una afirmación que podáis demostrar.',count:1,options:stage.options};
+  return {kind:'exclude',prompt:'Descarta una opción que contradiga las pruebas.',count:1,options:stage.options};
+}
+
+export function relayFor(story,index) {
+  return story.id>=7 && story.id<=48 && story.hour?.stages?.[index] ? (index%2?'B':'A') : null;
+}
+
+export function checkReport(stage,ids) {
+  const task=reportTask(stage);
+  if(!Array.isArray(ids) || ids.length!==task.count || new Set(ids).size!==task.count ||
+      !ids.every(id=>task.options.some(option=>option.id===id))) return false;
+  if(task.kind==='sources')return ids.every(id=>stage.corroboration.answer.includes(id));
+  if(task.kind==='first')return ids[0]===stage.answer[0];
+  if(task.kind==='fact')return stage.answer.includes(ids[0]);
+  return !stage.answer.includes(ids[0]);
+}
+
+function visibleRelay(stage,record,index,reporter,role) {
+  const {kind,prompt,count,options}=reportTask(stage);
+  const entry=record.teamReport?.step===index+1?record.teamReport:null;
+  const finding=entry?.ids.map(id=>options.find(option=>option.id===id)?.label).filter(Boolean);
+  // Only release the titles explicitly picked by the partner. Never send the source bodies.
+  return {reporter,kind,prompt,count,...(entry?{finding}:{}),
+    ...(role===reporter&&!entry?{options:options.map(({id,label})=>({id,label}))}:{})};
+}
+
+export function readHour(story,record,role=null,paired=false) {
   if (!story.hour) return null;
   const {stages,hotel} = story.hour;
   const count = savedCount(record,stages.length);
@@ -323,7 +359,7 @@ export function readHour(story,record,role=null) {
   if(stage&&design?.index===current&&design.mode===stage.mode&&stage.task.toLowerCase().includes(design.cue)){
     stage.interaction=design.kind;
   }
-  if (stage?.mode === 'order') stage.requiredCount = active.answer.length;
+  if (stage?.mode === 'order' || (story.id>=13 && stage?.mode==='multi')) stage.requiredCount = active.answer.length;
   const privatePlan = ([8,12].includes(story.id) && current === 2) || (story.id === 10 && current === 3);
   const hasRouteMap = !privatePlan || role !== 'B';
   if (active?.instrument && hasRouteMap) stage.instrument = active.instrument;
@@ -339,7 +375,9 @@ export function readHour(story,record,role=null) {
   if(stage && story.id===6)stage.auctionDesk=islandDesk(current,role,stage.radioHandoff,auctionDesks);
   if(stage && story.id===5)stage.islandDesk=islandDesk(current,role,stage.radioHandoff);
   if(stage && story.id===3)stage.trainOpened=record?.trainMechanism===current+1;
-  return {...([4,5,6].includes(story.id)?{radioStep:record?.radioHandoff?.step||0}:{}),...(story.id===3?{trainMechanism:record?.trainMechanism||0}:{}),stages:stages.map(outline),current,stage,journal,inventory:inspectInventory(story,record,role),...(hotel ? {hotel} : {})};
+  const reporter=paired && relayFor(story,current);
+  if(stage && reporter)stage.relay=visibleRelay(active,record,current,reporter,role);
+  return {...(paired && story.id>=7?{reportStep:record?.teamReport?.step||0}:{}),...([4,5,6].includes(story.id)?{radioStep:record?.radioHandoff?.step||0}:{}),...(story.id===3?{trainMechanism:record?.trainMechanism||0}:{}),stages:stages.map(outline),current,stage,journal,inventory:inspectInventory(story,record,role),...(hotel ? {hotel} : {})};
 }
 
 export function requireHourComplete(story,record) {

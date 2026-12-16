@@ -191,15 +191,15 @@
     8:{source:'red',points:{
       'Reloj':[11,44],'Seto de boj':[36,20],'Curva sur':[66,20],'Fuente':[89,47],
       'Olmos':[64,78],'Umbráculo':[33,65],'Vivero':[14,82]},
-      paths:[['Reloj','Seto de boj','Curva sur','Fuente'],['Reloj','Fuente','Olmos','Curva sur'],['Seto de boj','Umbráculo','Vivero']]},
+      paths:[['Reloj','Seto de boj','Curva sur','Fuente'],['Reloj','Fuente','Olmos','Curva sur'],['Seto de boj','Umbráculo','Vivero'],['Seto de boj','Olmos']]},
     9:{source:'pasos',points:{
       'Hiedra':[11,49],'Lavadero':[33,31],'Cuarto central':[57,20],'Despensa':[77,45],
       'Cocina Olmo':[57,72],'Portal oeste':[83,83],'Jardín':[33,86]},
-      paths:[['Hiedra','Lavadero','Cuarto central','Despensa','Cocina Olmo','Portal oeste'],['Hiedra','Jardín','Despensa'],['Lavadero','Cocina Olmo']]},
+      paths:[['Hiedra','Lavadero','Cuarto central','Despensa','Cocina Olmo','Portal oeste'],['Hiedra','Jardín','Despensa'],['Lavadero','Cocina Olmo'],['Jardín','Cuarto central']]},
     12:{source:'circuito',points:{
       'Mercado':[12,53],'Plaza del Corcho':[34,51],'Barrera principal':[66,19],'Talleres':[87,54],
       'Viñedos':[38,84],'Dársena':[68,81],'Puente de Barcas':[53,51]},
-      paths:[['Mercado','Plaza del Corcho','Barrera principal','Talleres'],['Plaza del Corcho','Puente de Barcas','Dársena','Talleres'],['Plaza del Corcho','Viñedos','Dársena']]}
+      paths:[['Mercado','Plaza del Corcho','Barrera principal','Talleres'],['Plaza del Corcho','Puente de Barcas','Dársena','Talleres'],['Plaza del Corcho','Viñedos','Dársena'],['Mercado','Dársena']]}
   };
   function routeMap(id,options,materials,create) {
     const plan=maps[id], visible=materials.some(m=>m.id===plan.source);
@@ -236,7 +236,7 @@
       letters.append(b);return b;
     });
     // La orientación de las sillas pertenece al expediente del plano.
-    for(const pos of hasPlan?[1,2,3,6,5,4]:[1,2,3,4,5,6]){
+    for(const pos of hasPlan?[2,3,1,5,4,6]:[1,2,3,4,5,6]){
       const seat=el('div','seat');
       seat.append(el('span','seat-number','Puesto '+pos));
       for(const option of options.filter(o=>new RegExp('puesto '+pos+'\\b','i').test(o.label))){

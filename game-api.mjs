@@ -12,6 +12,7 @@ import {noticePreferences,validateNoticePrefs} from './play-notices.mjs';
 import {checkRetiredSession, resetPersonalProgress} from './progress-reset.mjs';
 import {partnerRequest} from './partner-api.mjs';
 import {browserSteps,metricKey,withdrawSource} from './acquisition.mjs';
+import {makeDuo,localDuoStore} from './duo-preview.mjs';
 
 const COLORS=['#b1846b','#a7b6a0','#dca6a1','#a2b2c9'];
 const hash=code=>createHash('sha256').update(code).digest('hex');
@@ -48,6 +49,7 @@ async function body(request,limit=16384) {
 // No browser field, profile edit or local import can grant paid access.
 export function createGameApi({config,storageReady=true,verify,withStore,engine,stories,origins=[],authorizePlay=async()=>false,billing=null,isAdministrator=()=>false,loadValdemarRelease}) {
   const rates=new Map();
+  const duo=makeDuo(storageReady?withStore:localDuoStore());
   const checkNewWithdrawal=newWithdrawalLimiter();
   const noticeWindow={end:0,count:0};
   async function requireSubscription(store,uid,user,caseId){
@@ -64,6 +66,10 @@ export function createGameApi({config,storageReady=true,verify,withStore,engine,
       const origin=request.headers.get('origin');
       if(origin&&!origins.includes(origin)) fail(403,'El origen de la petición no está permitido.');
       if(!['GET','POST','PUT'].includes(method)) fail(405,'Método no permitido.');
+      if(path==='/api/duo'&&method==='POST'){
+        try { return json(await duo(await body(request,2048))); }
+        catch(error){if(error.duoStatus)return json({error:error.message},error.duoStatus);throw error;}
+      }
       if(path==='/api/metrics'&&method==='POST'){
         const metric=await body(request);
         const funnel=browserSteps.includes(metric.event);

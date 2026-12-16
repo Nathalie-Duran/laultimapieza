@@ -291,7 +291,9 @@ test('La ayuda separa la elección mutua del papel y de la renovación',async()=
   const shop=await storefront(false);
   shop.location.hash='#planes?seccion=preguntas';
   const html=shop.page.ClubAccess.plans();
-  assert.match(html,/En la demo La cinta 87 os turnáis con un mismo dispositivo y podéis jugar sin cuenta/);
+  assert.match(html,/En la demo La cinta 87 podéis jugar sin cuenta desde dos dispositivos/);
+  assert.ok(html.includes('href="/pareja/?caso=87">Jugar en pareja'));
+  assert.match(html,/crea la sala y la otra entra con el código/);
   assert.match(html,/En las aventuras del pase, cada persona entra con su propia cuenta/);
   assert.match(html,/<summary>¿Cómo se reparten los papeles en las aventuras del pase\?/);
   assert.match(html,/un solo compañero a la vez/);

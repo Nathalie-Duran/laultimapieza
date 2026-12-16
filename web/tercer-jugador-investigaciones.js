@@ -371,7 +371,7 @@
     else if(kind==='files')panel=traceLab(mats)||opticsLab(mats)||ledgerLab(mats);
     if(panel)box.append(panel);
     if(mats.length){const notebook=evidenceBench(mats);notebook.open=!panel&&kind!=='strip';box.append(notebook);}
-    const count=Number(stage.requiredCount)||(stage.mode==='order'?(Number(caseId)===30&&index===2?4:3):stage.mode==='multi'?2:1);
+    const count=Number(stage.requiredCount)||(stage.mode==='order'?(Number(caseId)===30&&index===2?4:3):stage.mode==='multi'?0:1);
     field.dataset.requiredChoices=String(count);field.dataset.vhPrueba='tercer-jugador-'+caseId+'-'+(index+1);
     box.append(hypothesis(stage,selected,change,count));box.dataset.tjKind=kind;
     field.append(box);return true;

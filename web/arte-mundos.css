@@ -1,0 +1,166 @@
+/* Superficies de investigación. Las imágenes, las capas de las pruebas y
+   los puntos de interacción conservan su caja y sus coordenadas originales. */
+@media (forced-colors: none) {
+  :where(#stage,#room,.vd-case-file,.vd-player,.md-world,.vdp,.c87) {
+    --arte-oro:#f4c783;
+    --arte-tinta:#102024;
+    --arte-reflejo:#46777b;
+    --arte-filo:#bc905b;
+    --arte-papel:#f0e2c6;
+    --arte-tela:repeating-linear-gradient(115deg,#fff1ce04 0 1px,transparent 1px 4px);
+    --arte-luz:radial-gradient(ellipse at 6% -12%,color-mix(in srgb,var(--arte-reflejo) 34%,transparent),transparent 72%);
+    --arte-grano:linear-gradient(112deg,#ffffff32,transparent 36%,#7951250a 78%,#b3936017),
+      repeating-linear-gradient(10deg,#73593204 0 1px,transparent 1px 4px),
+      repeating-linear-gradient(99deg,#fff9e516 0 1px,transparent 1px 3px);
+    --arte-sombra:0 12px 30px -14px #000b,0 3px 7px -3px #01070ab3;
+    --arte-canto:inset 0 1px 0 #fff6d516,inset 0 -1px 0 #040c0d80;
+  }
+  :is(#stage,#room)[data-world="2"],:is(.md-world,.md-game)[data-md-world="expedicion"] {
+    --arte-oro:#efd498;--arte-tinta:#162922;--arte-reflejo:#47866a;
+    --arte-filo:#b5a16b;--arte-papel:#f2e8cc;
+    --arte-tela:repeating-radial-gradient(ellipse at 95% -65%,transparent 0 15px,#deefc408 16px 17px,transparent 18px 23px);
+  }
+  :is(#stage,#room)[data-world="3"],:is(.md-world,.md-game)[data-md-world="umbravia"] {
+    --arte-oro:#bfe4e2;--arte-tinta:#182332;--arte-reflejo:#506d8a;
+    --arte-filo:#81adaa;--arte-papel:#e4e6df;
+    --arte-tela:repeating-linear-gradient(0deg,#bacfd005 0 1px,transparent 1px 4px);
+  }
+  :is(#stage,#room)[data-world="4"],:is(.md-world,.md-game)[data-md-world="necropolis"] {
+    --arte-oro:#ffcf74;--arte-tinta:#11293b;--arte-reflejo:#28738b;
+    --arte-filo:#c0994a;--arte-papel:#f0dfb8;
+    --arte-tela:repeating-linear-gradient(60deg,#fbd68b06 0 1px,transparent 1px 19px),
+      repeating-linear-gradient(-60deg,#fbd68b06 0 1px,transparent 1px 19px);
+  }
+
+  /* Portada del expediente, código de sala y catálogo gratuito. */
+  body:has(> main#stage),body:has(>main>#room) {
+    background-image:radial-gradient(ellipse 75% 34rem at 5% 0%,#1b33397a,transparent),
+      radial-gradient(ellipse 65% 43rem at 92% 18rem,#2e25234f,transparent);
+  }
+  :is(#stage,#room) {
+    --gold:var(--arte-oro);
+    --panel:color-mix(in srgb,var(--arte-tinta) 78%,#0d131a);
+    --line:color-mix(in srgb,var(--arte-oro) 27%,transparent);
+  }
+  :is(#stage,#room) :is(.eyebrow,.code,.bar,.meter,.progress) {
+    font-variant-numeric:tabular-nums;
+  }
+  :is(#stage,#room) h1,.md-world .md-mast h1,.md-game .md-game-intro h1 {
+    text-shadow:0 .065em .24em #02080647;
+  }
+  :is(#stage,#room) :is(.lobby>section>.eyebrow,.field>.eyebrow,.top>.eyebrow),
+  #stage>.eyebrow {
+    display:flex;align-items:center;gap:.8em;
+  }
+  :is(#stage,#room) :is(.lobby>section>.eyebrow,.field>.eyebrow,.top>.eyebrow)::before,
+  #stage>.eyebrow::before {
+    content:"";flex:none;width:2.5em;height:.85em;
+    background:linear-gradient(135deg,transparent 35%,currentColor 36% 63%,transparent 64%) 0 50% / .72em .72em no-repeat,
+      linear-gradient(90deg,currentColor,transparent) right center / 1.65em 1px no-repeat;
+  }
+  #stage .grid>a {
+    background:linear-gradient(135deg,#fcda9610,transparent 54%),var(--arte-tela),var(--panel);
+    box-shadow:var(--arte-canto),var(--arte-sombra);
+  }
+  #stage .grid>a:is(:hover,:focus-visible) {
+    border-color:var(--arte-oro);
+    color:var(--arte-oro);
+    text-decoration:none;
+  }
+  #stage .grid>a>img {box-shadow:0 1px 0 var(--arte-filo),0 8px 18px -8px #000c}
+  #stage .grid strong {overflow-wrap:anywhere}
+  #stage .grid .eyebrow {color:var(--arte-oro)}
+  #stage .seasons a:not([aria-current]) {
+    background:var(--arte-tela),var(--arte-tinta);
+    box-shadow:var(--arte-canto);
+  }
+  #stage .top a.primary {color:#11181b;text-decoration:none}
+  #stage .seasons a[aria-current],:is(#stage,#room) .primary:not(.map button),
+  .vd-case-file .vd-file-intro a.abre-prologo,.md-world .md-file-copy a.abre-prologo {
+    background-image:linear-gradient(165deg,#fff6cf44,transparent 54%,#8051291a);
+    box-shadow:inset 0 1px #fff3cc5e,0 3px 9px #08070342;
+  }
+  .md-world .md-file-copy a.abre-prologo {background-color:var(--arte-oro)}
+  #room .code {font-variant-numeric:tabular-nums;text-shadow:0 0 1.1em #ffd28921}
+  #room :is(#code,#link) {border-color:var(--arte-filo);box-shadow:inset 0 3px 9px #01080a75}
+  #room .bar {
+    background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--arte-reflejo) 14%,transparent),transparent);
+    border-color:var(--line);
+  }
+
+  /* Revelado, mesa de luz y cuaderno. Nada se pinta encima de la foto. */
+  :is(#stage,#room) :is(.scene,.lobby>img,.field>.radio) {
+    box-shadow:0 0 0 1px #090d0d,0 0 0 2px var(--arte-filo),0 0 0 5px #0c1213,var(--arte-sombra);
+  }
+  :is(#stage,#room) .scene .spot:not([aria-pressed=true]) {
+    border-color:var(--arte-oro);color:var(--arte-oro);
+    background:linear-gradient(155deg,#ffffff1a,transparent 60%),#091419f0;
+    box-shadow:inset 0 0 0 2px #0a1116,inset 0 0 0 3px var(--line),0 0 0 3px #0811136e,0 2px 6px #0009;
+  }
+  :is(#stage,#room) .scene .spot:is([aria-pressed=true],:enabled:hover,:focus-visible) {
+    color:#111b20;background:var(--arte-oro);
+    border-color:#fff1d2;
+    box-shadow:0 0 0 3px #161818e6,0 0 1.1rem #ffecb88c;
+  }
+  :is(#stage,#room) :is(.journal,.invitation),#stage #bag {
+    border-color:var(--line);
+    background:var(--arte-luz),var(--arte-tela),var(--panel);
+    box-shadow:var(--arte-canto),var(--arte-sombra);
+  }
+  #stage #bag {box-shadow:inset 3px 0 var(--arte-filo),var(--arte-canto)}
+  #stage .journal :is(.notice:not(:empty),.outcome,.hint) {
+    background:#080e124f;color:#f7ecd5;border-color:var(--arte-oro);
+  }
+  #stage .wheels button {
+    background:linear-gradient(180deg,#0b1318,#20303b 45%,#102028 71%,#10171d);
+    box-shadow:inset 0 1px #fff1bd30,0 2px 5px #02050873;
+  }
+  #stage .wheels strong {font-variant-numeric:tabular-nums;letter-spacing:.025em}
+  #stage .route button:not([disabled]),#room .map>:not(.wall) {box-shadow:var(--arte-canto)}
+  #room .map .wall {
+    background:repeating-linear-gradient(135deg,#13232c 0 3px,#0b151c 3px 6px);
+  }
+  #room .journal .fragment:not([aria-pressed=true]) {
+    background:var(--arte-tela),linear-gradient(115deg,#fff9e112,transparent 68%),var(--arte-tinta);
+    box-shadow:inset 3px 0 var(--arte-filo),var(--arte-canto);
+    color:#f8f2e5;
+  }
+  #room .journal .fragment:enabled:hover {border-color:var(--arte-oro)}
+  #room .journal .fragment:disabled:not([aria-pressed=true]) {opacity:.85}
+  #room .journal .fragment[aria-pressed=true] {
+    color:#102022;background:var(--arte-grano),var(--arte-oro);
+    box-shadow:inset 0 0 0 3px var(--arte-oro),inset 0 0 0 4px #61492288;
+  }
+  #room .letter,.c87 .c87-paper,.c87 .c87-ending {
+    background-image:var(--arte-grano);
+    box-shadow:inset 0 0 1.5rem #8e642719,0 2px 0 #907450,0 7px 16px -6px #0009;
+  }
+  #room .letter {background-color:var(--arte-papel)}
+
+  /* Atlas, láminas e instrumentos de las investigaciones completas. */
+  #main>.vd-case-file .vd-file-hero,.vdp .vdp-map-column,.md-world .md-atlas,
+  .md-game .md-game-intro,.vd-player :is(.rx-desk,.tj-desk,.ra-bench>.ra-intro),
+  .c87 .c87-opening {
+    box-shadow:var(--arte-sombra);
+  }
+  .md-world .md-file,.md-game .md-game-copy,.c87 .c87-opening-copy {
+    background-image:var(--arte-luz),var(--arte-tela);
+  }
+  .md-world .md-directory a:not([aria-current]):is(:hover,:focus-visible) {
+    border-color:var(--md-line);color:var(--md-accent);
+  }
+  .md-world :is(.md-file-copy h2,.md-mast h1),.vd-player .vhour-chapter>h3 {
+    text-wrap:balance;
+  }
+  .vdp :is(.vdp-toolbar,.vdp-map-foot),.md-world .md-board-tools,.md-game .md-game-tabs,
+  .c87 .c87-bar,.rx-desk .rx-station {
+    background-image:var(--arte-tela),linear-gradient(95deg,#efce9810,transparent 60%);
+  }
+  .vd-player .vhour-material,.vd-player .ml-sheet,.vd-player :is(.tj-slip,.tj-quote) {
+    background-image:var(--arte-grano);
+  }
+  .vd-player .vhour-timeline li.is-current {text-shadow:0 2px 5px #0005}
+  .vd-player :is(.vi-route-map,.tj-patchbay,.ra-lab,.rx-portrait,.tj-hero,.ra-intro) {
+    box-shadow:inset 0 1px 0 #f8eab528,0 3px 12px -5px #040604bc;
+  }
+}

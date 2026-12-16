@@ -83,6 +83,45 @@ function initPhotograph() {
   if (typeof modal.showModal !== 'function') return;
   const note = modal.querySelector('[role=status]');
   const clue = modal.querySelector('[data-pista]');
+  const plate = modal.querySelector('.mesa-foto');
+  const picture = plate.querySelector('img');
+  const zoom = modal.querySelector('input[type="range"]');
+  const invert = modal.querySelector('[data-negative]');
+  const instruction = modal.querySelector('.desplazar');
+  let dx=0, dy=0, pointer;
+  const paint=()=>{
+    const z=Number(zoom.value);
+    const clamp=(n,span)=>Math.min(span*(z-1)/2,Math.max(-span*(z-1)/2,n));
+    dx=clamp(dx,plate.clientWidth);dy=clamp(dy,plate.clientHeight);
+    picture.style.transform='translate('+dx+'px,'+dy+'px) scale('+z+')';
+    instruction.hidden=z===1;
+    plate.classList.toggle('ampliada',z>1);
+    plate.tabIndex=z>1?0:-1;
+  };
+  function negative(on){
+    picture.classList.toggle('negativo',on);
+    invert.setAttribute('aria-pressed',String(on));
+    invert.textContent=on?'Ver positivo':'Ver negativo';
+  }
+  function reset(){negative(false);zoom.value=1;paint();}
+  picture.draggable=false;
+  zoom.addEventListener('input',paint);
+  invert.addEventListener('click',()=>negative(invert.getAttribute('aria-pressed')!=='true'));
+  modal.querySelector('[data-center]').addEventListener('click',reset);
+  plate.addEventListener('pointerdown',e=>{
+    if(Number(zoom.value)===1)return;
+    pointer={x:e.clientX-dx,y:e.clientY-dy};plate.setPointerCapture(e.pointerId);
+  });
+  plate.addEventListener('pointermove',e=>{
+    if(!pointer||!plate.hasPointerCapture(e.pointerId))return;
+    dx=e.clientX-pointer.x;dy=e.clientY-pointer.y;paint();
+  });
+  plate.addEventListener('lostpointercapture',()=>pointer=null);
+  plate.addEventListener('keydown',e=>{
+    if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key))return;
+    e.preventDefault();dx+=e.key==='ArrowLeft'?28:e.key==='ArrowRight'?-28:0;
+    dy+=e.key==='ArrowUp'?28:e.key==='ArrowDown'?-28:0;paint();
+  });
   trigger.hidden = false;
   trigger.addEventListener('click', () => modal.showModal());
   modal.addEventListener('click', event => {
@@ -98,7 +137,9 @@ function initPhotograph() {
       note.textContent = 'Ahí solo se ve parte de la casa. Busca un gesto entre dos personas.';
       return;
     }
+    reset();
     modal.querySelector('.mesa-foto i').hidden = false;
+    zoom.disabled=true;
     note.textContent = 'Exacto. Una mano adulta descansa sobre el hombro del niño. ¿Por qué quedó esa persona fuera del encuadre?';
     button.classList.add('correcta');
     clue.hidden = true;
@@ -109,3 +150,4 @@ function initPhotograph() {
 }
 initCases();
 initPhotograph();
+

@@ -122,7 +122,11 @@ test('el circuito del caso 9 se retoma con sus dos observaciones repartidas entr
   const h=harness(),pair=(await h.startPair('editor',9,'curator')).id;
   await h.choose('curator',9);
   const game=(uid,path='',input)=>h.game(uid,path,input?{...input,partnerId:pair}:undefined,9);
-  for(const index of [0,1])await game('editor','/stage',{index,choice:['b']});
+  for(const index of [0,1]){
+    const reporter=index?'curator':'editor',reader=index?'editor':'curator';
+    await game(reporter,'/stage',{index,choice:[],sources:['a']});
+    await game(reader,'/stage',{index,choice:['b']});
+  }
   for(const [uid,id,observed,privateToPartner] of [
     ['editor','impulsos','Cadencia de ensayo.','Marca de ensayo.'],
     ['curator','caja','Marca de ensayo.','Cadencia de ensayo.']
@@ -136,6 +140,8 @@ test('el circuito del caso 9 se retoma con sus dos observaciones repartidas entr
     assert.ok(item.body.includes(observed));
     assert.ok(!JSON.stringify(dossier.hour).includes(privateToPartner));
   }
+  assert.equal((await game('curator','/stage',{index:2,choice:['b']})).correct,false);
+  assert.equal((await game('editor','/stage',{index:2,choice:[],sources:['a']})).hour.current,2);
   assert.equal((await game('curator','/stage',{index:2,choice:['b']})).hour.current,3);
   assert.ok((await game('editor')).hour.journal[2].materials[0].body.includes(circuitSample.transcript));
 });
@@ -477,10 +483,23 @@ test('Los cuerpos privados de cada papel permanecen separados al abrir, avanzar,
   }
   for(const [uid,role] of [['alice','A'],['bob','B']])check(await game(uid),role);
   const step={index:0,choice:['b'],sources:['A','B'],partnerId:id,role:'B'};
-  const next=await game('alice','/stage',step);
-  assert.equal(next.hour.journal.length,1);check(next,'A');
-  const retry=await game('bob','/stage',{...step,role:'A'});
-  assert.equal(retry.hour.current,1);check(retry,'B');
+  for(const uid of ['alice','bob'])assert.equal((await game(uid,'/stage',step)).correct,false);
+  await assert.rejects(game('bob','/stage',{...step,choice:[],role:'A'}),{status:409});
+  assert.equal((await game('alice','/stage',{...step,choice:[],sources:['A','AB']})).correct,false);
+  assert.equal((await game('bob','/pair-state')).hour.reportStep,0);
+  const report=await game('alice','/stage',{...step,choice:[]});
+  assert.equal(report.hour.current,0);check(report,'A');
+  assert.equal((await game('alice','/stage',step)).correct,false);
+  assert.equal((await game('bob','/pair-state')).hour.reportStep,1);
+  const received=await game('bob');
+  check(received,'B');
+  assert.deepEqual(received.hour.stage.relay.finding,['Fuente A','Fuente B']);
+  const next=await game('bob','/stage',{...step,sources:undefined,role:'A'});
+  assert.equal(next.hour.journal.length,1);check(next,'B');
+  assert.equal(next.hour.stage.relay.reporter,'B');
+  assert.equal(next.hour.stage.relay.finding,undefined);
+  const retry=await game('alice','/stage',step);
+  assert.equal(retry.hour.current,1);check(retry,'A');
   for(const [uid,role] of [['alice','A'],['bob','B']])check(await game(uid),role);
   await game('bob','/mode',{partnerId:id,mode:'solo'});
   const solo=await game('bob');
@@ -526,6 +545,7 @@ test('Dos cuentas editoriales o una editorial y otra de pago pueden emparejarse 
     if(caseId===13)for(const [index,dossier] of pair.entries()){
       assert(!JSON.stringify(dossier).includes('contenido-'+(index===0?'B':'A')+'-'));
     }
+    if(caseId===13)await game(owner,'/stage',{index:0,choice:[],sources:['A','B'],partnerId:id});
     await game(guest,'/stage',{index:0,choice:['b'],sources:['A','B'],partnerId:id,editorial:true});
     for(const uid of [owner,guest]){
       const editorial=isGameEditor(identity(uid));

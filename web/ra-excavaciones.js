@@ -91,8 +91,8 @@
       const dirs = matches(/corriente (norte|sur) y casco (norte|sur)/i);
       if (!dirs) return;
       g.classList.add('ra-river');
-      graphPoint(g, 30, 50, 'ra-arrow', dirs[1] === 'norte' ? '↑' : '↓');
-      graphPoint(g, 69, 50, 'ra-arrow', dirs[2] === 'norte' ? '↑' : '↓');
+      graphPoint(g, 30, 50, 'ra-arrow', dirs[1].toLowerCase() === 'norte' ? '↑' : '↓');
+      graphPoint(g, 69, 50, 'ra-arrow', dirs[2].toLowerCase() === 'norte' ? '↑' : '↓');
     } else if (id === 38 && i === 0) {
       const readings = [...label.matchAll(/\+(\d+)/g)];
       if (readings.length !== 2) return;
@@ -239,7 +239,7 @@
     const [label,face]=selector('Cara de la lámina',['Anverso','Reverso'],draw);
     function draw() {
       const holes=[0,1].map(n=>{
-        const col=names.indexOf(coords[2+n*2]);return [Number(coords[1+n*2]),face.selectedIndex?2-col:col];
+        const col=names.indexOf(coords[2+n*2].toLowerCase());return [Number(coords[1+n*2]),face.selectedIndex?2-col:col];
       });
       grid.replaceChildren();
       for(let r=1;r<=3;r++)for(let c=0;c<3;c++){
@@ -261,21 +261,34 @@
     function draw(){
       const m=readings[choice.selectedIndex];plan.replaceChildren();
       graphPoint(plan,50,15,'ra-prow','Proa · N');
-      graphPoint(plan,m[2]==='oeste'?25:75,58,'ra-moon','☾');
+      graphPoint(plan,m[2].toLowerCase()==='oeste'?25:75,58,'ra-moon','☾');
       out.textContent='Media luna al '+m[2]+' · punta '+m[3]+' al norte.';
     }
     bench.append(label,plan,out);draw();return panel;
   }
   function waterline() {
-    const {panel,bench,out}=lab('Mover la línea del agua','Desliza el nivel o cambia la altura del punto. El calco conserva la posición horizontal.');
+    const {panel,bench,out}=lab('Mover la línea del agua','Desliza el nivel o cambia la altura del punto. El punto ◆ y su reflejo ◇ están en la misma vertical.');
     const graph=group('Sección del estanque','ra-water-line');
+    // At the smallest nonzero separation the two marks are 8% of the plot apart.
+    graph.style.height='14rem';
+    const y=height=>50-height*4;
+    function mark(height,cls,symbol){
+      const dot=graphPoint(graph,50,y(height),cls,symbol);
+      dot.style.fontSize='1rem';dot.style.lineHeight='1';
+      dot.setAttribute('aria-hidden','true');
+    }
     const [a,point]=slider('Altura del punto',-5,5,0,draw);
     const [b,water]=slider('Nivel del agua',-3,3,0,draw);
     function draw(){
       const p=Number(point.value),w=Number(water.value),mirror=2*w-p;
-      graph.replaceChildren();graph.style.setProperty('--water',(50-w*4)+'%');
-      graphPoint(graph,35,50-p*4,'ra-direct','◆');
-      graphPoint(graph,65,50-mirror*4,'ra-mirror','◇');
+      graph.replaceChildren();graph.style.setProperty('--water',y(w)+'%');
+      if(p===w){
+        mark(p,'ra-coincident','◈');
+        out.textContent='El punto y su reflejo coinciden en el nivel del agua ('+w+').';
+        return;
+      }
+      mark(p,'ra-direct','◆');
+      mark(mirror,'ra-mirror','◇');
       out.textContent='Punto '+p+' · agua '+w+' · reflejo '+mirror;
     }
     bench.append(a,b,graph,out);draw();return panel;
