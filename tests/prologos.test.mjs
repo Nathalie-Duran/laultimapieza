@@ -12,9 +12,9 @@ function testScenes(data,rules,js){
   let store={},root,handler,doc;
   function boot(){
    const areas={};
-   const element=()=>({innerHTML:'',focus(){},scrollIntoView(){},querySelectorAll(){return []},querySelector(q){return areas[q]??=element()},addEventListener(k,h){if(k==='click')handler=h}});
-   doc={getElementById:()=>root=element()};const u=class{get(k){return k==='caso'?String(game.id):null}};
-   new Function('globalThis','document','window','location','URLSearchParams','localStorage',js)(env,doc,{innerWidth:390},{search:''},u,{getItem:k=>store[k],setItem:(k,v)=>{store[k]=v}});
+   const element=()=>({innerHTML:'',append(){},focus(){},scrollIntoView(){},querySelectorAll(){return []},querySelector(q){return areas[q]??=element()},addEventListener(k,h){if(k==='click')handler=h}});
+   doc={createElement:element,getElementById:()=>root=element()};const u=class{get(k){return k==='caso'?String(game.id):null}};
+   new Function('URL','globalThis','document','window','location','URLSearchParams','localStorage',js)(URL,env,doc,{innerWidth:390},{origin:'https://prueba.example',search:''},u,{getItem:k=>store[k],setItem:(k,v)=>{store[k]=v}});
   }
   const use=(act,n=0)=>{handler({target:{closest:()=>({dataset:{act,n}})}})};
   const journal=()=>root.querySelector('.journal').innerHTML;

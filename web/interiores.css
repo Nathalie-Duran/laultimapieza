@@ -328,3 +328,8 @@ body .caso a.abre-prologo:hover{color:white}
 body :is(.vd-file-intro,.md-file-copy) a.abre-prologo:hover{background:#ffda9c}
 body:has(.atlas-breadcrumb) #main > .vd-case-file .vd-route-links .vd-back:first-child{display:none}
 @media(min-width:741px) and (max-width:980px){.portada .prueba{right:-1rem;bottom:1rem}.portada .prueba img{width:70px;height:56px}}
+
+.portada .sin-cuenta{font-size:.93rem;color:#d1dadc;margin-top:.85rem}
+.portada .inicio{padding-block:clamp(2.65rem,4vw,5rem) clamp(3.25rem,5vw,6rem)}
+@media(max-width:740px){.portada .inicio{padding-top:clamp(14rem,60vw,19.8rem);padding-bottom:2rem}.portada .sin-cuenta{font-size:.875rem}.portada .datos li:last-child{display:none}}
+@media(max-width:530px){.portada .datos{gap:.75rem}.portada .acciones .boton{font-size:.88rem;padding-inline:.6rem}}

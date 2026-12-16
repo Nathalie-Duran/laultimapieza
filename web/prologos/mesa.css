@@ -67,3 +67,10 @@ li+li{margin-top:.6rem}
 @media(max-width:850px){.board{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.places button{flex:auto}.scene{max-width:42rem;margin:auto}header,header nav{gap:.8rem}main{padding-top:.8rem}}
 @media(max-width:640px){.wordmark span:last-child{display:none}header{min-height:3.85rem}header nav{font-size:.91rem}.top{font-size:.92rem}.grid{gap:.85rem}.grid strong{margin:0 .75rem 1rem;font-size:1.3rem}.grid .eyebrow{margin:.75rem;font-size:.75rem}.intro{font-size:1rem}.places button{font-size:.9rem;padding:.5rem}.seasons{display:grid;grid-template-columns:1fr 1fr;gap:.45rem}.seasons a{padding:.45rem .6rem;font-size:.9rem}.spot{width:36px;height:36px;min-height:36px}#bag{min-height:0}.row{gap:.5rem}.progress{gap:.6rem}}
 @media(max-width:375px){.grid{grid-template-columns:1fr}header nav{gap:.6rem;font-size:.85rem}.spot{width:32px;height:32px;min-height:32px}}
+
+.invitation{display:grid;align-items:center;grid-template-columns:1fr auto;gap:1rem 2rem;margin-top:2.5rem;padding:clamp(1.25rem,3vw,3rem);background:#131f25;border-radius:9px}
+.invitation p{max-width:55ch;margin:0;color:var(--dim)}
+.invitation .copied{grid-column:1/-1;color:var(--gold)}
+.invitation .copied:empty{display:none}
+.invitation textarea{width:100%;min-height:6rem;font:inherit}
+@media(max-width:700px){.invitation{grid-template-columns:1fr}}

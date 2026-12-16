@@ -37,6 +37,17 @@
     '<div id="bag"></div></section><section class="journal" aria-label="Cuaderno de investigación" tabindex="-1"></section></div>'+
     '<div class="info"><details><summary>Cómo jugar a solas o en pareja</summary><p>Examina los puntos de la imagen y lee el cuaderno. Si encuentras un objeto, selecciónalo en el inventario y toca el lugar donde quieras usarlo. Pulsa el objeto otra vez para soltarlo. Puedes volver sobre tus pasos sin perder hallazgos.</p><p>En pareja, una persona explora y la otra interpreta las pistas. Cambiad de papel después de cada hallazgo. Este prólogo se juega en una pantalla y se guarda solo en este navegador.</p></details><a href="/cinta-87.html">Jugar a La cinta 87</a></div>';
   const journal=root.querySelector('.journal');
+  const invite=document.createElement('section');
+  invite.className='invitation';
+  const personalUrl=new URL(entry(game.id),location.origin).href;
+  const pitch='¿Lo resolvemos juntos esta noche? '+game.name+' · Prólogo gratis sin registro. '+personalUrl;
+  invite.innerHTML='<div><h2>¿Quién verá la pista primero?</h2><p>Invita a alguien a resolver la misma escena. Cada uno podrá probar su teoría sin ver la respuesta del otro.</p></div><button type="button" class="copy">Copiar invitación</button><div class="copied" role="status"></div>';
+  root.append(invite);
+  invite.querySelector('.copy').addEventListener('click',async()=>{
+    const status=invite.querySelector('.copied');
+    try{await navigator.clipboard.writeText(pitch);status.textContent='Invitación copiada. No incluye tu progreso.';}
+    catch{const field=document.createElement('textarea');field.readOnly=true;field.value=pitch;field.setAttribute('aria-label','Invitación para copiar');status.replaceChildren(field);field.select();}
+  });
   function enigma(p) {
     const labels={order:'Pulsa las opciones en orden. Repite una para quitarla.',pick:'Marca todas las que correspondan.',talk:'Elige una respuesta.',balance:'Combina los valores hasta alcanzar el objetivo.',dial:'Toca cada rueda para cambiarla.',route:'Traza el camino por lados. Pulsa un punto visitado para volver.'};
     let html='<h2>'+esc(current().verb)+'</h2><p>'+esc(p.q)+'</p><p class="note">'+labels[p.type]+'</p>';
@@ -61,7 +72,7 @@
     root.querySelector('#bag').innerHTML='<span class="eyebrow">Inventario</span>'+(items.length?items.map((item,i)=>btn('hold',esc(item),'data-n="'+i+'" aria-pressed="'+(held===item)+'"')).join(''):'<span class="note">'+(done()?'Sin objetos pendientes':'Examina los puntos para recoger objetos.')+'</span>');
     let html='<div class="progress"><span>'+(done()?'Resuelto':'Exploración')+'</span><progress value="'+level+'" max="'+game.steps.length+'" aria-label="Progreso"></progress><span>'+level+' / '+game.steps.length+'</span></div>';
     if(done()) {
-      html+='<h2>Fin del prólogo</h2><p>'+esc(game.steps.at(-1).result)+'</p><p>'+esc(game.end)+'</p><div class="row"><a class="primary" href="'+detail(game.id)+'">Ver el juego completo</a><a href="'+shelf(world)+'">Otra escena</a></div>';
+      html+='<h2>Fin del prólogo</h2><p>'+esc(game.steps.at(-1).result)+'</p><p>'+esc(game.end)+'</p><p class="note">Este era el prólogo gratuito. La investigación completa forma parte de la suscripción.</p><div class="row"><a class="primary" href="'+detail(game.id)+'">Descubrir el caso completo</a><a href="'+shelf(world)+'">Otra escena</a></div>';
     }else if(puzzle)html+=enigma(puzzle);
     else{
       if(level)html+='<p class="outcome">'+esc(game.steps[level-1].result)+'</p>';
