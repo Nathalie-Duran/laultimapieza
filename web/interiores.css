@@ -321,3 +321,15 @@ body.c87-standalone .c87 .c87-opening-copy .c87-kicker{color:#f3c57c}
   body.c87-standalone .c87 .c87-opening-copy{padding:1.35rem}
   body.c87-standalone .c87 .c87-opening-copy .c87-actions{display:grid;grid-template-columns:1fr}
 }
+
+body :is(.caso,.vd-file-intro,.md-file-copy) a.abre-prologo{display:inline-flex;align-items:center;min-height:44px;color:#ffda9c;font:600 1rem/1.4 "Segoe UI",system-ui,sans-serif;text-decoration:underline;text-underline-offset:.3em;margin-block:.6rem}
+body :is(.vd-file-intro,.md-file-copy) a.abre-prologo{color:#151515;background:#f3c57c;padding:.7rem 1.15rem;border-radius:6px;text-decoration:none}
+body .caso a.abre-prologo:hover{color:white}
+body :is(.vd-file-intro,.md-file-copy) a.abre-prologo:hover{background:#ffda9c}
+body:has(.atlas-breadcrumb) #main > .vd-case-file .vd-route-links .vd-back:first-child{display:none}
+@media(min-width:741px) and (max-width:980px){.portada .prueba{right:-1rem;bottom:1rem}.portada .prueba img{width:70px;height:56px}}
+
+.portada .sin-cuenta{font-size:.93rem;color:#d1dadc;margin-top:.85rem}
+.portada .inicio{padding-block:clamp(2.65rem,4vw,5rem) clamp(3.25rem,5vw,6rem)}
+@media(max-width:740px){.portada .inicio{padding-top:clamp(14rem,60vw,19.8rem);padding-bottom:2rem}.portada .sin-cuenta{font-size:.875rem}.portada .datos li:last-child{display:none}}
+@media(max-width:530px){.portada .datos{gap:.75rem}.portada .acciones .boton{font-size:.88rem;padding-inline:.6rem}}

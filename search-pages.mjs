@@ -18,8 +18,8 @@ export const subscriptionPage=Object.freeze({
   description:'Descubre qué incluye la suscripción de La Última Pieza, los cuatro primeros juegos, el precio por persona y las condiciones para jugar en pareja.'
 });
 const catalogue=Object.freeze({
-  path:'/juegos-de-misterio/', title:'Juegos de misterio online · La Última Pieza',
-  description:'Cuatro juegos de misterio online cada mes. Descubre los primeros cuatro casos de Código Valdemar y prueba la demo gratuita La cinta 87.',
+  path:'/juegos-de-misterio/', title:'Juegos de misterio online para dos o en solitario · La Última Pieza',
+  description:'¿Qué hace una foto de vuestra infancia en una casa que ninguno recuerda? Investigad juntos o a solas. Probad gratis la primera escena de Código Valdemar.',
   image:'/valdemar-noche.webp',imageAlt:'La mansión de Valdemar, escenario del primer juego de la suscripción.'
 });
 export const searchPages=Object.freeze([page]);
@@ -88,12 +88,13 @@ export function renderCatalogue(items){
         <div class="presentacion">
           <p class="rotulo destacado">Código Valdemar <span aria-hidden="true"></span> Caso 01</p>
           <h1 id="portada-titulo">El secreto de <em>los dos mundos</em></h1>
-          <p class="propuesta">${esc(items[0].question)}</p>
+          <p class="propuesta">En la foto sois vosotros de pequeños. Ninguno recuerda esa casa. ¿Quién os llevó allí?</p>
           <ul class="datos" aria-label="Datos del juego">
-            <li>${icon('people')}1–2 jugadores</li><li>${icon('clock')}${esc(items[0].duration)}</li><li>${icon('search')}Suspense</li>
+            <li>${icon('people')}1–2 jugadores</li><li>${icon('clock')}${esc(items[0].duration)} de juego completo</li><li>${icon('search')}Suspense</li>
           </ul>
-          <div class="acciones"><a class="boton oro" href="${casePath(items[0])}">${icon('folder')}Explorar el caso</a>
-            <a class="boton cristal" href="/cinta-87.html">${icon('play')}Jugar demo gratis</a></div>
+          <div class="acciones"><a class="boton oro" href="/prologos/?caso=1">${icon('search')}Empezar gratis</a>
+            <a class="boton cristal" href="/cinta-87.html">${icon('play')}Probar La cinta 87</a></div>
+          <p class="sin-cuenta">Prólogo gratis · Sin registro ni tarjeta</p>
         </div>
         <button class="prueba" type="button" aria-haspopup="dialog" aria-controls="fotografia" hidden>
           <img width="96" height="72" alt="" src="/mansion-photo.webp"><span>${icon('search')}Examinar la foto</span>
@@ -109,7 +110,7 @@ export function renderCatalogue(items){
       </div>
       <p class="sr" role="status" id="recuento"></p>
       ${[1,2,3].map(month=>caseGroup(items,month,true)).join('')}
-      <div class="explorar"><a href="/#tableros">${icon('map')}Mapa de temporadas</a>
+      <div class="explorar"><a href="/prologos/">${icon('search')}Los 48 prólogos</a><a href="/#tableros">${icon('map')}Mapa de temporadas</a>
         <a href="/#como-se-juega">${icon('book')}Cómo se juega</a>
         <a href="/#desafios">${icon('key')}Retos extra</a></div>
     </section>
@@ -124,12 +125,12 @@ export function renderCatalogue(items){
       <a class="boton oro" href="/cinta-87.html">${icon('play')}Jugar la demo gratis</a><small>10–15 minutos · Sin registro</small></div>
     </div></section>
     <section class="generos marco" aria-labelledby="generos-titulo">
-      <div class="seccion-cab"><h2 id="generos-titulo">Explora por género</h2><a href="/#casos">Ver todas las temporadas</a></div>
+      <div class="seccion-cab"><h2 id="generos-titulo">¿Qué os apetece investigar?</h2><a href="/#casos">Ver todas las temporadas</a></div>
       <div class="mundos">${picks.map(([genre,name,path,art])=>`<a href="${path}"><img src="${art}" alt="" loading="lazy" width="380" height="420"><span>${genre}</span><strong>${esc(name)}</strong></a>`).join('')}</div>
     </section>
     <section class="pase" id="pase" aria-labelledby="titulo-pase"><div class="marco pase-interior">
       <div><p class="rotulo">4 juegos cada mes</p><h2 id="titulo-pase">Suscripción a <em>juegos de misterio.</em></h2>
-      <p>Si jugáis en pareja, cada persona necesita su propia suscripción. Podéis probar la demo gratis antes de decidir.</p><a class="enlace" href="${subscriptionPage.path}">Qué incluye la suscripción</a></div>
+      <p>Una casa. Dos versiones del pasado. Mientras tú recorres las habitaciones, tu pareja explora sus ruinas. Lo que uno encuentra puede abrirle una puerta al otro.</p><p>A solas controlas ambas perspectivas. En pareja, cada persona necesita su propia suscripción.</p><a class="enlace" href="${subscriptionPage.path}">Qué incluye la suscripción</a></div>
       <div class="precio"><p><strong>${price}</strong> <span>/ mes</span></p><small>Por persona · IVA incluido</small>
       <a class="boton oro" href="${subscriptionPage.path}" data-oferta>Ver la suscripción</a>
       <p class="estado" data-estado>Consulta las condiciones y la disponibilidad del pase.</p></div>
@@ -140,7 +141,7 @@ export function renderCatalogue(items){
       <p>¿En qué detalle se ve que los niños no estaban solos?</p>
       <div class="respuestas"><button type="button">En la verja</button><button type="button" data-acierto>En el hombro</button><button type="button">En el balcón</button></div>
       <div class="pista"><button type="button" data-pista>Ver una pista</button><p role="status"></p></div>
-      <a class="boton oro" href="${casePath(items[0])}" hidden>Abrir la ficha del caso</a>
+      <a class="boton oro" href="/prologos/?caso=1" hidden>Investigar la mansión</a>
     </dialog>
     </main>${siteFooter(items,true)}</body></html>`);
 }

@@ -36,8 +36,8 @@ const availability = document.querySelector('[data-estado]');
 
 function showOffer(open) {
   offer.href = new URL('/#alta-club', offer.href).href;
-  offer.textContent = open ? 'Suscribirme' : 'Avisarme de la apertura';
-  availability.textContent = open ? 'Revisa tu suscripción antes de confirmar el pago.' : 'Te avisamos por correo cuando se abra la suscripción.';
+  offer.textContent = open ? 'Suscribirme' : 'Quiero que me aviséis';
+  availability.textContent = open ? 'Revisa tu suscripción antes de confirmar el pago.' : 'Apúntate sin pagar. Te avisaremos por correo cuando se abra la suscripción.';
 }
 
 async function checkAvailability() {

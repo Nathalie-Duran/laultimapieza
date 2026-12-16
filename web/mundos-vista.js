@@ -116,6 +116,7 @@
     const card=`<article class="md-file" id="md-file" aria-labelledby="md-case-title"><figure><img src="/mundo-${item.id}.webp" width="768" height="512" alt="" decoding="async"><figcaption>${esc(figureCaption)}</figcaption></figure><div class="md-file-copy">
         <p class="md-caption">${esc(item.place)}</p><${heading} id="md-case-title" tabindex="-1">${esc(item.title)}</${heading}><p class="md-question">${esc(item.question)}</p>
         <p class="md-facts"><span>≈ 60 min</span><span>1–2 personas</span><span>Bloque ${level+1} de 3</span></p>
+        <a class="abre-prologo" href="/prologos/?caso=${item.id}">Jugar el prólogo gratis</a>
         <div class="md-access">${accessMarkup(edition,item,allowed.has(item.id),done.has(item.id),status)}</div>
         ${focused?(window.RetosTemporada?.salaDeAventura(item.id)||'')+(window.Colecciones?.reliquiaDeJuego?.(item.id,access)||''):''}
         ${focused&&!allowed.has(item.id)?'<a class="md-demo-link" href="/cinta-87.html?caso='+number(item.id)+'">Probar gratis la demo de La cinta 87</a>':''}
