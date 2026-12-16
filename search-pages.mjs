@@ -92,7 +92,7 @@ export function renderCatalogue(items){
           <ul class="datos" aria-label="Datos del juego">
             <li>${icon('people')}1–2 jugadores</li><li>${icon('clock')}${esc(items[0].duration)}</li><li>${icon('search')}Suspense</li>
           </ul>
-          <div class="acciones"><a class="boton oro" href="${casePath(items[0])}">${icon('folder')}Explorar el caso</a>
+          <div class="acciones"><a class="boton oro" href="/prologos/?caso=1">${icon('search')}Jugar el prólogo</a>
             <a class="boton cristal" href="/cinta-87.html">${icon('play')}Jugar demo gratis</a></div>
         </div>
         <button class="prueba" type="button" aria-haspopup="dialog" aria-controls="fotografia" hidden>
@@ -109,7 +109,7 @@ export function renderCatalogue(items){
       </div>
       <p class="sr" role="status" id="recuento"></p>
       ${[1,2,3].map(month=>caseGroup(items,month,true)).join('')}
-      <div class="explorar"><a href="/#tableros">${icon('map')}Mapa de temporadas</a>
+      <div class="explorar"><a href="/prologos/">${icon('search')}Los 48 prólogos</a><a href="/#tableros">${icon('map')}Mapa de temporadas</a>
         <a href="/#como-se-juega">${icon('book')}Cómo se juega</a>
         <a href="/#desafios">${icon('key')}Retos extra</a></div>
     </section>
@@ -140,7 +140,7 @@ export function renderCatalogue(items){
       <p>¿En qué detalle se ve que los niños no estaban solos?</p>
       <div class="respuestas"><button type="button">En la verja</button><button type="button" data-acierto>En el hombro</button><button type="button">En el balcón</button></div>
       <div class="pista"><button type="button" data-pista>Ver una pista</button><p role="status"></p></div>
-      <a class="boton oro" href="${casePath(items[0])}" hidden>Abrir la ficha del caso</a>
+      <a class="boton oro" href="/prologos/?caso=1" hidden>Investigar la mansión</a>
     </dialog>
     </main>${siteFooter(items,true)}</body></html>`);
 }

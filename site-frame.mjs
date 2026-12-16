@@ -21,7 +21,7 @@ export function caseGroup(items,month,home=false){
     '<article class="caso"><a class="cartel" href="/valdemar/'+String(item.id).padStart(2,'0')+'/" aria-labelledby="caso-'+item.id+'">'+
     '<img src="'+esc(item.image)+'" width="764" height="508" alt="'+esc(item.coverAlt)+'" loading="'+(month===1?'eager':'lazy')+'" decoding="async">'+
      (home?'<span class="numero">Caso '+String(item.id).padStart(2,'0')+'</span>':'')+
-    '<div class="cartel-info"><h3 id="caso-'+item.id+'">'+esc(item.title)+'</h3><span class="duracion">'+esc(item.duration)+'<span class="sr"> estimados</span></span></div></a>'+(home?'<p>'+esc(item.question)+'</p>':'')+'</article>').join('')+'</div></section>';
+    '<div class="cartel-info"><h3 id="caso-'+item.id+'">'+esc(item.title)+'</h3><span class="duracion">'+esc(item.duration)+'<span class="sr"> estimados</span></span></div></a>'+(home?'<p>'+esc(item.question)+'</p><a class="abre-prologo" href="/prologos/?caso='+item.id+'" aria-label="Jugar el prólogo de '+esc(item.title)+'">Jugar el prólogo gratis</a>':'')+'</article>').join('')+'</div></section>';
 }
 
 export function siteFooter(items,home=false){
