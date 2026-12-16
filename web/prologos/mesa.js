@@ -39,7 +39,7 @@
   const journal=root.querySelector('.journal');
   const invite=document.createElement('section');
   invite.className='invitation';
-  const personalUrl=new URL(entry(game.id),location.origin).href;
+  const personalUrl=new URL(entry(game.id)+'&via=invitacion','https://www.laultimapieza.es').href;
   const pitch='¿Lo resolvemos juntos esta noche? '+game.name+' · Prólogo gratis sin registro. '+personalUrl;
   invite.innerHTML='<div><h2>¿Quién verá la pista primero?</h2><p>Invita a alguien a resolver la misma escena. Cada uno podrá probar su teoría sin ver la respuesta del otro.</p></div><button type="button" class="copy">Copiar invitación</button><div class="copied" role="status"></div>';
   root.append(invite);
@@ -66,13 +66,23 @@
     }
     return html+'<div class="row">'+btn('verify',p.type==='talk'?'Responder':'Comprobar','','primary')+btn('reset','Limpiar')+btn('back','Examinar la escena','','text')+'</div>';
   }
+  function continueStory(){
+    const block=Math.floor(((game.id-1)%12)/4)+1;
+    const when=game.id<=4
+      ?'Este caso y otros tres forman parte del primer mes de Código Valdemar.'
+      :'Este caso pertenece al bloque '+block+' de '+worlds[world]+'. El primer mes incluye los cuatro primeros casos de Código Valdemar.';
+    return '<div class="after"><h3>¿Seguimos la pista?</h3><p>'+esc(when)+'</p>'+
+      '<div class="row"><a class="primary" href="'+detail(game.id)+'">Descubrir el caso completo</a>'+
+      '<a class="price-link" href="/suscripcion/">Ver precio y disponibilidad</a></div>'+
+      '<a class="more" href="'+shelf(world)+'">Probar otro prólogo gratis</a></div>';
+  }
   function render(focus=''){
     const items=bag(game,level);
     root.querySelectorAll('[data-act="spot"]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.n===spot)));
     root.querySelector('#bag').innerHTML='<span class="eyebrow">Inventario</span>'+(items.length?items.map((item,i)=>btn('hold',esc(item),'data-n="'+i+'" aria-pressed="'+(held===item)+'"')).join(''):'<span class="note">'+(done()?'Sin objetos pendientes':'Examina los puntos para recoger objetos.')+'</span>');
     let html='<div class="progress"><span>'+(done()?'Resuelto':'Exploración')+'</span><progress value="'+level+'" max="'+game.steps.length+'" aria-label="Progreso"></progress><span>'+level+' / '+game.steps.length+'</span></div>';
     if(done()) {
-      html+='<h2>Fin del prólogo</h2><p>'+esc(game.steps.at(-1).result)+'</p><p>'+esc(game.end)+'</p><p class="note">Este era el prólogo gratuito. La investigación completa forma parte de la suscripción.</p><div class="row"><a class="primary" href="'+detail(game.id)+'">Descubrir el caso completo</a><a href="'+shelf(world)+'">Otra escena</a></div>';
+      html+='<h2>Fin del prólogo</h2><p>'+esc(game.steps.at(-1).result)+'</p><p>'+esc(game.end)+'</p>'+continueStory();
     }else if(puzzle)html+=enigma(puzzle);
     else{
       if(level)html+='<p class="outcome">'+esc(game.steps[level-1].result)+'</p>';
