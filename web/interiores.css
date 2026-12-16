@@ -1,0 +1,323 @@
+/* Fichas y pase. La aplicación puede reemplazar el contenido de #main sin
+   recargar la página. Los estilos siguen únicamente a estas vistas. */
+#main > :is(.vd-case-file,.pase-edicion,.pase-sencillo) {
+  --tinta-ficha: #090e12;
+  --noche-ficha: #111a21;
+  --papel-ficha: #f8f3e8;
+  --oro-ficha: #f3c57c;
+  --borde-ficha: #e6ecf12b;
+  --vd-gold: var(--oro-ficha);
+  --vd-ink: var(--papel-ficha);
+  --vd-mist: #ced5db;
+  --vd-line: var(--borde-ficha);
+  --pase-oro: var(--oro-ficha);
+  --pase-marfil: var(--papel-ficha);
+  --pase-display: Georgia,serif;
+  font-family: system-ui,sans-serif;
+  color: var(--papel-ficha);
+  background: var(--tinta-ficha);
+  margin-inline: auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#main > :is(.vd-case-file,.pase-edicion) { max-width: 88rem; }
+#main > .vd-case-file .vd-route-links {
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1rem;
+  margin: 0 0 .45rem;
+}
+#main > .vd-case-file .vd-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: .9375rem;
+  text-decoration-color: #f3c57c80;
+}
+#main > .vd-case-file .vd-back:hover { text-decoration-color: currentColor; }
+
+/* La escena se despliega a la derecha del texto. No recortar la postal
+   superpuesta del primer caso ni aplicar el degradado a sus dos caras. */
+#main > .vd-case-file .vd-file-hero,
+#main > .pase-edicion .pase-portadilla {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  align-items: center;
+  min-height: clamp(29rem,39vw,38rem);
+  margin: 0 0 clamp(1.6rem,3.8vw,3rem);
+  background: var(--noche-ficha);
+  border: 1px solid var(--borde-ficha);
+  border-radius: .5rem;
+  overflow: hidden;
+}
+#main > .vd-case-file .vd-file-photo,
+#main > .pase-edicion .pase-escenario {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  margin: 0;
+}
+#main > .vd-case-file .vd-file-photo > img,
+#main > .pase-edicion .pase-escenario > img {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 69%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 54% center;
+}
+#main > .pase-edicion .pase-escenario > img { object-position: 74% center; }
+#main > .vd-case-file .vd-file-photo::after,
+#main > .pase-edicion .pase-escenario::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg,#111a21 31%,#111a21ea 41%,#111a21bb 51%,transparent 73%),
+              linear-gradient(0deg,#090e128c,transparent 35%);
+}
+#main > .vd-case-file .vd-file-photo figcaption:not(.mansion-snapshot) {
+  z-index: 2;
+  position: absolute;
+  right: 1.25rem;
+  bottom: 1.1rem;
+  max-width: 35%;
+  margin: 0;
+  color: var(--papel-ficha);
+  background: #090e12d6;
+  border-left: 2px solid var(--oro-ficha);
+  font: italic 1rem/1.35 Georgia,serif;
+}
+#main > .vd-case-file .vd-file-intro,
+#main > .pase-edicion .pase-oferta {
+  position: relative;
+  z-index: 1;
+  grid-area: 1 / 1;
+  width: 55%;
+  box-sizing: border-box;
+  padding: clamp(1.75rem,4vw,4rem);
+  padding-right: 1.35rem;
+  color: var(--papel-ficha);
+}
+#main > .vd-case-file .vd-file-intro .vd-label,
+#main > .pase-edicion .pase-supra {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  margin: 0 0 .95rem;
+  font: 650 .8125rem/1.5 system-ui,sans-serif;
+  color: var(--oro-ficha);
+  text-transform: uppercase;
+  letter-spacing: .13em;
+}
+#main > .vd-case-file .vd-file-intro .vd-label::before,
+#main > .pase-edicion .pase-oferta .pase-supra::before {
+  content: "";
+  width: 1.8rem;
+  flex: none;
+  border-top: 1px solid currentColor;
+}
+#main > .vd-case-file .vd-file-intro h1,
+#main > .pase-edicion .pase-oferta h1 {
+  max-width: 17ch;
+  margin: 0 0 1rem;
+  color: var(--papel-ficha);
+  font: 400 clamp(2.45rem,4.35vw,4.65rem)/1.01 Georgia,serif;
+  letter-spacing: -.042em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+#main > .vd-case-file .vd-file-intro h1 em { color: var(--oro-ficha); }
+#main > .vd-case-file .vd-file-intro .vd-hook,
+#main > .pase-edicion .pase-premisa {
+  max-width: 43ch;
+  margin: 0;
+  color: #e2e7ea;
+  font: 400 clamp(1rem,1.26vw,1.15rem)/1.58 system-ui,sans-serif;
+  text-wrap: pretty;
+}
+#main > .vd-case-file .vd-file-facts {
+  gap: .4rem 1rem;
+  color: var(--oro-ficha);
+  margin: 1rem 0 1.25rem;
+  font: 550 .9375rem/1.4 system-ui,sans-serif;
+}
+#main > .vd-case-file .vd-file-facts li + li { border: 0; padding: 0; }
+#main > .vd-case-file .vd-actions,
+#main > .pase-edicion .pase-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem 1.25rem;
+  align-items: center;
+}
+#main > .vd-case-file .vd-actions .vd-cta,
+#main > .pase-edicion .pase-acciones .primary {
+  min-height: 48px;
+  max-width: 100%;
+  padding: .8rem 1.35rem;
+  border-radius: .35rem;
+  box-sizing: border-box;
+  background: var(--oro-ficha);
+  color: var(--tinta-ficha);
+  border: 1px solid transparent;
+  font: 700 1rem/1.3 system-ui,sans-serif;
+  text-align: center;
+  white-space: normal;
+}
+#main > .vd-case-file .vd-actions .vd-cta:enabled:hover,
+#main > .vd-case-file .vd-actions a.vd-cta:hover,
+#main > .pase-edicion .pase-acciones .primary:not(:disabled):hover { background: #ffda98; }
+#main > .vd-case-file .vd-actions .vd-textlink,
+#main > .pase-edicion .pase-acciones .pase-muestra {
+  color: var(--papel-ficha);
+  font-size: 1rem;
+  text-underline-offset: .3em;
+  text-decoration-color: var(--oro-ficha);
+}
+#main > .vd-case-file .vd-file-intro .vd-availability,
+#main > .pase-edicion .pase-disponibilidad {
+  font: 400 .9375rem/1.5 system-ui,sans-serif;
+  color: #c1cbd2;
+}
+
+/* Perspectivas, navegación entre expedientes y selección del pase. */
+#main > .vd-case-file .vd-file-roles {
+  border-block: 1px solid var(--borde-ficha);
+  padding-block: clamp(1.4rem,3vw,2.6rem);
+  margin-block: 1.5rem;
+}
+#main > .vd-case-file .vd-file-roles li {
+  padding-inline-start: 1rem;
+  border-inline-start: 1px solid #f3c57c85;
+  color: #e3e7ea;
+  line-height: 1.6;
+}
+#main > .vd-case-file .vd-file-roles li strong {
+  margin-bottom: .65rem;
+  font: 400 1.4rem/1.15 Georgia,serif;
+}
+#main > .vd-case-file :is(.vd-file-roles h2,.mansion-guide h2,.vd-sampler h2),
+#main > .pase-edicion .pase-seccion h2 {
+  color: var(--papel-ficha);
+  font: 400 clamp(1.85rem,3vw,2.9rem)/1.08 Georgia,serif;
+  letter-spacing: -.035em;
+}
+#main > .vd-case-file .vd-case-steps { max-width: none; margin-block: 1.75rem; }
+#main > .vd-case-file .vd-case-steps a,
+#main > .vd-case-file .vd-letter-summary,
+#main > .pase-edicion .pase-caratulas a {
+  border: 1px solid var(--borde-ficha);
+  background: var(--noche-ficha);
+  border-radius: .4rem;
+}
+#main > .vd-case-file .vd-case-steps a { padding: 1rem 1.25rem; }
+#main > .vd-case-file .vd-case-steps strong { color: var(--oro-ficha); }
+#main > .vd-case-file .vd-case-steps a:hover,
+#main > .vd-case-file .vd-letter-summary:hover,
+#main > .pase-edicion .pase-caratulas a:is(:hover,:focus-visible) {
+  background: #19252f;
+  border-color: var(--oro-ficha);
+}
+#main > .pase-edicion .pase-seccion .pase-supra { margin-bottom: .35rem; }
+#main > .pase-edicion .pase-caratulas { gap: clamp(.85rem,1.6vw,1.5rem); }
+#main > .pase-edicion .pase-cartela { padding: 1rem 1.05rem 1.3rem; }
+#main > .pase-edicion .pase-cartela small { color: var(--oro-ficha); font-size: .8125rem; }
+#main > .pase-edicion .pase-cartela strong { color: var(--papel-ficha); font-size: clamp(1.35rem,1.9vw,1.7rem); }
+#main > .pase-edicion .pase-cartela p { color: #ced5db; font-size: 1rem; line-height: 1.5; }
+#main > .pase-edicion .pase-letra { border-color: var(--borde-ficha); padding-top: 2rem; }
+#main > .pase-edicion .pase-pareja {
+  padding: 1.25rem;
+  background: var(--noche-ficha);
+  border-left: 2px solid var(--oro-ficha);
+}
+#main > .pase-edicion .pase-pareja :is(h3,p) { color: var(--papel-ficha); }
+#main > .pase-edicion .pase-pareja a { color: var(--oro-ficha); }
+#main > .pase-sencillo .pase-ficha:has(#pass-review-title) {
+  background: var(--papel-ficha);
+  border-top: 4px solid var(--oro-ficha);
+}
+#main > .pase-sencillo .pase-ficha #pass-review-title { color: var(--tinta-ficha); }
+#main > .pase-sencillo .pase-ficha .postal-list-form input[type=email] { min-width: 0; font-size: 1rem; }
+
+@media (max-width: 60rem) {
+  #main > .vd-case-file .vd-file-roles { grid-template-columns: minmax(0,1fr); }
+  #main > .pase-edicion .pase-caratulas { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 49rem) {
+  #main > .vd-case-file .vd-file-hero,
+  #main > .pase-edicion .pase-portadilla {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    min-height: 0;
+  }
+  #main > .vd-case-file .vd-file-photo,
+  #main > .pase-edicion .pase-escenario {
+    position: relative;
+    flex: none;
+    height: clamp(10rem,49vw,17rem);
+  }
+  #main > .vd-case-file .vd-file-photo > img,
+  #main > .pase-edicion .pase-escenario > img { width: 100%; object-position: center; }
+  #main > .vd-case-file .vd-file-photo::after,
+  #main > .pase-edicion .pase-escenario::after {
+    background: linear-gradient(0deg,#111a21,transparent 37%);
+  }
+  #main > .vd-case-file .vd-file-photo figcaption:not(.mansion-snapshot) {
+    max-width: calc(100% - 2rem);
+    left: 1rem;
+    right: auto;
+    bottom: .85rem;
+  }
+  #main > .vd-case-file .vd-file-intro,
+  #main > .pase-edicion .pase-oferta { width: 100%; padding: .6rem clamp(1rem,4vw,1.8rem) 1.55rem; }
+  #main > .vd-case-file .vd-file-intro .vd-label,
+  #main > .pase-edicion .pase-supra { font-size: .75rem; letter-spacing: .085em; margin-bottom: .55rem; }
+  #main > .vd-case-file .vd-file-intro h1,
+  #main > .pase-edicion .pase-oferta h1 { font-size: clamp(2rem,8.5vw,3.4rem); max-width: 21ch; }
+  #main > .vd-case-file .vd-file-intro .vd-hook,
+  #main > .pase-edicion .pase-premisa { max-width: 59ch; }
+}
+@media (max-width: 32rem) {
+  #main > .vd-case-file .vd-actions > :is(a,button),
+  #main > .pase-edicion .pase-acciones > :is(a,button) {
+    width: 100%;
+    text-align: center;
+    justify-content: center;
+  }
+  #main > .vd-case-file .vd-file-roles ol,
+  #main > .pase-edicion .pase-caratulas { grid-template-columns: minmax(0,1fr); }
+  #main > .vd-case-file .vd-file-facts { margin-block: .8rem; }
+}
+@media (forced-colors: active) {
+  #main > .vd-case-file .vd-file-intro,
+  #main > .pase-edicion .pase-oferta { background: Canvas; color: CanvasText; }
+  #main > .vd-case-file .vd-actions .vd-cta,
+  #main > .pase-edicion .pase-acciones .primary { border-color: ButtonText; }
+}
+
+/* Navegación compartida y demo */
+body #site-menu,body #site-footer,body.c87-standalone{background:#090e12}
+body #site-menu .brand-icon img{filter:brightness(0) saturate(100%) invert(83%) sepia(32%) saturate(721%) hue-rotate(339deg) brightness(101%)}
+body #site-footer .site-legal,body #site-footer>details{background:#080c10}
+body:has(.atlas-breadcrumb) #main > .vd-case-file .vd-route-links:has(> .vd-back:only-child){display:none}
+body.c87-standalone:has(.c87-page){padding:0}
+body.c87-standalone .c87-page{margin:clamp(1rem,3vw,3rem) auto;max-width:min(82rem,92%);width:auto}
+body.c87-standalone .c87{--c87-ground:#101a20;--c87-surface:#182930;--c87-muted:#cdd5d9;--c87-gold:#f3c57c;--c87-rule:#526169;border-color:#ffffff30}
+body.c87-standalone .c87 :is(.c87-bar,.c87-foot,.c87-tabs,.c87-curtain,.c87-opening-copy){background:#101a20}
+body.c87-standalone .c87 .c87-opening-copy h1{color:#fff7e8;letter-spacing:-.05em}
+body.c87-standalone .c87 .c87-control:not(.c87-primary):not(:hover){background:#16252d;border-color:#ffffff36}
+body.c87-standalone .c87 .c87-control{min-height:46px}
+body.c87-standalone .c87 .c87-opening-copy .c87-kicker{color:#f3c57c}
+@media (max-width:640px){
+  body.c87-standalone .c87-page{max-width:100%;margin:0 auto}
+  body.c87-standalone .c87{border:0;border-radius:0}
+  body.c87-standalone .c87 .c87-opening-copy{padding:1.35rem}
+  body.c87-standalone .c87 .c87-opening-copy .c87-actions{display:grid;grid-template-columns:1fr}
+}
