@@ -42,17 +42,23 @@ test('la guía para parejas presenta dos casos del primer bloque, el precio y la
   assert.ok(html.includes('75 y 90') && html.includes('60 minutos'));
 });
 
-test('la portada presenta la suscripción, la cuota mensual y los cuatro primeros juegos antes de la demo',()=>{
+test('la portada presenta un caso, los doce juegos por mes, la demo y la cuota vigente',()=>{
   const {ValdemarCatalog,ClubAccess}=publicApp();
   const html=renderCatalogue(ValdemarCatalog.items);
   const hero=html.slice(html.indexOf('<section class="misterio-portada"'),html.indexOf('<section class="demo"'));
-  const demo=html.slice(html.indexOf('<section class="demo"'),html.indexOf('<footer'));
-  assert.ok(hero.includes('Suscripción a <em>juegos de misterio.</em>'));
-  assert.ok(hero.includes('4 juegos cada mes'));
-  assert.ok(hero.includes('<strong>'+ClubAccess.price+'</strong> <span>/ mes</span>'));
-  assert.ok(hero.includes('Por persona · IVA incluido'));
-  assert.ok(hero.includes('href="/suscripcion/" data-oferta'));
-  assert.equal((hero.match(/<article class="caso">/g)||[]).length,4);
+  const demo=html.slice(html.indexOf('<section class="demo"'),html.indexOf('<section class="generos'));
+  const offer=html.slice(html.indexOf('<section class="pase"'),html.indexOf('<footer'));
+  assert.ok(hero.includes('El secreto de <em>los dos mundos</em>'));
+  assert.ok(hero.includes('src="/valdemar-noche.webp"') && hero.includes('aria-controls="fotografia"'));
+  assert.ok(html.includes('<dialog id="fotografia"') && html.includes('data-acierto>En el hombro'));
+  assert.deepEqual([...hero.matchAll(/data-mes="(\d)"/g)].map(match=>match[1]),['1','2','3','0']);
+  assert.ok(html.includes('/#casos?mundo=umbravia')&&html.includes('/#casos?mundo=expedicion'));
+  assert.ok(offer.includes('Suscripción a <em>juegos de misterio.</em>'));
+  assert.ok(offer.includes('4 juegos cada mes'));
+  assert.ok(offer.includes('<strong>'+ClubAccess.price+'</strong> <span>/ mes</span>'));
+  assert.ok(offer.includes('Por persona · IVA incluido'));
+  assert.ok(offer.includes('href="/suscripcion/" data-oferta'));
+  assert.equal((hero.match(/<article class="caso">/g)||[]).length,12);
   assert.ok(hero.includes('href="/cinta-87.html"') && demo.includes('href="/cinta-87.html"'));
   assert.ok(demo.includes('10–15 minutos · Sin registro') && demo.includes('src="/cinta87-piloto.wav"'));
   assert.match(html,/un mismo dispositivo/);
@@ -60,7 +66,7 @@ test('la portada presenta la suscripción, la cuota mensual y los cuatro primero
   assert.match(html,/<img src="\/brand-logo\.png\?v=eye-1"/);
   assert.ok(html.includes('<link rel="icon" type="image/svg+xml" sizes="any" href="/favicon-pieza.svg">'));
   assert.ok(renderSearchPage(ValdemarCatalog.items).includes('<link rel="icon" type="image/svg+xml" sizes="any" href="/favicon-pieza.svg">'));
-  assert.equal((html.match(/<details class="mes">/g)||[]).length,2);
+  assert.equal((html.match(/<section class="coleccion"/g)||[]).length,3);
   const {itemListElement}=JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/)[1])['@graph'][1];
   assert.deepEqual(itemListElement.map(item=>item.url),Array.from(ValdemarCatalog.items,item=>'https://www.laultimapieza.es'+ValdemarCatalog.path(item.id)));
 });

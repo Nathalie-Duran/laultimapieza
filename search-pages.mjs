@@ -18,9 +18,9 @@ export const subscriptionPage=Object.freeze({
   description:'Descubre qué incluye la suscripción de La Última Pieza, los cuatro primeros juegos, el precio por persona y las condiciones para jugar en pareja.'
 });
 const catalogue=Object.freeze({
-  path:'/juegos-de-misterio/', title:'Suscripción a juegos de misterio online · La Última Pieza',
+  path:'/juegos-de-misterio/', title:'Juegos de misterio online · La Última Pieza',
   description:'Cuatro juegos de misterio online cada mes. Descubre los primeros cuatro casos de Código Valdemar y prueba la demo gratuita La cinta 87.',
-  image:'/mansion-room-1.webp',imageAlt:'La mansión de Valdemar, escenario del primer juego de la suscripción.'
+  image:'/valdemar-noche.webp',imageAlt:'La mansión de Valdemar, escenario del primer juego de la suscripción.'
 });
 export const searchPages=Object.freeze([page]);
 
@@ -46,10 +46,26 @@ function storyCard(story){
   </article>`;
 }
 
+const symbols={
+  people:'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M17 3.2a4 4 0 0 1 0 7.6 M22 21v-2a4 4 0 0 0-3-3.87',
+  clock:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M12 6v6l4 2',
+  search:'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0 M16 16l5.5 5.5',
+  play:'M6 4.7Q6 3 7.5 4l12 7q1.6 1 0 2l-12 7q-1.5 1-1.5-.7Z',
+  folder:'M2 7V5a1 1 0 0 1 1-1h6l2 3h9a2 2 0 0 1 2 2v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7Z M2 10h20',
+  map:'M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2z M9 3v15 M15 6v15',
+  book:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+  key:'M21 8a5 5 0 1 1-10 0 5 5 0 0 1 10 0 M12 12 3 21 M5 19l-2-2 M8 16l-2-2',
+  close:'M5 5l14 14M19 5 5 19'
+};
+const icon=key=>`<svg width="20" height="20" aria-hidden="true" fill="${key==='play'?'currentColor':'none'}" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="${symbols[key]}"/></svg>`;
+
 export function renderCatalogue(items){
   const url=origin+'/';
   const gamesId='juegos-incluidos';
   const casePath=item=>'/valdemar/'+String(item.id).padStart(2,'0')+'/';
+  const pick=(genre,id)=>[genre,items[id-1].title,casePath(items[id-1]),items[id-1].image];
+  const picks=[pick('Suspense',2), ['Terror psicológico','El tercer jugador','/#casos?mundo=umbravia','/umbravia-farol.webp'],
+    ['Aventuras','La ruta prohibida','/#casos?mundo=expedicion','/ambar-tallado.webp'],pick('Romance',3),pick('Investigación',7)];
   const price=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'}).format(regularAmountCents/100).replace(/\s/g,' ');
   const list={'@type':'ItemList','@id':url+'#lista',name:'Los casos de Código Valdemar',numberOfItems:items.length,
     itemListElement:items.map((item,index)=>({'@type':'ListItem',position:index+1,name:item.title,url:origin+casePath(item)}))};
@@ -62,32 +78,71 @@ export function renderCatalogue(items){
     <meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="La Última Pieza"><meta property="og:title" content="${esc(catalogue.title)}"><meta property="og:description" content="${esc(catalogue.description)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${origin+catalogue.image}"><meta property="og:image:alt" content="${esc(catalogue.imageAlt)}"><meta name="twitter:card" content="summary_large_image">
     <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon-pieza.svg"><link rel="stylesheet" href="/brand.css?v=eye-1"><link rel="stylesheet" href="/juegos-de-misterio/catalogo.css?v=9">
     <script type="application/ld+json">${json(discovery)}</script><script defer src="/marketing-medicion.js?v=87b009e8750d"></script><script defer src="/juegos-de-misterio/portada.js?v=2"></script><script defer src="/entrada.js?v=78bcc878e77f"></script></head>
-    <body><a class="saltar" href="#contenido">Saltar al contenido</a>
-    <header class="mast"><div class="barra"><a class="marca" href="/" aria-label="La Última Pieza, inicio"><span class="brand-icon" aria-hidden="true"><img src="/brand-logo.png?v=eye-1" width="1280" height="1280" alt=""></span><span>La Última Pieza<small>Misterios para compartir</small></span></a>
+    <body class="portada"><a class="saltar" href="#contenido">Saltar al contenido</a>
+    <header class="mast"><div class="barra"><a class="marca" href="/" aria-label="La Última Pieza, inicio"><span class="brand-icon" aria-hidden="true"><img src="/brand-logo.png?v=eye-1" width="1280" height="1280" alt=""></span><span>La Última Pieza</span></a>
       <nav aria-label="Principal"><a href="#${gamesId}">Los juegos</a><a href="#demo">Demo gratis</a><a href="/#perfil?acceso=login">Entrar</a></nav></div></header>
     <main id="contenido" tabindex="-1">
-    <section class="misterio-portada" id="pase" aria-labelledby="portada-titulo"><div class="portada-interior marco">
-      <div class="presentacion"><p class="ritmo"><span class="filete"></span>4 juegos cada mes</p>
-        <h1 id="portada-titulo">Suscripción a <em>juegos de misterio.</em></h1>
-        <p class="propuesta">Explora escenarios, escucha grabaciones y une las pistas. Juega online, a solas o en pareja.</p>
-        <div class="precio"><p><strong>${price}</strong> <span>/ mes</span></p><small>Por persona · IVA incluido</small></div>
-        <div class="acciones"><a class="boton oro" href="${subscriptionPage.path}" data-oferta>Ver la suscripción</a><a class="demo-link" href="/cinta-87.html"><span class="triangulo" aria-hidden="true"></span>Jugar la demo gratis</a></div>
-        <p class="estado" data-estado>Consulta las condiciones y la disponibilidad del pase.</p>
+    <section class="misterio-portada" aria-labelledby="portada-titulo">
+      <img class="escenario" src="/valdemar-noche.webp" width="1983" height="793" alt="" fetchpriority="high">
+      <div class="marco inicio">
+        <div class="presentacion">
+          <p class="rotulo destacado">Código Valdemar <span aria-hidden="true"></span> Caso 01</p>
+          <h1 id="portada-titulo">El secreto de <em>los dos mundos</em></h1>
+          <p class="propuesta">${esc(items[0].question)}</p>
+          <ul class="datos" aria-label="Datos del juego">
+            <li>${icon('people')}1–2 jugadores</li><li>${icon('clock')}${esc(items[0].duration)}</li><li>${icon('search')}Suspense</li>
+          </ul>
+          <div class="acciones"><a class="boton oro" href="${casePath(items[0])}">${icon('folder')}Explorar el caso</a>
+            <a class="boton cristal" href="/cinta-87.html">${icon('play')}Jugar demo gratis</a></div>
+        </div>
+        <button class="prueba" type="button" aria-haspopup="dialog" aria-controls="fotografia" hidden>
+          <img width="96" height="72" alt="" src="/mansion-photo.webp"><span>${icon('search')}Examinar la foto</span>
+        </button>
       </div>
-      <div class="estuche" id="${gamesId}"><div class="estuche-titulo"><h2>Tu primer mes</h2><span>Código Valdemar</span></div>
-        ${caseGroup(items,1)}
+    </section>
+    <section id="${gamesId}" class="biblioteca marco" aria-labelledby="titulo-casos">
+      <div class="seccion-cab">
+        <div><p class="rotulo">Temporada 1 · 12 casos</p><h2 id="titulo-casos">Código Valdemar</h2></div>
+        <div class="selector" role="group" aria-label="Casos por mes" hidden>
+        ${[1,2,3,0].map(m=>`<button type="button" data-mes="${m}" aria-pressed="${m===1}">${m?'Mes '+m:'Todos'}</button>`).join('')}
+        </div>
       </div>
-    </div></section>
+      <p class="sr" role="status" id="recuento"></p>
+      ${[1,2,3].map(month=>caseGroup(items,month,true)).join('')}
+      <div class="explorar"><a href="/#tableros">${icon('map')}Mapa de temporadas</a>
+        <a href="/#como-se-juega">${icon('book')}Cómo se juega</a>
+        <a href="/#desafios">${icon('key')}Retos extra</a></div>
+    </section>
     <section class="demo" id="demo" aria-labelledby="demo-titulo"><div class="marco demo-interior">
       <div class="demo-imagen"><img src="/cinta87-mesa.webp" alt="Un magnetófono, una fotografía y el registro de Radio Valdemar." width="1536" height="1024" loading="lazy">
         <div class="reproductor" hidden><button type="button" class="escucha" aria-label="Escuchar la pista de audio"><i aria-hidden="true"></i><strong>Escuchar una pista</strong></button>
         <audio preload="none" src="/cinta87-piloto.wav"></audio><details class="transcripcion"><summary>Transcripción</summary><p>Dos tonos cortos y uno largo, seguidos de un soplo.</p></details><p class="audio-estado sr" role="status"></p></div>
       </div>
-      <div class="demo-texto"><p class="rotulo">Demo gratuita</p><h2 id="demo-titulo">La cinta <em>87.</em></h2>
-      <p>Alguien ha extraviado la última emisión de Radio Valdemar. Escucha la cinta y compara las fichas del archivo. ¿En qué caja está el original?</p>
-      <a class="boton tinta" href="/cinta-87.html"><span class="triangulo" aria-hidden="true"></span>Jugar la demo gratis</a><small>10–15 minutos · Sin registro</small></div>
+      <div class="demo-texto"><p class="rotulo">Demo gratuita · Radio Valdemar</p><h2 id="demo-titulo">La cinta <em>87</em></h2>
+      <p>La última emisión de Radio Valdemar ha desaparecido. Escucha la señal de la cinta piloto y compárala con las fichas del archivo. ¿En qué caja está el original?</p>
+      <p class="modos">Investiga a solas o por turnos en un mismo dispositivo.</p>
+      <a class="boton oro" href="/cinta-87.html">${icon('play')}Jugar la demo gratis</a><small>10–15 minutos · Sin registro</small></div>
     </div></section>
-    </main>${siteFooter(items)}</body></html>`);
+    <section class="generos marco" aria-labelledby="generos-titulo">
+      <div class="seccion-cab"><h2 id="generos-titulo">Explora por género</h2><a href="/#casos">Ver todas las temporadas</a></div>
+      <div class="mundos">${picks.map(([genre,name,path,art])=>`<a href="${path}"><img src="${art}" alt="" loading="lazy" width="380" height="420"><span>${genre}</span><strong>${esc(name)}</strong></a>`).join('')}</div>
+    </section>
+    <section class="pase" id="pase" aria-labelledby="titulo-pase"><div class="marco pase-interior">
+      <div><p class="rotulo">4 juegos cada mes</p><h2 id="titulo-pase">Suscripción a <em>juegos de misterio.</em></h2>
+      <p>Si jugáis en pareja, cada persona necesita su propia suscripción. Podéis probar la demo gratis antes de decidir.</p><a class="enlace" href="${subscriptionPage.path}">Qué incluye la suscripción</a></div>
+      <div class="precio"><p><strong>${price}</strong> <span>/ mes</span></p><small>Por persona · IVA incluido</small>
+      <a class="boton oro" href="${subscriptionPage.path}" data-oferta>Ver la suscripción</a>
+      <p class="estado" data-estado>Consulta las condiciones y la disponibilidad del pase.</p></div>
+    </div></section>
+    <dialog id="fotografia" aria-labelledby="titulo-foto">
+      <div class="foto-cab"><h2 id="titulo-foto">La fotografía de Ada</h2><form method="dialog"><button class="cerrar" aria-label="Cerrar la fotografía">${icon('close')}</button></form></div>
+      <div class="mesa-foto"><img src="/mansion-photo.webp" width="718" height="538" alt="Dos niños se dan la mano ante la mansión. Una persona fuera del encuadre apoya la mano en el hombro del niño."><i hidden></i></div>
+      <p>¿En qué detalle se ve que los niños no estaban solos?</p>
+      <div class="respuestas"><button type="button">En la verja</button><button type="button" data-acierto>En el hombro</button><button type="button">En el balcón</button></div>
+      <div class="pista"><button type="button" data-pista>Ver una pista</button><p role="status"></p></div>
+      <a class="boton oro" href="${casePath(items[0])}" hidden>Abrir la ficha del caso</a>
+    </dialog>
+    </main>${siteFooter(items,true)}</body></html>`);
 }
 export function renderSearchPage(items){
   const stories=[1,3].map(id=>{
