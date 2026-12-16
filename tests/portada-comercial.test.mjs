@@ -23,7 +23,7 @@ test('la portada ofrece un pase comprobado y conserva la demo en los tres estado
     assert.match(html,/<h1[^>]*>Tú tienes una pista\. La persona con la que juegas tiene la otra\.<\/h1>/);
     assert.ok(html.includes('Escape room online para dos') && html.includes('Cuatro juegos de misterio al mes'));
     assert.ok(html.includes('data-action="preview-open"')&&html.includes('/cinta-87.html'));
-    assert.ok(html.includes('/mansion-photo.webp')&&html.includes('/cinta87-mesa.webp'));
+    assert.ok(html.includes('/novia-valdemar.jpg')&&html.includes('/cinta87-mesa.webp'));
     const cards=html.match(/<section class="front-cases"[\s\S]*?<\/section>/)[0];
     assert.deepEqual([...cards.matchAll(/href="(\/valdemar\/\d+\/)"/g)].map(m=>m[1]),['/valdemar/01/','/valdemar/02/','/valdemar/03/','/valdemar/04/']);
     assert.ok(html.indexOf(cards)<html.indexOf('id="mapa"'));

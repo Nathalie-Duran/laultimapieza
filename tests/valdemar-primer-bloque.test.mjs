@@ -42,13 +42,17 @@ test('las doce fichas comparten la portada, los modos y los accesos sin mezclar 
   }
   assert.equal(photos.size,12);
   assert.equal((catalog.detail(2).match(/Atender la llamada/g)||[]).length,1);
-  assert.equal((catalog.detail(1).match(/Leer la carta/g)||[]).length,1);
+  assert.equal((catalog.detail(1).match(/Leer la llamada/g)||[]).length,1);
   assert.ok(catalog.detail(1).indexOf('id="carta-de-ada"')<catalog.detail(1).indexOf('id="vd-file-roles-title"'));
   assert.ok(catalog.detail(1).includes('id="carta-de-ada"'));
   assert.ok(catalog.mansionCover().includes('/valdemar/01/?carta=1'));
   const first=catalog.detail(1);
   assert.ok(first.includes('Incluido en el primer mes de la suscripción.'));
-  assert.match(first,/<details class="mansion-guide-row"><summary>Plano y actividades opcionales<\/summary>[\s\S]*?Situar la mansión en el plano<\/a>/);
+  assert.ok(first.includes('12 de junio de 1999')&&first.includes('27 años')&&first.includes('último ferry'));
+  assert.ok(first.includes('«Soy Vera. Si emitís esa cinta, demostraréis que estoy viva. Y mi marido sabrá dónde encontrarme».'));
+  assert.ok(first.includes('Tomás, el pianista')&&first.includes('finca abandonada')&&first.includes('plató'));
+  assert.doesNotMatch(first+catalog.mansionCover(),/La carta de Ada|mansion-ada-letter|mansion-photo\.webp|dos épocas|dos mundos/);
+  assert.match(first,/<details class="mansion-guide-row"><summary>Plano y actividades opcionales<\/summary>[\s\S]*?Situar la finca en el plano<\/a>/);
   assert.doesNotMatch(first,/data-mansion-world|mansion-threshold|Las dos versiones de la mansión|mansion-ruin-1\.webp/);
   assert.ok(!catalog.detail(2).includes('mansion-guide-row'));
   for(const item of catalog.items){
@@ -69,7 +73,7 @@ test('las doce portadas distinguen el acceso bloqueado y las partidas nuevas, en
       [{seasonAccess:available},base,'Jugar'],
       [{seasonAccess:available,games:[{id,mode:'duo',current:0}]},base+'&amp;retomar=1','Continuar'],
       [{seasonAccess:available,games:[{id,current:2}]},base+'&amp;retomar=1','Continuar'],
-      [{seasonAccess:{...available,completed:[id]}},base,'Ver mi desenlace'],
+      [{seasonAccess:{...available,completed:[id]}},base,id===1?'Jugar':'Ver mi desenlace'],
       [{seasonAccess:available,games:[{id,finished:true}]},base,'Ver mi desenlace'],
       [{seasonAccess:{...available,completed:[id]},games:[{id,edition:'legacy',finished:true}]},base,'Jugar']
     ];
@@ -97,6 +101,18 @@ test('ficha y tarjeta respetan acceso por episodio, partidas nuevas, pausadas y 
   const finalFromCalendar=header(catalog.detail(4,{canPlay:true,openedMonths:[1],completed:[4]}));
   assert.ok(finalFromCalendar.includes('Ver mi desenlace'));
   assert.ok(header(catalog.detail(3,{admin:true})).includes('data-vd-play="3"'));
+});
+
+test('el sello de una edición anterior no da por resuelto el caso de Vera',()=>{
+  const {catalog}=page(),seasonAccess={availableCases:[1],completed:[1]};
+  for(const games of [undefined,[],[{id:1,edition:'legacy',finished:true}]]){
+    const shelf=catalog.list({seasonAccess,games});
+    assert.ok(shelf.includes('aria-label="Jugar · La novia de Valdemar"'));
+    assert.doesNotMatch(shelf,/Pieza recuperada|Ver mi desenlace/);
+  }
+  const shelf=catalog.list({seasonAccess,games:[{id:1,edition:'mansion',finished:true}]});
+  assert.ok(shelf.includes('aria-label="Ver mi desenlace · La novia de Valdemar"'));
+  assert.match(shelf,/Pieza recuperada/);
 });
 
 test('una única lectura restaura el enlace de cada partida sin tocar otra cuenta ni consultar al visitante',async()=>{

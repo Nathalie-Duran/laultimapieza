@@ -64,7 +64,7 @@
       <${heading} id="universe-heading">Mapa de temporadas</${heading}><p>${description}</p></div>
       <nav class="universe-chart" aria-label="Explorar las cuatro temporadas"><img src="/atlas-cuatro-mundos.webp" width="1520" height="855" alt="" ${primary?'fetchpriority="high"':'loading="lazy"'}>${pins}</nav>
       ${home?`<div class="universe-front-actions"><a class="universe-progress" href="/#tableros">Ver el recorrido de las cuatro temporadas <span aria-hidden="true">→</span></a>
-      ${letter?'<div class="universe-front-first"><span>Primer juego · Código Valdemar</span><h3>El secreto de los dos mundos</h3><p>Ada os envía una foto de vuestra infancia. Reconocéis vuestras caras, pero ninguno recuerda esa casa.</p><a class="universe-door" href="/valdemar/01/?carta=1">Abrir la carta de Ada <span aria-hidden="true">→</span></a></div>':''}</div>`:''}</section>`;
+      ${letter?'<div class="universe-front-first"><span>Primer juego · Código Valdemar</span><h3>La novia de Valdemar</h3><p>El programa va a señalar al asesino de Vera. A segundos del directo, ella llama al plató.</p><a class="universe-door" href="/valdemar/01/?carta=1">Leer la llamada de Vera <span aria-hidden="true">→</span></a></div>':''}</div>`:''}</section>`;
   }
   const two = value => String(value).padStart(2,'0');
   const placeHref = (season,local) => '/#'+season.board+'?lugar='+local;
@@ -114,7 +114,7 @@
       place:item?.place||'',
       context:item ? season.name+' · Juego '+two((item.id-1)%12+1) : season.genre,
       title:item?.title||season.name,
-      story:item?.id===1?'Ada te envía una foto de tu infancia. Reconoces tu cara. ¿Por qué no recuerdas la mansión?':item?.question||action.line,
+      story:item?.question||action.line,
       href:action.href,label:action.label
     };
   }
@@ -131,7 +131,7 @@
     const next=items.find(item=>item.id!==1&&allowed.has(item.id));
     const entry=next&&window.RetosTemporada.ficha(next.id);
     const shortcut=entry?window.RetosTemporada.enlace(next.id,allowed.has(next.id)):null;
-    return `<aside class="atlas-side-stop" aria-labelledby="atlas-side-${number}">${window.RetosTemporada.puertaSala(season.board)}<div class="atlas-extra-copy"><h3 id="atlas-side-${number}">Retos de aventura</h3><p>${number===1?'Las once aventuras que siguen a la mansión de Ada tienen un reto opcional cada una.':'Cada una de las doce aventuras de '+esc(season.name)+' tiene un reto opcional.'}</p><div class="atlas-extra-actions"><a class="atlas-extra-open" href="${directory}">Ver todos los retos</a>${shortcut?'<a class="atlas-extra-play" href="'+esc(shortcut.href)+'">Jugar a «'+esc(entry.title)+'»</a>':''}</div></div></aside>`;
+    return `<aside class="atlas-side-stop" aria-labelledby="atlas-side-${number}">${window.RetosTemporada.puertaSala(season.board)}<div class="atlas-extra-copy"><h3 id="atlas-side-${number}">Retos de aventura</h3><p>${number===1?'Las once aventuras que siguen a La novia de Valdemar tienen un reto opcional cada una.':'Cada una de las doce aventuras de '+esc(season.name)+' tiene un reto opcional.'}</p><div class="atlas-extra-actions"><a class="atlas-extra-open" href="${directory}">Ver todos los retos</a>${shortcut?'<a class="atlas-extra-play" href="'+esc(shortcut.href)+'">Jugar a «'+esc(entry.title)+'»</a>':''}</div></div></aside>`;
   }
   function itinerary(data) {
     const {number,base,season,items,pass,allowed,earned}=data;

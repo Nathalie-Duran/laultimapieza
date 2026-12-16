@@ -2,7 +2,7 @@
   'use strict';
 
   const cases = [
-    ['El secreto de los dos mundos', 'La mansión de Valdemar', 'Ada os envía una fotografía de vuestra infancia. Reconocéis vuestras caras. Ninguno recuerda esa casa.', 'Explora la mansión habitada. Habla con Elías y pon en marcha los mecanismos de Ada.', 'Cruza su versión abandonada. Lee los rastros que han sobrevivido y envía objetos al otro lado.', 'La verja y la fachada de piedra de Valdemar bajo la tormenta.', '/mansion-room-1.webp'],
+    ['La novia de Valdemar', 'La finca de Valdemar', 'El programa va a acusar a Tomás, el pianista, de matar a la novia. Ella acaba de llamar al plató. ¿Cómo vais a defenderlo sin delatarla?', 'Recorre el decorado iluminado y describe a tu pareja la versión de la boda que se va a emitir.', 'Busca en la finca abandonada los detalles que permiten comprobar lo que cuenta el programa.', 'La verja de la finca donde se celebró la boda de Vera.', '/mansion-room-1.webp'],
     ['Hotel Medianoche', 'El hotel', 'Candela llama desde la suite 14. En el vestíbulo esperan tres visitantes con llaves que abren su puerta. ¿Por qué funcionan las tres y quién es su hermano?', 'Atiendes la llamada de Candela, examinas el libro de la cerrajería y estudias la fotografía de una fiesta.', 'Descifras los avisos de servicio. Cruzas los planos de la reforma con el calendario y las visitas registradas.', 'Tres llaves y un timbre de latón sobre el mostrador del hotel.'],
     ['Cita en otra vida', 'El último tren', 'En el último tren, el pasajero de enfrente reconoce la letra de su padre en tu carta. ¿Qué pasó en aquella cita de hace veinticinco años?', 'Investiga a quién iba dirigida la carta que te confió tu madre.', 'Reconoces la letra de tu padre y conservas un billete sin usar.', 'Dos pasajeros frente a frente en el tren, con una carta entre ambos.'],
     ['Frecuencia 23:17', 'La emisora', 'Un padre y su hija llaman a una emisora desde años distintos. ¿A quién devolverías la llamada?', 'Escucha las dos emisiones desde la mesa de sonido.', 'Contrasta lo que oyes con las antiguas parrillas de programación.', 'Un micrófono junto a la mesa de sonido, con una onda amarilla en el monitor.'],
@@ -33,7 +33,8 @@
   function playAction(item,finished,games) {
     const href='/#'+(item.id>12?'mundos-jugar':'valdemar-jugar')+'?id='+item.id;
     const saved=games?.find(game=>game.id===item.id);
-    if(saved?.edition==='legacy')return {href,label:'Jugar'};
+    // The season seal may have been earned in an earlier edition of case 1.
+    if(saved?.edition==='legacy'||(item.id===1&&!saved))return {href,label:'Jugar'};
     if(saved?.finished||(!saved&&finished))return {href,label:'Ver mi desenlace'};
     if(saved?.mode||saved?.current>0)return {href:href+'&retomar=1',label:'Continuar'};
     return {href,label:'Jugar'};
@@ -85,7 +86,9 @@
       const photo=`<div class="vd-photo"><img src="${item.image||'/mundo-'+item.id+'.webp'}" alt="${valdemarShelf?esc(item.coverAlt):''}" width="764" height="508" ${priority} decoding="async">${listing?'':'<span class="vd-location">'+esc(item.place)+'</span>'}</div>`;
       const summary=`<h3>${esc(item.title)}</h3><p>${esc(item.question)}</p>`;
       if(!listing)return `<article class="vd-card"><a href="${href}" aria-label="Ver ${esc(item.title)}">${photo}<div class="vd-card-copy">${summary}<div class="vd-card-foot"><span>${item.duration} · A solas o en pareja</span><span class="vd-open" aria-hidden="true">→</span></div></div></a></article>`;
-      const available=listing.allowed.has(item.id),recovered=listing.done.has(item.id);
+      const available=listing.allowed.has(item.id),recovered=item.id===1
+        ?listing.progress?.some(game=>game.id===1&&game.edition!=='legacy'&&game.finished)
+        :listing.done.has(item.id);
       const extra=available?`<a class="vd-card-info" href="${href}" aria-label="Ver ficha de ${esc(item.title)}">Ficha</a>`:'';
       const state=recovered?'Pieza recuperada':listing.member&&!available?'Pendiente de desbloqueo':'';
       const mainAction=available?playLink(item,recovered,listing.progress,'vd-card-action'):`<a class="vd-card-action" href="${href}" aria-label="Descubrir el caso · ${esc(item.title)}">Descubrir el caso</a>`;
@@ -149,35 +152,37 @@
   }
   function mansionCover(detailView=false,unlocked=false) {
     const letter=detailView
-      ? '<button type="button" data-mansion-letter>Abrir la carta de Ada</button>'
-      : '<a href="/valdemar/01/?carta=1">Abrir la carta de Ada</a>';
-    const enter='<a href="/#valdemar-jugar?id=1">Entrar en la mansión</a>';
+      ? '<button type="button" data-mansion-letter>Leer la llamada de Vera</button>'
+      : '<a href="/valdemar/01/?carta=1">Leer la llamada de Vera</a>';
+    const enter='<a href="/#valdemar-jugar?id=1">Investigar la boda</a>';
     const alternate=detailView ? '<a href="/cinta-87.html?caso=01">Jugar la demo de La cinta 87</a>' : '<a href="/cinta-87.html">Jugar la demo de La cinta 87</a>';
     return `<section class="mansion-entry mansion-entry-cover" aria-labelledby="mansion-entry-title">
-      <div class="mansion-entry-art"><img src="/mansion-room-1.webp" alt="La verja de hierro entreabierta da paso a la mansión de Valdemar." width="800" height="520" fetchpriority="high"></div>
-      <div class="mansion-entry-copy"><p class="mansion-entry-kicker">Código Valdemar · Episodio 01</p><h1 id="mansion-entry-title">El secreto de los dos mundos</h1>
-      <p>Ada os envía una foto de vuestra infancia tomada frente a una casa que ninguno recuerda. Cuando llegáis, uno encuentra luz en las ventanas. El otro las ve tapiadas.</p>
+      <div class="mansion-entry-art"><img src="/novia-valdemar.jpg" alt="Vera se vuelve hacia la cámara el día de su boda." width="1536" height="1024" fetchpriority="high"></div>
+      <div class="mansion-entry-copy"><p class="mansion-entry-kicker">Código Valdemar · Episodio 01</p><h1 id="mansion-entry-title">La novia de Valdemar</h1>
+      <p>Vera desapareció en su boda hace 27 años. Esta noche, justo antes de que vuestro programa acuse al pianista de matarla, suena el teléfono. «Soy Vera».</p>
       <div class="mansion-entry-actions">${unlocked?enter+letter:letter+alternate}</div>
       ${detailView?(window.RetosTemporada?.acceso(1,unlocked)||''):''}
       <p class="mansion-entry-format">Aventura gráfica · 1–2 jugadores · 75–90 min estimados</p></div></section>`;
   }
   function mansionLetter() {
-    return `<details class="mansion-letter" id="carta-de-ada"><summary class="vd-letter-summary"><img src="/mansion-cuaderno-carta.webp" alt="" width="108" height="78"><span class="vd-letter-title"><small>Prólogo gratuito</small><strong>La carta de Ada</strong></span><b class="vd-letter-action"><span>Leer la carta</span><span>Cerrar la carta</span></b></summary>
-        <div class="mansion-letter-inside"><div><p class="mansion-paper-label">Correspondencia privada</p><h2>«No confiéis en los relojes»</h2>
-        <p>Si estáis leyendo esto, significa que he fracasado. Debéis regresar a Valdemar. No confiéis en vuestros recuerdos. No confiéis en los relojes. Y, sobre todo, si escucháis mi voz detrás de una puerta, no la abráis.</p>
-        <p>Lo que ocurrió aquella noche no fue un accidente. Tenéis que encontrar la primera pieza.</p><p class="mansion-signature">A.</p>
-        <audio controls preload="none" aria-label="Escuchar la carta de Ada" src="/mansion-ada-letter.wav"></audio></div>
+    // Keep the original fragment and ?carta=1 for links shared before the new edition.
+    return `<details class="mansion-letter" id="carta-de-ada"><summary class="vd-letter-summary"><img src="/novia-valdemar.jpg" alt="" width="108" height="78"><span class="vd-letter-title"><small>Transcripción · Control de realización</small><strong>La llamada de Vera</strong></span><b class="vd-letter-action"><span>Leer la llamada</span><span>Cerrar</span></b></summary>
+        <div class="mansion-letter-inside"><div><p class="mansion-paper-label">Línea interna · Fuera de antena</p><h2>El teléfono del plató</h2>
+        <p>El 12 de junio de 1999, Vera desapareció durante su boda. Han pasado 27 años. Esta noche vuestro programa de <em>true crime</em> va a contar en directo que Tomás, el pianista, se la llevó en el último ferry y la mató.</p>
+        <p>Por el auricular os piden que preparéis la cinta. Entonces suena el teléfono.</p>
+        <p><strong>«Soy Vera. Si emitís esa cinta, demostraréis que estoy viva. Y mi marido sabrá dónde encontrarme».</strong></p>
+        <p>Se corta la llamada. En el monitor, bajo la cara de Tomás, ya se lee la palabra «asesino». Tenéis que desmontar la acusación sin revelar el paradero de Vera.</p></div>
         <details class="mansion-postcard">
           <summary>
-            <img src="/mansion-photo.webp" alt="Dos niños de la mano ante la verja de Valdemar. Una mano adulta asoma en el borde." width="640" height="420" loading="lazy">
-            <span class="mansion-postcard-back">Antes de que se separara la casa</span>
+            <img src="/novia-valdemar.jpg" alt="Vera mira por encima del hombro el día de su boda." width="1536" height="1024" loading="lazy">
+            <span class="mansion-postcard-back">Finca de Valdemar · 12 de junio de 1999<br>«Para el montaje, que se vea también al pianista».</span>
             <span class="mansion-postcard-turn">Dar la vuelta a la foto</span>
             <span class="mansion-postcard-return">Volver a ver la foto</span>
           </summary>
         </details></div></details>`;
   }
   const perspectives=[
-    ['La casa habitada','La casa abandonada'],['Recepción','El turno de noche'],
+    ['El plató','La finca abandonada'],['Recepción','El turno de noche'],
     ['Quien entrega la carta','Quien reconoce la letra'],['La mesa de sonido','El archivo de la radio'],
     ['Puerto Norte','Cala Sur'],['El catálogo de lotes','Los antiguos dueños'],
     ['El laboratorio','Los testigos de la playa'],['El archivo del jardín','El parque actual'],
@@ -215,12 +220,12 @@
   function mansionGuide(item,extra,relic) {
     return `<section class="mansion-guide" aria-labelledby="vd-file-roles-title">
       <h2 id="vd-file-roles-title">Cómo se juega</h2>
-      <p>Investiga la misma mansión en dos épocas. A solas, exploras ambas. En pareja, cada persona ve una distinta y comparte sus pistas con la otra.</p>
+      <p>Sois del equipo de realización. Una persona está en el plató, donde han reconstruido la boda. La otra recorre la finca abandonada. Hablad sin enseñaros las pantallas y comprobad si lo que veis bajo los focos pudo pasar allí. A solas, puedes explorar los dos lugares.</p>
       <details class="mansion-guide-row"><summary>Cómo preparar una partida en pareja</summary>
         <div class="mansion-guide-body"><p>Cada persona necesita su cuenta y su suscripción. Elegíos como compañeros en el perfil y seleccionad «En pareja» al entrar en el juego.</p>
         <a href="/#perfil">Ir a mi perfil</a> <a href="/#como-se-juega">Ver la guía de juego</a></div></details>
       <details class="mansion-guide-row"><summary>Plano y actividades opcionales</summary>
-        <div class="mansion-guide-body"><a href="/#mapa?mes=1&amp;lugar=1">Situar la mansión en el plano</a>${extra}${relic}</div></details>
+        <div class="mansion-guide-body"><a href="/#mapa?mes=1&amp;lugar=1">Situar la finca en el plano</a>${extra}${relic}</div></details>
     </section>`;
   }
   function detail(id,opts={}) {
@@ -244,9 +249,9 @@
     return `<article class="vd-detail vd-case-file${mansion?' mansion-case':''}">
       <nav class="vd-route-links" aria-label="Explorar Código Valdemar"><a class="vd-back" href="/#casos?mes=${item.month}">Volver al bloque ${item.month}</a>${mansion?'':`<a class="vd-back" href="/#mapa?mes=${item.month}&amp;lugar=${item.id}">Situar en el plano</a>`}</nav>
       <header class="vd-file-hero">
-        <figure class="vd-file-photo"><img src="${item.image}" alt="${esc(item.coverAlt)}" width="764" height="508" fetchpriority="high">${mansion?`<figcaption class="mansion-snapshot"><img src="/mansion-photo.webp" alt="Dos niños ante la verja de la mansión" width="640" height="420"><span>La fotografía de Ada</span></figcaption>`:`<figcaption>${esc(item.place)}</figcaption>`}</figure>
+        <figure class="vd-file-photo"><img src="${item.image}" alt="${esc(item.coverAlt)}" width="764" height="508" fetchpriority="high">${mansion?`<figcaption class="mansion-snapshot"><img src="/novia-valdemar.jpg" alt="Vera, de novia, mira hacia la cámara." width="1536" height="1024"><span>12 de junio de 1999</span></figcaption>`:`<figcaption>${esc(item.place)}</figcaption>`}</figure>
         <div class="vd-file-intro"><p class="vd-label">${mansion?'Código Valdemar · Caso 01':`Código Valdemar · Bloque ${item.month} · Juego ${number(item.id)}`}</p>
-          <h1 tabindex="-1">${mansion?esc(item.title).replace('dos mundos','<em>dos mundos</em>'):esc(item.title)}</h1><p class="vd-hook">${esc(item.question)}</p>
+          <h1 tabindex="-1">${mansion?esc(item.title).replace('Valdemar','<em>Valdemar</em>'):esc(item.title)}</h1><p class="vd-hook">${esc(item.question)}</p>
           <ul class="vd-file-facts" aria-label="Datos del juego"><li>${item.duration} estimados</li><li>A solas o en pareja</li></ul>
           <a class="abre-prologo" href="/pareja/?caso=${item.id}">Jugar el prólogo gratis</a>
           <vd-block-progress${opts.games?' data-progress-known':''}><div class="vd-actions">${mainAction}${demo}</div></vd-block-progress>

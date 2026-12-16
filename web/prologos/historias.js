@@ -1,72 +1,9 @@
 globalThis.Prologos=[
   {
     "id": 1,
-    "intro": "En el dorso de la fotografía que te envió Ada hay una frase a lápiz. «Si vuelves cuando llueva, llama como antes». Caen las primeras gotas. Más allá de la verja, las ventanas parpadean.",
-    "spots": [
-      [
-        "Pilar izquierdo",
-        10,
-        51,
-        "En la boca del animal de piedra asoma una tira de cobre doblada. Alguien ha escrito «Para los días de lluvia»."
-      ],
-      [
-        "Pilar derecho",
-        90,
-        51,
-        "El animal de piedra tiene una ranura a la altura de los ojos. Desde aquí, el resplandor de todas las ventanas se confunde bajo la lluvia."
-      ],
-      [
-        "Puerta iluminada",
-        61,
-        61,
-        "La aldaba tiene tres ruedas numeradas. Junto a cada una hay un dibujo de una planta de la casa. A la altura de la cintura quedan huellas de manos pequeñas."
-      ]
-    ],
-    "steps": [
-      {
-        "at": 0,
-        "verb": "Desplegar la tira",
-        "get": "Visor de cobre",
-        "result": "El cobre está perforado como una película de fotos. Una lengüeta señala el ojo del animal del otro pilar.",
-        "hint": "Mira qué guarda en la boca el animal de la izquierda."
-      },
-      {
-        "at": 1,
-        "verb": "Mirar por las perforaciones",
-        "use": "Visor de cobre",
-        "result": "El visor separa las luces en tres franjas. Reconoces el ritmo. ¡Era vuestra manera de llamar! Junto a la puerta, la aldaba lleva las mismas marcas.",
-        "hint": "Selecciona el visor y encájalo en el pilar derecho."
-      },
-      {
-        "at": 2,
-        "verb": "Preparar la llamada",
-        "puzzle": {
-          "type": "dial",
-          "q": "Por cada destello, un golpe. El desván parpadea dos veces. El salón da un destello más que el desván y el sótano, la mitad que el desván. ¿Cuántos golpes corresponden a cada rueda?",
-          "labels": [
-            "Sótano",
-            "Salón",
-            "Desván"
-          ],
-          "options": [
-            "1",
-            "2",
-            "3",
-            "4"
-          ],
-          "answer": [
-            0,
-            2,
-            1
-          ]
-        },
-        "result": "La aldaba repite los tres grupos de golpes, de abajo arriba. Tras una pausa, alguien responde con el mismo ritmo y descorre el cerrojo.",
-        "hint": "Busca la aldaba en la puerta. Calcula cada grupo de destellos a partir de los dos del desván."
-      }
-    ],
-    "end": "Un avión de papel aterriza a tus pies. En un ala reconoces tu letra de infancia. «Ada, te toca esconderte». Por dentro hay cuatro animales dibujados alrededor de un álbum.",
-    "name": "El secreto de los dos mundos",
-    "art": "/mansion-room-1.webp"
+    "name": "La novia de Valdemar",
+    "art": "/novia-valdemar.jpg",
+    "duoOnly": true
   },
   {
     "id": 2,

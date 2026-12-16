@@ -18,9 +18,9 @@ export const subscriptionPage=Object.freeze({
   description:'Descubre qué incluye la suscripción de La Última Pieza, los cuatro primeros juegos, el precio por persona y las condiciones para jugar en pareja.'
 });
 const catalogue=Object.freeze({
-  path:'/juegos-de-misterio/', title:'Juegos de misterio online para dos o en solitario · La Última Pieza',
-  description:'¿Qué hace una foto de vuestra infancia en una casa que ninguno recuerda? Investigad juntos o a solas. Probad gratis la primera escena de Código Valdemar.',
-  image:'/valdemar-noche.webp',imageAlt:'La mansión de Valdemar, escenario del primer juego de la suscripción.'
+  path:'/juegos-de-misterio/', title:'Juegos de misterio online en pareja · La Última Pieza',
+  description:'Jugad gratis el prólogo de La novia de Valdemar. En dos pantallas, desmontad una acusación de asesinato en directo sin revelar dónde se esconde Vera.',
+  image:'/novia-valdemar.jpg',imageAlt:'La novia de Valdemar. Vera se vuelve hacia la cámara el día de su boda.'
 });
 export const searchPages=Object.freeze([page]);
 
@@ -83,12 +83,13 @@ export function renderCatalogue(items){
       <nav aria-label="Principal"><a href="#${gamesId}">Los juegos</a><a href="#demo">Demo gratis</a><a href="/#perfil?acceso=login">Entrar</a></nav></div></header>
     <main id="contenido" tabindex="-1">
     <section class="misterio-portada" aria-labelledby="portada-titulo">
-      <img class="escenario" src="/valdemar-noche.webp" width="1983" height="793" alt="" fetchpriority="high">
+      <img class="escenario" src="/mansion-room-1.webp" width="762" height="506" alt="" fetchpriority="high">
       <div class="marco inicio">
         <div class="presentacion">
           <p class="rotulo destacado">Código Valdemar <span aria-hidden="true"></span> Caso 01</p>
-          <h1 id="portada-titulo">El secreto de <em>los dos mundos</em></h1>
-          <p class="propuesta">En la foto sois vosotros de pequeños. Ninguno recuerda esa casa. ¿Quién os llevó allí?</p>
+          <h1 id="portada-titulo">La novia de <em>Valdemar</em></h1>
+          <p class="propuesta">Vera desapareció en su boda hace 27 años. El programa está a punto de acusar al pianista de su asesinato. Suena el teléfono en el plató.</p>
+          <p class="propuesta"><strong>«Soy Vera. Si emitís esa cinta, demostraréis que estoy viva. Y mi marido sabrá dónde encontrarme».</strong></p>
           <ul class="datos" aria-label="Datos del juego">
             <li>${icon('people')}1–2 jugadores</li><li>${icon('clock')}${esc(items[0].duration)} de juego completo</li><li>${icon('search')}Suspense</li>
           </ul>
@@ -97,7 +98,7 @@ export function renderCatalogue(items){
           <p class="sin-cuenta">Dos pantallas, dos pistas distintas · Sin registro ni tarjeta</p>
         </div>
         <button class="prueba" type="button" aria-haspopup="dialog" aria-controls="fotografia" hidden>
-          <img width="96" height="72" alt="" src="/mansion-photo.webp"><span>${icon('search')}Examinar la foto</span>
+          <img width="96" height="72" alt="" src="/novia-valdemar.jpg"><span>${icon('search')}Examinar la foto</span>
         </button>
       </div>
     </section>
@@ -130,20 +131,20 @@ export function renderCatalogue(items){
     </section>
     <section class="pase" id="pase" aria-labelledby="titulo-pase"><div class="marco pase-interior">
       <div><p class="rotulo">4 juegos cada mes</p><h2 id="titulo-pase">Suscripción a <em>juegos de misterio.</em></h2>
-      <p>Una casa. Dos versiones del pasado. Mientras tú recorres las habitaciones, tu pareja explora sus ruinas. Lo que uno encuentra puede abrirle una puerta al otro.</p><p>A solas controlas ambas perspectivas. En pareja, cada persona necesita su propia suscripción.</p><a class="enlace" href="${subscriptionPage.path}">Qué incluye la suscripción</a></div>
+      <p>En el primer caso, tú ves la boda reconstruida en el plató. Tu pareja recorre la finca abandonada. ¿Qué cambió al montar el decorado? Tendréis que hablar para descubrirlo antes de salir en directo.</p><p>A solas controlas ambas perspectivas. En pareja, cada persona necesita su propia suscripción.</p><a class="enlace" href="${subscriptionPage.path}">Qué incluye la suscripción</a></div>
       <div class="precio"><p><strong>${price}</strong> <span>/ mes</span></p><small>Por persona · IVA incluido</small>
       <a class="boton oro" href="${subscriptionPage.path}" data-oferta>Ver la suscripción</a>
       <p class="estado" data-estado>Consulta las condiciones y la disponibilidad del pase.</p></div>
     </div></section>
     <dialog id="fotografia" aria-labelledby="titulo-foto">
-      <div class="foto-cab"><h2 id="titulo-foto">La fotografía de Ada</h2><form method="dialog"><button class="cerrar" aria-label="Cerrar la fotografía">${icon('close')}</button></form></div>
-      <div class="mesa-foto"><img src="/mansion-photo.webp" width="718" height="538" alt="Dos niños se dan la mano ante la mansión. Una persona fuera del encuadre apoya la mano en el hombro del niño."><i hidden></i></div>
+      <div class="foto-cab"><h2 id="titulo-foto">La boda de Vera · 12 de junio de 1999</h2><form method="dialog"><button class="cerrar" aria-label="Cerrar la fotografía">${icon('close')}</button></form></div>
+      <div class="mesa-foto"><img src="/novia-valdemar.jpg" width="1536" height="1024" alt="Vera mira por encima del hombro. Lleva una cinta roja en la muñeca. Al fondo se ve al pianista."><i hidden></i></div>
       <div class="laboratorio"><button type="button" aria-pressed="false" data-negative>Ver negativo</button><label>Ampliar <input type="range" min="1" max="3" value="1" step=".25" aria-label="Ampliar la fotografía"></label><button type="button" data-center>Restaurar</button></div>
       <p class="desplazar" hidden>Arrastra la imagen o usa las flechas para explorar.</p>
-      <p>¿En qué detalle se ve que los niños no estaban solos?</p>
-      <div class="respuestas"><button type="button">En la verja</button><button type="button" data-acierto>En el hombro</button><button type="button">En el balcón</button></div>
+      <p>Vestuario necesita un último detalle para recrear la boda. ¿Dónde lleva Vera la cinta roja?</p>
+      <div class="respuestas"><button type="button">En el pelo</button><button type="button" data-acierto>En la muñeca</button><button type="button">En el vestido</button></div>
       <div class="pista"><button type="button" data-pista>Ver una pista</button><p role="status"></p></div>
-      <a class="boton oro" href="/pareja/?caso=1" hidden>Investigar la mansión</a>
+      <a class="boton oro" href="/pareja/?caso=1" hidden>Jugar el prólogo en pareja</a>
     </dialog>
     </main>${siteFooter(items,true)}</body></html>`);
 }
@@ -156,7 +157,7 @@ export function renderSearchPage(items){
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(page.title)}</title><meta name="description" content="${esc(page.description)}"><link rel="canonical" href="${canonical}">
 <meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="La Última Pieza">
-<meta property="og:title" content="${esc(page.title)}"><meta property="og:description" content="${esc(page.description)}"><meta property="og:url" content="${canonical}"><meta property="og:image" content="${origin+page.image}"><meta property="og:image:alt" content="La verja y la fachada de la mansión de Valdemar.">
+<meta property="og:title" content="${esc(page.title)}"><meta property="og:description" content="${esc(page.description)}"><meta property="og:url" content="${canonical}"><meta property="og:image" content="${origin+page.image}"><meta property="og:image:alt" content="Entrada de la finca Valdemar, escenario de la boda de Vera.">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(page.title)}"><meta name="twitter:description" content="${esc(page.description)}"><meta name="twitter:image" content="${origin+page.image}">
 <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon-pieza.svg"><link rel="stylesheet" href="${page.path}pareja.css">
 <script type="application/ld+json">${json(schema)}</script><script defer src="/marketing-medicion.js?v=87b009e8750d"></script></head>
@@ -169,12 +170,12 @@ ${siteHeader()}
     <p>En la última emisión de Radio Valdemar ha quedado una señal. Una persona la escucha en la cabina y la otra examina las fichas del archivo. La demo dura de 10 a 15 minutos. ¿Qué caja guarda la grabación original?</p>
     <div class="acciones"><a class="primaria" href="/cinta-87.html">Jugar gratis a La cinta 87</a><a href="/suscripcion/">Ver el precio por persona</a></div>
   </div>
-  <figure class="portafoto"><img src="${page.image}" alt="La verja y la fachada de piedra de Valdemar bajo la tormenta." width="762" height="506" fetchpriority="high"><figcaption><span>Código Valdemar</span><a href="/valdemar/01/">El secreto de los dos mundos <span aria-hidden="true">↗</span></a></figcaption></figure></section>
+  <figure class="portafoto"><img src="${page.image}" alt="La verja y la fachada de piedra de Valdemar bajo la tormenta." width="762" height="506" fetchpriority="high"><figcaption><span>Código Valdemar</span><a href="/valdemar/01/">La novia de Valdemar <span aria-hidden="true">↗</span></a></figcaption></figure></section>
   <section class="lectura" aria-labelledby="como"><h2 id="como">¿Cómo se juega en pareja?</h2><div><p>Abrid la misma aventura y elegid <strong>En pareja</strong>. Cada persona recibe un papel y consulta sus evidencias. Al volver a la escena, contadle a vuestro compañero el detalle que habéis encontrado y decidid qué comprobar después.</p>
-  <p>En <em>El secreto de los dos mundos</em>, por ejemplo, uno explora la mansión habitada y el otro recorre su versión abandonada. Una marca que sobrevive en la casa vacía puede orientar a quien tiene delante el mecanismo de Ada.</p></div></section>
+  <p>En <em>La novia de Valdemar</em>, probad a describir el salón de la boda sin enseñaros las pantallas. Una persona ve la reconstrucción que saldrá en televisión. La otra puede comprobar cada detalle en la finca original.</p></div></section>
   <section class="coleccion" aria-labelledby="casos"><h2 id="casos">Dos misterios incluidos en la primera cuota</h2><div class="rejilla">${stories.map(storyCard).join('\n')}</div></section>
   <section class="preguntas" aria-labelledby="antes"><h2 id="antes">Antes de empezar</h2><div>
-    <details open><summary>¿Cuánto dura una partida?</summary><p>Calculad entre 75 y 90 minutos para <em>El secreto de los dos mundos</em> y unos 60 minutos para <em>Cita en otra vida</em>. Podéis retomar la partida.</p></details>
+    <details open><summary>¿Cuánto dura una partida?</summary><p>Calculad entre 75 y 90 minutos para <em>La novia de Valdemar</em> y unos 60 minutos para <em>Cita en otra vida</em>. Podéis retomar la partida.</p></details>
     <details><summary>¿Puedo investigar en solitario?</summary><p>Sí. En modalidad <strong>En solitario</strong> puedes consultar las pistas de ambos papeles y cotejarlas a tu ritmo.</p></details>
     <details><summary>¿Necesitamos dos cuentas?</summary><p>Para la demo basta con dos pantallas. Una persona crea la sala y la otra se une con el código. No necesitáis cuenta. En los juegos del pase, cada persona tiene su propia suscripción. Añadíos mutuamente en el perfil y elegid «En pareja» al entrar en el mismo caso.</p></details>
     <details><summary>¿Por dónde empezamos si queremos probar un juego?</summary><p>Podéis abrir la <a href="/cinta-87.html">demo de La cinta 87</a> desde el navegador. En el catálogo, cada ficha presenta el misterio y los papeles de la aventura.</p></details>

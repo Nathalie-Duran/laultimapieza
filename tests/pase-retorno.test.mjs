@@ -262,7 +262,7 @@ test('La vuelta de Stripe abre el siguiente juego disponible solo cuando el pago
   assert.match(shop.page.ClubAccess.plans(),/Tu pase está activo/);
   assert.match(shop.page.ClubAccess.plans(),/href="\/#casos">Ver mis juegos/);
   shop.page.ClubAccess.set({ownAccess:true,seasonAccess:{availableCases:[1,2,3,4],completed:[]}});
-  assert.match(shop.page.ClubAccess.plans(),/href="\/#valdemar-jugar\?id=1">Empezar El secreto de los dos mundos/);
+  assert.match(shop.page.ClubAccess.plans(),/href="\/#valdemar-jugar\?id=1">Empezar La novia de Valdemar/);
   shop.page.ClubAccess.set({ownAccess:true,seasonAccess:{availableCases:[1,2,3,4,5],completed:[1,2,3,4]}});
   assert.match(shop.page.ClubAccess.plans(),/href="\/#valdemar-jugar\?id=5">Abrir El Consejo de la Isla/);
   shop.page.ClubAccess.set({ownAccess:true,seasonAccess:{availableCases:[12,13],completed:[12]}});

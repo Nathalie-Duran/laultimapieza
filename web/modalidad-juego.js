@@ -30,8 +30,8 @@
     const solo=button('En solitario',soloChoice),duo=button('En pareja',duoChoice);
     const preview=editorial?button('Revisión editorial de los dos papeles',previewChoice):null;
     if(options.mansionStart){
-      solo.replaceChildren(element('strong',null,'Jugar en solitario'),element('span',null,'Explora las dos versiones de la mansión y compara sus pistas.'));
-      duo.replaceChildren(element('strong',null,'Jugar en pareja'),element('span',null,'Cada persona explora una versión desde su cuenta. Compartid lo que encontréis.'));
+      solo.replaceChildren(element('strong',null,'Jugar en solitario'),element('span',null,'Alterna entre el plató y la finca para comparar las pistas.'));
+      duo.replaceChildren(element('strong',null,'Jugar en pareja'),element('span',null,'Una persona en el plató y otra en la finca, cada una desde su cuenta. Contad lo que veis sin enseñaros las pantallas.'));
     }
     group.append(solo,duo);
     entry.append(element('h2','gm-label',options.mansionStart?'¿Cómo quieres jugar?':'Cómo quieres jugar'),group);

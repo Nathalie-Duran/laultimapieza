@@ -10,6 +10,13 @@
   const game=stories.find(s=>s.id===Number(query.get('caso')));
   const world=game?Math.floor((game.id-1)/12):Math.max(0,Math.min(3,Number.parseInt(query.get('temporada'),10)-1||0));
   const key=id=>'lup:prologo:1:'+id;
+  try{
+    localStorage.removeItem(key(1));
+    if(localStorage.getItem('lup:duo:edition-1')!=='3'){
+      for(const field of ['recent-1','done-1','until-1'])localStorage.removeItem('lup:duo:'+field);
+    }
+  }catch{}
+  if(game?.id===1){location.replace('/pareja/?caso=1');return;}
   if(root.dataset)root.dataset.world=String(world+1);
   function read(s){try{const n=Number(localStorage.getItem(key(s.id)));return Number.isInteger(n)&&n>=0&&n<=s.steps.length?n:0;}catch{return 0;}}
   function save(){try{localStorage.setItem(key(game.id),String(level));}catch{persistent=false;}}
@@ -28,7 +35,7 @@
   const btn=(act,label,other='',style='')=>'<button type="button" class="'+style+'" data-act="'+act+'" '+other+'>'+label+'</button>';
   if(!game){
     const group=stories.slice(world*12,world*12+12);
-    root.innerHTML='<p class="eyebrow">48 prólogos gratuitos</p><h1>Elige una escena</h1><p>Cread una sala en dos dispositivos. Una persona explora y la otra interpreta las pistas. También puedes elegir jugar a solas. Cada prólogo es independiente de la partida completa.</p>'+
+    root.innerHTML='<p class="eyebrow">48 prólogos gratuitos</p><h1>Elige una escena</h1><p>Cread una sala en dos dispositivos. La novia de Valdemar se juega entre dos. En los demás casos también puedes elegir jugar a solas. Cada prólogo es independiente de la partida completa.</p>'+
       '<nav class="seasons" aria-label="Temporadas">'+worlds.map((w,i)=>'<a href="'+shelf(i)+'" '+(world===i?'aria-current="page"':'')+'>'+w+'</a>').join('')+'</nav>'+
       '<section class="grid" aria-label="'+worlds[world]+'">'+group.map(g=>'<a href="'+entry(g.id)+'"><img alt="" loading="lazy" src="'+g.art+'"><span class="eyebrow">'+progress(g)+'</span><strong>'+esc(g.name)+'</strong></a>').join('')+'</section>';
     window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});

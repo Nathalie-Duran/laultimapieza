@@ -185,8 +185,8 @@
     const b=e.target.closest('button:not(:disabled),summary,[data-md-id]');
     if(!b||!b.closest('#stage,#room,.vd-player,.c87-page,.c87-dialog,.md-world,.vd-case-file'))return;
     if(audioOn&&!playing)enable();
-    if(b.matches('[data-act=hold],[data-do=hold],[data-c87=take],[data-c87=arm],[data-c87=place-item],[data-hotel-object]'))cue('object');
-    else if(b.matches('.spot,[data-act=spot],[data-do=mark],[data-vh-value],[data-act=choose],[data-do=choose],[data-md-id],summary'))cue('tick');
+    if(b.matches('[data-nv^=spot-],[data-act=hold],[data-do=hold],[data-c87=take],[data-c87=arm],[data-c87=place-item],[data-hotel-object]'))cue('object');
+    else if(b.matches('[data-nv=invert],[data-nv=lights],.spot,[data-act=spot],[data-do=mark],[data-vh-value],[data-act=choose],[data-do=choose],[data-md-id],summary'))cue('tick');
   },true);
 
   let context='',progress=0,complete=false,scheduled=false;
@@ -210,8 +210,8 @@
       stop();world=theme;active=true;html.dataset.lupWorld=world;title.textContent=modes[world][0];redraw();
     }
     const stamp=world+':'+location.href;
-    const solved=$('#stage .after,#room .lobby .letter,.vhour-solved,.c87-ending');
-    const step=Number($('#stage progress')?.value||$('#room .bar span')?.textContent.match(/\d+/)?.[0]||$('.vhour-chapter[data-stage]')?.dataset.stage||0);
+    const solved=$('.nv-finale,#stage .after,#room .lobby .letter,.vhour-solved,.c87-ending');
+    const step=Number($('.nv-game .nv-line .nv-kicker')?.textContent.match(/(\d+)\s*\//)?.[1]||$('#stage progress')?.value||$('#room .bar span')?.textContent.match(/\d+/)?.[0]||$('.vhour-chapter[data-stage]')?.dataset.stage||0);
     if(stamp===context){
       if(!complete&&solved){cue('solved');pulse(solved);}
       else if(step>progress&&progress>=0&&(stage||progress>0)){cue('found');pulse($('#room .bar,#stage .outcome,.vhour-table-head'));}

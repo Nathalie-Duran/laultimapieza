@@ -60,7 +60,7 @@ function blockGames(number,block){
  const games=(catalog||[]).filter(game=>game.id>=first&&game.id<first+4);
  if(!games.length)return '';
  const month=(number-1)*3+block;
- const clues=['Una foto de tu infancia en una casa que no recuerdas.','Tres llaves distintas abren la misma suite.','Una carta guarda el secreto de una cita de hace 25 años.','Dos llamadas llegan a la emisora desde años distintos.'];
+ const clues=['La novia desaparecida acaba de llamar al plató.','Tres llaves distintas abren la misma suite.','Una carta guarda el secreto de una cita de hace 25 años.','Dos llamadas llegan a la emisora desde años distintos.'];
  return `<section class="pase-seleccion" aria-labelledby="pase-juegos"><header class="pase-seccion"><p class="pase-supra">${seasonNames[number-1]}</p><h2 id="pase-juegos">${month===1?'Tu primer mes':'Tus juegos del mes '+month}</h2></header>
   <ol class="pase-caratulas">${games.map(game=>{
    const id=String(game.id).padStart(2,'0');
