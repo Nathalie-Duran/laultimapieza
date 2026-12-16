@@ -1,0 +1,81 @@
+/* Only decorate the investigation. Do not cover a control or change a clue. */
+[data-lup-world="casa"]{--fx-gold:#f6cb86;--fx-ink:#0b141a;--fx-air:#395f63;--fx-light:#8cd3cd}
+[data-lup-world="ruta"]{--fx-gold:#ffcf80;--fx-ink:#071913;--fx-air:#27634c;--fx-light:#96e2ad}
+[data-lup-world="sombra"]{--fx-gold:#e4c4ff;--fx-ink:#100f1c;--fx-air:#524171;--fx-light:#c2b6fa}
+[data-lup-world="ra"]{--fx-gold:#ffd087;--fx-ink:#1d120e;--fx-air:#904e26;--fx-light:#fac077}
+[data-lup-world="cinta"]{--fx-gold:#ffca85;--fx-ink:#0b1817;--fx-air:#3d6261;--fx-light:#97e9be}
+#lup-fx {
+  box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;
+  flex-wrap:wrap;gap:.45rem 1rem;isolation:isolate;position:relative;
+  width:min(92%,76rem);margin:.7rem auto .3rem;min-height:48px;
+  font:500 .9rem/1.3 "Segoe UI",system-ui,sans-serif;
+  color:#eeeae0;overflow:hidden;border-radius:6px;padding:.18rem .4rem .18rem 0;
+  background:linear-gradient(100deg,var(--fx-air) -80%,var(--fx-ink) 70%);border:1px solid #ffffff20;
+}
+#lup-fx[hidden],#lup-fx .fx-toggle[hidden]{display:none}
+.page>#lup-fx,main>#lup-fx{width:100%}
+#lup-fx canvas{position:absolute;inset:0 auto 0 0;width:min(34%,14rem);height:100%;pointer-events:none;z-index:-1;
+  mask-image:linear-gradient(90deg,black 55%,transparent)}
+#lup-fx .fx-name{margin:0 auto 0 min(22%,10.8rem);font:500 1rem/1.2 Georgia,serif;color:var(--fx-gold);text-shadow:0 1px 5px #000}
+#lup-fx .fx-tools{display:flex;gap:.35rem;align-items:center;margin-left:auto}
+#lup-fx .fx-toggle {
+  font:inherit;line-height:1.2;color:#f8f2e7;border:1px solid #ffffff4d;
+  background:transparent;padding:.48rem .7rem;min-height:40px;border-radius:5px;
+  cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:.48rem;
+  width:auto;margin:0;text-transform:none;letter-spacing:0;box-shadow:none;
+}
+#lup-fx .fx-toggle:focus-visible{outline:2px solid var(--fx-gold);outline-offset:1px}
+#lup-fx .fx-toggle:hover{border-color:var(--fx-gold)}
+#lup-fx .fx-toggle[aria-pressed=true]{color:var(--fx-gold);background:#ffffff09;border-color:#ffffff30}
+#lup-fx .fx-toggle:disabled{opacity:.68;cursor:default}
+#lup-fx .fx-glyph{display:inline-flex;gap:2px;align-items:center;height:16px}
+#lup-fx .fx-glyph i{display:block;width:2px;height:4px;background:currentColor;border-radius:2px}
+#lup-fx [aria-pressed=true] .fx-glyph i:nth-child(2){height:14px}
+#lup-fx [aria-pressed=true] .fx-glyph i:nth-child(3){height:9px}
+#lup-fx [aria-pressed=true] .fx-glyph i:last-child{height:6px}
+/* New ambient music replaces the old generic loop in active game views. Volume controls stay live. */
+html[data-lup-world] game-audio-preferences button.game-atmosphere{display:none}
+html[data-lup-world] body:has(#room,#stage) {
+  --gold:var(--fx-gold);
+  background-color:var(--fx-ink);
+  background-image:radial-gradient(ellipse at 91% 0%,color-mix(in srgb,var(--fx-air) 34%,transparent),transparent 56%),
+    radial-gradient(ellipse at 7% 25%,color-mix(in srgb,var(--fx-air) 18%,transparent),transparent 48%);
+}
+[data-lup-world] :is(#stage,#room) .journal {
+  background:linear-gradient(130deg,color-mix(in srgb,var(--fx-air) 24%,var(--fx-ink)),var(--fx-ink) 105%);
+  border-color:color-mix(in srgb,var(--fx-light) 27%,transparent);
+  box-shadow:inset 0 1px 0 #ffffff0f,0 1.25rem 3rem #0002;
+}
+[data-lup-world] #room .letter{
+  background-image:repeating-linear-gradient(2deg,transparent 0 2px,#7b573608 3px 4px),linear-gradient(106deg,#00000008,transparent 65%,#8d664219);
+  box-shadow:0 8px 26px #0003,inset 0 0 20px #99652015;
+}
+[data-lup-world] :is(#room .scene,#stage .scene,.lobby>img,.c87-poster,.vd-case-file .vd-file-photo,.md-file>figure,.c87-final-photo) {
+  box-shadow:0 0 0 1px #ffffff20,0 16px 38px #0004,0 6px 58px -22px var(--fx-air);
+}
+[data-lup-world] :is(#stage .spot,#room .spot) {border-color:var(--fx-gold);box-shadow:0 0 0 5px #080f1666,0 0 0 6px #ffffff46,0 3px 14px #0007}
+[data-lup-world] :is(#stage .spot,#room .spot)[aria-pressed=true] {box-shadow:0 0 0 4px var(--fx-ink),0 0 0 6px var(--fx-gold),0 0 24px var(--fx-air)}
+[data-lup-world] #stage .grid a{background:linear-gradient(160deg,var(--fx-air) -75%,var(--fx-ink) 90%)}
+[data-lup-world] #stage .grid a:hover{border-color:var(--fx-gold)}
+[data-lup-world] :is(.vhour-solved,#stage .outcome,#stage .after,#room .bar) {border-inline-start:3px solid var(--fx-light);padding-inline-start:.85rem}
+[data-lup-world] :is(#stage progress,#room audio){accent-color:var(--fx-gold)}
+@media(max-width:620px){
+  #lup-fx .fx-name{display:none}
+  #lup-fx .fx-tools{gap:.3rem}
+  #lup-fx .fx-toggle{padding:.44rem .56rem;font-size:.81rem;min-height:44px}
+  #lup-fx canvas{width:38%}
+}
+@media(max-width:375px){
+  #lup-fx .fx-toggle{padding:.42rem;font-size:.77rem}
+  #lup-fx{padding-right:.2rem}
+}
+@media(prefers-reduced-motion:no-preference){
+  html[data-fx-motion=on] :is(#stage .grid a,.md-pin-face,.vd-case-file .vd-file-photo,.c87-poster) {transition:box-shadow .3s ease,border-color .25s ease}
+  html[data-fx-motion=on] #stage .grid a:hover{box-shadow:0 8px 36px #0006,0 0 26px -10px var(--fx-air)}
+  html[data-fx-motion=on] :is(#stage .spot,#room .spot):enabled:focus-visible{outline:3px solid var(--fx-light);outline-offset:5px}
+}
+@media(forced-colors:active){
+  #lup-fx canvas{display:none}
+  #lup-fx .fx-toggle[aria-pressed=true]{border:2px solid Highlight}
+}
+@media print{#lup-fx{display:none}}

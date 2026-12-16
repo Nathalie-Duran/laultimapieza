@@ -41,6 +41,8 @@
   let storageBlocked = false;
   const safe = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   const otherRole = role => role==='cabina'?'deposito':'cabina';
+  const roomPath = '/pareja/?caso=87';
+  const roomLink = '<a class="c87-control" href="'+roomPath+'">Nueva partida en dos dispositivos</a>';
   const unique = (value,allowed) => [...new Set(Array.isArray(value)?value.filter(v=>allowed.includes(v)):[])];
   const sections = [
     {id:'scene',view:'explore',label:'Escenario'},
@@ -119,7 +121,7 @@
         const objective=state.solved?'Decide qué hacer con la grabación.':nextStep().label+'.';
         worktop=window.MesaDeJuego.mount(host.querySelector('[data-c87-worktop]'),{family:'demo',title:'La cinta 87',
           progress:progress+' de 6 comprobaciones',objective,
-          help:{context:'demo',text:'Reúne los indicios de la cabina y del depósito.',steps:['Explora los objetos del escenario.','Coteja los materiales en el inventario.','Relee las evidencias y contrasta tu deducción antes de abrir una caja.']},
+          help:{context:state.mode==='duo'?'relevo':'demo',text:'Reúne los indicios de la cabina y del depósito.',steps:['Explora los objetos del escenario.','Coteja los materiales en el inventario.','Relee las evidencias y contrasta tu deducción antes de abrir una caja.']},
           tools:sections.map(section=>({id:section.id,label:section.label,selected:activeSection()===section.view,run:()=>goTo(section.view)}))});
       }
       if(focus){
@@ -133,16 +135,17 @@
         '<div class="c87-opening-copy"><p class="c87-kicker">Demo gratuita de escape room online</p>'+
         '<h1 tabindex="-1" data-c87-heading>La cinta 87</h1><p class="c87-lead">Una casete conserva el arranque de la última emisión de la estación. La bobina original está en una de tres cajas del archivo.</p>'+
         '<p>Escucha o lee la señal en la cabina, contrasta los precintos en el depósito y decide si la grabación vuelve a las ondas.</p>'+
-        '<p class="c87-meta">10–15 min · Sin cuenta · Un dispositivo</p><div class="c87-actions">'+
+        '<p class="c87-meta">10–15 min · Sin cuenta · Pistas gratuitas</p><div class="c87-actions">'+
         control('start','Jugar en solitario','solo',true)+control('start','Jugar en pareja','duo')+'<gameplay-help context="demo"></gameplay-help></div>'+
-        '<p class="c87-small">En solitario consultas ambas carpetas. En pareja os turnáis con el dispositivo. Las pistas son gratuitas y el recuerdo final se guarda en este navegador.</p>'+
+        '<p class="c87-small">En solitario consultas ambas carpetas. En pareja, abrid la demo en dos dispositivos. Una persona crea la sala y la otra introduce el código. Cada pantalla muestra pistas distintas.</p>'+
         '<div class="c87-links">'+control('exit',exitLabel)+'</div></div></section>';
     }
     function handoff(){
       const role=roles[state.role];
       return '<section class="c87-curtain"><span class="c87-closed-folder" aria-hidden="true"></span><p class="c87-kicker">La cinta 87 · Relevo privado</p>'+heading('Entrega el dispositivo a '+role.name)+
         '<p>La persona que lleva '+role.name+' abre su carpeta cuando la otra haya dejado de mirar. Después podréis contaros lo que habéis averiguado.</p>'+
-        '<div class="c87-actions">'+control('uncover','Ya tengo el dispositivo','',true)+control('exit',exitLabel)+'</div></section>';
+        '<div class="c87-actions">'+control('uncover','Ya tengo el dispositivo','',true)+control('exit',exitLabel)+'</div>'+
+        '<div class="c87-links">'+roomLink+'</div><p class="c87-small">Esta partida por turnos se conservará en este navegador.</p></section>';
     }
     function table(){
       return '<div class="c87-table"><table><caption>Hoja de traslados · Último turno</caption><thead><tr><th scope="col">Caja</th><th scope="col">Señal de arranque</th><th scope="col">Precinto</th></tr></thead>'+
@@ -270,7 +273,7 @@
         control('role',state.mode==='duo'?'Dar el relevo a '+roles[otherRole(state.role)].name:'Cambiar a '+roles[otherRole(state.role)].name)+'</header>'+
         fallbackNav+'<div data-c87-worktop></div>'+
         ({bag,evidence,deduction,hints,explore:investigation}[state.view]())+
-        '<footer class="c87-foot"><span>'+savedMessage()+'</span><div class="c87-links">'+control('exit',exitLabel)+control('reset','Reiniciar demo')+'</div></footer>';
+        '<footer class="c87-foot"><span>'+savedMessage()+'</span><div class="c87-links">'+control('exit',exitLabel)+roomLink+control('reset','Reiniciar demo')+'</div></footer>';
     }
     function savedMessage(){return storageBlocked?'Guardado temporal en esta página.':'Progreso guardado en este navegador.';}
     function nextAction(){
@@ -307,7 +310,7 @@
         (alternate?'<p class="c87-small">Tu elección guardada sigue siendo «'+endings[state.ending].label+'».</p>':
           '<div class="c87-souvenir"><strong>Ficha de oyente · Cinta 87</strong><p>Recuerdo de muestra '+(storageBlocked?'disponible durante esta visita.':'guardado en este navegador.')+' No añade llaves al pase de temporada.</p></div>')+
         '</div>'+followup()+'<div class="c87-end-options"><div class="c87-actions">'+control('exit',exitLabel)+control('alternate',alternate?'Volver a mi desenlace':'Leer el otro desenlace')+'</div>'+
-        '<div class="c87-links">'+control('reset','Volver a jugar desde el principio')+'<a class="c87-control" href="https://www.instagram.com/ultimapiez/" rel="me">Seguir a La Última Pieza en Instagram</a></div></div></section>';
+        '<div class="c87-links">'+control('reset','Volver a jugar desde el principio')+roomLink+'<a class="c87-control" href="https://www.instagram.com/ultimapiez/" rel="me">Seguir a La Última Pieza en Instagram</a></div></div></section>';
     }
     function resetPage(){
       return '<section class="c87-paper">'+heading('¿Reiniciar La cinta 87?')+'<p>Se perderá el progreso de esta demo en este navegador.</p>'+
@@ -331,8 +334,11 @@
       if(action==='cancel-reset'){resetting=false;draw(true);return;}
       if(action==='confirm-reset' && resetting){state=null;save(null);resetting=false;curtain=false;alternate=false;transcript=false;armed='';draft={};draw(true);return;}
       if(resetting)return;
-      if(action==='start'&&!state && ['solo','duo'].includes(value)){
-        state=fresh(value);curtain=value==='duo';commit();event('start');draw(true);return;
+      if(action==='start'&&!state && value==='duo'){
+        window.location.assign(roomPath);return;
+      }
+      if(action==='start'&&!state && value==='solo'){
+        state=fresh('solo');commit();event('start');draw(true);return;
       }
       if(!state)return;
       if(action==='uncover' && curtain){curtain=false;draw(true);return;}

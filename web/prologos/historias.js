@@ -1,7 +1,7 @@
 globalThis.Prologos=[
   {
     "id": 1,
-    "intro": "En el dorso de la foto de Ada hay una frase escrita a lápiz. «Si vuelves cuando llueva, llama como antes». Averigua cómo avisar a la casa.",
+    "intro": "En el dorso de la fotografía que te envió Ada hay una frase a lápiz. «Si vuelves cuando llueva, llama como antes». Caen las primeras gotas. Más allá de la verja, las ventanas parpadean.",
     "spots": [
       [
         "Pilar izquierdo",
@@ -13,13 +13,13 @@ globalThis.Prologos=[
         "Pilar derecho",
         90,
         51,
-        "El relieve tiene un corte muy fino a la altura de los ojos. Desde aquí se ven las ventanas de la finca."
+        "El animal de piedra tiene una ranura a la altura de los ojos. Desde aquí, el resplandor de todas las ventanas se confunde bajo la lluvia."
       ],
       [
         "Puerta iluminada",
         61,
         61,
-        "La aldaba tiene tres ruedas con puntos en lugar de cifras. La madera conserva marcas de manos pequeñas."
+        "La aldaba tiene tres ruedas numeradas. Junto a cada una hay un dibujo de una planta de la casa. A la altura de la cintura quedan huellas de manos pequeñas."
       ]
     ],
     "steps": [
@@ -27,14 +27,14 @@ globalThis.Prologos=[
         "at": 0,
         "verb": "Desplegar la tira",
         "get": "Visor de cobre",
-        "result": "El cobre está perforado como una película de fotos. Una lengüeta señala el ojo del otro animal.",
+        "result": "El cobre está perforado como una película de fotos. Una lengüeta señala el ojo del animal del otro pilar.",
         "hint": "Mira qué guarda en la boca el animal de la izquierda."
       },
       {
         "at": 1,
         "verb": "Mirar por las perforaciones",
         "use": "Visor de cobre",
-        "result": "Encaja. Ahora ves los destellos que la hiedra ocultaba. Anotas los de cada planta para ajustar la aldaba.",
+        "result": "El visor separa las luces en tres franjas. Reconoces el ritmo. ¡Era vuestra manera de llamar! Junto a la puerta, la aldaba lleva las mismas marcas.",
         "hint": "Selecciona el visor y encájalo en el pilar derecho."
       },
       {
@@ -42,7 +42,7 @@ globalThis.Prologos=[
         "verb": "Preparar la llamada",
         "puzzle": {
           "type": "dial",
-          "q": "Un destello equivale a un punto. Ves dos en el desván, uno más en el salón que en el desván y la mitad que en el desván en el sótano. Ajusta cada rueda.",
+          "q": "Por cada destello, un golpe. El desván parpadea dos veces. El salón da un destello más que el desván y el sótano, la mitad que el desván. ¿Cuántos golpes corresponden a cada rueda?",
           "labels": [
             "Sótano",
             "Salón",
@@ -60,23 +60,23 @@ globalThis.Prologos=[
             1
           ]
         },
-        "result": "La aldaba da cinco golpes y luego uno más, muy débil. Alguien descorre el cerrojo.",
+        "result": "La aldaba repite los tres grupos de golpes, de abajo arriba. Tras una pausa, alguien responde con el mismo ritmo y descorre el cerrojo.",
         "hint": "Busca la aldaba en la puerta. Calcula cada grupo de destellos a partir de los dos del desván."
       }
     ],
-    "end": "Por la rendija sale un avión de papel. Al abrirlo reconoces tu letra de cuando aprendías a escribir. «Ada, te toca esconderte».",
+    "end": "Un avión de papel aterriza a tus pies. En un ala reconoces tu letra de infancia. «Ada, te toca esconderte». Por dentro hay cuatro animales dibujados alrededor de un álbum.",
     "name": "El secreto de los dos mundos",
     "art": "/mansion-room-1.webp"
   },
   {
     "id": 2,
-    "intro": "Es tu primera noche de guardia. La recepcionista se ha marchado a toda prisa y te ha dejado cuatro recados sin archivar. Recupera el orden en que llegaron antes de que suene el teléfono.",
+    "intro": "En tu primera guardia de noche, la recepcionista te deja cuatro recados y un aviso. «Si suena el teléfono de la suite 14, lee primero la copia que guardé bajo el timbre». La bandeja se ha atascado.",
     "spots": [
       [
         "Timbre de latón",
         51,
         44,
-        "El timbre lleva una bandeja giratoria. En el borde quedan cuatro pestañas sin ordenar."
+        "Bajo el timbre de latón hay una bandeja con cuatro pestañas. En el borde se lee «Archivar por orden de entrada para abrir» y, debajo, «Resguardo con las llaves»."
       ],
       [
         "Llave de la izquierda",
@@ -88,7 +88,7 @@ globalThis.Prologos=[
         "Butaca junto a la lámpara",
         15,
         31,
-        "En el bolsillo de la butaca hay una funda de turno. Solo se abre al introducir el resguardo de guardia."
+        "La lámpara de lectura ilumina el bolsillo de la butaca. Allí hay una funda del turno de noche con una muesca en el cierre."
       ]
     ],
     "steps": [
@@ -96,14 +96,14 @@ globalThis.Prologos=[
         "at": 1,
         "verb": "Sacar el resguardo",
         "get": "Resguardo de guardia",
-        "result": "La cartulina tiene una muesca con forma de lámpara y un número de asiento.",
+        "result": "El resguardo de guardia lleva el dibujo de una butaca junto a una lámpara. Además tiene una curiosa muesca.",
         "hint": "Examina la esquina de papel que asoma por la llave izquierda."
       },
       {
         "at": 2,
         "verb": "Cotejar el turno",
         "use": "Resguardo de guardia",
-        "result": "La funda se abre. La recepcionista guardaba aquí el orden de los avisos que van debajo del timbre.",
+        "result": "Dentro hay una hoja con cuatro avisos y sus horas tachadas. Al margen, la recepcionista comparó unos pedidos con otros. Eso bastará para ordenar la bandeja del timbre.",
         "hint": "Lleva el resguardo a la butaca del fondo, a la izquierda."
       },
       {
@@ -111,7 +111,7 @@ globalThis.Prologos=[
         "verb": "Archivar los recados",
         "puzzle": {
           "type": "order",
-          "q": "Del aviso más antiguo al más reciente. El taxi se pidió justo antes que el desayuno. La plancha se pidió después del desayuno. El periódico llegó entre el desayuno y la plancha.",
+          "q": "Archiva del aviso más antiguo al más reciente. El taxi se pidió justo antes que el desayuno. Al encargar el periódico ya se había pedido el taxi, pero la plancha aún no.",
           "options": [
             "Plancha",
             "Desayuno",
@@ -125,23 +125,25 @@ globalThis.Prologos=[
             0
           ]
         },
-        "result": "Las pestañas bajan de golpe. En el hueco queda un quinto recado, en blanco, con una marca de presión.",
-        "hint": "En la bandeja del timbre, trata el taxi y el desayuno como una pareja inseparable."
+        "result": "La bandeja se abre. Sacas la última hoja del talonario, aparentemente en blanco. La punta del bolígrafo surcó el papel. Quizá con luz lateral…",
+        "hint": "En la bandeja del timbre, trata el taxi y el desayuno como una pareja inseparable.",
+        "get": "Hoja del talonario"
       },
       {
         "at": 2,
-        "verb": "Leer a contraluz",
-        "result": "Con la luz de la lámpara, las hendiduras de la cartulina se convierten en letras.",
-        "hint": "Busca la luz junto a la butaca para leer las marcas."
+        "verb": "Inclinar la hoja bajo la lámpara",
+        "result": "Al inclinar la hoja, las sombras dibujan las letras de un recado firmado por Candela.",
+        "hint": "Selecciona la hoja y vuelve a la butaca junto a la lámpara.",
+        "use": "Hoja del talonario"
       }
     ],
-    "end": "«Si llama Candela, pregúntale por la canción». En ese momento, del teléfono de recepción sale un tarareo.",
+    "end": "«Antes de dejar subir a alguien, llámame. Han aparecido tres copias de mi llave». Sobre el mostrador ya hay tres. Suena el teléfono de la suite 14.",
     "name": "Hotel Medianoche",
     "art": "/valdemar-art-02.webp"
   },
   {
     "id": 3,
-    "intro": "Al caer el sol se despega una esquina de la carta. Dentro del pliegue hay un mensaje para quien sepa terminar una vieja frase de despedida. Averigua si tu compañero de viaje la conoce.",
+    "intro": "El último tren arranca al caer el sol. Mientras abres la carta que te confió tu madre, una esquina del sobre se despega. El pasajero de enfrente empieza a tararear la canción que ella te cantaba en los viajes.",
     "spots": [
       [
         "Pasajero de la izquierda",
@@ -153,7 +155,7 @@ globalThis.Prologos=[
         "Carta",
         56,
         78,
-        "Sobre la solapa han cosido dos papeles finísimos. El de arriba se ha soltado."
+        "En la solapa hay dos hojas de papel de seda cosidas entre sí. Por el hueco que se ha abierto asoman las primeras notas de una canción."
       ],
       [
         "Ventanilla",
@@ -172,9 +174,9 @@ globalThis.Prologos=[
       },
       {
         "at": 2,
-        "verb": "Traslucir las puntadas",
+        "verb": "Mirar las puntadas a contraluz",
         "use": "Papel de seda",
-        "result": "Las puntadas dibujan un pentagrama. La primera estrofa está completa. Para la segunda, tendrás que pedirle ayuda al pasajero.",
+        "result": "Aparecen las notas del estribillo y tres comienzos de estrofa. Si eliges el que cantaba tu madre, ¿sabrá el pasajero cómo sigue?",
         "hint": "Selecciona el papel y llévalo al sol de la ventanilla."
       },
       {
@@ -182,7 +184,7 @@ globalThis.Prologos=[
         "verb": "Empezar la canción",
         "puzzle": {
           "type": "talk",
-          "q": "El viajero recuerda la regla de su padre. «Empezaba con un lugar, terminaba con una hora y jamás decía adiós». ¿Qué verso de la hoja le cantas?",
+          "q": "Tu madre cantaba primero un lugar y terminaba con una hora. En su canción nadie decía adiós. ¿Con qué verso pruebas a seguir la melodía del pasajero?",
           "options": [
             "A las siete en la estación.",
             "En el andén, adiós a las siete.",
@@ -192,40 +194,40 @@ globalThis.Prologos=[
             2
           ],
           "replies": [
-            "«La hora venía después. Eso lo recuerdo».",
-            "«Esa palabra estaba prohibida en casa».",
-            "«Y en la vuelta, a las nueve». Se le quiebra la voz."
+            "«En mi casa cantábamos la hora al final».",
+            "«Mi padre nunca se despedía en esa canción».",
+            "«Y en la vuelta, a las nueve…»"
           ]
         },
-        "result": "El viajero completa el verso sin mirar la carta. Luego pide ver las puntadas.",
+        "result": "El pasajero completa el verso sin mirar el papel. Le muestras la carta y se queda mirando la letra del sobre.",
         "hint": "Habla con el pasajero de la izquierda. Comprueba el comienzo y la última palabra de cada verso."
       }
     ],
-    "end": "«Mi padre cosía fatal. Mira, aquí se le enredó el hilo». Justo donde señala hay un nudo diminuto.",
+    "end": "«Esta letra es de mi padre». Del bolsillo de su chaqueta saca un billete de hace veinticinco años. En el reverso, de la misma mano, hay una nota. «Debajo del reloj».",
     "name": "Cita en otra vida",
     "art": "/valdemar-art-03.webp"
   },
   {
     "id": 4,
-    "intro": "Han quedado unos segundos de silencio antes del boletín. Una oyente ha pedido escuchar el sonido de su calle a esa hora. Recupera la grabación de ambiente y dale paso.",
+    "intro": "Son las 23:16. Una oyente quiere volver a escuchar el sonido de su calle cuando era niña. Antes del boletín, busca la grabación del archivo y envíala solo a su auricular.",
     "spots": [
       [
         "Micrófono",
         82,
         29,
-        "Un papel pegado al pie dice «Hoy presenta la calle». La luz de directo sigue apagada."
+        "El micro tiene una tecla para hablar con la oyente en privado. La luz de antena está apagada. En la pinza hay un pequeño compartimento."
       ],
       [
         "Monitor de onda",
         24,
         50,
-        "La cinta de ambiente está en pausa. Hay que devolver el cursor al comienzo de la toma."
+        "La cinta del archivo está detenida más allá de la marca de entrada. Una pegatina indica que primero hay que rebobinar."
       ],
       [
         "Mesa de mezclas",
         49,
         86,
-        "Falta el mando del canal exterior. La guía metálica tiene impresa una pequeña luna."
+        "El canal de retorno privado está marcado con una luna. El canal de antena debe permanecer cerrado."
       ]
     ],
     "steps": [
@@ -234,7 +236,7 @@ globalThis.Prologos=[
         "verb": "Rebobinar la cinta",
         "puzzle": {
           "type": "balance",
-          "q": "Has pasado el inicio del ambiente por 14 segundos. Cada tecla hace retroceder un tramo y solo se puede pulsar una vez. ¿Cuáles te devuelven al inicio exacto?",
+          "q": "La cinta se ha detenido 14 segundos después del inicio de la toma. Cada tecla hace retroceder los segundos que indica y solo se puede usar una vez. ¿Qué teclas te devuelven al inicio exacto?",
           "options": [
             "Cuña",
             "Ráfaga",
@@ -256,30 +258,30 @@ globalThis.Prologos=[
         "at": 0,
         "verb": "Soltar la pinza",
         "get": "Mando de la luna",
-        "result": "En la base del mando brilla un cuarto creciente. Es la pieza del canal exterior.",
+        "result": "En la base del mando brilla un cuarto creciente. Es la pieza que falta en el retorno privado de la mesa.",
         "hint": "Mira dónde se sujeta el micrófono."
       },
       {
         "at": 2,
-        "verb": "Abrir el canal exterior",
+        "verb": "Abrir el retorno privado",
         "use": "Mando de la luna",
-        "result": "La grabación sale al aire. Un carrito traquetea sobre los adoquines y una niña canta los números de las casas.",
+        "result": "Suena la cinta en los dos auriculares. Un carrito traquetea sobre los adoquines y una niña canta los números de las casas. La voz se corta en el catorce.",
         "hint": "Selecciona el mando y colócalo en la mesa de mezclas."
       },
       {
         "at": 0,
-        "verb": "Dar paso a la oyente",
-        "result": "Abres el micro para saludarla. La mujer contesta cantando el número siguiente.",
-        "hint": "Vuelve al micrófono cuando la calle esté en antena."
+        "verb": "Hablar por la línea privada",
+        "result": "«Quince», canta la oyente. «Era yo. Mi padre grabó esa cinta». Le preguntas si recuerda cuándo.",
+        "hint": "Cuando la oyente ya tenga la señal, usa el micro para hablar con ella."
       }
     ],
-    "end": "«Soy la niña», te dice. Quieres contarle cuándo grabasteis la cinta, pero al otro lado del teléfono sigues oyendo el carrito.",
+    "end": "El reloj cambia a las 23:17. Por una segunda línea entra la voz de un hombre. «Estoy grabando a mi hija. ¿Le podéis decir que vuelva a cantar el quince?».",
     "name": "Frecuencia 23:17",
     "art": "/valdemar-art-04.webp"
   },
   {
     "id": 5,
-    "intro": "Antes de que se reúna el consejo, Mara quiere que oigas una vieja bocina desde la cubierta del ferry. Para encontrar el punto exacto, te ha dejado dos señales en la costa.",
+    "intro": "La barquera Mara te invita a repetir una maniobra antes del consejo de la isla. «Mi padre distinguía las dos orillas con los ojos cerrados. Ve a la caseta del cabo y busca la carta del ferry».",
     "spots": [
       [
         "Luz del cabo izquierdo",
@@ -297,7 +299,7 @@ globalThis.Prologos=[
         "Luz roja",
         90,
         41,
-        "Una bocina de niebla en desuso mira hacia la bahía. Mara está a su lado esperando tu señal."
+        "Una vieja bocina de niebla mira hacia la bahía. Mara está a su lado esperando que le hagas una seña desde el ferry."
       ]
     ],
     "steps": [
@@ -305,14 +307,14 @@ globalThis.Prologos=[
         "at": 0,
         "verb": "Descolgar la carta",
         "get": "Calco del litoral",
-        "result": "La costa está trazada en papel transparente. Mara ha señalado el lugar donde su padre oía la bocina dos veces.",
+        "result": "El papel es transparente. Mara ha marcado el punto donde su padre oía la bocina dos veces. Falta superponerlo a la carta de a bordo.",
         "hint": "Busca la caseta que hay bajo la luz de la izquierda."
       },
       {
         "at": 1,
         "verb": "Superponer las costas",
         "use": "Calco del litoral",
-        "result": "El calco coincide con el cristal de la mesa. Las manchas oscuras son bajos que cortan el paso.",
+        "result": "Ya en cubierta, fijas el calco al cristal de la mesa de cartas. Las manchas oscuras son bajos que cortan el paso. El patrón te pide que traces el rumbo.",
         "hint": "Lleva el calco a la mesa del ferry."
       },
       {
@@ -320,44 +322,45 @@ globalThis.Prologos=[
         "verb": "Marcar el recorrido",
         "puzzle": {
           "type": "route",
-          "q": "Traza en la carta un recorrido desde el ferry hasta la marca de Mara. Evita los bajos y avanza solo entre casillas que compartan un lado.",
+          "q": "Traza una ruta desde el ferry (S) hasta la marca de Mara (F). Evita los bajos y avanza solo entre casillas que compartan un lado.",
           "grid": [
-            "S.#..",
-            "#.#.#",
-            "#...#",
-            "###.#",
-            "...F#"
+            "S..#..",
+            ".#.#.#",
+            ".#...#",
+            ".###..",
+            "...##.",
+            ".#.#F."
           ]
         },
-        "result": "El patrón reconoce el punto donde las dos paredes del acantilado se enfrentan. Mara levanta el brazo junto a la luz roja.",
-        "hint": "Vuelve al ferry. Para bordear el primer bajo, desciende por la segunda columna."
+        "result": "El patrón sigue tu ruta y detiene el ferry entre dos acantilados. Junto a la luz roja, Mara alza el brazo.",
+        "hint": "En la mesa del ferry, sigue la costa desde la meta hacia atrás. ¿Por qué lado se llega al punto de Mara?"
       },
       {
         "at": 2,
         "verb": "Hacer una seña a Mara",
-        "result": "Suena la bocina. Un segundo después, el acantilado devuelve una copia casi perfecta.",
+        "result": "Le haces la seña convenida y cierras los ojos. Suena la bocina. Un segundo después, el acantilado devuelve una copia casi perfecta.",
         "hint": "Busca a Mara en la torre de la derecha."
       }
     ],
-    "end": "Cuando ya os alejáis llega una tercera nota, más grave y sostenida. Mara te enseña por videollamada las dos manos vacías.",
+    "end": "«¿De qué lado viene la segunda nota?», pregunta el patrón. Señalas el cabo de la izquierda. Al abrir los ojos ves a Mara junto a la luz roja, en el lado contrario. Desde tierra, ¿cómo sabrá ella qué habéis oído en el ferry?",
     "name": "El Consejo de la Isla",
     "art": "/valdemar-art-05.webp"
   },
   {
     "id": 6,
-    "intro": "Amalia te pide un favor antes de la subasta. Alguien le ha devuelto dos fichas del guardarropa entre las de puja. Sepáralas sin gastar ni una sola de las buenas.",
+    "intro": "Amalia acaba de comprar tres fichas para la subasta. Al contarlas, la encargada se alarma. «He mezclado dos resguardos del guardarropa con las fichas de puja. Si me los traéis, os los cambio antes de empezar».",
     "spots": [
       [
         "Reloj de bolsillo",
         26,
         49,
-        "El interior de la tapa es un espejo cóncavo. Si acercas mucho las fichas podrás ver sus cantos ampliados."
+        "La tapa del reloj tiene un espejo cóncavo que amplía los cantos de las fichas. Para que no se rayen, la casa exige usar una pinza de madera."
       ],
       [
         "Tres fichas",
         49,
         79,
-        "Los tres anversos parecen iguales. En los cantos hay unos dibujos tan pequeños como granos de arena."
+        "Los anversos son idénticos. En los cantos hay dibujos minúsculos. Amalia señala el reflejo de la tapa del reloj. «¿Podremos verlos ahí?»."
       ],
       [
         "Martillo de subasta",
@@ -369,7 +372,7 @@ globalThis.Prologos=[
         "Botón azul",
         78,
         54,
-        "El botón descansa sobre una gamuza negra. Debajo asoma el extremo de una pinza de madera."
+        "El botón descansa sobre el terciopelo. En el pliegue de la tela asoma el extremo de una pinza de madera."
       ]
     ],
     "steps": [
@@ -378,13 +381,13 @@ globalThis.Prologos=[
         "verb": "Recoger la pinza",
         "get": "Pinza de madera",
         "result": "Con la pinza puedes sostener las fichas de canto junto al espejo del reloj sin tocar el metal.",
-        "hint": "Mira debajo de la gamuza del botón azul."
+        "hint": "Mira en el pliegue junto al botón azul."
       },
       {
         "at": 0,
         "verb": "Ampliar los grabados",
         "use": "Pinza de madera",
-        "result": "En la tapa distingues los dibujos de las tres piezas. Amalia recuerda que el guardarropa cambió de emblema a mitad de temporada.",
+        "result": "Anotas los tres grabados. El cartel del guardarropa muestra dos emblemas, el de esta temporada y el de la anterior. Ya puedes distinguir las fichas.",
         "hint": "Usa la pinza junto al reloj de bolsillo."
       },
       {
@@ -392,7 +395,7 @@ globalThis.Prologos=[
         "verb": "Apartar los resguardos",
         "puzzle": {
           "type": "pick",
-          "q": "El guardarropa marcaba una percha o un paraguas, siempre dentro de un círculo cerrado. Elige las dos fichas que cumplen la norma completa.",
+          "q": "Desde el cambio de temporada, el paraguas sustituyó a la percha. Se aceptan ambos sellos del guardarropa, siempre rodeados por un círculo sin abertura. Aparta sus dos resguardos.",
           "options": [
             "Izquierda · percha en círculo",
             "Centro · percha en arco abierto",
@@ -403,23 +406,25 @@ globalThis.Prologos=[
             2
           ]
         },
-        "result": "La pieza que queda en el centro tiene el peso justo. La encargada te llama desde el martillo.",
-        "hint": "Vuelve a las tres fichas. El borde del emblema importa tanto como el dibujo."
+        "result": "Queda una ficha de puja en la mesa. La encargada te hace una seña desde el martillo para que le lleves los dos resguardos.",
+        "hint": "Vuelve a las tres fichas. El borde del emblema importa tanto como el dibujo.",
+        "get": "Dos resguardos"
       },
       {
         "at": 2,
         "verb": "Pedir el cambio",
-        "result": "La encargada te devuelve dos fichas legítimas y un abrigo que nadie había reclamado.",
-        "hint": "Pide los repuestos en la mesa del martillo."
+        "result": "La encargada comprueba los sellos y te entrega las dos fichas que faltaban. Amalia reúne las tres en la palma de la mano.",
+        "hint": "Selecciona los dos resguardos y llévaselos a la encargada junto al martillo.",
+        "use": "Dos resguardos"
       }
     ],
-    "end": "Amalia retira una pelusa de la solapa. «Le cosí yo ese bolsillo». Mete la mano dentro y te pide que esperes antes de pujar.",
+    "end": "«Solo tenemos estas tres. Uno de esos lotes perteneció a mi marido». Abre un viejo costurero. «Antes de pujar, fíjate en cómo están cruzados los hilos».",
     "name": "La subasta de los objetos perdidos",
     "art": "/valdemar-subasta-lotes.webp"
   },
   {
     "id": 7,
-    "intro": "Antes de abrir la caja del periódico, la fotógrafa te pide que rescates una prueba de luz del tendedero. Hay cuatro copias de una misma ola. Solo sirve la última.",
+    "intro": "La técnica del laboratorio necesita comprobar el recorte de la ampliadora antes de abrir la caja del periódico. Ha colgado cuatro tomas de una misma ola, pero solo le sirve la última. El papel aún está húmedo.",
     "spots": [
       [
         "Lámpara roja",
@@ -431,19 +436,19 @@ globalThis.Prologos=[
         "Tendedero",
         76,
         23,
-        "Los positivos se han pegado de dos en dos. Sus márgenes tienen números de exposición y unas flechas diminutas."
+        "Los positivos se han pegado de dos en dos. Alguien ha dibujado unas flechas diminutas en los márgenes blancos."
       ],
       [
         "Tira de negativos",
         52,
         57,
-        "La fotógrafa ha marcado los bordes de la tira por orden de disparo. Sostiene el último extremo entre los dedos."
+        "La técnica ha anotado lo que entró en el visor en cada disparo. Con los márgenes de las copias a la vista podrás reconstruir la ráfaga."
       ],
       [
         "Cubeta",
         50,
         91,
-        "La cubeta tiene una bandeja de escurrido. La fotógrafa pide que dejes la última prueba a secar aquí."
+        "La cubeta tiene una bandeja de escurrido. Aquí podrás examinar la última prueba a tamaño completo."
       ]
     ],
     "steps": [
@@ -451,7 +456,7 @@ globalThis.Prologos=[
         "at": 0,
         "verb": "Desenganchar la regla",
         "get": "Regla de cartón",
-        "result": "El canto es delgado y redondeado. Puedes deslizarlo entre los papeles húmedos sin arañar la imagen.",
+        "result": "El canto es delgado y redondeado. En el reverso hay una indicación. «Para despegar las copias, deslizar entre los márgenes blancos».",
         "hint": "Examina la pantalla de la lámpara roja."
       },
       {
@@ -466,7 +471,7 @@ globalThis.Prologos=[
         "verb": "Reconstruir la ráfaga",
         "puzzle": {
           "type": "order",
-          "q": "Ordena las copias del primer disparo al último. La espuma aparece justo antes que la gaviota. La boya aparece antes que la espuma. El remo aparece después de la gaviota.",
+          "q": "Ordena las copias del primer disparo al último. La boya se ve dos tomas antes que la gaviota. El remo aparece después de la espuma. La gaviota nunca salió en la última foto.",
           "options": [
             "Gaviota",
             "Remo",
@@ -480,29 +485,31 @@ globalThis.Prologos=[
             1
           ]
         },
-        "result": "La última copia aún gotea. La fotógrafa te señala la bandeja de escurrido.",
-        "hint": "En la tira, mantén juntas la espuma y la gaviota. Luego mira qué tiene que precederlas."
+        "result": "Recoges la última copia de la ráfaga por las esquinas. La técnica te pide que la dejes escurrir en la bandeja de la cubeta.",
+        "hint": "En la tira, deja una copia entre la boya y la gaviota. Descarta los sitios donde la gaviota cerraría la serie.",
+        "get": "Última copia"
       },
       {
         "at": 3,
         "verb": "Escurrir la última prueba",
-        "result": "La imagen se alisa en la bandeja. Al perder el brillo del agua, se ve un detalle bajo el remo.",
-        "hint": "Busca la cubeta de la parte inferior."
+        "result": "La imagen se alisa en la bandeja. En el borde derecho, una mano agarra el remo. La técnica desliza el marco de recorte de la ampliadora y la mano desaparece.",
+        "hint": "Selecciona la última copia y llévala a la cubeta inferior.",
+        "use": "Última copia"
       }
     ],
-    "end": "Bajo el remo flota una cámara con la correa rota. La fotógrafa se queda mirando la suya. «¿Quién más estaba haciendo fotos aquel día?»",
+    "end": "Llega la caja del periódico. Sobre la foto del rescate alguien ha marcado a lápiz los límites del recorte. La técnica te deja el marco en las manos. «Mira primero qué quedó fuera».",
     "name": "El negativo número 13",
     "art": "/valdemar-art-07.webp"
   },
   {
     "id": 8,
-    "intro": "El jardinero ha encontrado una camelia recién cortada sobre un banco empapado. Está seca hasta el último pétalo. Averigua por dónde la han traído sin que la alcance la lluvia.",
+    "intro": "Ha empezado a llover dentro del invernadero. El jardinero te entrega la camelia del banco de la entrada para que la lleves al banco del fondo sin mojar un solo pétalo. Junto al tallo hay una nota.",
     "spots": [
       [
         "Camelia",
         31,
         66,
-        "Una hebra de lana sujeta al tallo un papel doblado. En una esquina pone «Para cuando llueva»."
+        "Una hebra de lana sujeta al tallo un papel encerado. En una esquina pone «Para cuando llueva»."
       ],
       [
         "Techo de cristal",
@@ -535,7 +542,7 @@ globalThis.Prologos=[
         "at": 3,
         "verb": "Completar el plano",
         "use": "Croquis de goteras",
-        "result": "Los puntos azules encajan sobre las placas rotas. Levantas la vista hacia la cubierta.",
+        "result": "Los puntos azules encajan sobre las placas rotas. Ahora puedes usar el dibujo del techo para llevar la flor hasta el otro banco.",
         "hint": "Coloca el croquis sobre el plano entre los helechos."
       },
       {
@@ -543,50 +550,51 @@ globalThis.Prologos=[
         "verb": "Seguir el camino cubierto",
         "puzzle": {
           "type": "route",
-          "q": "Lleva la flor desde la entrada hasta el banco del fondo pasando bajo los cristales enteros. Las casillas bloqueadas tienen goteras. Avanza por los lados.",
+          "q": "Lleva la camelia desde la entrada (S) hasta el banco del fondo (F). Evita las goteras de las casillas bloqueadas. Solo se puede pasar de una casilla a la siguiente por un lado común.",
           "grid": [
-            "S#..F",
-            "...##",
-            "##..#",
-            "...##",
-            ".###."
+            "S#...F",
+            ".#.###",
+            "...#..",
+            "##.#.#",
+            ".#...#",
+            "...#.."
           ]
         },
-        "result": "El único tramo cubierto desemboca delante del banco del fondo. La lluvia apenas roza el respaldo.",
-        "hint": "Mira la cubierta de cristal. Baja primero y vuelve a subir en cuanto hayas pasado la primera gotera."
+        "result": "Llegas al banco del fondo con la flor seca. Entre dos regueros de agua distingues unas letras en el respaldo.",
+        "hint": "Mira la cubierta de cristal. Antes de girar hacia el fondo, baja lo suficiente para rodear las placas rotas de la segunda columna."
       },
       {
         "at": 2,
         "verb": "Descifrar el respaldo",
-        "result": "Repasas con el dedo unas letras talladas. Bajo la capa de barniz hay una segunda línea.",
-        "hint": "Examina el banco más alejado de la camelia."
+        "result": "Dejas la camelia a resguardo y recorres las letras con el dedo. «Si llueve, espera aquí». Un hombre se acerca con una nota que dice exactamente lo mismo.",
+        "hint": "Examina el respaldo del banco del fondo, a la derecha."
       }
     ],
-    "end": "La primera línea dice «Si llueve, espera aquí». La segunda, de otra mano, pregunta «¿Hasta cuándo?».",
+    "end": "Una mujer os llama desde el banco de la entrada. Lleva otra camelia blanca. «¿Por qué has dejado la suya allí? Mi nota dice que espere aquí».",
     "name": "El jardín de las promesas",
     "art": "/valdemar-jardin-camelia.webp"
   },
   {
     "id": 9,
-    "intro": "Lucía y Mara piden que les devuelvas el dibujo que su madre escondía de niñas. Cada tarde la luz de la ventana señalaba un ladrillo. Hoy los postigos están torcidos.",
+    "intro": "Lucía y Mara recuerdan que su madre escondía un dibujo detrás de la pared. Solo a última hora de la tarde un rayo de sol señalaba el escondite. Los postigos llevan años desajustados.",
     "spots": [
       [
         "Postigos",
         6,
         32,
-        "Tres cordones regulan las lamas. Cada nudo que subes deja pasar una franja más de luz."
+        "Tres cordones regulan las lamas. Cada nudo que subes deja pasar una franja más de luz. Los lazos son iguales al que sobresale del jarrón."
       ],
       [
         "Puerta tapiada",
         51,
         49,
-        "Algunos ladrillos son más pálidos que los demás. Solo uno lleva una estrella diminuta grabada en el canto."
+        "En la pared tapiada varios ladrillos llevan grabada una estrella. ¿Cuál de ellos oculta el dibujo?"
       ],
       [
         "Planos",
         83,
         57,
-        "Alguien ha pegado encima de las cotas un papel escrito a mano. Al intentar levantarlo, el borde se deshace."
+        "Una hoja de papel quebradizo cubre parte del plano. Puedes distinguir tres cordones dibujados, pero la letra es diminuta."
       ],
       [
         "Jarrón",
@@ -600,14 +608,14 @@ globalThis.Prologos=[
         "at": 3,
         "verb": "Retirar la lupa",
         "get": "Lupa de costura",
-        "result": "Al mirar el papel del caballete a través de la lente puedes distinguir la letra sin despegarlo.",
+        "result": "El cristal de la lupa está intacto. A lo mejor ahora puedes leer la nota del caballete sin tocar el papel.",
         "hint": "Mira entre las flores del jarrón."
       },
       {
         "at": 2,
         "verb": "Examinar las anotaciones",
         "use": "Lupa de costura",
-        "result": "La madre anotó cuántos nudos soltaba en cada cordón. Hay que volver a tensarlos con la misma medida.",
+        "result": "La madre anotó cómo regulaba los tres cordones de los postigos cada tarde. El sol todavía da en la pared.",
         "hint": "Selecciona la lupa y examina el papel de los planos."
       },
       {
@@ -633,7 +641,7 @@ globalThis.Prologos=[
             2
           ]
         },
-        "result": "Una franja de luz se detiene justo en la estrella grabada sobre la pared.",
+        "result": "Un rayo de sol ilumina una sola estrella. En ese ladrillo, la junta de arriba deja ver el borde de un cajetín.",
         "hint": "Mira la ventana. Prueba los posibles valores pares del cordón central y comprueba la suma."
       },
       {
@@ -643,13 +651,13 @@ globalThis.Prologos=[
         "hint": "Busca el ladrillo iluminado de la puerta tapiada."
       }
     ],
-    "end": "La casa está dibujada en azul. En rojo, una línea une dos manos a través de la pared. Una de las hermanas murmura «Así nos dábamos las buenas noches».",
+    "end": "La casa está dibujada en azul. En rojo, una línea une dos manos a través de la pared. «Así nos dábamos las buenas noches», dice Mara. Lucía gira el dibujo. «Pero mi ventana no estaba ahí».",
     "name": "La casa de las dos herencias",
     "art": "/valdemar-art-09.webp"
   },
   {
     "id": 10,
-    "intro": "Un camarero lleva dos copas de vino a las sillas vacías. La novia le había dado una instrucción muy concreta para el brindis. Recupera sus palabras antes de que suene la música.",
+    "intro": "Mientras preparan el banquete, el camarero ensaya el brindis con dos copas en la mesa de muestra. La novia le ha dejado un mensaje junto a los sobres. Descifra sus instrucciones sin abrirlos.",
     "spots": [
       [
         "Novia",
@@ -661,7 +669,7 @@ globalThis.Prologos=[
         "Sobre izquierdo",
         32,
         69,
-        "La invitación está cerrada. Por debajo asoma el extremo de una cinta verde, como la del delantal del camarero."
+        "El sobre está cerrado. Por debajo asoma el extremo de una cinta verde, como la del delantal del camarero."
       ],
       [
         "Vela",
@@ -673,14 +681,14 @@ globalThis.Prologos=[
         "Copa derecha",
         83,
         66,
-        "El camarero te mira por encima de la copa. «Dime la frase tal y como te la ha dicho y lo haré»."
+        "El camarero te mira por encima de la copa. «Dime qué quiere que haga cuando lleguen sus abuelos. Llevan treinta años sin hablarse»."
       ]
     ],
     "steps": [
       {
         "at": 0,
         "verb": "Leer sus gestos",
-        "result": "La novia señala primero el sobre izquierdo y luego la vela. Alza las dos manos para que dejes las invitaciones cerradas.",
+        "result": "La novia señala primero el sobre izquierdo y luego la vela. Alza las dos manos para que dejes los sobres cerrados.",
         "hint": "Empieza por la novia, en la mesa del fondo."
       },
       {
@@ -692,17 +700,17 @@ globalThis.Prologos=[
       },
       {
         "at": 2,
-        "verb": "Envolver el portavelas",
+        "verb": "Alinear la cinta con el portavelas",
         "use": "Cinta con ventanillas",
-        "result": "Dos instrucciones se encienden sobre el mantel. El camarero espera junto a la copa derecha.",
-        "hint": "Selecciona la cinta y colócala alrededor de la vela."
+        "result": "Las ventanillas aíslan dos frases en la proyección sobre el mantel. El camarero espera junto a la copa derecha.",
+        "hint": "Selecciona la cinta y alinea sus ventanillas con los aros del portavelas."
       },
       {
         "at": 3,
         "verb": "Transmitir el recado",
         "puzzle": {
           "type": "talk",
-          "q": "La luz proyecta «Copas en la mesa hasta que estén los dos. La señal será de ellos». ¿Qué le dices al camarero?",
+          "q": "En la proyección se lee «Las copas, en la mesa hasta que estén los dos. La señal la darán mis abuelos». ¿Qué le dices al camarero?",
           "options": [
             "Al primer invitado, ofrécele su copa.",
             "Deja las dos copas y espera a que ellos las levanten.",
@@ -717,17 +725,17 @@ globalThis.Prologos=[
             "«La señal la tienen que dar ellos»."
           ]
         },
-        "result": "El camarero retira las manos de las copas. Una silla se mueve unos centímetros.",
+        "result": "El camarero termina el ensayo. La jefa de sala llega con dos sobres nuevos. Una esquina de papel amarillento sobresale de cada uno.",
         "hint": "Habla junto a la copa derecha. Comprueba quién decide cuándo empieza el brindis."
       }
     ],
-    "end": "Llega un anciano con dos corbatas idénticas. Dobla una sobre el respaldo de la silla de al lado y le hace un guiño a la novia.",
+    "end": "La novia reconoce las manchas de almíbar. «Esos papeles llevaban treinta años en el recetario de mi abuela. ¿Quién los ha traído a mi boda?»",
     "name": "El banquete de las sillas vacías",
     "art": "/valdemar-art-10.webp"
   },
   {
     "id": 11,
-    "intro": "Antes de la final, Alba y León enseñaban a los niños del club un truco para mirar el tablero desde la grada. Recupera la postal escondida en su último ejercicio.",
+    "intro": "Antes de la final, Alba y León enseñaron a los niños del club un truco para mirar el tablero desde la grada. El último ejercicio sigue montado y Cora echa de menos la postal que usaron en clase.",
     "spots": [
       [
         "Caballo oscuro",
@@ -745,7 +753,7 @@ globalThis.Prologos=[
         "Borde del tablero",
         49,
         84,
-        "La madera tiene una ranura redonda y una cuadrícula de ensayo de cinco filas y cinco columnas."
+        "La madera tiene una ranura redonda y una cuadrícula de ensayo de cuatro filas y cuatro columnas. Una flecha apunta hacia la grada."
       ],
       [
         "Lámpara",
@@ -766,7 +774,7 @@ globalThis.Prologos=[
         "at": 2,
         "verb": "Encajar el disco",
         "use": "Disco C2",
-        "result": "El centro del ejercicio queda en C2. Cuatro puntos de la cuadrícula se iluminan al acercar la pieza clara.",
+        "result": "El caballo parte de C2 en la mesa. Desde la grada, en el lado opuesto, la hoja se ve girada media vuelta. Cuatro casillas se iluminan al acercar la pieza clara.",
         "hint": "Selecciona el disco y encájalo en el borde inferior del tablero."
       },
       {
@@ -774,12 +782,12 @@ globalThis.Prologos=[
         "verb": "Sellar los saltos",
         "puzzle": {
           "type": "pick",
-          "q": "Desde C2, marca todos los destinos posibles de un solo salto de caballo. Cambia dos columnas y una fila o bien una columna y dos filas. Las columnas van de A a E y las filas de 1 a 5.",
+          "q": "En la mesa, el caballo está en C2. En la copia girada media vuelta de la grada, A cambia por D, B por C, 1 por 4 y 2 por 3, y al revés. De las cuatro casillas iluminadas en esa copia, marca las que alcanza en un solo salto. Mueve dos columnas y una fila o una columna y dos filas.",
           "options": [
+            "D2",
             "A3",
-            "B3",
-            "D4",
-            "E4"
+            "A1",
+            "D3"
           ],
           "answer": [
             0,
@@ -787,46 +795,46 @@ globalThis.Prologos=[
           ]
         },
         "result": "Los dos sellos componen la silueta de una lámpara. Al mirar hacia arriba distingues una segunda postal.",
-        "hint": "Examina la pieza clara. Cuenta cuánto cambia la letra y cuánto cambia el número respecto a C2."
+        "hint": "Examina la pieza clara. Convierte la posición de salida al punto de vista de la grada antes de contar las distancias. La letra cambia y el número también."
       },
       {
         "at": 3,
         "verb": "Girar la postal",
-        "result": "Hay una fotografía tomada desde la última fila de la grada. En la primera fila todos se han puesto de pie.",
+        "result": "Tras la pantalla aparece una postal con una foto del tablero tomada desde la grada. Reconoces la letra de Alba y León.",
         "hint": "Examina la pantalla de la lámpara."
       }
     ],
-    "end": "Por encima de las cabezas, una niña sostiene el dibujo de un caballo. Detrás de la foto, con letra de adulto, pone «Hoy nos toca a nosotros».",
+    "end": "«Cuando todos miren cómo juegan, fijaos en lo que dejan a la vista». Al dorso, el recorte de un periódico acusa a los dos finalistas de dejarse ganar.",
     "name": "La partida que nadie ganó",
     "art": "/valdemar-art-11.webp"
   },
   {
     "id": 12,
-    "intro": "La oficina va a cerrar. Una fotógrafa afirma que ha depositado una imagen que aún no figura en el libro. Localiza el resguardo para que mañana puedan buscarla.",
+    "intro": "Es tu primer turno en el archivo municipal. Antes de abrir la ventanilla, la archivista te encarga localizar el resguardo de una fotógrafa. El cajón de fotografía no se mueve y hay una mancha de tinta en el registro.",
     "spots": [
       [
         "Reloj de pared",
         48,
         11,
-        "El minutero tiembla con cada golpe del fichero. La archivista anota el turno al oír la campanada de cierre."
+        "El reloj da una campanada al abrir la oficina. La archivista sella los documentos de cada turno al oírla."
       ],
       [
         "Legajos",
         17,
         72,
-        "El último paquete lleva el cordel flojo. Hay un talón de entrega atrapado en el nudo."
+        "El último paquete lleva el cordel flojo. Asoma la esquina azul de un papel doblado. Necesitas la referencia de la carpeta para saber si es el que buscas."
       ],
       [
         "Libro de entradas",
         46,
         83,
-        "Dos primeras páginas se han calcado una sobre otra. Una hoja de carbón separaría las firmas de los números."
+        "La tinta de un asiento se ha corrido. Se distingue media firma, pero falta el número de registro. Quizá se conserve una copia del talón."
       ],
       [
         "Fichero",
         93,
         56,
-        "Cada cajón solo se abre cuando el contrapeso compensa exactamente la carga. El cajón de fotografía está al fondo."
+        "El cajón de fotografía tiene un cierre de balanza. Para abrirlo, hay que equilibrar los pesos de ambos brazos."
       ]
     ],
     "steps": [
@@ -850,37 +858,37 @@ globalThis.Prologos=[
           ],
           "target": 17
         },
-        "result": "El cajón se abre sin hacer ruido. La carpeta de la fotógrafa remite al último paquete de la mesa.",
+        "result": "El cajón se abre sin hacer ruido. La carpeta de la fotógrafa lleva un triángulo azul y una indicación. «Último legajo de la mesa».",
         "hint": "Ve al fichero. Resta las seis unidades fijas antes de escoger las pesas."
       },
       {
         "at": 1,
         "verb": "Aflojar el cordel",
-        "get": "Talón con papel carbón",
-        "result": "La copia conserva tinta en el reverso. El número de entrada se puede recuperar si encaja con la firma del libro.",
+        "get": "Copia del talón",
+        "result": "En la copia al carbón se leen el número y media firma. La otra mitad debería estar en el libro de entradas.",
         "hint": "Desata el último paquete que descansa a la izquierda del libro."
       },
       {
         "at": 2,
-        "verb": "Intercalar el talón",
-        "use": "Talón con papel carbón",
-        "result": "El número reaparece bajo la firma de la fotógrafa. Falta certificar el turno. La archivista alza la vista al reloj.",
-        "hint": "Selecciona el talón y colócalo entre las páginas del libro abierto."
+        "verb": "Encajar las dos mitades de la firma",
+        "use": "Copia del talón",
+        "result": "Las dos mitades encajan. El número corresponde a una tira de fotografías del martes. Para cerrar el registro falta el sello del turno de apertura.",
+        "hint": "Selecciona la copia del talón y compárala con la firma del libro abierto."
       },
       {
         "at": 0,
         "verb": "Esperar la campanada",
-        "result": "El reloj da la hora. La archivista estampa el sello y, al levantarlo, aparece una segunda firma.",
+        "result": "A la primera campanada, la archivista sella el asiento y abre la ventanilla. Una mujer acerca una fotografía al cristal.",
         "hint": "Mira el reloj sobre las estanterías para terminar el registro."
       }
     ],
-    "end": "Una de las firmas es de la fotógrafa. La otra es tuya. La archivista te devuelve el talón y pregunta «¿Esta vez te vas a quedar hasta el final?».",
+    "end": "«Ese autobús me llevó a la otra orilla», dice. Detrás de ella, la guardabarrera niega con la cabeza. «Pero si yo no había levantado la barrera».",
     "name": "La oficina de los finales pendientes",
     "art": "/valdemar-art-12.webp"
   },
   {
     "id": 13,
-    "intro": "La barquera te ha guardado un sitio en el velero. Recupera el silbato del muelle para que sepa que sigues en tierra.",
+    "intro": "La valija del faro no ha llegado. Desde el embarcadero de Nácar ves a la barquera alejándose en su velero. Recupera el silbato del muelle y haz que vuelva.",
     "spots": [
       [
         "Nasa",
@@ -898,13 +906,13 @@ globalThis.Prologos=[
         "Escala de mareas",
         89,
         40,
-        "Junto a las rayas hay una leyenda de llamadas. Las gaviotas han picoteado el papel."
+        "Junto a las rayas queda un trozo de la partitura de llamadas. El viento levanta una esquina del papel."
       ],
       [
         "Velero",
         71,
         33,
-        "La mujer de cubierta mira a los canales. Un momento más y el viento te dejará sin pasaje."
+        "La barquera te da la espalda. Con el viento de cara, no va a oírte gritar."
       ]
     ],
     "steps": [
@@ -920,17 +928,17 @@ globalThis.Prologos=[
         "verb": "Pescar la anilla",
         "use": "Bichero",
         "get": "Silbato",
-        "result": "Pruébalo solo cuando sepas la llamada. En el mango pone «Ver escala de mareas».",
+        "result": "El silbato lleva un dibujo de la escala de mareas. Ahí deben de estar las instrucciones para llamar a la barquera.",
         "hint": "Selecciona el bichero y vuelve a la nasa."
       },
       {
         "at": 2,
         "verb": "Reconstruir la señal",
-        "result": "Ya tienes la llamada de pasajero. Apunta hacia la vela.",
-        "hint": "Lee las marcas de la escala. Los dos soplos centrales forman una pareja.",
+        "result": "Has reconstruido la llamada de regreso. Solo falta hacerla sonar en dirección al velero.",
+        "hint": "Lleva el silbato a la escala. Mantén juntos el doble y el largo y prueba dónde puede ir el corto.",
         "puzzle": {
           "type": "order",
-          "q": "La llamada empieza con el soplo más corto y acaba en silencio. Entre ambos van dos soplos seguidos, el largo antes del doble. Ordena la partitura.",
+          "q": "Hay que usar los cuatro signos una sola vez. El silencio cierra la llamada. El soplo doble va justo después del largo y nunca junto al corto. Ordena la partitura.",
           "options": [
             "Doble",
             "Silencio",
@@ -943,35 +951,37 @@ globalThis.Prologos=[
             0,
             1
           ]
-        }
+        },
+        "use": "Silbato",
+        "get": "Silbato listo"
       },
       {
         "at": 3,
-        "use": "Silbato",
+        "use": "Silbato listo",
         "verb": "Llamar a la barquera",
-        "result": "La mujer se vuelve, recoge vela y atraca. Te deja pasar sin mirar el billete.",
+        "result": "La barquera recoge la vela y atraca. «¿La valija? Me dieron este billete al entregarla». El sello aún mancha los dedos.",
         "hint": "Elige el silbato y toca el velero."
       }
     ],
-    "end": "«Hoy eres mi segundo pasajero», dice. En la lista solo figura tu nombre, escrito dos veces con distinta letra.",
+    "end": "Sobre el banco de la barquera, una mancha de agua dibuja el contorno de un bulto. «Si el farero sigue esperando su valija, ¿quién ha estampado este sello?»",
     "name": "Las tres bocas del estuario",
     "art": "/mundo-13.webp"
   },
   {
     "id": 14,
-    "intro": "La astrónoma ha apagado el reloj de la cúpula. Necesita una fotografía del primer claro antes de que las nubes cubran el valle.",
+    "intro": "Alguien ha escrito a la astrónoma para reclamar el descubrimiento de una estrella. Haz una toma de prueba antes de que se nuble el valle y comparadla con la foto que acompaña a la carta.",
     "spots": [
       [
         "Ventana iluminada",
-        7,
-        78,
+        9,
+        75,
         "La astrónoma prepara las placas al otro lado. El cristal está empañado a la altura de su frente."
       ],
       [
         "Abertura de la cúpula",
         33,
         26,
-        "Por el hueco asoma la caja de un disparador. Dentro se ve una cinta con tres agujeros."
+        "En el borde de la abertura está la caja que controla el disparador. Tiene tres ruedas, una por cada barra de luz."
       ],
       [
         "Ocular",
@@ -989,26 +999,26 @@ globalThis.Prologos=[
     "steps": [
       {
         "at": 0,
-        "verb": "Pedir una placa de prueba",
+        "verb": "Pedir el filtro para el ocular",
         "get": "Filtro azul",
-        "result": "«La placa ya está en la cámara. Te falta esto». La astrónoma desliza un disco por debajo del marco.",
+        "result": "«La placa ya está en la cámara». La astrónoma abre la ventana y te pasa un disco de vidrio azul.",
         "hint": "Busca a la astrónoma tras la ventana encendida."
       },
       {
         "at": 2,
         "verb": "Encajar el filtro",
         "use": "Filtro azul",
-        "result": "El claro se recorta entre dos franjas oscuras. El reflejo dibuja tres barras en el cristal. La caja de la cúpula usa el mismo dibujo.",
+        "result": "Ves tres barras de luz a través del filtro. Las tres ruedas de la caja de la cúpula sirven para copiar sus alturas.",
         "hint": "Lleva el filtro al extremo estrecho del telescopio."
       },
       {
         "at": 1,
         "verb": "Programar el disparador",
-        "result": "Los agujeros se alinean. Solo falta hacer avanzar la cinta desde la montura.",
-        "hint": "Abre la caja de la cúpula. Calcula la barra del centro antes de la derecha.",
+        "result": "El disparador encaja en su posición. La cinta que lo acciona baja hasta la rueda dentada.",
+        "hint": "Busca las tres alturas distintas que suman nueve. Entre ellas hay una pareja en la que una altura dobla a la otra.",
         "puzzle": {
           "type": "dial",
-          "q": "Copia el patrón de luz del cristal. La barra izquierda ocupa dos divisiones. La central ocupa el doble y la derecha una menos que la central.",
+          "q": "Las tres barras tienen alturas distintas, entre una y cuatro divisiones. Juntas suman nueve. La central es el doble de alta que la izquierda. Ajusta las tres ruedas.",
           "labels": [
             "Izquierda",
             "Centro",
@@ -1034,17 +1044,17 @@ globalThis.Prologos=[
         "hint": "La rueda dentada está justo debajo del tubo."
       }
     ],
-    "end": "El cielo sale nítido. En primer plano se distingue la sombra de otro telescopio justo donde termina el precipicio.",
+    "end": "La astrónoma acerca la placa a la fotografía de la carta. «¿Ves ese triángulo de estrellas? En la otra foto está al otro lado del cielo».",
     "name": "El observatorio que perdió el norte",
     "art": "/mundo-14.webp"
   },
   {
     "id": 15,
-    "intro": "En la fiesta de las Terrazas de Musgo, la primera invitación siempre viaja por el agua. Ayuda a Inés a hacerla llegar hasta la salida del jardín.",
+    "intro": "Cada año, la última barquita de las Terrazas de Musgo lleva una invitación a la próxima fiesta. Ayuda a Inés a enviarla antes de que cierre el aljibe.",
     "spots": [
       [
         "Flores rosas",
-        94,
+        91,
         30,
         "De una rama cuelga una barquita de corteza con el nombre de Inés escrito en un pétalo."
       ],
@@ -1071,17 +1081,17 @@ globalThis.Prologos=[
       {
         "at": 1,
         "verb": "Abrir paso entre las terrazas",
-        "result": "El agua llega a la rampa sin formar remolinos. Inés señala las flores rosas que guardan su invitación.",
+        "result": "El canal ya comunica la rampa con la red. Inés señala las flores rosas que guardan su invitación.",
         "hint": "Empieza por el torno. Busca un paso entre las rocas sin saltar en diagonal.",
         "puzzle": {
           "type": "route",
-          "q": "Guía el agua desde la toma hasta la red del jardín. Los bloques de piedra la desvían. Solo pasa entre casillas que comparten un lado.",
+          "q": "Abre un paso desde la toma S hasta la red F. Los bloques de piedra cierran el canal. Puedes volver a una casilla marcada para deshacer el recorrido.",
           "grid": [
-            "S.#..",
-            "#.#.#",
+            "S....",
+            "##.#.",
+            "..#..",
             "#...#",
-            "###.#",
-            "....F"
+            "..#.F"
           ]
         }
       },
@@ -1089,7 +1099,7 @@ globalThis.Prologos=[
         "at": 0,
         "get": "Barquita de Inés",
         "verb": "Desatar la barquita",
-        "result": "Dentro hay una entrada de papel encerado. El nombre del invitado sigue en blanco. La rampa espera junto al salto superior.",
+        "result": "Dentro hay una invitación en papel encerado. El nombre del destinatario está en blanco. La rampa de salida está junto al salto superior.",
         "hint": "Toca las flores rosas del extremo derecho."
       },
       {
@@ -1102,17 +1112,17 @@ globalThis.Prologos=[
       {
         "at": 3,
         "verb": "Izar la red",
-        "result": "Inés abre la entrada. El agua ha oscurecido unas letras que parecían invisibles.",
+        "result": "Inés seca la invitación y la guarda bajo una maceta de la terraza alta. Luego cierra el aljibe y te entrega la llave.",
         "hint": "Mira el agua que sale al pie de la compuerta."
       }
     ],
-    "end": "La invitación va dirigida a «Quien cuida el jardín de noche». Inés deja de sonreír. Ella tiene la única llave.",
+    "end": "Días después, Inés te enseña la invitación empapada. «No ha llovido y el aljibe está vacío». Al alzar la maceta, descubres que la tierra también está húmeda.",
     "name": "El jardín de las lluvias prestadas",
     "art": "/mundo-15.webp"
   },
   {
     "id": 16,
-    "intro": "El mozo de Pizarra se ha quedado sin voz. Desde el andén, averigua a quién debes entregar el parte de niebla antes de que salga el tren.",
+    "intro": "El mozo de la estación de Pizarra se ha quedado sin voz. Te pide que entregues el parte de niebla a uno de los tres trabajadores que viajan en la cabina del último convoy.",
     "spots": [
       [
         "Murete del mirador",
@@ -1124,7 +1134,7 @@ globalThis.Prologos=[
         "Boca del túnel",
         29,
         25,
-        "Tres placas nombran los puestos de guardia. Al lado de cada nombre hay un dibujo de su insignia."
+        "Junto a la boca del túnel hay una placa que explica los bordados de las gorras. En el reverso del parte alguien ha copiado los tres dibujos."
       ],
       [
         "Ventana de la cabina",
@@ -1136,7 +1146,7 @@ globalThis.Prologos=[
         "Faro de la locomotora",
         53,
         49,
-        "El reflejo del faro convierte la niebla en una pantalla. Una señal de mano se vería desde el mirador."
+        "Desde el mirador se distinguen las sombras de las manos que se alzan ante la luz del faro."
       ]
     ],
     "steps": [
@@ -1144,17 +1154,17 @@ globalThis.Prologos=[
         "at": 0,
         "verb": "Leer la pizarrita",
         "get": "Parte de niebla",
-        "result": "«Busca al relevo del túnel. Su insignia está en la entrada». El mozo te deja el papel.",
+        "result": "El mozo te entrega el parte. En la pizarrita ha escrito «Para quien empieza ahora la guardia del túnel. Mira la placa de la entrada».",
         "hint": "Busca al mozo junto al murete del mirador."
       },
       {
         "at": 1,
         "verb": "Cotejar las insignias",
-        "result": "El relevo lleva dos lunas bordadas. Ahora puedes llamarlo por su puesto.",
-        "hint": "Mira las placas de la boca del túnel y distingue el puesto saliente del entrante.",
+        "result": "La maquinista llama a Julián, el guardia de las dos lunas. Ya puedes entregarle el parte por la ventanilla.",
+        "hint": "Compara el parte con la placa del túnel. Quien empieza el turno es el relevo.",
         "puzzle": {
           "type": "talk",
-          "q": "La maquinista pregunta a quién llamas. En las placas se lee «Una luna, guardia saliente. Dos lunas, relevo del túnel. Sol, relevo del valle». ¿Qué le dices?",
+          "q": "Solo los dos guardias del túnel llevan lunas en la gorra. El que termina el turno lleva menos lunas que su relevo. La maquinista se asoma. «¿A quién buscas?»",
           "options": [
             "Al de una luna",
             "Al del sol",
@@ -1168,11 +1178,13 @@ globalThis.Prologos=[
             "«El valle empieza al otro lado».",
             "«¡Sal, Julián, que te traen el parte!»"
           ]
-        }
+        },
+        "use": "Parte de niebla",
+        "get": "Parte para Julián"
       },
       {
         "at": 2,
-        "use": "Parte de niebla",
+        "use": "Parte para Julián",
         "verb": "Entregar el parte a Julián",
         "result": "Julián firma el recibo y te recuerda la costumbre del puesto. «Hazle una sombra al mozo cuando esté entregado».",
         "hint": "Selecciona el parte y acércalo a la ventanilla iluminada."
@@ -1180,17 +1192,17 @@ globalThis.Prologos=[
       {
         "at": 3,
         "verb": "Saludar a contraluz",
-        "result": "Levantas la mano desde el andén. El mozo contesta escribiendo algo en la pizarrita.",
+        "result": "Levantas la mano frente al faro. El mozo asiente, pero en vez de guardar la pizarrita dibuja tres vagones y rodea el último.",
         "hint": "Elige la luz del faro para que tu saludo se distinga entre la niebla."
       }
     ],
-    "end": "«¿Julián?». El mozo borra el nombre con la manga. «Pero si acaba de salir de aquí en el tren de vuelta».",
+    "end": "El tren arranca. Donde estaba el último vagón queda un rastro pegajoso en el andén. El mozo te enseña la pizarrita. «Este vagón tenía que ir vacío».",
     "name": "El tren bajo la montaña",
     "art": "/mundo-16.webp"
   },
   {
     "id": 17,
-    "intro": "Una aprendiz dibujó al pie del arco una puerta del tamaño de una carta. Consigue que vuelva a verse antes de que la sombra cambie de sitio.",
+    "intro": "Una aprendiz dibujó al pie del arco una puerta del tamaño de una carta. Recupera el dibujo antes de que la sombra de mediodía abandone las dos piedras que lo enmarcan.",
     "spots": [
       [
         "Pilar izquierdo",
@@ -1214,7 +1226,7 @@ globalThis.Prologos=[
         "Jamba derecha",
         90,
         52,
-        "Un rectángulo de papel está sujeto al pie de esta columna. Tiene una pestaña en forma de sol."
+        "Una hoja sujeta a la jamba lleva media frase escrita a mano. Del papel sobresale una pestaña en forma de sol."
       ]
     ],
     "steps": [
@@ -1222,15 +1234,17 @@ globalThis.Prologos=[
         "at": 1,
         "verb": "Leer la regla del gremio",
         "result": "Las dos señales válidas acotan el dibujo en la sombra. Necesitas un carboncillo del estuche del pilar izquierdo.",
-        "hint": "Fíjate en el sol de piedra. Hay dos condiciones que cada marca debe cumplir.",
+        "hint": "Lee el emblema del sol. Descarta los relieves y no cuentes dos veces una misma marca.",
         "puzzle": {
           "type": "pick",
-          "q": "La aprendiz dejó su firma en dos piedras. Sus marcas están hundidas y todas tienen un número impar de puntas. Elige ambas.",
+          "q": "El gremio marca cada extremo del dibujo con una estrella hundida. Entre las dos estrellas suman ocho puntas. Identifica las dos marcas.",
           "options": [
             "Tres puntas en relieve",
             "Cinco puntas hundidas",
             "Cuatro puntas hundidas",
-            "Tres puntas hundidas"
+            "Tres puntas hundidas",
+            "Seis puntas hundidas",
+            "Dos puntas en relieve"
           ],
           "answer": [
             1,
@@ -1242,7 +1256,7 @@ globalThis.Prologos=[
         "at": 0,
         "verb": "Tomar un carboncillo",
         "get": "Carboncillo",
-        "result": "El palo tiene un lado aplanado por el uso. Una tira de papel cubre la piedra entre ambas firmas.",
+        "result": "El carboncillo tiene un lado aplanado por el uso. Una tira de papel cubre la piedra entre ambas marcas.",
         "hint": "Abre el estuche que hay en el pilar de la izquierda."
       },
       {
@@ -1250,7 +1264,7 @@ globalThis.Prologos=[
         "use": "Carboncillo",
         "verb": "Sacar un calco y devolver el carbón",
         "get": "Calco de la puerta",
-        "result": "Aparece una puerta con una muesca en forma de sol. Encaja con la pestaña de la jamba derecha.",
+        "result": "Al frotar el papel aparecen una puerta, media frase y el contorno de un sol en el borde. El carboncillo vuelve a su estuche.",
         "hint": "Selecciona el carbón y frota la tira de papel en el suelo sombreado."
       },
       {
@@ -1261,13 +1275,13 @@ globalThis.Prologos=[
         "hint": "Coloca el calco sobre el papel de la columna derecha."
       }
     ],
-    "end": "«A mi hermana le debo una casa. De momento le he hecho la puerta». Al dorso hay una dirección en mitad de la cantera.",
+    "end": "«A mi hermana le debo una casa. De momento le he hecho la puerta». Al dorso, la aprendiz dejó una cita para el relevo de mediodía. ¿Qué abría aquel arco sin muro?",
     "name": "La puerta de las cien sombras",
     "art": "/mundo-17.webp"
   },
   {
     "id": 18,
-    "intro": "El mercader te ofrece su puesto durante un minuto. Si despachas el pedido de la primera clienta, te dejará examinar la caja que nadie quiere comprar.",
+    "intro": "Una mercadera recibe de vuelta su caja de ámbar y te pide que atiendas a una clienta mientras ella coteja el sello. Comprueba el pedido de sal y entrégale el recibo a la clienta.",
     "spots": [
       [
         "Plato de cobre",
@@ -1285,7 +1299,7 @@ globalThis.Prologos=[
         "Plato verdoso",
         74,
         55,
-        "Una clienta ha depositado aquí una bolsa de sal. El platillo se inclina bajo el peso."
+        "En el platillo verdoso hay una bolsa de sal con el pedido prendido al cordón. El platillo se inclina bajo el peso."
       ],
       [
         "Entrada del zoco",
@@ -1298,7 +1312,7 @@ globalThis.Prologos=[
       {
         "at": 2,
         "verb": "Consultar el pedido",
-        "result": "La clienta pagó por once unidades de sal, bolsa incluida. Prepara las pesas de la mesa.",
+        "result": "El pedido es de once unidades de sal, con la bolsa incluida. Prepara las pesas de la mesa para comprobarlo.",
         "hint": "Empieza por el plato verdoso, donde está el encargo."
       },
       {
@@ -1330,36 +1344,36 @@ globalThis.Prologos=[
         "use": "Pesas del pedido",
         "verb": "Comprobar el peso",
         "get": "Recibo sellado",
-        "result": "Los platos se nivelan y la aguja marca el papel. La clienta ya está en la entrada.",
+        "result": "Los platos se nivelan y la aguja estampa la marca de la balanza en el recibo. La clienta te espera en la entrada.",
         "hint": "Coloca las pesas en el plato de la izquierda."
       },
       {
         "at": 3,
         "use": "Recibo sellado",
         "verb": "Entregar el recibo",
-        "result": "La clienta recoge la sal y paga con una moneda partida. El mercader cumple su palabra.",
+        "result": "La clienta paga, recoge la sal y se marcha con su recibo. La mercadera te llama para que presencies otra pesada.",
         "hint": "Lleva el recibo al hueco de la cortina, a la izquierda."
       }
     ],
-    "end": "Cuando abre el cajón de la caja de ámbar para darte el cambio, encuentras la otra mitad de la moneda.",
+    "end": "La caja de ámbar conserva el sello intacto. La mercadera te enseña el recibo de la venta y señala la aguja de la balanza. «Ha vuelto más pesada de lo que salió».",
     "name": "El mercado de los pesos huecos",
     "art": "/mundo-18.webp"
   },
   {
     "id": 19,
-    "intro": "El puente está cerrado. Al otro lado, alguien pide una canción de cuna con el código de los pastores. Averigua cuál sin poner un pie en las tablas.",
+    "intro": "El puente de la Garganta del Eco está cerrado. En la otra ladera alguien pide una nana con el código de los pastores. Ayuda a la pastora del puesto oeste a descifrar el mensaje sin pisar las tablas.",
     "spots": [
       [
         "Nudo de la baranda",
         14,
         76,
-        "Entre las vueltas de cuerda hay una cajita de música con una ranura para tarjetas."
+        "Una caja de música está encajada entre las vueltas de cuerda. Tiene una ranura para tarjetas y una bocina orientada hacia el otro lado."
       ],
       [
         "Cascada",
         32,
         50,
-        "En las pausas del agua se distinguen los golpes que llegan del otro lado."
+        "Junto a la cascada, la pastora ha anotado los golpes de la otra ladera y sus ecos en una tira de papel."
       ],
       [
         "Estribo lejano",
@@ -1378,11 +1392,11 @@ globalThis.Prologos=[
       {
         "at": 1,
         "verb": "Separar los golpes del agua",
-        "result": "El mensaje pide la canción número tres. Las tarjetas están al comienzo de la pasarela.",
-        "hint": "Escucha junto a la cascada. Cuenta los golpes secos e ignora cada repetición débil.",
+        "result": "La pastora reconoce la nana del mirlo, la canción número tres. Las tarjetas están al comienzo de la pasarela.",
+        "hint": "Busca la tira junto a la cascada. El primer golpe es real. Tacha su eco y busca el segundo golpe real. Resta los números de esos dos golpes.",
         "puzzle": {
           "type": "talk",
-          "q": "La pastora te enseñó a contar solo los golpes secos. Se oye «TAC, tac débil, TAC, tac débil, TAC». ¿Qué número le dirías?",
+          "q": "En una pausa del agua se oyen golpes en los pulsos 1, 3, 4 y 6. Cada golpe real produce un único eco dos pulsos después. El número de la nana es el tiempo transcurrido entre los dos golpes reales. ¿Cuántos pulsos han pasado?",
           "options": [
             "Dos",
             "Tres",
@@ -1392,9 +1406,9 @@ globalThis.Prologos=[
             1
           ],
           "replies": [
-            "«Ese es el número de ecos».",
+            "«Esa es la distancia de un golpe a su eco».",
             "«Tres. Es la nana del mirlo».",
-            "«Has contado hasta los ecos»."
+            "«Has contado hasta el último eco»."
           ]
         }
       },
@@ -1402,30 +1416,30 @@ globalThis.Prologos=[
         "at": 3,
         "verb": "Extraer la nana del mirlo",
         "get": "Tarjeta perforada",
-        "result": "El borde dentado conserva fibras de la cuerda de la baranda.",
+        "result": "El borde de la tarjeta indica de qué lado introducirla en la caja de música del nudo de la baranda.",
         "hint": "Mira la carpeta que cuelga de las primeras tablas."
       },
       {
         "at": 0,
         "use": "Tarjeta perforada",
-        "verb": "Dar cuerda a la caja",
-        "result": "Suena una melodía tan fina que hasta los pájaros se callan. El pañuelo se agita en el otro extremo.",
+        "verb": "Introducir la tarjeta y dar cuerda",
+        "result": "La bocina lanza la nana por encima del agua. El pañuelo se agita al otro extremo del puente.",
         "hint": "Selecciona la tarjeta para introducirla en la caja del gran nudo."
       },
       {
         "at": 2,
         "verb": "Devolver el saludo",
-        "result": "Al ver tu mano levantada, la figura da un paso atrás. Le siguen otras dos.",
+        "result": "Al ver tu mano levantada, la figura canta el último verso de la nana. Su voz regresa más débil y con idéntica melodía.",
         "hint": "Toca el extremo lejano del puente."
       }
     ],
-    "end": "Las tres figuras cantan el último verso a la vez. A tu espalda, una cuarta voz lo termina una palabra antes.",
+    "end": "Al amanecer, la pastora te trae el cilindro del aviso de cierre. También se oyen dos voces, pero hay un detalle que el barranco no sabe imitar.",
     "name": "Las voces del puente colgante",
     "art": "/mundo-19.webp"
   },
   {
     "id": 20,
-    "intro": "La guardiana de las Tres Lunas ha perdido su colgante en la gruta. Ilumina el fondo sin enturbiar el agua.",
+    "intro": "La guardiana de las Tres Lunas ha perdido su colgante en la gruta. Lo vio hundirse bajo un círculo de luz que parpadeaba dos veces. Ilumina el fondo sin enturbiar el agua.",
     "spots": [
       [
         "Regla de latón",
@@ -1437,13 +1451,13 @@ globalThis.Prologos=[
         "Luz izquierda",
         34,
         51,
-        "El primer círculo pulsa al paso de las nubes. Algo plano devuelve un destello desde abajo."
+        "En el fondo se adivina un objeto plano. La luz se interrumpe antes de que puedas reconocerlo."
       ],
       [
         "Luz central",
         56,
         47,
-        "Una tablilla hundida indica cómo leer los reflejos en las tres columnas de luz."
+        "En una tablilla junto al círculo central, la guardiana anotó el ritmo de los tres reflejos."
       ],
       [
         "Roca de la orilla",
@@ -1456,7 +1470,7 @@ globalThis.Prologos=[
       {
         "at": 2,
         "verb": "Descifrar la tablilla",
-        "result": "La columna que da dos destellos es la izquierda. Para prolongar su luz, busca el espejo de la regla.",
+        "result": "Ya sabes dónde buscar el colgante. La luz de la izquierda se enciende dos veces. La guardiana te presta el espejo colgado de la regla.",
         "hint": "Mira bajo la luz del medio. Empieza por el valor más alto.",
         "puzzle": {
           "type": "dial",
@@ -1482,30 +1496,30 @@ globalThis.Prologos=[
         "at": 0,
         "get": "Espejo de corcho",
         "verb": "Descolgar el espejo",
-        "result": "El corcho lo mantiene a flote. Puedes colocarlo sobre el primer círculo con la pértiga de la guardiana.",
+        "result": "El espejo tiene un mango de corcho. La guardiana te ayuda a fijarlo a su pértiga para dirigir el reflejo hacia el agua.",
         "hint": "Mira la abrazadera de la regla a la izquierda de la gruta."
       },
       {
         "at": 1,
         "use": "Espejo de corcho",
         "verb": "Desviar el haz",
-        "result": "La luz rasante descubre un hilo que pasa por la anilla del colgante y termina en la roca de la orilla.",
+        "result": "La luz del espejo revela un sedal enganchado en la anilla del colgante. El hilo llega a la roca de la orilla.",
         "hint": "Usa el espejo sobre la primera mancha de luz en el agua."
       },
       {
         "at": 3,
         "verb": "Recoger el sedal",
-        "result": "El colgante sube sin levantar barro. La guardiana te pide que abras el cierre.",
+        "result": "El colgante sube sin levantar barro. Al abrirlo encuentras un dibujo de la gruta con una raya de sal marcada en la pared.",
         "hint": "Tira del sedal que asoma por la roca inferior derecha."
       }
     ],
-    "end": "Dentro hay un retrato de la gruta. En el techo aparecen cuatro aberturas, y alguien ha tachado una con tinta negra.",
+    "end": "La guardiana compara el dibujo con la escala. La raya coincide exactamente con el nivel del agua. «Lo dibujé en bajamar y el puerto acaba de anunciar la pleamar. ¿Cómo puede seguir ahí?»",
     "name": "La cámara de la marea quieta",
     "art": "/mundo-20.webp"
   },
   {
     "id": 21,
-    "intro": "El herbario abre con una visita de las dos aldeas. Devuelve una flor prensada a su lámina antes de que llegue la bibliotecaria.",
+    "intro": "Hoy llegan al herbario los representantes de dos aldeas. La bibliotecaria te pide que devuelvas una flor prensada a su lámina antes de que empiece la visita.",
     "spots": [
       [
         "Libros apilados",
@@ -1528,26 +1542,26 @@ globalThis.Prologos=[
       [
         "Cierre del mueble",
         68,
-        92,
+        89,
         "Un pestillo con cuatro botones mantiene el cristal de la tapa en su marco."
       ]
     ],
     "steps": [
       {
         "at": 0,
-        "get": "Flor prensada",
+        "get": "Pliego con la flor",
         "verb": "Desdoblar el papel",
-        "result": "La flor se abre como un abanico. Una nota dice «Busca el índice en los tapones».",
+        "result": "El pliego protege una flor en forma de abanico. Tiene cuatro ventanas recortadas y una nota. «Colocar sobre el índice de los tapones».",
         "hint": "Mira entre los libros de la izquierda."
       },
       {
         "at": 1,
         "verb": "Consultar el índice",
-        "result": "Los botones del cierre siguen el mismo orden. Puedes abrir el marco.",
-        "hint": "En los frascos, encuentra primero las dos hojas que van juntas en el centro.",
+        "result": "Has copiado los cuatro símbolos en el pliego. Ahora sirve de plantilla para abrir el cristal sin sacar aún la flor.",
+        "hint": "Pon el pliego sobre los tapones. La espiga sigue al abanico, así que la estrella solo puede tocar el abanico por un lado.",
         "puzzle": {
           "type": "order",
-          "q": "El brote abre la serie. La espiga cierra la fila. El abanico va justo después de la estrella. Recompón la secuencia de tapones.",
+          "q": "El brote va antes de la estrella. La estrella y el abanico son vecinos. La espiga va inmediatamente después del abanico. Ordena los cuatro tapones.",
           "options": [
             "Abanico",
             "Espiga",
@@ -1560,29 +1574,33 @@ globalThis.Prologos=[
             0,
             1
           ]
-        }
+        },
+        "use": "Pliego con la flor",
+        "get": "Plantilla del cierre"
       },
       {
         "at": 3,
         "verb": "Pulsar los cuatro botones",
-        "result": "El cristal se alza un dedo y libera la lámina del abanico.",
-        "hint": "Busca el pestillo dorado en el borde inferior del mueble."
+        "result": "El cristal se alza y deja libre la lámina del abanico. Sacas con cuidado la flor del pliego.",
+        "hint": "Selecciona la plantilla y llévala al cierre dorado del borde inferior del mueble.",
+        "use": "Plantilla del cierre",
+        "get": "Flor prensada"
       },
       {
         "at": 2,
         "use": "Flor prensada",
         "verb": "Restituir la flor",
-        "result": "Los pétalos encajan en el papel. Entre dos de ellos se lee una dedicatoria.",
+        "result": "La flor encaja en el hueco. Dos mitades de una dedicatoria, una en el papel y otra sobre los pétalos, vuelven a leerse juntas.",
         "hint": "Coloca la flor sobre la lámina ilustrada de la tapa."
       }
     ],
-    "end": "«Para mis dos casas». La bibliotecaria lee la dedicatoria y cierra las puertas. «Necesito que veas el registro de préstamos».",
+    "end": "«Para mis dos casas». La bibliotecaria señala a los recién llegados. «La jardinera prometió la misma variedad a Loma y a Vega. Y aquí tengo tres sobres distintos».",
     "name": "La biblioteca de las semillas",
     "art": "/mundo-21.webp"
   },
   {
     "id": 22,
-    "intro": "Una fotógrafa ha dejado dos exposiciones en la misma placa de sal. Recupera la imagen del mensajero antes de que el sol borre su silueta.",
+    "intro": "Una fotógrafa ha perdido una placa de vidrio en las Salinas del Espejo. Recupérala y localiza al mensajero del correo entre las siluetas de la caravana.",
     "spots": [
       [
         "Costra de sal",
@@ -1594,7 +1612,7 @@ globalThis.Prologos=[
         "Grupo izquierdo",
         22,
         49,
-        "El primer camello lleva una caja con el emblema del correo. Hay que encuadrar al grupo entero."
+        "Entre las siluetas de la izquierda asoma una caja. El emblema de la tapa queda oculto por el resplandor."
       ],
       [
         "Sol",
@@ -1606,7 +1624,7 @@ globalThis.Prologos=[
         "Grupo derecho",
         81,
         50,
-        "Un pequeño destello plateado responde a los reflejos que envías desde la orilla."
+        "A la derecha parpadea una mancha de luz plateada. A esta distancia no distingues si es una señal o un reflejo."
       ]
     ],
     "steps": [
@@ -1621,22 +1639,24 @@ globalThis.Prologos=[
         "at": 2,
         "use": "Placa de vidrio",
         "verb": "Montar la placa en el visor",
-        "result": "Aparecen dos marcas de encuadre. Debes alinear la caravana de la izquierda con el reflejo del visor.",
+        "result": "La muesca encaja. Ahora hay que superponer las marcas del visor a las siluetas de la izquierda.",
         "hint": "Selecciona la placa y oriéntala hacia el sol."
       },
       {
         "at": 1,
         "verb": "Ajustar el encuadre",
-        "result": "Al superponer las marcas aparece un mensajero levantando un espejo. A la derecha alguien devuelve su señal.",
+        "result": "Aparece un mensajero con un sobre en la mano. Una ráfaga de luz oculta la silueta de la derecha.",
         "hint": "Encuadra el grupo de la izquierda. Invierte solo las posiciones altas y bajas.",
         "puzzle": {
           "type": "pick",
-          "q": "El vidrio invierte arriba y abajo, conservando cada lado. La placa muestra un sello arriba a la izquierda y una hebilla abajo a la derecha. Marca sus dos posiciones en el visor.",
+          "q": "El visor refleja la imagen en un solo eje. La muesca superior izquierda aparece abajo a la izquierda. En el vidrio hay un sello arriba a la izquierda y una hebilla abajo a la derecha. ¿Dónde se verán esas dos marcas en el visor?",
           "options": [
             "Sello abajo a la izquierda",
             "Hebilla arriba a la izquierda",
             "Sello abajo a la derecha",
-            "Hebilla arriba a la derecha"
+            "Hebilla arriba a la derecha",
+            "Sello arriba a la izquierda",
+            "Hebilla abajo a la derecha"
           ],
           "answer": [
             0,
@@ -1646,18 +1666,18 @@ globalThis.Prologos=[
       },
       {
         "at": 3,
-        "verb": "Fijar el destello",
-        "result": "La fotógrafa retira la placa y deja que la imagen se asiente en la sombra.",
+        "verb": "Examinar el destello",
+        "result": "La fotógrafa hace sombra sobre el visor. A la derecha aparece la misma silueta de sobre, con el mismo sello.",
         "hint": "Busca el destello en el grupo de la derecha."
       }
     ],
-    "end": "El mensajero sostiene un sobre a la altura de los ojos. En la ampliación distingues el sello de una oficina que todavía no ha abierto.",
+    "end": "En el puesto de correo del islote, el empleado pasa el dedo por el registro una segunda vez. «Hoy solo ha entrado un sobre».",
     "name": "El espejismo de las dos caravanas",
     "art": "/mundo-22.webp"
   },
   {
     "id": 23,
-    "intro": "El apuntador ha perdido la nota con la que llama al público. Haz que el órgano del collado la sostenga hasta que se abran las puertas.",
+    "intro": "El apuntador debe abrir las puertas del teatro mientras suena la llamada del órgano. En cuanto suelta el fuelle, la nota se corta. Consigue que dure los trece pulsos que tarda en abrir.",
     "spots": [
       [
         "Cintas del mástil",
@@ -1669,7 +1689,7 @@ globalThis.Prologos=[
         "Tubos del órgano",
         86,
         52,
-        "La boca de cada tubo lleva una cifra. La compuerta del fuelle se cierra al soltarla."
+        "En la base de los tubos hay una compuerta con una anilla. Si nadie la sujeta, se cierra y corta el aire."
       ],
       [
         "Gradas de piedra",
@@ -1688,7 +1708,7 @@ globalThis.Prologos=[
       {
         "at": 2,
         "verb": "Medir la llamada",
-        "result": "Con esos tres soplos la nota dura hasta que se abran las puertas. Falta sujetar la compuerta con una cinta.",
+        "result": "El apuntador conecta las tres reservas en serie. Falta sujetar la anilla del fuelle. Una cinta resistente bastaría.",
         "hint": "Busca la cuenta del apuntador en las gradas. El soplo más corto forma parte del ensayo.",
         "puzzle": {
           "type": "balance",
@@ -1697,13 +1717,15 @@ globalThis.Prologos=[
             "Brisa",
             "Poniente",
             "Levante",
-            "Ráfaga"
+            "Ráfaga",
+            "Siroco"
           ],
           "weights": [
             2,
             4,
             7,
-            10
+            10,
+            5
           ],
           "target": 13
         }
@@ -1719,23 +1741,23 @@ globalThis.Prologos=[
         "at": 1,
         "use": "Cinta con hebilla",
         "verb": "Sujetar la compuerta",
-        "result": "El fuelle alimenta los tubos. Alguien te hace señas desde el círculo del escenario.",
+        "result": "El fuelle alimenta el órgano sin ayuda. El apuntador corre a abrir las puertas. Desde el centro del escenario puedes contar los pulsos.",
         "hint": "Elige la cinta y sujétala junto a los tubos de la derecha."
       },
       {
         "at": 3,
         "verb": "Escuchar desde el círculo",
-        "result": "Cuentas trece pulsos. Las puertas se abren al extinguirse la nota.",
+        "result": "Trece pulsos exactos. El público entra y el apuntador te devuelve la cinta al acabar la función.",
         "hint": "Busca el centro del escenario, al pie de las gradas."
       }
     ],
-    "end": "Los primeros espectadores entran tarareando una segunda voz. El apuntador te enseña la partitura. Esa línea está en blanco.",
+    "end": "Ya de noche, con el escenario desmontado, el apuntador vuelve a buscarte. En el registro del collado ha quedado grabado un acorde que sonó cuando ya no había nadie.",
     "name": "El teatro de los vientos",
     "art": "/mundo-23.webp"
   },
   {
     "id": 24,
-    "intro": "En el Patio de las Doce Manos, cada visitante recibe una ficha a cambio de una firma. Encuentra dónde dejó la suya el último aprendiz.",
+    "intro": "En el Patio de las Doce Manos, cada visitante recibe una ficha a cambio de su firma. El último aprendiz firmó, pero su ficha nunca llegó al tablero. Encuéntrala.",
     "spots": [
       [
         "Mano de la espiral",
@@ -1752,7 +1774,7 @@ globalThis.Prologos=[
       [
         "Mano sobre fondo azul",
         31,
-        90,
+        87,
         "Los dedos dorados señalan una ranura de la anchura de una tarjeta. Tiene una mancha de tinta reciente."
       ],
       [
@@ -1767,17 +1789,17 @@ globalThis.Prologos=[
         "at": 0,
         "verb": "Recorrer las teselas",
         "get": "Tarjeta diminuta",
-        "result": "El cajón se abre. La letra de la tarjeta es tan pequeña que necesitarás la lupa de ámbar del centro.",
+        "result": "El cajón se abre. Una tarjeta con un sol dibujado en una esquina lleva una frase tan diminuta que necesitarás la lupa de ámbar del centro.",
         "hint": "Empieza por la palma con una espiral. En el plano puedes retroceder un tramo si te cierran el paso.",
         "puzzle": {
           "type": "route",
-          "q": "Sigue las teselas enteras hasta el tirador. Las rotas dejan huecos. Avanza por los lados de cada pieza.",
+          "q": "Traza un camino desde la palma S hasta el tirador F. Solo sirven las teselas enteras. Toca una tesela marcada para volver a ella.",
           "grid": [
-            "S#...",
-            "...#.",
-            "####.",
-            "..#..",
-            "#...F"
+            "S....",
+            ".#..#",
+            "..###",
+            ".#...",
+            "...#F"
           ]
         }
       },
@@ -1786,54 +1808,54 @@ globalThis.Prologos=[
         "use": "Tarjeta diminuta",
         "get": "Tarjeta orientada",
         "verb": "Ampliar la escritura",
-        "result": "«El lado corto hacia la mano sobre fondo azul». Doblas una esquina para recordar la orientación.",
+        "result": "El ámbar agranda una frase diminuta. «La esquina del sol debe entrar primero en la mano sobre fondo azul». Doblas esa esquina para reconocerla al tacto.",
         "hint": "Usa la tarjeta diminuta junto a la gran pieza de ámbar."
       },
       {
         "at": 2,
         "use": "Tarjeta orientada",
         "verb": "Deslizar la tarjeta",
-        "result": "La tarjeta vuelve con una huella de tinta. El sello de la verja se parte justo por la firma del aprendiz.",
+        "result": "La tarjeta acciona un resorte. En la verja se oye un chasquido y se rasga el sello que lleva la firma del aprendiz.",
         "hint": "Selecciona la tarjeta orientada y busca la mano sobre fondo azul en primer plano."
       },
       {
         "at": 3,
         "verb": "Retirar el sello",
-        "result": "Tras el papel aparece una ficha envuelta en tela. El nombre del aprendiz está bordado en el reverso.",
+        "result": "Tras el papel aparece una ficha envuelta en tela. En el envoltorio, el aprendiz bordó su nombre y una pregunta.",
         "hint": "Mira el último hueco de la verja del fondo."
       }
     ],
-    "end": "En el anverso de la tela hay un mensaje para ti. «La próxima vez que llegues a este patio, cuenta también las manos de quien juega».",
+    "end": "«¿Por qué tallaron doce casillas si mi ficha solo cabe en once?» Acercas la pieza al centro del tablero. No entra, ni siquiera de canto.",
     "name": "La última casilla de ámbar",
     "art": "/mundo-24.webp"
   },
   {
     "id": 25,
-    "intro": "La patrona exige que dejes el cuarto tal como lo encontraste. Hay un problema. En el espejo, la cama sigue hecha. Recupera la ficha que acredita tu salida.",
+    "intro": "La patrona te pide que devuelvas la ficha de tu habitación. Anoche la dejaste junto a la cama. Esta mañana, en el espejo, ves a alguien escondiéndola en la caja de la ventana.",
     "spots": [
       [
         "Frasco",
         8,
         78,
-        "El tapón de cristal tiene una cara plana. Un borde de papel asoma por la base."
+        "La patrona guarda el papel secante bajo el frasco. Asoma una esquina con una marca ovalada."
       ],
       [
         "Espejo",
         38,
         42,
-        "El azogue se empaña al acercarte. La patrona usaba papel para copiar las marcas del marco."
+        "El vapor cubre el espejo. Bajo el vaho se adivina la caja de la ventana, pero no se distinguen los símbolos de la tapa."
       ],
       [
         "Ventana",
         74,
         29,
-        "En el alféizar hay una caja con tres discos. Su tapa dice «Como se ve desde la calle»."
+        "En el alféizar hay una caja con tres discos. «Gire los símbolos hasta reproducir la inscripción original de la tapa». Alguien ha raspado la inscripción."
       ],
       [
         "Cama",
         89,
         87,
-        "Bajo la colcha hay un bolsillo cosido con tu inicial. Alguien ha dejado una ranura para fichas."
+        "Bajo la colcha hay un bolsillo cosido con tu inicial. El recibo solo sale al devolver la ficha."
       ]
     ],
     "steps": [
@@ -1841,14 +1863,14 @@ globalThis.Prologos=[
         "at": 0,
         "verb": "Levantar el frasco",
         "get": "Papel secante",
-        "result": "En la hoja queda una mancha ovalada. Encaja en el marco del espejo.",
-        "hint": "Busca algo con lo que absorber la humedad bajo el frasco."
+        "result": "Una nota de la patrona en el papel dice «Seca el óvalo del marco. Dentro verás el reflejo de anoche».",
+        "hint": "Examina el borde de papel que asoma bajo el frasco."
       },
       {
         "at": 1,
-        "verb": "Tomar la impresión",
+        "verb": "Secar el cristal",
         "use": "Papel secante",
-        "result": "Al retirar la hoja lees el reflejo de la caja. De izquierda a derecha ves luna, llave y ojo. Debes volver a mirarla desde fuera.",
+        "result": "Despejas el óvalo. En el reflejo, la caja aún lleva la inscripción que ahora falta en la tapa. Ves una luna, una llave y un ojo.",
         "hint": "Aplica el papel al espejo empañado."
       },
       {
@@ -1856,7 +1878,7 @@ globalThis.Prologos=[
         "verb": "Ajustar la caja",
         "puzzle": {
           "type": "dial",
-          "q": "El reflejo muestra luna, llave y ojo, en ese orden. ¿Cómo quedaban los discos antes de reflejarse?",
+          "q": "En el reflejo, de izquierda a derecha, ves tres símbolos distintos. La luna está a la izquierda de la llave y el ojo ocupa el extremo derecho. ¿Cuál es el orden en la propia tapa?",
           "labels": [
             "Izquierda",
             "Centro",
@@ -1875,42 +1897,42 @@ globalThis.Prologos=[
           ]
         },
         "get": "Ficha de salida",
-        "result": "En el reverso de la ficha se lee «Deposite bajo la colcha».",
+        "result": "Recuperas la ficha. En el reverso, junto al dibujo de una cama, lees «Devuélvase bajo la colcha».",
         "hint": "En la ventana invierte el orden horizontal, sin cambiar el símbolo central."
       },
       {
         "at": 3,
         "verb": "Registrar la salida",
         "use": "Ficha de salida",
-        "result": "El bolsillo devuelve un recibo tibio. Lo has firmado dos veces.",
+        "result": "El bolsillo devuelve un recibo tibio. Reconoces tu firma bajo la de alguien que ha dejado en depósito un anillo.",
         "hint": "Desliza la ficha en la ranura de la cama."
       }
     ],
-    "end": "La patrona compara ambas firmas. «La de arriba la hiciste hoy. La de abajo lleva aquí desde que compré la pensión».",
+    "end": "La patrona te lleva al pasillo. «Mira bien el número del recibo. ¿Cómo has podido dormir en el seis si nadie ha entrado en ese cuarto?»",
     "name": "El huésped del azogue",
     "art": "/mundo-25.webp"
   },
   {
     "id": 26,
-    "intro": "Un niño de madera te pide que le devuelvas su turno en el carrusel. Solo conserva la mitad de una entrada.",
+    "intro": "En el Carrusel de las Zarzas, Boca de Tiza te enseña media entrada. «Me prometieron una última vuelta». La taquillera sacude la cabeza. «Sin la otra mitad no sube nadie».",
     "spots": [
       [
         "Zarzas",
         10,
         55,
-        "Alguien ha pinchado varios resguardos entre las espinas."
+        "En las espinas hay medias entradas de tres funciones. El reglamento exige comprobar la tirada antes de juntar los cortes."
       ],
       [
         "Boca de Tiza",
         58,
         25,
-        "La figura guarda un billete azul con dos cortes redondos. Le falta la mitad de la derecha."
+        "El autómata guarda la mitad izquierda de un billete azul con dos cortes redondos. Le falta el número de asiento."
       ],
       [
         "Caballo",
         84,
         62,
-        "Bajo la montura hay una pinza vacía. La ranura admite un billete completo."
+        "En la montura hay una pinza vacía con la inscripción «Fila C». La ranura admite una entrada completa."
       ],
       [
         "Guirnalda",
@@ -1925,28 +1947,31 @@ globalThis.Prologos=[
         "verb": "Comparar resguardos",
         "puzzle": {
           "type": "pick",
-          "q": "Elige todos los billetes de la misma tirada que el de Boca de Tiza. Deben coincidir el color, la cantidad y la forma de los cortes.",
+          "q": "El cartón y las perforaciones identifican la tirada. Aparta todas las mitades derechas compatibles con el trozo de Boca de Tiza. La fila identifica el asiento, no la tirada.",
           "options": [
             "Azul · dos círculos · fila A",
             "Rojo · dos círculos · fila B",
             "Azul · dos cruces · fila A",
+            "Azul · un círculo · fila C",
             "Azul · dos círculos · fila C",
-            "Azul · un círculo · fila C"
+            "Azul · tres círculos · fila B"
           ],
           "answer": [
             0,
-            3
+            4
           ]
         },
-        "result": "Una punta de madera señala la fila C. El niño recuerda en qué caballo se sentaba.",
-        "hint": "Mira el billete del autómata y después examina los papeles de las zarzas. La fila puede variar."
+        "result": "Desde su poste, Boca de Tiza señala una de las dos mitades. «Tráemelas. Todavía recuerdo de qué lado me sentaba».",
+        "hint": "Mira el billete del autómata y después examina los papeles de las zarzas. La fila puede variar.",
+        "get": "Dos medias entradas"
       },
       {
         "at": 1,
-        "verb": "Preguntar por la fila C",
+        "verb": "Comparar los desgarros",
         "get": "Entrada recompuesta",
-        "result": "«Siempre junto a la crin blanca». Une su mitad con la de la fila C y te entrega las dos.",
-        "hint": "Vuelve a Boca de Tiza con la fila que acaba de señalar."
+        "result": "Solo el desgarro de la fila C encaja. Falta el número de asiento. La taquillera te indica el caballo de esa fila.",
+        "hint": "Acerca las dos mitades de las zarzas a la que conserva el autómata.",
+        "use": "Dos medias entradas"
       },
       {
         "at": 2,
@@ -1958,17 +1983,17 @@ globalThis.Prologos=[
       {
         "at": 3,
         "verb": "Tirar del cordel",
-        "result": "Las bombillas se apagan una tras otra. Oyes al revisor pedirte el billete.",
+        "result": "Las bombillas se apagan una tras otra. La taquillera recorre las monturas a oscuras. El carrusel no se ha movido.",
         "hint": "El revisor atiende al timbre de la guirnalda."
       }
     ],
-    "end": "«Una vuelta para el niño y otra para ti. ¿Qué hacemos con quien está sentado entre los dos?»",
+    "end": "«Un asiento vacío», dice al pasar junto al caballo. Boca de Tiza se ríe. La taquillera retrocede, vuelve a contar. La risa suena en el mismo sitio.",
     "name": "La última risa de la feria",
     "art": "/mundo-26.webp"
   },
   {
     "id": 27,
-    "intro": "La acomodadora del Cine Niebla te ha guardado una butaca. Encuentra la fila sin cruzar el haz del proyector.",
+    "intro": "La acomodadora del Cine Niebla te ha guardado una butaca junto a la salida lateral. Antes de que corten la luz, busca las instrucciones para cruzar la sala sin interrumpir la proyección.",
     "spots": [
       [
         "Cabina",
@@ -1980,13 +2005,13 @@ globalThis.Prologos=[
         "Butacas",
         29,
         80,
-        "Varias están plegadas y sujetas con alambre. En el respaldo más próximo hay una funda de cuero."
+        "El primer respaldo, junto a la entrada, tiene una funda de cuero. Al fondo hay butacas sujetas con alambre."
       ],
       [
         "Pasillo",
         62,
         85,
-        "Un plano de la platea señala los asientos abatidos y los huecos por donde se puede pasar."
+        "Un plano muestra las butacas precintadas y los tramos del pasillo que corta la luz del proyector. Ambos están rayados."
       ],
       [
         "Pantalla",
@@ -2000,14 +2025,14 @@ globalThis.Prologos=[
         "at": 1,
         "verb": "Abrir la funda",
         "get": "Gemelos de teatro",
-        "result": "Una advertencia recorre las lentes. «Lea las instrucciones al pie de la pantalla».",
+        "result": "Una nota dentro de la funda dice «Lea las instrucciones al pie de la pantalla».",
         "hint": "Examina los respaldos antes de entrar al pasillo."
       },
       {
         "at": 3,
         "verb": "Enfocar las letras",
         "use": "Gemelos de teatro",
-        "result": "La fila reservada está junto a la salida lateral. Usa el plano del pasillo para llegar sin levantarte.",
+        "result": "«No pise las zonas rayadas del plano. Quien cruce el haz aparecerá en la pantalla». El plano está en el pasillo.",
         "hint": "Dirige los gemelos a la pantalla."
       },
       {
@@ -2015,40 +2040,40 @@ globalThis.Prologos=[
         "verb": "Cruzar la platea",
         "puzzle": {
           "type": "route",
-          "q": "Avanza entre filas por los pasos libres. Rodea las butacas cerradas hasta la salida lateral.",
+          "q": "Cruza la platea de la entrada S a la salida lateral F. Las casillas rayadas corresponden al haz de luz o a butacas bloqueadas.",
           "grid": [
             "S#..F",
-            ".#.##",
-            "...#.",
-            "##...",
-            "...##"
+            ".#.#.",
+            "...##",
+            ".#...",
+            "..##."
           ]
         },
         "get": "Entrada picada",
-        "result": "Tu butaca ya está caliente. Encuentras la entrada del ocupante anterior. Hay que devolverla a la cabina.",
+        "result": "Hay una entrada picada en tu butaca. El reverso dice «Al terminar la sesión, devuélvase a la cabina».",
         "hint": "Desde el pasillo, desciende dos filas antes de girar."
       },
       {
         "at": 0,
         "verb": "Devolver la entrada",
         "use": "Entrada picada",
-        "result": "El proyeccionista cierra la trampilla y corta la luz.",
+        "result": "Depositas la entrada. El proyeccionista desenchufa el aparato y la acomodadora empieza a barrer. La sala se queda a oscuras.",
         "hint": "Lleva la entrada a la trampilla de la cabina."
       }
     ],
-    "end": "Una frase cruza la pantalla a oscuras. «Por favor, deje de ocupar mi sitio».",
+    "end": "Se oye el roce de una tela. En la pantalla aparece el perfil de una mujer. La acomodadora deja la escoba. «Hoy se ha sentado en tu fila».",
     "name": "La función de los ausentes",
     "art": "/mundo-27.webp"
   },
   {
     "id": 28,
-    "intro": "Por la ranura de la estafeta vuelve una carta cada vez que intentas echarla. Descubre qué le falta para salir de los Olmos.",
+    "intro": "En la estafeta de los Olmos, tu carta regresa al casillero cada vez que intentas echarla. Descubre qué le falta antes del último reparto.",
     "spots": [
       [
         "Casilleros",
         37,
         25,
-        "En el casillero de devoluciones hay un sobre con un canto en blanco."
+        "En el casillero de devoluciones reconoces tu letra. Tu carta está atada a otras tres con una cinta."
       ],
       [
         "Boca del buzón",
@@ -2060,13 +2085,13 @@ globalThis.Prologos=[
         "Matasellos",
         84,
         68,
-        "El mango lleva escondido un dispensador de sellos de distinto valor."
+        "El mango del matasellos es un dispensador de sellos de varios valores. Un papel enrollado advierte «Una unidad de cada valor. No se da cambio»."
       ],
       [
         "Bandeja",
         9,
         88,
-        "Una tabla asigna seis céntimos al reparto nocturno y otros siete al acuse de recibo."
+        "En la bandeja hay una tarifa antigua. Seis céntimos por el reparto nocturno y otros siete por el acuse de recibo."
       ]
     ],
     "steps": [
@@ -2081,7 +2106,7 @@ globalThis.Prologos=[
         "at": 3,
         "verb": "Consultar la tarifa",
         "use": "Carta devuelta",
-        "result": "El sobre queda sujeto en la bandeja. Los dos servicios suman trece céntimos. En el mango del matasellos hay sellos sueltos.",
+        "result": "La bandeja sujeta el sobre junto al matasellos. Hay que cubrir el reparto nocturno y el acuse. Probablemente queden sellos en el mango.",
         "hint": "Pon la carta junto a las tarifas de la bandeja."
       },
       {
@@ -2089,46 +2114,48 @@ globalThis.Prologos=[
         "verb": "Componer el franqueo",
         "puzzle": {
           "type": "balance",
-          "q": "Paga exactamente el porte nocturno y el acuse con los sellos disponibles, en céntimos.",
+          "q": "Combina los sellos para pagar ambos servicios. El matasellos rechaza el sobre si pagas de más. Solo queda un sello de cada valor.",
           "options": [
             "Olmo",
             "Río",
             "Puente",
-            "Ermita"
+            "Ermita",
+            "Cigüeña"
           ],
           "weights": [
             2,
             4,
             7,
-            10
+            10,
+            8
           ],
           "target": 13
         },
         "get": "Sobre franqueado",
-        "result": "La tinta se seca. Por primera vez la boca del buzón permanece abierta.",
+        "result": "Pegas los sellos en el sobre. El matasellos marca 14 NOV. Al recoger la carta de la bandeja, ves una fibra azul adherida a la solapa.",
         "hint": "Usa el dispensador del matasellos. El sello de diez dejaría un resto imposible."
       },
       {
         "at": 1,
         "verb": "Echar el sobre",
         "use": "Sobre franqueado",
-        "result": "Del fondo del buzón llega el sonido de alguien rasgando papel.",
+        "result": "El sobre cae en la saca. Al cerrarse la boca del buzón, algo cruje en el casillero de devoluciones.",
         "hint": "Entrega el sobre a la boca de latón."
       }
     ],
-    "end": "Una voz al otro lado empieza a leer en alto. Reconoces cada palabra, incluida la frase que tachaste.",
+    "end": "Es otra carta de tu puño y letra. Cuenta lo que hiciste en casa del vecino. La visita está prevista para mañana.",
     "name": "Las cartas bajo la lengua",
     "art": "/mundo-28.webp"
   },
   {
     "id": 29,
-    "intro": "La encargada se niega a cerrar el lavadero hasta recuperar el pañuelo que el agua ha escondido entre las pilas.",
+    "intro": "La encargada ha parado el lavadero. Un pañuelo bloquea el canal y las sombras de las lavanderas siguen trabajando. La rueda del farol controla la compuerta.",
     "spots": [
       [
         "Pila de la entrada",
         26,
         75,
-        "Una madeja se ha enganchado en una grieta. El hilo conserva la humedad del canal."
+        "La corriente tensa una madeja atrapada entre dos losas. Si tiras ahora, el hilo se romperá."
       ],
       [
         "Pila central",
@@ -2152,7 +2179,7 @@ globalThis.Prologos=[
         "Farol",
         37,
         23,
-        "Del farol pende una rueda con los cuatro símbolos del turno. El cepillo precede al aclarado."
+        "Bajo el farol hay una rueda con cuatro símbolos. Una inscripción advierte «El cepillo se usa antes del aclarado»."
       ]
     ],
     "steps": [
@@ -2161,7 +2188,7 @@ globalThis.Prologos=[
         "verb": "Reconstruir el turno",
         "puzzle": {
           "type": "order",
-          "q": "Toca los símbolos según la rutina descrita en las dos últimas pilas y en el farol.",
+          "q": "Para cerrar la compuerta, reproduce el turno en la rueda. Las dos últimas pilas y la inscripción del farol dan las reglas.",
           "options": [
             "Espiral",
             "Cepillo",
@@ -2182,7 +2209,7 @@ globalThis.Prologos=[
         "at": 0,
         "verb": "Soltar la madeja",
         "get": "Hilo de lino",
-        "result": "La encargada señala el reflejo de la luna. «Recoge el hilo despacio o volverá a hundirse».",
+        "result": "El hilo es de lino y aún está unido a la punta del pañuelo que asoma por el canal. «Recógelo despacio», dice la encargada.",
         "hint": "En la primera pila libera la madeja atrapada."
       },
       {
@@ -2190,48 +2217,48 @@ globalThis.Prologos=[
         "verb": "Recoger la tela",
         "use": "Hilo de lino",
         "get": "Pañuelo mojado",
-        "result": "En una esquina aparece una gota bordada. Quedan restos de jabón.",
+        "result": "En la esquina del pañuelo, bajo una capa de jabón, ves una gota bordada. Queda una pila con agua limpia.",
         "hint": "Recoge el hilo junto al canal."
       },
       {
         "at": 2,
         "verb": "Aclarar el pañuelo",
         "use": "Pañuelo mojado",
-        "result": "La última espuma deja ver una fecha bordada en blanco.",
+        "result": "El jabón se disuelve y aparece una fecha. La encargada consulta la libreta de llaves de aquel día.",
         "hint": "Busca la pila marcada con el símbolo del aclarado y lleva el pañuelo."
       }
     ],
-    "end": "La encargada reconoce la fecha de su primer turno. «Ese día me dieron este pañuelo. Con él me taparon los ojos».",
+    "end": "Hay cuatro nombres en el turno. La encargada sube el nivel de la última pila. Sobre la cal de la pared se dibujan cinco mujeres escurriendo pañuelos.",
     "name": "El turno de las sombras",
     "art": "/mundo-29.webp"
   },
   {
     "id": 30,
-    "intro": "La emisora de la Loma acaba de quedarse sin técnico. Contesta la llamada de prueba sin mandar al aire una conversación privada.",
+    "intro": "Es miércoles y faltan cinco minutos para medianoche. Hoy cubres al técnico de la emisora de la Loma. Antes de que llegue la llamada de medianoche, debes encontrar la línea privada.",
     "spots": [
       [
         "Auriculares",
         17,
         78,
-        "Una etiqueta indica que el canal privado se reconoce por dos pulsos seguidos de una pausa."
+        "La etiqueta de los auriculares dice «Otra vez el repetidor. La línea privada devuelve un pulso menos de los que envías. Después, una pausa»."
       ],
       [
         "Micrófono",
         50,
         62,
-        "Al pie hay una conexión de escucha y un pequeño conmutador de retorno."
+        "Al pie del micrófono hay una toma para la clavija y un botón de prueba marcado con tres puntos."
       ],
       [
         "Consola",
         82,
         55,
-        "Tres líneas esperan respuesta. La operadora pregunta a cuál debe pasarte."
+        "La operadora anota señales junto a cuatro extensiones. Te pide que envíes una prueba antes de elegir."
       ],
       [
         "Antena",
         32,
         31,
-        "La luz de la torre se enciende mientras el estudio emite. Ahora está apagada."
+        "La luz de la torre se enciende mientras el estudio emite. Puedes comprobarla sin mantener abierta la línea."
       ]
     ],
     "steps": [
@@ -2246,7 +2273,7 @@ globalThis.Prologos=[
         "at": 1,
         "verb": "Conectar la escucha",
         "use": "Clavija de escucha",
-        "result": "La consola da tres señales. Elige la línea con dos pulsos seguidos de una pausa.",
+        "result": "Pulsas el botón de prueba. Salen tres pulsos. La operadora te llama a la consola para que identifiques qué señal vuelve por la línea privada.",
         "hint": "Enchufa la clavija en la base del micrófono."
       },
       {
@@ -2254,38 +2281,40 @@ globalThis.Prologos=[
         "verb": "Hablar con la operadora",
         "puzzle": {
           "type": "talk",
-          "q": "«Si te equivocas, te oirá todo el valle. ¿A qué línea te paso?»",
+          "q": "«Ya tengo las cuatro respuestas. ¿Por qué línea te paso la llamada?» Aplica la advertencia de los auriculares a la prueba de tres pulsos.",
           "options": [
-            "A la del pulso largo y la pausa",
-            "A la de dos pulsos y silencio",
-            "A la de tres pulsos sin pausa"
+            "L1 · tres pulsos y una pausa",
+            "L2 · dos pulsos y una pausa",
+            "L3 · un pulso y una pausa",
+            "L4 · dos pulsos seguidos de un tono continuo"
           ],
           "answer": [
             1
           ],
           "replies": [
-            "«Esa es continuidad. Escucha otra vez».",
-            "«Adelante. Solo te oigo yo».",
-            "«Esa entra en directo. Te la corto»."
+            "«Por esa señal llega todo al aire. Prueba con otra».",
+            "«De acuerdo. Te paso la llamada al dar las doce».",
+            "«Se han perdido demasiados pulsos. Prueba con otra».",
+            "«El número encaja. ¿Y el silencio?»."
           ]
         },
-        "result": "Al otro lado una mujer te pide que mires la luz de la torre.",
-        "hint": "Pide en la consola la secuencia exacta de la etiqueta."
+        "result": "Al dar las doce del jueves, la operadora te pide que compruebes la luz de la torre antes de contestar.",
+        "hint": "Al enviar la prueba, la línea privada pierde un pulso. Recuerda qué debes oír a continuación."
       },
       {
         "at": 3,
         "verb": "Comprobar la emisión",
-        "result": "La antena sigue apagada. Sin embargo, oyes tu saludo desde una casa del valle.",
+        "result": "La luz sigue apagada. Descuelgas. Oyes el indicativo de la emisora y, justo detrás, el ladrido de un perro.",
         "hint": "Mira la antena al otro lado de la ventana."
       }
     ],
-    "end": "«No te preocupes», susurra la operadora. «Es una repetición. Te grabamos el jueves que viene».",
+    "end": "La operadora reconoce la voz de una locutora que lleva treinta años sin hablar en antena. «Perdona que te despierte. ¿Qué tiempo hizo mañana?»",
     "name": "La frecuencia de los jueves",
     "art": "/mundo-30.webp"
   },
   {
     "id": 31,
-    "intro": "La maquetista te pide que apagues la única habitación encendida. Cada vez que intenta cerrar el cajón, alguien enciende otra luz.",
+    "intro": "Hace tres minutos se encendió una ventana dentro del cajón de la maquetista. Desde la calle se oye girar la llave de una cerradura. «Ayúdame a apagarla antes de que salga alguien más».",
     "spots": [
       [
         "Herramientas",
@@ -2303,19 +2332,19 @@ globalThis.Prologos=[
         "Chimenea",
         53,
         28,
-        "En la piedra del tejado se lee una regla. Cada piso tiene una ventana más que el piso superior."
+        "En la chimenea está grabada la regla de la fachada original. De arriba abajo, cada planta tiene una ventana más que la anterior."
       ],
       [
         "Tirador",
         61,
         92,
-        "El pomo oculta tres ruedas de ajuste, una por planta."
+        "Hay tres ruedas en el tirador. «Anote todas las ventanas de cada planta, incluidas las tapiadas»."
       ],
       [
         "Fachada",
         46,
         74,
-        "Al pie de la casa hay un interruptor del tamaño de una semilla. Una cubierta lo mantiene bloqueado."
+        "Al pie de la casa hay un interruptor del tamaño de una semilla. Una cubierta lo mantiene bloqueado. La cerradura está conectada al tirador."
       ]
     ],
     "steps": [
@@ -2330,7 +2359,7 @@ globalThis.Prologos=[
         "at": 1,
         "verb": "Apartar la cortina",
         "use": "Pinzas de precisión",
-        "result": "La tela es un plano doblado. El ático tiene dos ventanas. La regla de la chimenea permite reconstruir las demás.",
+        "result": "La cortina oculta un plano antiguo. El edificio tenía nueve ventanas repartidas en tres plantas. La chimenea conserva la regla de distribución. Junto al tirador se lee «Apertura».",
         "hint": "Usa las pinzas en la ventana iluminada."
       },
       {
@@ -2338,7 +2367,7 @@ globalThis.Prologos=[
         "verb": "Ajustar las plantas",
         "puzzle": {
           "type": "dial",
-          "q": "El ático tiene dos ventanas. Al bajar un piso se añade una. Ajusta las ruedas en el orden que indica cada etiqueta.",
+          "q": "Cuenta las nueve ventanas del plano según la regla grabada en la chimenea. Ajusta cada rueda al número de ventanas de su planta.",
           "labels": [
             "Bajo",
             "Ático",
@@ -2357,40 +2386,40 @@ globalThis.Prologos=[
           ]
         },
         "result": "Una cubierta se abre a ras de calle, junto a la puerta de la casa.",
-        "hint": "El tirador pide primero la planta con más ventanas. El primer piso queda entre el bajo y el ático."
+        "hint": "Al bajar una planta se añade una ventana. Prueba qué valor central permite que las tres sumen nueve. Fíjate en las etiquetas de las ruedas."
       },
       {
         "at": 4,
         "verb": "Bajar el interruptor",
-        "result": "La maqueta se apaga. En la calle de verdad se oye cerrarse una puerta.",
+        "result": "El taller queda a oscuras. Al otro lado de la calle, alguien sale de una casa y cierra la puerta con llave.",
         "hint": "Mira la base de la fachada."
       }
     ],
-    "end": "La maquetista no mira el cajón. Mira hacia arriba. «¿Desde cuándo tiene techo el cielo?»",
+    "end": "«Es la tercera vez», dice la maquetista. Abre otra vez el cajón. Ahora brilla una ventana que los albañiles tapiaron hace veinte años.",
     "name": "La casa que cabe en un cajón",
     "art": "/mundo-31.webp"
   },
   {
     "id": 32,
-    "intro": "El jefe del apeadero ha dejado una consigna abierta para el último viajero. Lleva el resguardo a la ventanilla antes de que la niebla borre el camino.",
+    "intro": "En la foto del apeadero del Tejo aún se ven las vías. Las arrancaron hace años. Cuando rozas la imagen, vuelves a aquel noviembre. Un silbido sale de la ventanilla de consigna.",
     "spots": [
       [
         "Tejo",
         87,
         46,
-        "Una etiqueta de equipaje se ha enganchado en la corteza. Al dorso hay un dibujo de un farol."
+        "Una etiqueta de equipaje se ha enganchado en la corteza. Al dorso hay un dibujo del farol de la estación."
       ],
       [
         "Farol",
         65,
         46,
-        "Se distingue un pequeño plano bajo el cristal. El papel oscuro solo se lee a contraluz."
+        "Bajo el cristal hay un pequeño plano del andén. Las marcas del resguardo solo se leen a contraluz."
       ],
       [
         "Andén",
         53,
         79,
-        "Las baldosas húmedas resbalan. Se conserva un paso de losas secas hacia la ventanilla."
+        "La escarcha vuelve resbaladizo el andén. Hacia la ventanilla aún queda un camino de losas secas."
       ],
       [
         "Ventanilla",
@@ -2404,49 +2433,51 @@ globalThis.Prologos=[
         "at": 0,
         "verb": "Desenganchar la etiqueta",
         "get": "Resguardo oscuro",
-        "result": "El jefe escribió «Mira a través de mí». El farol del dibujo está encendido.",
+        "result": "El resguardo tiene diminutas perforaciones y un farol impreso. En el borde pone «Haz coincidir las dos luces».",
         "hint": "Registra la corteza del tejo."
       },
       {
         "at": 1,
         "verb": "Leer a contraluz",
         "use": "Resguardo oscuro",
-        "result": "Sobre el mapa aparecen las losas aún secas. El jefe sale a recogerte al otro lado del andén.",
-        "hint": "Intercala el resguardo entre tus ojos y la luz del farol."
+        "result": "Alineas los dos faroles. Las perforaciones señalan las losas secas. Guardas el resguardo y el jefe del apeadero te espera junto a la consigna.",
+        "hint": "Intercala el resguardo entre tus ojos y la luz del farol.",
+        "get": "Resguardo con el plano"
       },
       {
         "at": 2,
         "verb": "Seguir las losas",
         "puzzle": {
           "type": "route",
-          "q": "Lleva el resguardo hasta la consigna. Pisa solo las losas libres, sin saltar en diagonal.",
+          "q": "Estás en S. Sigue las losas secas del andén hasta el jefe del apeadero, en F. Las casillas rayadas están cubiertas de escarcha.",
           "grid": [
-            "..#F.",
+            "...#F",
             ".#.#.",
-            "...#.",
             "##.#.",
+            ".#.#.",
             "S...."
           ]
         },
         "get": "Talón de consigna",
         "result": "El jefe corta el resguardo en dos y te da la parte con la media luna. «Si silban, adelante».",
-        "hint": "En el andén sigue la fila inferior hacia la derecha y busca una subida por el borde."
+        "hint": "Usa el resguardo con el plano sobre el andén. Sigue la fila inferior hacia la derecha y busca una subida por el borde.",
+        "use": "Resguardo con el plano"
       },
       {
         "at": 3,
         "verb": "Reclamar el equipaje",
         "use": "Talón de consigna",
-        "result": "La persiana sube. Una maleta cae a tus pies.",
+        "result": "La persiana sube. Al recoger la maleta vuelves al presente, con la foto en la mano y la maleta sobre el andén sin vías.",
         "hint": "Mete el talón por la muesca de la ventanilla."
       }
     ],
-    "end": "Tu nombre está en la etiqueta. En el asa aún cuelga la pulsera que llevas puesta.",
+    "end": "La etiqueta pide transbordo. Bajo tus pies hay otras seis maletas. En el libro del apeadero, el jefe escribió «El tren pasó de largo».",
     "name": "Los pasajeros de la niebla",
     "art": "/mundo-32.webp"
   },
   {
     "id": 33,
-    "intro": "Antes de dejarte pasar, la jardinera quiere recuperar las dos etiquetas que una visita cambió de sitio. No pronuncies los apellidos.",
+    "intro": "La jardinera te habla en voz baja. «Faltan dos etiquetas en la segunda hilera del bancal de la entrada. Ayúdame a encontrarlas. Y si ves un apellido, no lo pronuncies».",
     "spots": [
       [
         "Flor abierta",
@@ -2458,19 +2489,19 @@ globalThis.Prologos=[
         "Etiqueta de madera",
         35,
         73,
-        "Una tira de cartón está prendida detrás. Alguien ha tachado el apellido."
+        "La tablilla más cercana a la entrada tiene una grapa oxidada. Detrás asoman varias tiras de cartón sin apellido."
       ],
       [
         "Segunda hilera",
         67,
         77,
-        "En la segunda hilera todas las tarjetas llevan un punto azul para indicar la hora de riego."
+        "En la segunda hilera, todas las tarjetas llevan un punto azul para indicar la hora de riego. Dos macetas están sin identificar."
       ],
       [
         "Cristal",
         70,
         21,
-        "Pegadas al cristal hay copias de las tarjetas de la segunda hilera del bancal de flores blancas."
+        "Pegadas al cristal hay copias de las tarjetas recogidas por todo el jardín. La jardinera distingue los bancales por el pétalo y las hileras por el punto."
       ]
     ],
     "steps": [
@@ -2479,82 +2510,84 @@ globalThis.Prologos=[
         "verb": "Reconocer las tarjetas",
         "puzzle": {
           "type": "pick",
-          "q": "Separa las dos tarjetas que llevan las marcas de la flor abierta y de la segunda hilera a la vez.",
+          "q": "Elige las dos tarjetas que faltan. Cruza el código del bancal de la entrada con el de la segunda hilera.",
           "options": [
             "Pétalo blanco · punto azul · 5",
             "Pétalo rojo · punto azul · 6",
             "Pétalo blanco · punto gris · 8",
-            "Pétalo blanco · punto azul · 9"
+            "Pétalo blanco · punto azul · 9",
+            "Pétalo azul · punto blanco · 4",
+            "Pétalo blanco · punto rojo · 2"
           ],
           "answer": [
             0,
             3
           ]
         },
-        "result": "Faltan el cinco y el nueve. La jardinera dice que sujeta las etiquetas perdidas a la primera tablilla.",
+        "result": "Buscas los números 5 y 9. La jardinera recuerda que guarda las tarjetas sueltas detrás de la tablilla de madera.",
         "hint": "Busca en el cristal la pareja con las dos marcas correctas, sin fijarte aún en la numeración."
       },
       {
         "at": 1,
-        "verb": "Desprender el cartón",
+        "verb": "Separar las dos etiquetas",
         "get": "Etiquetas 5 y 9",
-        "result": "La tira se separa en dos. Ha quedado una huella húmeda donde antes figuraba el apellido.",
+        "result": "Retiras las tarjetas 5 y 9. En ambas ha quedado una mancha de humedad justo donde iba el apellido.",
         "hint": "Retira el cartón oculto tras la etiqueta de madera."
       },
       {
         "at": 2,
         "verb": "Reponer las etiquetas",
         "use": "Etiquetas 5 y 9",
-        "result": "La segunda hilera se inclina hacia la flor más cercana a la entrada. Algo cae entre los pétalos.",
+        "result": "Al colocar las etiquetas, la jardinera desplaza una maceta. Una corriente de aire arrastra una tira de papel hasta la flor blanca de la entrada.",
         "hint": "Devuelve las etiquetas a la segunda hilera."
       },
       {
         "at": 0,
         "verb": "Mirar entre los pétalos",
-        "result": "Encuentras un anillo de papel con el apellido de la jardinera.",
+        "result": "Recoges una tira de papel con el apellido de la jardinera. La mujer que acaba de entrar lo lee en voz alta. En el fondo se abre otra flor blanca.",
         "hint": "Examina la flor abierta junto a la entrada."
       }
     ],
-    "end": "La jardinera niega con la cabeza. «Ese apellido se lo presté a mi hermana. Ahora ya sabes dónde buscarla».",
+    "end": "«Es mi hermana», te dice la jardinera. «Le presté el apellido una vez». Te enseña dos fotos de la flor recién abierta. En cada foto ocupa un extremo distinto del banco.",
     "name": "El jardín de los nombres prestados",
     "art": "/mundo-33.webp"
   },
   {
     "id": 34,
-    "intro": "El sacristán tiene las manos ocupadas y te encarga anotar la ronda de vísperas. Si el orden es correcto, abrirá la puerta de la torre.",
+    "intro": "En el taller del campanero, el sacristán te enseña una fotografía de la torre tomada hace treinta años. «Reconstruye la ronda de aquel día», te pide antes de subir al campanario.",
     "spots": [
       [
         "Arco izquierdo",
         19,
         57,
-        "En la plaza, el pregonero empieza justo después del cierre de los puestos."
+        "Al dorso de la foto, el pregonero anotó que empezaba a hablar justo después del cierre de los puestos."
       ],
       [
         "Campana",
         42,
         44,
-        "El toque de vísperas es el último sonido de la ronda. Una pequeña libreta cuelga del borde de bronce."
+        "En la fotografía aún se ve el badajo. La libreta del campanero, sujeta al marco, indica que el toque de vísperas cerraba la ronda."
       ],
       [
         "Cuerda roja",
         63,
         54,
-        "Hay una presilla para pasar la libreta al sacristán que espera al pie de la torre."
+        "La cuerda roja de la foto sigue colgando junto a la puerta del taller. Tiene una presilla para enviar notas al sacristán, que te espera arriba."
       ],
       [
         "Arco derecho",
         77,
         41,
-        "Un pastor te cuenta que el rebaño siempre cruza la plaza antes de que cierren los puestos."
+        "En este arco se distingue un pastor. Su declaración al margen dice «Cuando cerraban los puestos, mi rebaño ya había cruzado la plaza»."
       ]
     ],
     "steps": [
       {
         "at": 1,
-        "verb": "Descolgar la libreta",
+        "verb": "Desprender la libreta",
         "get": "Cuaderno de ronda",
-        "result": "La primera página pide los sonidos de la plaza en orden. El pregonero te espera en el arco izquierdo.",
-        "hint": "Busca la libreta en el bronce."
+        "result": "En la libreta hay cuatro sonidos sin hora. Una flecha remite a la nota del pregonero junto al arco izquierdo.",
+        "hint": "Mira la campana de la foto. La libreta está sujeta al marco."
       },
       {
         "at": 0,
@@ -2562,7 +2595,7 @@ globalThis.Prologos=[
         "use": "Cuaderno de ronda",
         "puzzle": {
           "type": "order",
-          "q": "Escucha a los testigos de ambos arcos y recuerda qué sonido cierra la ronda.",
+          "q": "Ordena los sonidos a partir de las dos anotaciones de los arcos y de la regla del campanero.",
           "options": [
             "Pregón",
             "Vísperas",
@@ -2576,43 +2609,43 @@ globalThis.Prologos=[
             1
           ]
         },
-        "get": "Parte firmado",
-        "result": "El pregonero firma tu hoja y la dobla para que quepa en la presilla de la cuerda roja.",
+        "get": "Parte de la ronda",
+        "result": "Al cerrar la libreta se suelta la hoja con tu reconstrucción. En el margen pone «Enviar a la torre por la cuerda roja».",
         "hint": "Lleva el cuaderno al arco izquierdo. Los cencerros se oyen antes del cierre y el pregón justo después."
       },
       {
         "at": 2,
         "verb": "Deslizar el parte",
-        "use": "Parte firmado",
-        "result": "El papel desciende por la cuerda. Oyes al sacristán abrir la puerta de abajo.",
+        "use": "Parte de la ronda",
+        "result": "El parte sube por la cuerda. El sacristán te abre la puerta. Al entrar oyes tres golpes en la campana pequeña.",
         "hint": "Coloca el parte en la presilla roja."
       }
     ],
-    "end": "Al pasar junto a ti, el sacristán se detiene. «¿Quién ha firmado? A mi padre lo enterramos el invierno pasado».",
+    "end": "Alzas la vista y comparas la campana con la foto. Falta el badajo. «Lleva treinta años en el museo», dice el sacristán. «¿Has oído también el tercer golpe?»",
     "name": "El último toque de vísperas",
     "art": "/mundo-34.webp"
   },
   {
     "id": 35,
-    "intro": "La guardesa perdió una cajita de música en el aljibe. Quiere recuperarla antes de que termine de sonar la nana.",
+    "intro": "La guardesa te lleva a la galería del aljibe. El brocal de la plaza está sellado, pero desde aquí se ve la caja de música que se le cayó en la cesta de la polea. Aún se oye la nana.",
     "spots": [
       [
         "Arco izquierdo",
         28,
         39,
-        "Una cuerda de cáñamo acaba en una cesta de contrapesos. El otro extremo está sumergido."
+        "El cordel de la polea une dos cestas. Una acaba de hundirse con la caja de música. La otra espera vacía bajo el arco."
       ],
       [
         "Reflejo azul",
         65,
         68,
-        "Bajo el agua brilla un tirador de latón. En su placa se lee «Carga de retorno 11»."
+        "La cesta sumergida tiene un tirador de latón. En su placa se lee «Retorno en equilibrio. Once unidades con la caja dentro»."
       ],
       [
         "Pasarela",
         85,
         72,
-        "En una hendidura de la piedra hay pesas con forma de útiles de costura."
+        "El estuche de la pasarela tiene una pesa por cada útil de costura. La palanca solo subirá la cesta si equilibras los dos lados."
       ],
       [
         "Claraboya",
@@ -2627,85 +2660,87 @@ globalThis.Prologos=[
         "verb": "Preparar la carga",
         "puzzle": {
           "type": "balance",
-          "q": "Compensa la carga indicada en el tirador sumergido. La cesta debe pesar exactamente 11 unidades.",
+          "q": "Reúne las pesas para equilibrar la carga del aljibe. Solo puedes usar una vez cada pesa del estuche.",
           "options": [
             "Dedal",
             "Bobina",
             "Huso",
-            "Lanzadera"
+            "Lanzadera",
+            "Aguja"
           ],
           "weights": [
             3,
             5,
             8,
-            9
+            9,
+            7
           ],
           "target": 11
         },
         "get": "Contrapeso ajustado",
-        "result": "Has reunido la carga de retorno. Al tocar la cuerda, una cesta oscila bajo el arco izquierdo.",
+        "result": "Has reunido el peso justo. Falta colocar las pesas en la cesta vacía del arco izquierdo.",
         "hint": "Observa el reflejo. En la pasarela prueba a combinar una pesa impar y la única par."
       },
       {
         "at": 0,
         "verb": "Equilibrar la cesta",
         "use": "Contrapeso ajustado",
-        "result": "El tirador emerge del agua en la franja azul. La nana suena un poco más deprisa.",
+        "result": "Colocas las pesas y accionas la palanca. La cesta de la caja llega a la superficie, justo en el reflejo azul.",
         "hint": "Pon el contrapeso en la cesta del arco izquierdo."
       },
       {
         "at": 1,
-        "verb": "Recuperar la caja",
+        "verb": "Recoger la caja",
         "get": "Caja de música",
-        "result": "La tapa tiene una diminuta perforación. La guardesa quiere que la alinees con la abertura del techo.",
-        "hint": "Tira del asa en el reflejo azul."
+        "result": "En la tapa hay una ranura y, en el interior, una lámina perforada. La guardesa quiere que la examines bajo la luz del techo.",
+        "hint": "Busca la cesta que acaba de emerger en el reflejo azul."
       },
       {
         "at": 3,
-        "verb": "Alinear las aberturas",
+        "verb": "Iluminar la lámina",
         "use": "Caja de música",
-        "result": "Un círculo de luz se proyecta en la pared. En su interior se distingue una palabra.",
+        "result": "Alineas la ranura de la tapa con la claraboya. Una palabra se proyecta en la pared. Antes de que puedas leerla en voz alta, la guardesa te tapa la boca.",
         "hint": "Coloca la caja bajo el haz de la claraboya."
       }
     ],
-    "end": "La guardesa se tapa los oídos. «No la leas, por favor». La música se detiene antes de la última nota.",
+    "end": "Del pozo cerrado llega una voz que pronuncia la palabra. «Es el mote que me ponía mi hermana», susurra la guardesa. «Nunca se lo contamos a nadie».",
     "name": "La voz del fondo",
     "art": "/mundo-35.webp"
   },
   {
     "id": 36,
-    "intro": "La secretaria ha dejado el padrón en blanco y una silla vacía en la cabecera. Consigue que te admita como testigo del último pleno.",
+    "intro": "En el salón de plenos de Umbravía, la secretaria se niega a abrir los tres libros de evacuación hasta que comparezca un testigo. Una silla de la cabecera permanece vacía.",
     "spots": [
       [
         "Ventana",
         10,
         21,
-        "Una circular pegada al vidrio exige que los testigos se identifiquen por su oficio. El nombre se reserva para el secretario."
+        "La circular de la ventana exige que el testigo indique su oficio, sin decir su nombre. Cada oficio conserva una sola tarea durante el pleno."
       ],
       [
         "Campanilla",
         12,
         56,
-        "En la peana figura el oficio que te han asignado para esta sesión. «Copista»."
+        "La peana enumera las funciones. La secretaria certifica, el ujier entrega y el copista reproduce el texto. Una tira en la base indica tu tarea de hoy."
       ],
       [
         "Sillón",
         71,
         34,
-        "Una voz detrás del respaldo exige tus credenciales. La secretaria no acepta apellidos."
+        "La secretaria espera detrás del respaldo. Para expedir tu credencial debe comprobar en qué calidad vienes."
       ],
       [
         "Padrón",
         47,
         77,
-        "En el margen hay una ranura estrecha con la forma de una credencial. La última línea sigue intacta."
+        "En el margen del padrón hay una ranura estrecha con la forma de una credencial. La última línea sigue intacta."
       ]
     ],
     "steps": [
       {
         "at": 1,
         "verb": "Solicitar la palabra",
-        "result": "La secretaria responde desde el sillón. «Identifíquese según la circular de la ventana». Tu oficio figura en la peana.",
+        "result": "En la tira de la peana lees «Se te encarga sacar una copia fiel de lo que se acuerde». Desde el sillón, la secretaria te pide que sigas la circular.",
         "hint": "Llama la atención de la mesa con la campanilla."
       },
       {
@@ -2713,72 +2748,74 @@ globalThis.Prologos=[
         "verb": "Declarar ante la mesa",
         "puzzle": {
           "type": "talk",
-          "q": "«¿En calidad de qué comparece?» La circular indica el tipo de respuesta y la peana contiene el dato.",
+          "q": "«¿En calidad de qué comparece?» Identifica en la peana el oficio de tu encargo y respeta la norma de la circular.",
           "options": [
-            "Soy quien hizo la llamada.",
-            "Comparezco como secretario.",
+            "Como ujier de la mesa.",
+            "En nombre de la secretaria.",
             "Comparezco como copista.",
-            "Doy mi nombre de pila."
+            "Le doy mi nombre y luego mi oficio."
           ],
           "answer": [
             2
           ],
           "replies": [
-            "«Eso describe una acción. Le pido su oficio».",
-            "«Mi puesto está cubierto. Lea la peana».",
+            "«El ujier entrega los pliegos. Compruebe su encargo».",
+            "«A mí me corresponde certificar. ¿Qué debe hacer usted?»",
             "«Concedido. Deje su acreditación en el margen».",
             "«Guarde su nombre. Aquí corre peligro»."
           ]
         },
         "get": "Credencial de testigo",
         "result": "Una tarjeta fina aparece sobre el asiento. Lleva el mismo corte que el margen del libro.",
-        "hint": "Lee la circular y el oficio de la campanilla. Contesta en el sillón."
+        "hint": "La peana empareja cada tarea con un oficio. La circular indica qué dato debes omitir."
       },
       {
         "at": 3,
         "verb": "Acreditar la presencia",
         "use": "Credencial de testigo",
-        "result": "Al introducir la tarjeta se levanta una segunda hoja. Conserva la marca de una mano.",
-        "hint": "Introduce la credencial junto al padrón."
+        "result": "Al introducir la credencial se desprende una hoja de calco. Apenas se ve una marca. Necesitas la luz de la ventana.",
+        "hint": "Introduce la credencial junto al padrón.",
+        "get": "Hoja de calco"
       },
       {
         "at": 0,
         "verb": "Examinar a contraluz",
-        "result": "La luz de la ventana atraviesa cuatro de los cinco dedos. El quinto está escrito a mano.",
-        "hint": "Vuelve a la ventana para ver la filigrana a contraluz."
+        "result": "A contraluz aparecen tres columnas superpuestas con distintos encabezados. Una misma marca se repite al pie de las tres.",
+        "hint": "Toma la hoja desprendida del padrón y sostenla ante la ventana.",
+        "use": "Hoja de calco"
       }
     ],
-    "end": "La secretaria cierra el libro. «Ya tenemos testigo. Ahora falta averiguar quién convocó el pleno».",
+    "end": "La secretaria abre los libros de evacuación y empieza a pasar lista. Al llegar a la última línea, todos se vuelven hacia la silla vacía.",
     "name": "Quien cierra el padrón",
     "art": "/mundo-36.webp"
   },
   {
     "id": 37,
-    "intro": "La barquera ha perdido el silbato con el que llama a su hijo desde el muelle. Encuéntralo antes de que la niebla borre la otra orilla.",
+    "intro": "Una barquera te detiene en el Muelle de las Dos Orillas. Su hijo vigila las amarras al otro lado del río. Ha caído la niebla y ella ha perdido el silbato con el que le pide que vuelva.",
     "spots": [
       [
         "Vasija sellada",
         13,
         65,
-        "La barquera apoya aquí las cosas pequeñas. El sello sigue entero, pero algo brilla en el hueco entre la vasija y los tablones."
+        "El sello está intacto. A los pies de la vasija, una anilla brilla en la rendija entre dos tablones. No cabe ni un dedo."
       ],
       [
         "Cuerda enrollada",
         33,
         88,
-        "El extremo está remetido bajo la última vuelta. Una lazada pequeña bastaría para pescar algo entre los tablones."
+        "El cabo suelto de la cuerda es lo bastante fino para pasarlo por la rendija. Con un nudo corredizo podrías atrapar la anilla."
       ],
       [
         "Paño de la barca",
         59,
         63,
-        "Hay tres dibujos bordados de izquierda a derecha. Un ave, dos remos cruzados y un sol."
+        "Al levantar el borde del paño encuentras una hilera bordada. El ave está en un extremo y el sol en el otro. Entre ambos hay dos remos cruzados. Una flecha nace junto al ave."
       ],
       [
         "Orilla entre la niebla",
         72,
         38,
-        "Al otro lado espera un niño. Su madre te explica que el sol suena largo, el ave corto y cada remo da un golpe de lengua."
+        "El niño apenas se distingue. «Un soplo largo para el sol, uno corto para el ave y un golpe de lengua por cada remo», te enseña la barquera."
       ]
     ],
     "steps": [
@@ -2803,7 +2840,7 @@ globalThis.Prologos=[
         "use": "Silbato de la barquera",
         "puzzle": {
           "type": "order",
-          "q": "Lee el bordado de izquierda a derecha. Los dos remos juntos se tocan de un tirón. Termina con un silencio para escuchar la respuesta.",
+          "q": "Sigue la flecha del bordado. Los remos cruzados forman una sola señal de dos golpes. Termina con un silencio para escuchar la respuesta.",
           "options": [
             "Soplo largo",
             "Silencio",
@@ -2817,41 +2854,41 @@ globalThis.Prologos=[
             1
           ]
         },
-        "result": "Una mano se alza entre los juncos. El niño ha oído la señal.",
-        "hint": "Mira los tres dibujos del paño. Selecciona el silbato y vuelve a la orilla."
+        "result": "Un brazo se alza entre los juncos. El niño ha reconocido la llamada.",
+        "hint": "Despliega el borde del paño y lee desde el nacimiento de la flecha. Con el silbato en la mano, pregunta en la orilla qué significa cada dibujo."
       }
     ],
-    "end": "El niño contesta con un silbido. Un segundo silbato le responde a tu espalda, desde el fondo de la barca vacía.",
+    "end": "El niño contesta. Un segundo silbato le responde a tu espalda, desde la barca vacía. La cuerda del muelle empieza a tensarse.",
     "name": "La barca que remontó la noche",
     "art": "/mundo-37.webp"
   },
   {
     "id": 38,
-    "intro": "La aprendiz de guardia ha llegado tarde por tercera vez. Te pide que compruebes su reloj de prácticas antes de que la despidan.",
+    "intro": "Han acusado a la aprendiz de llegar tarde tres veces. Ella insiste en que se presentó justo al relevo. Comprueba el registro de la puerta antes de que la expulsen de la guardia.",
     "spots": [
       [
         "Jarra de la izquierda",
         10,
         46,
-        "Del asa cuelga una tira de lino. En una punta pone «Inicio» y en la otra, «Final»."
+        "Del asa cuelga el registro de la puerta. En cada turno, una tira de lino tocó el agua dos veces, al empezar la espera y al entrar la aprendiz."
       ],
       [
         "Vaso superior",
         56,
         26,
-        "El agua va bajando. Las divisiones están numeradas desde el fondo hacia arriba."
+        "El agua baja durante la espera. Rellenan el vaso antes de cada turno, pero el nivel de partida varía. La escala crece desde el fondo."
       ],
       [
         "Cuenco inferior",
         56,
         83,
-        "Aquí cae el agua. Tres ruedas de piedra registran cuánto ha bajado el nivel del vaso superior en cada turno."
+        "Las gotas caen en el cuenco. Tres ruedas de piedra permiten grabar en una placa el descenso del agua en cada turno."
       ],
       [
         "Columna derecha",
         79,
         51,
-        "Hay una advertencia de la maestra. «No sumes los turnos. Una rueda para cada turno, del primero al último»."
+        "La tabla oficial marca el momento del relevo desde el inicio de cada espera. Tres divisiones en la primera, cuatro en la segunda y dos en la última. Debajo hay una ranura para la placa."
       ]
     ],
     "steps": [
@@ -2859,14 +2896,14 @@ globalThis.Prologos=[
         "at": 0,
         "verb": "Desatar la tira",
         "get": "Testigo de lino",
-        "result": "Tres pares de manchas cruzan el lino. La separación coincide con las divisiones del vaso superior.",
+        "result": "El registro reúne las tres tiras en orden. Cada una conserva una marca de inicio y otra de entrada. Las manchas se leen en la escala del vaso superior.",
         "hint": "Busca una escala portátil en el asa de la jarra."
       },
       {
         "at": 1,
         "verb": "Cotejar las manchas",
         "use": "Testigo de lino",
-        "result": "Al extender la tira lees los tres descensos del agua. Las ruedas del cuenco han quedado a cero.",
+        "result": "Las marcas del primer turno coinciden con el 9 y el 6, las del segundo con el 8 y el 4, las del tercero con el 6 y el 4. El cuenco permite grabar los descensos.",
         "hint": "Coloca el testigo de lino contra la escala del vaso superior."
       },
       {
@@ -2874,7 +2911,7 @@ globalThis.Prologos=[
         "verb": "Registrar las bajadas",
         "puzzle": {
           "type": "dial",
-          "q": "El nivel pasó de 9 a 6 en el primer turno, de 8 a 4 en el segundo y de 6 a 4 en el último. Registra las divisiones que perdió en cada turno.",
+          "q": "Las parejas de marcas son 9 y 6, 8 y 4, 6 y 4. Graba en la placa cuánto descendió el agua en cada espera. No sumes los turnos.",
           "labels": [
             "Primer turno",
             "Segundo turno",
@@ -2892,7 +2929,7 @@ globalThis.Prologos=[
             1
           ]
         },
-        "result": "El cuenco libera una pequeña placa. Lleva el mismo dibujo que la columna de la derecha.",
+        "result": "El cuenco libera la placa de turno. Su borde encaja en la ranura de la tabla oficial.",
         "get": "Placa de turno",
         "hint": "Vuelve al cuenco. Resta el nivel final al inicial de cada pareja."
       },
@@ -2900,41 +2937,41 @@ globalThis.Prologos=[
         "at": 3,
         "verb": "Encajar la placa",
         "use": "Placa de turno",
-        "result": "Las tres marcas coinciden con la hora de entrada. La aprendiz llegó puntual las tres veces.",
+        "result": "Los tres registros coinciden con los relevos. Quien la acusó había comparado solo las marcas finales, como si siempre llenaran el vaso hasta el mismo punto.",
         "hint": "Lleva la placa a la columna que conserva la advertencia de la maestra."
       }
     ],
-    "end": "La maestra le devuelve el puesto. A ti te pide que te quedes. En el reverso de la placa figura la hora de entrada de la reina.",
+    "end": "La maestra le devuelve el puesto. Luego desenrolla dos partes de guardia de la noche en que entró Neryt. «En ese caso, ¿qué hacemos con estas dos horas?»",
     "name": "La hora robada al sol",
     "art": "/mundo-38.webp"
   },
   {
     "id": 39,
-    "intro": "A la dibujante se le han mezclado los calcos de dos patios. Ayúdala a identificar los de este muro sin tocar la piedra.",
+    "intro": "A la dibujante se le han mezclado los calcos de dos patios. Algunos se ven del revés. Ayúdala a encontrar las copias del primer cartucho de este muro sin tocar la piedra.",
     "spots": [
       [
         "Cartucho izquierdo",
         20,
         61,
-        "Este óvalo es el más próximo a la rotura. El dibujo del borde termina en una curva y un pie rectangular."
+        "La curva del primer cartucho termina sobre un pie rectangular. Junto al pie asoma el extremo de un trazo que se pierde bajo la cal."
       ],
       [
         "Grieta",
         32,
         33,
-        "La grieta baja a la derecha del primer cartucho. La dibujante ha marcado su trazo en los calcos completos."
+        "La grieta baja a la derecha del primer cartucho, entre ese óvalo y el siguiente. Los calcos de ambos patios reproducen las roturas."
       ],
       [
         "Último cartucho",
         76,
         67,
-        "El quinto óvalo termina muy cerca del extremo derecho. En este patio todos los óvalos tienen un pie rectangular."
+        "Cuenta desde la izquierda. Los cinco cartuchos se apoyan en una base rectangular. Cerca del quinto hay un trazo que parece cortado por la mitad."
       ],
       [
         "Puerta del patio",
-        95,
+        93,
         53,
-        "En el umbral descansa el tubo de los calcos. Cada hoja lleva una letra."
+        "En el umbral descansa el tubo de los calcos. Cada hoja lleva una letra. La dibujante usó papeles de varios tonos en los dos patios."
       ]
     ],
     "steps": [
@@ -2943,61 +2980,62 @@ globalThis.Prologos=[
         "verb": "Extender las hojas",
         "puzzle": {
           "type": "pick",
-          "q": "Escoge todas las hojas que reproducen la parte izquierda del muro sin invertirla. Fíjate en el pie del primer cartucho y en el lado por el que baja la grieta.",
+          "q": "Elige las hojas del primer cartucho que están ya orientadas como el muro. Comprueba la forma del pie y la posición de la grieta respecto al óvalo.",
           "options": [
             "A · Pie redondo, grieta a la derecha",
             "B · Pie rectangular, grieta a la derecha",
             "C · Pie rectangular, grieta a la izquierda",
-            "D · Pie rectangular, grieta a la derecha, papel más oscuro"
+            "D · Papel oscuro, grieta entre el primer óvalo y el segundo, pie rectangular",
+            "E · Papel oscuro, pie redondo, grieta a la izquierda"
           ],
           "answer": [
             1,
             3
           ]
         },
-        "result": "La dibujante pone las dos hojas a contraluz. Una de ellas tiene una solapa doblada bajo el primer óvalo.",
+        "result": "A contraluz coinciden los contornos de las dos hojas. La dibujante sujeta una de ellas frente al primer cartucho. Asoma una solapa doblada bajo el óvalo.",
         "hint": "Compara el primer óvalo y la grieta. Abre el tubo de la puerta. El color del papel no importa."
       },
       {
         "at": 0,
         "verb": "Desdoblar la solapa",
         "get": "Calco desplegado",
-        "result": "El dibujo continúa hasta el quinto óvalo. En el margen queda media firma.",
+        "result": "La hoja desplegada llega hasta el quinto óvalo. En el margen derecho hay media firma. La dibujante señala el otro extremo del muro.",
         "hint": "Vuelve al cartucho más próximo a la grieta para revisar la doblez de su copia."
       },
       {
         "at": 2,
         "verb": "Alinear el extremo",
         "use": "Calco desplegado",
-        "result": "La otra mitad de la firma coincide con una marca diminuta al pie del último cartucho.",
+        "result": "Sostienes el calco a un palmo del muro. El trazo que asoma junto al quinto cartucho completa la firma y se pierde bajo la cal.",
         "hint": "Selecciona el calco y compara el borde derecho del muro."
       }
     ],
-    "end": "La dibujante reconoce la firma de su padre. Había jurado que nunca trabajó en este patio.",
+    "end": "La dibujante reconoce el pulso de su padre. «Él juró que nunca trabajó aquí». Bajo la firma distingue el sello de una cuadrilla.",
     "name": "El nombre bajo la cal",
     "art": "/mundo-39.webp"
   },
   {
     "id": 40,
-    "intro": "La tejedora quiere dejar una muestra de su oficio a su nieta. Reconstruye el remate de un paño sin abrir el fardo que sirve de modelo.",
+    "intro": "Una tejedora quiere que su nieta aprenda el remate de las vendas del taller. El único modelo está en un fardo sellado. Reconstruye la muestra sin romper el sello.",
     "spots": [
       [
         "Vasija del taller",
         10,
         38,
-        "Dentro queda una lanzadera pequeña con un resto de hilo rojo."
+        "La vasija guarda una lanzadera y cuatro pequeños ovillos de colores. El de hilo rojo ya está empezado."
       ],
       [
         "Sello de loto",
         38,
         81,
-        "En el reverso asoma una pauta. Los dos hilos oscuros van juntos, primero rojo y después azul."
+        "En el borde visible del sello hay dos líneas de color. La flecha apunta de la roja a la azul. «Estas dos pasadas van juntas», recuerda la nieta."
       ],
       [
         "Hilos del telar",
         60,
         25,
-        "La primera hebra del remate es blanca. La maestra siempre cierra la labor con una hebra dorada."
+        "El hilo blanco se anuda al principio del remate. El dorado se reserva siempre para la última pasada."
       ],
       [
         "Paño del telar",
@@ -3011,14 +3049,14 @@ globalThis.Prologos=[
         "at": 0,
         "verb": "Recoger la lanzadera",
         "get": "Lanzadera",
-        "result": "Cabe justo entre los hilos tensos. La tejedora te enseña a pasarla de una mano a otra.",
+        "result": "La lanzadera conserva un cabo rojo. La tejedora te da los cuatro ovillos para que puedas cambiar de color en cada pasada.",
         "hint": "Mira qué herramienta ha guardado la tejedora en la vasija."
       },
       {
         "at": 2,
-        "verb": "Enhebrar el telar",
+        "verb": "Preparar la lanzadera",
         "use": "Lanzadera",
-        "result": "La urdimbre se abre. El sello del fardo guarda la pauta de los colores centrales.",
+        "result": "La lanzadera se desliza entre los hilos tensos. La nieta te señala el sello de loto. «Abuela decía que la flecha es lo importante».",
         "hint": "Selecciona la lanzadera y llévala a los hilos verticales."
       },
       {
@@ -3026,7 +3064,7 @@ globalThis.Prologos=[
         "verb": "Tejer el remate",
         "puzzle": {
           "type": "order",
-          "q": "Ordena las cuatro pasadas del paño. Combina la costumbre de la maestra con la pauta grabada en el sello de loto.",
+          "q": "El telar se lee de principio a fin. Usa una vez cada color y respeta el sentido de la flecha del sello.",
           "options": [
             "Azul",
             "Dorado",
@@ -3041,34 +3079,34 @@ globalThis.Prologos=[
           ]
         },
         "result": "Al apretar la última hebra aparece un loto. La nieta lo compara con el del sello.",
-        "hint": "Examina el sello y los hilos. Vuelve al paño del telar para empezar por el blanco."
+        "hint": "En los hilos del telar están los dos extremos. La flecha del sello fija el orden de las dos pasadas centrales. Vuelve al paño para tejer."
       }
     ],
-    "end": "La niña cuenta los pétalos. En el sello hay uno más. «Ese es el que la abuela nunca me deja dibujar».",
+    "end": "La niña cuenta los pétalos. En el sello hay uno más. Lo roza con la uña y el fardo devuelve un sonido hueco. «¿Eso también lo hace el lino?»",
     "name": "El sello de las vendas azules",
     "art": "/mundo-40.webp"
   },
   {
     "id": 41,
-    "intro": "Una guardiana ha dejado su tablilla en la capilla. El suelo acaba de pintarse. Encuentra un camino seco hasta el umbral iluminado.",
+    "intro": "La guardiana ha olvidado su tablilla en el umbral iluminado. Acaban de pintar parte del suelo. Desde la entrada, prepara una ruta que te permita recuperarla sin dejar huella.",
     "spots": [
       [
         "Lámpara izquierda",
         8,
         90,
-        "El reflejo revela losas brillantes. La pintura aún está fresca. Junto al pie de la lámpara hay una hoja enrollada."
+        "Desde aquí se distinguen losas húmedas y secas. Al pie de la lámpara, en el único tramo sin pintar de la entrada, hay una hoja enrollada."
       ],
       [
         "Puerta roja",
         36,
         56,
-        "En la jamba hay una cuadrícula con varias casillas oscurecidas. Le falta una lámina que indique dónde empieza el paso."
+        "La guardiana te presta su calco de la puerta roja. El dibujo incluye la cuadrícula del suelo, pero faltan los puntos de partida y llegada."
       ],
       [
         "Umbral iluminado",
         50,
         78,
-        "La tablilla descansa sobre el escalón de la puerta central."
+        "A través de la puerta central se ve una tablilla en el escalón. Tendrás que marcar el camino antes de pisar la primera losa."
       ],
       [
         "Lámpara derecha",
@@ -3082,7 +3120,7 @@ globalThis.Prologos=[
         "at": 0,
         "verb": "Desenrollar la hoja",
         "get": "Plano transparente",
-        "result": "La hoja lleva dos puntos en esquinas opuestas. Sus márgenes encajan en la jamba roja.",
+        "result": "Sobre la hoja hay dos puntos en esquinas opuestas. Su marco rojo reproduce el color de una de las puertas.",
         "hint": "Revisa el suelo junto a la lámpara de la izquierda."
       },
       {
@@ -3090,39 +3128,40 @@ globalThis.Prologos=[
         "verb": "Superponer el plano",
         "use": "Plano transparente",
         "result": "El inicio y la salida quedan marcados. Ya puedes trazar la ruta hasta el escalón de la puerta central.",
-        "hint": "Selecciona el plano y busca la puerta de color rojo."
+        "hint": "Con el plano seleccionado, examina la puerta roja para pedirle a la guardiana su calco."
       },
       {
         "at": 2,
         "verb": "Cruzar la capilla",
         "puzzle": {
           "type": "route",
-          "q": "Llega hasta la tablilla por las losas secas. Evita las recién pintadas y avanza solo por lados contiguos.",
+          "q": "Traza la ruta desde S hasta F. Las losas rayadas están húmedas. Puedes deshacer pasos en el plano antes de cruzar.",
           "grid": [
-            "S..##",
-            "##..#",
-            "...##",
-            ".##..",
-            "....F"
+            "S..#..",
+            "##...#",
+            "...#.#",
+            ".##.##",
+            "..#...",
+            "#...#F"
           ]
         },
-        "result": "Recoges la tablilla sin dejar una sola pisada en la pintura.",
+        "result": "Sigues tu ruta, recoges la tablilla y regresas por las mismas losas secas. La guardiana te espera en la entrada.",
         "hint": "En el umbral central traza la ruta. Tendrás que volver al extremo izquierdo a media altura."
       }
     ],
-    "end": "Cuando regresas, la guardiana no mira la tablilla. Mira unas huellas frescas que salen de la pared.",
+    "end": "La guardiana deja la tablilla a un lado. Hay huellas frescas en la pintura. Empiezan bajo una de las puertas que son solo piedra tallada.",
     "name": "Las siete puertas del oeste",
     "art": "/mundo-41.webp"
   },
   {
     "id": 42,
-    "intro": "La vigía tiene que entregar una copia del cielo antes del alba. Ayúdala a ajustar la mira para que pueda distinguir el cielo de su reflejo.",
+    "intro": "La vigía tiene un calco de tres puntos que no se movieron en toda la noche. Antes de decidir si eran estrellas, necesita comprobar qué aspecto tendría el reflejo de tres lámparas de prueba.",
     "spots": [
       [
         "Mira de horquilla",
         53,
         37,
-        "Hay una muesca en el centro de la horquilla para colgar un hilo que marque la vertical."
+        "La horquilla tiene una muesca central. Un hilo con un peso serviría para marcar la vertical y leer la escala de la mira."
       ],
       [
         "Plomada",
@@ -3134,7 +3173,7 @@ globalThis.Prologos=[
         "Agua del estanque",
         80,
         65,
-        "Tres señales de la orilla se duplican en el agua. El nivel del estanque marca el cero."
+        "Las lámparas de prueba se reflejan en el estanque. En la escala de la vigía, la superficie del agua es el cero."
       ],
       [
         "Luz de la izquierda",
@@ -3155,7 +3194,7 @@ globalThis.Prologos=[
         "at": 0,
         "verb": "Nivelar la mira",
         "use": "Plomada de bronce",
-        "result": "Por la horquilla ves tres marcas. De izquierda a derecha están a una, tres y dos divisiones por encima del agua.",
+        "result": "La vertical queda fija. Las lámparas están a una, tres y dos divisiones por encima del agua, de izquierda a derecha.",
         "hint": "Selecciona la plomada y sitúala en la horquilla."
       },
       {
@@ -3163,7 +3202,7 @@ globalThis.Prologos=[
         "verb": "Situar los reflejos",
         "puzzle": {
           "type": "dial",
-          "q": "Las luces están a +1, +3 y +2 de izquierda a derecha. El agua es el cero. ¿Dónde quedará su imagen en cada vertical?",
+          "q": "La superficie marca cero. Las tres lámparas de prueba están a +1, +3 y +2 de izquierda a derecha. Sitúa sus reflejos en las mismas verticales.",
           "labels": [
             "Izquierda",
             "Centro",
@@ -3181,41 +3220,41 @@ globalThis.Prologos=[
             1
           ]
         },
-        "result": "Los tres reflejos terrestres quedan marcados en la copia. La vigía acerca la hoja a su lámpara.",
+        "result": "La vigía dibuja los reflejos de prueba en una hoja y superpone el calco de anoche. Dos puntos coinciden. El tercero queda por encima de tu marca.",
         "hint": "Escucha a la vigía junto a la luz de la izquierda y vuelve al agua. Cambia el signo de cada altura."
       }
     ],
-    "end": "La vigía dobla el dibujo por la línea del agua. Dos puntos que nadie había marcado atraviesan el papel como quemaduras.",
+    "end": "La vigía acerca la hoja a su lámpara. «En el tercer puesto hay dos firmas para una sola guardia. ¿Quién encendió esa luz?»",
     "name": "La noche de las estrellas inmóviles",
     "art": "/mundo-42.webp"
   },
   {
     "id": 43,
-    "intro": "La perfumista prometió a su hermana un frasco de su primera mezcla. Prepara la muestra antes de que la barquera zarpe.",
+    "intro": "La perfumista prometió enviar a su hermana una muestra de la primera mezcla que hicieron juntas. Prepara el frasco antes de que la barquera zarpe.",
     "spots": [
       [
         "Mortero",
         14,
         54,
-        "Hay una pasta de flores en el fondo. La receta pide once medidas de esencia repartidas entre varios cuencos enteros."
+        "El mortero contiene una pasta de flores. La receta pide añadir veintiuna medidas de esencia sin dejar vasitos a medias."
       ],
       [
         "Flor abierta",
         23,
         85,
-        "Un pétalo ancho y limpio puede servirte para recoger la última gota del mortero."
+        "La perfumista separó una flor de loto. Sus pétalos son anchos y flexibles. Uno tiene el borde enrollado como el pico de una jarra."
       ],
       [
         "Frasco azul",
         50,
         50,
-        "El frasco contiene el agua de la receta. El cuello es demasiado estrecho para verter la mezcla directamente desde el mortero."
+        "El frasco ya tiene el agua que pide la receta. El cuello es demasiado estrecho para verter en él la mezcla del mortero sin derramarla."
       ],
       [
         "Cuenco dorado",
         89,
         68,
-        "Bajo el cuenco hay cuatro vasitos dosificadores. Solo se puede usar una vez cada uno."
+        "Al levantar el cuenco dorado ves seis huecos, cada uno con un vasito de esencia. Las marcas indican cuántas medidas contiene cada uno."
       ],
       [
         "Tapón de vidrio",
@@ -3230,29 +3269,33 @@ globalThis.Prologos=[
         "verb": "Dosificar la esencia",
         "puzzle": {
           "type": "balance",
-          "q": "Elige los vasitos cuyo contenido sume las once medidas del mortero. Se vierten completos, sin repetir ninguno.",
+          "q": "Vierte veintiuna medidas de esencia en el mortero. Cada vasito se vacía entero y solo una vez.",
           "options": [
             "Vasito de cobre",
             "Vasito de barro",
             "Vasito de vidrio",
-            "Vasito de hueso"
+            "Vasito de hueso",
+            "Vasito de alabastro",
+            "Vasito de madera"
           ],
           "weights": [
             3,
             5,
             8,
-            7
+            7,
+            10,
+            12
           ],
-          "target": 11
+          "target": 21
         },
-        "result": "Al caer la esencia, la pasta del mortero se vuelve líquida. Falta algo para verterla por el cuello del frasco.",
+        "result": "La pasta se licúa al mezclarla con la esencia. Necesitas un conducto ancho por arriba y estrecho por abajo para verterla sin perder ni una gota.",
         "hint": "Mira la receta del mortero y busca los dosificadores bajo el cuenco dorado."
       },
       {
         "at": 1,
         "verb": "Doblar un pétalo",
         "get": "Embudo de loto",
-        "result": "En forma de cono, el pétalo conserva una abertura del mismo tamaño que la boca del frasco.",
+        "result": "El pétalo se sostiene doblado en forma de cono. La punta es del ancho de la boca del frasco azul.",
         "hint": "La flor abierta tiene un pétalo bastante ancho para formar un embudo."
       },
       {
@@ -3265,35 +3308,35 @@ globalThis.Prologos=[
       {
         "at": 4,
         "verb": "Ajustar el tapón",
-        "result": "El tapón encaja y las iniciales quedan alineadas con una tercera letra en el cuello.",
+        "result": "El tapón encaja. Las dos iniciales quedan a la altura de una tercera letra, casi oculta por un resto de lino atado al cuello.",
         "hint": "Busca el tapón de vidrio tumbado junto al frasco."
       }
     ],
-    "end": "La perfumista aparta el frasco de la cesta. «Esta letra la grabábamos en los envíos que ya habían vuelto del río».",
+    "end": "La perfumista retira el frasco de la cesta. «Esta letra solo la grabábamos en los envíos que ya habían vuelto del río. Y en el almacén aún dan este por perdido».",
     "name": "El perfume que volvió con la crecida",
     "art": "/mundo-43.webp"
   },
   {
     "id": 44,
-    "intro": "La escriba ha dejado una copia del juicio en la mesa del alfarero. Distingue lo que vio su ayudante de lo que solo ha oído contar.",
+    "intro": "En el Archivo de los Óstraca, la escriba debe decidir qué puede firmar su ayudante. En la mesa del alfarero hay dos fragmentos que parecen contar la misma historia.",
     "spots": [
       [
         "Cálamos",
         10,
         63,
-        "El ayudante tiene las manos manchadas de tinta. «Yo dibujé el ave. Cuando salí, el sol aún no estaba»."
+        "El ayudante deja su cálamo en el vaso. «Cuando terminé el pico del ave y salí del taller, ese trozo de cielo estaba vacío». Tiene tinta negra en las manos."
       ],
       [
         "Fragmento del ave",
         43,
         56,
-        "Un ave negra mira hacia un sol rojo. Los dos dibujos están completos, pero ninguno lleva firma."
+        "Un ave negra mira hacia un sol rojo. Su pico acaba en dos trazos paralelos, tan próximos que de lejos parecen uno."
       ],
       [
         "Fragmento de la derecha",
         89,
         84,
-        "Un animal rojo corre hacia el borde. El ayudante cuenta que otra escriba le habló de un aprendiz que usaba ese pigmento."
+        "Un animal rojo corre hacia el borde. «Otra escriba me contó que el aprendiz usaba este rojo. Yo nunca lo vi pintar», añade el ayudante."
       ],
       [
         "Estantes del archivo",
@@ -3308,11 +3351,11 @@ globalThis.Prologos=[
         "verb": "Declarar ante la escriba",
         "puzzle": {
           "type": "talk",
-          "q": "La escriba pregunta qué puede afirmar el ayudante de primera mano. Contrasta sus palabras junto a los cálamos y en la pieza de la derecha.",
+          "q": "La escriba admite solo lo que el ayudante vio o hizo. ¿Qué frase puede firmar de primera mano?",
           "options": [
             "El aprendiz dibujó el sol.",
-            "Yo dibujé el ave antes de que apareciera el sol.",
-            "Una sola persona pintó todos los dibujos rojos."
+            "Cuando salí del taller tras dibujar el pico, aún no había sol sobre el ave.",
+            "Una sola persona pintó el sol y el animal rojo."
           ],
           "answer": [
             1
@@ -3337,17 +3380,17 @@ globalThis.Prologos=[
         "at": 1,
         "verb": "Comparar el trazo",
         "use": "Cálamo del ayudante",
-        "result": "Sin rozar el dibujo, compruebas que la doble punta coincide con las dos líneas del pico. La escriba recoge el acta.",
+        "result": "Sin tocar la pieza, alineas la punta doble con los trazos del pico. El ancho coincide. La escriba recoge el acta y te pide que vuelvas la pieza.",
         "hint": "Selecciona el cálamo y acércalo al fragmento del ave."
       }
     ],
-    "end": "Una segunda línea se adivina bajo el pico. Es el principio de una pregunta que la escriba reconoce y se niega a leer en voz alta.",
+    "end": "En el reverso, justo detrás del pico, empieza una pregunta del juicio. La escriba reconoce la letra y se niega a leerla en voz alta.",
     "name": "El juicio de los fragmentos",
     "art": "/mundo-44.webp"
   },
   {
     "id": 45,
-    "intro": "El guardián de la galería se ha quedado al otro extremo sin luz. Hazle llegar la señal convenida para que sepa que sigues aquí.",
+    "intro": "Han cerrado la Galería de las Voces. Un guardián se ha quedado a oscuras en el patio del otro extremo. Dale la señal convenida desde el umbral y escucha su respuesta.",
     "spots": [
       [
         "Disco colgante",
@@ -3359,34 +3402,34 @@ globalThis.Prologos=[
         "Soporte de madera",
         24,
         16,
-        "Sobre el soporte hay un pequeño percutor envuelto en tela. Una marca indica que se empieza por el centro."
+        "Del soporte cuelga un percutor envuelto en tela. En la madera se lee «Tres golpes. Espera el eco antes de acercar el oído»."
       ],
       [
         "Primera franja de luz",
         52,
         80,
-        "Una nota en el suelo dice que entre los dos golpes graves va el único agudo. Después hay que esperar el eco."
+        "Una nota, en la primera franja de luz, dice «La señal empieza y termina en la misma nota. La más aguda suena una sola vez»."
       ],
       [
         "Puerta del fondo",
         69,
         49,
-        "Desde el umbral lejano llegan unos pasos. Se detienen en cuanto te mueves."
+        "La galería está cerrada al paso. Desde aquí oyes pasos al otro lado de la puerta del fondo. Se detienen en cuanto te mueves."
       ]
     ],
     "steps": [
       {
         "at": 1,
-        "verb": "Desenvolver el percutor",
+        "verb": "Descolgar el percutor",
         "get": "Percutor de madera",
-        "result": "La cabeza redonda encaja con las marcas del disco. La tela que lo envolvía amortiguará los golpes de prueba.",
+        "result": "El extremo de la tela está anudado al mango. Puedes probar el recorrido sin hacer sonar el disco.",
         "hint": "Fíjate en el soporte del que cuelga el disco."
       },
       {
         "at": 0,
         "verb": "Ensayar sin hacer ruido",
         "use": "Percutor de madera",
-        "result": "Sigues los dos círculos de desgaste con el percutor cubierto. Queda sujeto al cordel del disco. Hay instrucciones en el suelo.",
+        "result": "Practicas los gestos con el percutor cubierto. Después retiras la tela y dejas el mango sujeto al cordel del disco. Una franja de luz ilumina una nota en el suelo.",
         "hint": "Selecciona el percutor y comprueba dónde golpear el disco."
       },
       {
@@ -3394,7 +3437,7 @@ globalThis.Prologos=[
         "verb": "Tocar la señal",
         "puzzle": {
           "type": "order",
-          "q": "El centro da la nota grave y el borde, la aguda. Ordena los gestos de la señal que figura en la primera franja de luz.",
+          "q": "Hay tres golpes y una espera. El centro da la nota grave y el borde, la aguda. Ordena los gestos según la nota del suelo y la inscripción del soporte.",
           "options": [
             "Golpear el borde",
             "Esperar el eco",
@@ -3408,35 +3451,35 @@ globalThis.Prologos=[
             1
           ]
         },
-        "result": "Un golpe breve y seco llega desde la puerta del fondo. La contraseña del guardián.",
-        "hint": "Lee la nota iluminada. Regresa al disco y deja el golpe del borde entre los dos del centro."
+        "result": "Pasado el eco llega un único golpe, breve y seco, desde la puerta del fondo. Es la contraseña del guardián.",
+        "hint": "Si solo hay un agudo y la primera y la última nota son iguales, ¿dónde va el agudo? Vuelve al disco para probar tu señal."
       },
       {
         "at": 3,
         "verb": "Escuchar la respuesta",
-        "result": "El guardián dice tu nombre y te pide que no vuelvas a tocar el disco.",
-        "hint": "Escucha junto a la última puerta del corredor."
+        "result": "Reconoces la voz del guardián al otro lado de la puerta. Te llama por tu nombre y te pide que no vuelvas a tocar el disco.",
+        "hint": "Examina la puerta del fondo para oír lo que llega desde el otro lado."
       }
     ],
-    "end": "Obedeces. Aun así, los tres golpes vuelven a sonar. Esta vez llegan desde el interior del muro.",
+    "end": "Dejas el percutor en el suelo. Mucho después de apagarse el eco, los tres golpes suenan otra vez. Ahora salen de la pared que da a los patios de servicio.",
     "name": "La galería que contesta",
     "art": "/mundo-45.webp"
   },
   {
     "id": 46,
-    "intro": "El carpintero se marcha al puerto y te confía la maqueta de la barca. Inmoviliza la proa antes de que el peso de las tablas la haga volcar.",
+    "intro": "El carpintero ha corrido al puerto. La maqueta de la barca de Neryt se inclina cada vez más sobre el banco basculante. Sujeta la proa y nivela el banco antes de que caiga.",
     "spots": [
       [
         "Proa curva",
         16,
         70,
-        "Una argolla permite fijar la maqueta al banco. La proa sigue en el aire y hace falta un cabo resistente."
+        "Una argolla permite amarrar la maqueta al banco. La proa queda en el aire y resbala cada vez que el banco se inclina."
       ],
       [
         "Tablas centrales",
         52,
         49,
-        "Los listones llevan grabado su peso. En el lado opuesto del banco ya cuelga un saco de trece unidades."
+        "Cada listón lleva grabado su peso. En el gancho opuesto a la proa cuelga un saco de trece unidades. No puedes retirarlo sin soltar el banco."
       ],
       [
         "Madeja de cuerda",
@@ -3448,7 +3491,7 @@ globalThis.Prologos=[
         "Banco del fondo",
         84,
         26,
-        "El maestro dejó allí un larguero con dos ganchos a igual distancia del centro. Si ambos lados pesan lo mismo, la proa bajará hasta el apoyo."
+        "Con la maqueta centrada y los dos ganchos vacíos, el banco queda horizontal. Los ganchos están a igual distancia del eje. Si igualas sus cargas, la proa bajará hasta el apoyo."
       ]
     ],
     "steps": [
@@ -3456,14 +3499,14 @@ globalThis.Prologos=[
         "at": 2,
         "verb": "Sacar el cabo corto",
         "get": "Cabo con dos nudos",
-        "result": "Puedes pasar un extremo por la argolla de proa y el otro por el banco. Deja un poco de holgura para nivelarlo.",
+        "result": "El cabo cabe en la argolla de proa. Asegúralo al banco con algo de holgura para que la maqueta pueda bajar hasta su apoyo.",
         "hint": "En la esquina inferior derecha hay una madeja grande. Examínala."
       },
       {
         "at": 0,
         "verb": "Asegurar la proa",
         "use": "Cabo con dos nudos",
-        "result": "La maqueta deja de oscilar. Para bajarla necesitas escoger los listones que igualen el peso del saco.",
+        "result": "El cabo evita que la maqueta resbale. El gancho bajo la proa sigue en el aire. Comprueba los brazos del banco del fondo y escoge los listones para nivelarlo.",
         "hint": "Selecciona el cabo y ve a la pieza curva de la izquierda."
       },
       {
@@ -3471,7 +3514,7 @@ globalThis.Prologos=[
         "verb": "Nivelar el banco",
         "puzzle": {
           "type": "balance",
-          "q": "El saco pesa trece unidades. Los dos ganchos están a la misma distancia del centro. Elige las tablas que lo equilibren.",
+          "q": "El saco pesa trece unidades. Cuelga listones enteros del gancho de la proa. Los dos ganchos están a la misma distancia del eje. ¿Qué combinación nivela el banco?",
           "options": [
             "Cedro",
             "Acacia",
@@ -3486,41 +3529,41 @@ globalThis.Prologos=[
           ],
           "target": 13
         },
-        "result": "La proa se posa en su apoyo. El larguero del fondo deja a la vista un cajón estrecho.",
+        "result": "La proa se posa en su apoyo. Al levantarse el extremo opuesto del banco, aparece el tirador de un cajón.",
         "hint": "Examina el banco del fondo. Vuelve a las tablas y busca una combinación de tres pesos."
       },
       {
         "at": 3,
         "verb": "Deslizar el cajón",
-        "result": "Dentro hay una maqueta más pequeña envuelta en tela. En la cubierta lleva pintado medio sol.",
+        "result": "Dentro encuentras un calco de la cubierta, envuelto en tela. La veta de las tablas coincide con la maqueta. En el calco hay pintado medio sol.",
         "hint": "Ve al banco del fondo ahora que las tablas han bajado."
       }
     ],
-    "end": "El carpintero regresa sin aliento. Al ver el dibujo vuelve a cerrar el cajón. «Esa es la barca que juramos no construir».",
+    "end": "El carpintero regresa sin aliento. Mira el calco desde el otro extremo del banco. «Dale la vuelta. ¿Aún dirías que eso es un sol?»",
     "name": "La barca del sol partido",
     "art": "/mundo-46.webp"
   },
   {
     "id": 47,
-    "intro": "La portadora de la lámpara quiere guardar el perfil de Neryt antes de que se agote el aceite. Averigua qué dibujos puede reunir en una misma lámina.",
+    "intro": "La portadora de la lámpara quiere guardar el perfil de Neryt antes de que se agote el aceite. Averigua qué dibujos antiguos sirven para comparar el contorno del tocado.",
     "spots": [
       [
         "Corona",
         24,
         28,
-        "La parte superior del tocado queda fuera del dibujo cuando la lámpara se inclina. La portadora solo acepta perfiles completos."
+        "Si la lámpara se inclina, la punta de la corona puede quedar fuera de la tela. La portadora exige el contorno entero."
       ],
       [
         "Base del busto",
         24,
         86,
-        "Un estuche de dibujo guarda una hoja fina de lino. Su borde inferior lleva dos marcas para sujetarla a la pared."
+        "Un estuche de dibujo guarda una hoja fina de lino. Las marcas del borde encajan en sendas clavijas de la pared. Así todas las copias quedan a la misma distancia del busto."
       ],
       [
         "Lámpara",
         46,
         84,
-        "La portadora anota la altura de la mecha en cada ensayo. Solo pueden compararse dibujos tomados a la misma altura que la llama actual, tres marcas."
+        "La lámpara encaja en un soporte fijo. La mecha está a tres marcas de altura. «Compara solo las tomas hechas desde aquí y a esta altura. El color de la tinta me da igual»."
       ],
       [
         "Sombra del perfil",
@@ -3541,7 +3584,7 @@ globalThis.Prologos=[
         "at": 3,
         "verb": "Calcar el perfil",
         "use": "Lámina de lino",
-        "result": "La portadora sujeta la tela. Tienes una copia completa que mira a la derecha. Ahora toca buscar las otras tomas compatibles.",
+        "result": "La portadora fija la tela en las clavijas. Tu copia mira a la derecha y recoge la corona entera. Junto a la lámpara esperan los dibujos antiguos.",
         "hint": "Lleva la lámina de lino al perfil que se proyecta en la pared."
       },
       {
@@ -3549,36 +3592,36 @@ globalThis.Prologos=[
         "verb": "Comparar las tomas",
         "puzzle": {
           "type": "pick",
-          "q": "Selecciona todos los perfiles completos que miren a la derecha y se hayan trazado a la altura de la llama actual.",
+          "q": "Todas las tomas usaron el mismo soporte. Elige los perfiles completos que coincidan con el tuyo en orientación y en altura de la llama.",
           "options": [
-            "A · Derecha, completo, altura 3",
-            "B · Derecha, sin corona, altura 3",
-            "C · Izquierda, completo, altura 3",
-            "D · Derecha, completo, altura 2",
-            "E · Derecha, completo, altura 3, tinta roja"
+            "A · Derecha, corona entera, altura 3",
+            "B · Derecha, corona cortada, altura 3",
+            "C · Izquierda, corona entera, altura 3",
+            "D · Derecha, corona entera, altura 2",
+            "E · Tinta roja, altura 3, corona entera, nariz hacia la derecha"
           ],
           "answer": [
             0,
             4
           ]
         },
-        "result": "Al superponer las copias, las dos coronas coinciden casi por completo. En el borde asoma una raya.",
+        "result": "Superpones las dos tomas antiguas. Coinciden. Al añadir tu calco aparece un pequeño saliente en el mismo borde de la corona.",
         "hint": "Regresa a la lámpara. Cuenta tres marcas de altura y descarta los dibujos invertidos o incompletos."
       },
       {
         "at": 0,
         "verb": "Seguir el borde",
-        "result": "La raya continúa sobre el tocado. Es un pequeño surco que el escultor rellenó con pigmento.",
+        "result": "En el lugar del saliente descubres una pequeña reparación en relieve. El ocre del borde está todavía húmedo.",
         "hint": "Compara el extremo superior de la corona con la línea del dibujo."
       }
     ],
-    "end": "La portadora apaga la lámpara. La raya de la corona sigue brillando en la oscuridad.",
+    "end": "La portadora baja la lámpara para ver mejor el ocre. En la pared, junto al perfil de Neryt, acaba de aparecer una mano.",
     "name": "La sombra que dejó la reina",
     "art": "/mundo-47.webp"
   },
   {
     "id": 48,
-    "intro": "Tres custodios esperan para entrar en el santuario. Debes hacer llegar la primera luz del día hasta la marca de reunión, antes de que el sol se eleve.",
+    "intro": "Los tres custodios de Yaru esperan ante el santuario. Para abrir las cajas de la mesa tienen que reunirse donde caiga la primera luz del día. El rayo se pierde en la arena. Guíalo hasta la marca de reunión.",
     "spots": [
       [
         "Cuenco izquierdo",
@@ -3590,26 +3633,26 @@ globalThis.Prologos=[
         "Centro del disco",
         50,
         36,
-        "El orificio del disco deja pasar un rayo muy fino. Aún no llega a la marca de reunión."
+        "El orificio del disco deja pasar un rayo muy fino. Su destino es una marca circular frente a la mesa. Apenas ilumina el suelo a tus pies."
       ],
       [
         "Haz sobre el suelo",
         50,
         90,
-        "El suelo lleva una red de canales con espejos en los cruces. Varias celdas están cegadas por arena."
+        "El suelo lleva una red de canales con espejos en los cruces. Varias celdas están cegadas por arena. Las celdas libres permiten girar el haz o dejarlo seguir recto."
       ],
       [
         "Cuenco derecho",
         79,
         65,
-        "Un pequeño soporte aguarda una placa reflectante en la última parada del rayo. Tres anillas descansan a su lado."
+        "Al final del canal un soporte vacío apunta a la marca de reunión. La ranura admite una lámina del tamaño de una mano."
       ]
     ],
     "steps": [
       {
         "at": 1,
         "verb": "Seguir el rayo",
-        "result": "El hilo de luz baja en vertical hasta el primer canal. Cada espejo del suelo permite dirigirlo hacia una celda vecina.",
+        "result": "El rayo llega al primer canal. Los custodios te marcan en el plano la entrada S y el soporte final F.",
         "hint": "Busca el origen de la luz en el centro del disco dorado."
       },
       {
@@ -3617,7 +3660,7 @@ globalThis.Prologos=[
         "verb": "Orientar los espejos",
         "puzzle": {
           "type": "route",
-          "q": "Conduce el haz por la red hasta el soporte de la derecha. Evita la arena. Los espejos solo desvían el rayo en ángulo recto o lo dejan seguir de frente.",
+          "q": "Conduce el haz de S a F por los canales despejados. En cada cruce puedes dejarlo seguir de frente o desviarlo en ángulo recto. Las casillas rayadas tienen arena.",
           "grid": [
             "S#...",
             "...#.",
@@ -3633,18 +3676,18 @@ globalThis.Prologos=[
         "at": 0,
         "verb": "Tomar la lámina",
         "get": "Espejo de metal",
-        "result": "Una muesca indica la orientación. La cara brillante debe mirar hacia el disco desde el cuenco derecho.",
+        "result": "El soporte solo admite la lámina en una posición. La cara bruñida debe recoger el rayo que llega por el último canal y dirigirlo hacia la marca de reunión.",
         "hint": "Mira en el cuenco izquierdo, al otro lado de la sala."
       },
       {
         "at": 3,
         "verb": "Devolver la luz",
         "use": "Espejo de metal",
-        "result": "Sobre la piedra aparece un círculo de luz. Los tres custodios entran y depositan sus anillas en él.",
+        "result": "El círculo se ilumina. Cada custodio coloca su anilla en la marca. Se oyen tres chasquidos y las tapas de las cajas se levantan.",
         "hint": "Selecciona el espejo de metal y encájalo en el soporte del cuenco derecho."
       }
     ],
-    "end": "Las tres anillas proyectan cuatro círculos. La custodia de mayor edad señala el que sobra y te hace sitio entre los demás.",
+    "end": "Dentro de cada caja hay una pieza del disco. La custodia de mayor edad señala dos láminas perforadas y te cede su banco. «Ahora prueba a mirar desde aquí».",
     "name": "Cuando despierte el disco",
     "art": "/mundo-48.webp"
   }

@@ -61,7 +61,9 @@ test('la portada presenta un caso, los doce juegos por mes, la demo y la cuota v
   assert.equal((hero.match(/<article class="caso">/g)||[]).length,12);
   assert.ok(hero.includes('href="/cinta-87.html"') && demo.includes('href="/cinta-87.html"'));
   assert.ok(demo.includes('10–15 minutos · Sin registro') && demo.includes('src="/cinta87-piloto.wav"'));
-  assert.match(html,/un mismo dispositivo/);
+  assert.match(html,/dos pantallas/i);
+  assert.match(html,/href="\/pareja\/\?caso=1"/);
+  assert.ok(html.includes('data-negative')&&html.includes('ambiente.js'));
   assert.match(html,/cada persona entra con su cuenta y su propia suscripción/);
   assert.match(html,/<img src="\/brand-logo\.png\?v=eye-1"/);
   assert.ok(html.includes('<link rel="icon" type="image/svg+xml" sizes="any" href="/favicon-pieza.svg">'));
@@ -101,3 +103,4 @@ test('las dos páginas independientes mantienen las tres gestiones legales acces
     }
   }
 });
+

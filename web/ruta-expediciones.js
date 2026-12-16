@@ -367,7 +367,7 @@
       if(description)intro.append(node('p','rx-guidance',description));
       if(instrument.childElementCount)intro.append(instrument);
     }else{
-      intro.append(node('p','rx-guidance',stage.mode==='order'?'Reconstruye la secuencia en el orden que indican las fuentes. Puedes mover una pieza después de colocarla.':stage.mode==='multi'?'Reúne las dos piezas que sostienen tu deducción. Puedes retirar una para ensayar otra combinación.':'Coteja tus fuentes y coloca en el registro la pieza que explica lo observado.'));
+      intro.append(node('p','rx-guidance',stage.mode==='order'?'Reconstruye la secuencia en el orden que indican las fuentes. Puedes mover una pieza después de colocarla.':stage.mode==='multi'?'Reúne las piezas que sostienen tu deducción. Puedes retirar una para ensayar otra combinación.':'Coteja tus fuentes y coloca en el registro la pieza que explica lo observado.'));
     }
     header.append(figureFrom(caseId,step,role,stage),intro);root.append(header);
     evidenceTray(root,materials);

@@ -8,7 +8,7 @@ const origin='https://www.laultimapieza.es';
 const page=Object.freeze({
   path:'/escape-room-online-en-pareja/',
   title:'Escape room online en pareja · La Última Pieza',
-  description:'Descubrid cómo jugar un escape room en pareja. Empezad con La cinta 87, una demo gratis por turnos en un mismo dispositivo, y explorad los casos de Código Valdemar.',
+  description:'Descubrid cómo jugar un escape room en pareja. Empezad con La cinta 87, una demo gratis en dos pantallas, y explorad los casos de Código Valdemar.',
   image:'/mansion-room-1.webp'
 });
 
@@ -77,7 +77,7 @@ export function renderCatalogue(items){
     <title>${esc(catalogue.title)}</title><meta name="description" content="${esc(catalogue.description)}"><link rel="canonical" href="${url}">
     <meta property="og:type" content="website"><meta property="og:locale" content="es_ES"><meta property="og:site_name" content="La Última Pieza"><meta property="og:title" content="${esc(catalogue.title)}"><meta property="og:description" content="${esc(catalogue.description)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${origin+catalogue.image}"><meta property="og:image:alt" content="${esc(catalogue.imageAlt)}"><meta name="twitter:card" content="summary_large_image">
     <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon-pieza.svg"><link rel="stylesheet" href="/brand.css?v=eye-1"><link rel="stylesheet" href="/juegos-de-misterio/catalogo.css?v=9">
-    <script type="application/ld+json">${json(discovery)}</script><script defer src="/marketing-medicion.js?v=87b009e8750d"></script><script defer src="/juegos-de-misterio/portada.js?v=2"></script><script defer src="/entrada.js?v=78bcc878e77f"></script></head>
+    <script type="application/ld+json">${json(discovery)}</script><script defer src="/marketing-medicion.js?v=87b009e8750d"></script><link rel="stylesheet" href="/juegos-de-misterio/ambiente.css"><script defer src="/juegos-de-misterio/ambiente.js"></script><script defer src="/juegos-de-misterio/portada.js?v=2"></script><script defer src="/entrada.js?v=78bcc878e77f"></script></head>
     <body class="portada"><a class="saltar" href="#contenido">Saltar al contenido</a>
     <header class="mast"><div class="barra"><a class="marca" href="/" aria-label="La Última Pieza, inicio"><span class="brand-icon" aria-hidden="true"><img src="/brand-logo.png?v=eye-1" width="1280" height="1280" alt=""></span><span>La Última Pieza</span></a>
       <nav aria-label="Principal"><a href="#${gamesId}">Los juegos</a><a href="#demo">Demo gratis</a><a href="/#perfil?acceso=login">Entrar</a></nav></div></header>
@@ -92,9 +92,9 @@ export function renderCatalogue(items){
           <ul class="datos" aria-label="Datos del juego">
             <li>${icon('people')}1–2 jugadores</li><li>${icon('clock')}${esc(items[0].duration)} de juego completo</li><li>${icon('search')}Suspense</li>
           </ul>
-          <div class="acciones"><a class="boton oro" href="/prologos/?caso=1">${icon('search')}Empezar gratis</a>
+          <div class="acciones"><a class="boton oro" href="/pareja/?caso=1">${icon('search')}Empezar gratis</a>
             <a class="boton cristal" href="/cinta-87.html">${icon('play')}Probar La cinta 87</a></div>
-          <p class="sin-cuenta">Prólogo gratis · Sin registro ni tarjeta</p>
+          <p class="sin-cuenta">Dos pantallas, dos pistas distintas · Sin registro ni tarjeta</p>
         </div>
         <button class="prueba" type="button" aria-haspopup="dialog" aria-controls="fotografia" hidden>
           <img width="96" height="72" alt="" src="/mansion-photo.webp"><span>${icon('search')}Examinar la foto</span>
@@ -121,7 +121,7 @@ export function renderCatalogue(items){
       </div>
       <div class="demo-texto"><p class="rotulo">Demo gratuita · Radio Valdemar</p><h2 id="demo-titulo">La cinta <em>87</em></h2>
       <p>La última emisión de Radio Valdemar ha desaparecido. Escucha la señal de la cinta piloto y compárala con las fichas del archivo. ¿En qué caja está el original?</p>
-      <p class="modos">Investiga a solas o por turnos en un mismo dispositivo.</p>
+      <p class="modos">A solas o en dos pantallas, con una pista distinta para cada persona.</p>
       <a class="boton oro" href="/cinta-87.html">${icon('play')}Jugar la demo gratis</a><small>10–15 minutos · Sin registro</small></div>
     </div></section>
     <section class="generos marco" aria-labelledby="generos-titulo">
@@ -138,10 +138,12 @@ export function renderCatalogue(items){
     <dialog id="fotografia" aria-labelledby="titulo-foto">
       <div class="foto-cab"><h2 id="titulo-foto">La fotografía de Ada</h2><form method="dialog"><button class="cerrar" aria-label="Cerrar la fotografía">${icon('close')}</button></form></div>
       <div class="mesa-foto"><img src="/mansion-photo.webp" width="718" height="538" alt="Dos niños se dan la mano ante la mansión. Una persona fuera del encuadre apoya la mano en el hombro del niño."><i hidden></i></div>
+      <div class="laboratorio"><button type="button" aria-pressed="false" data-negative>Ver negativo</button><label>Ampliar <input type="range" min="1" max="3" value="1" step=".25" aria-label="Ampliar la fotografía"></label><button type="button" data-center>Restaurar</button></div>
+      <p class="desplazar" hidden>Arrastra la imagen o usa las flechas para explorar.</p>
       <p>¿En qué detalle se ve que los niños no estaban solos?</p>
       <div class="respuestas"><button type="button">En la verja</button><button type="button" data-acierto>En el hombro</button><button type="button">En el balcón</button></div>
       <div class="pista"><button type="button" data-pista>Ver una pista</button><p role="status"></p></div>
-      <a class="boton oro" href="/prologos/?caso=1" hidden>Investigar la mansión</a>
+      <a class="boton oro" href="/pareja/?caso=1" hidden>Investigar la mansión</a>
     </dialog>
     </main>${siteFooter(items,true)}</body></html>`);
 }
@@ -174,7 +176,7 @@ ${siteHeader()}
   <section class="preguntas" aria-labelledby="antes"><h2 id="antes">Antes de empezar</h2><div>
     <details open><summary>¿Cuánto dura una partida?</summary><p>Calculad entre 75 y 90 minutos para <em>El secreto de los dos mundos</em> y unos 60 minutos para <em>Cita en otra vida</em>. Podéis retomar la partida.</p></details>
     <details><summary>¿Puedo investigar en solitario?</summary><p>Sí. En modalidad <strong>En solitario</strong> puedes consultar las pistas de ambos papeles y cotejarlas a tu ritmo.</p></details>
-    <details><summary>¿Necesitamos dos cuentas?</summary><p>En la demo os turnáis en un mismo dispositivo sin registraros. En los juegos del pase, cada persona tiene su propia suscripción. Añadíos mutuamente en el perfil y elegid «En pareja» al entrar en el mismo caso.</p></details>
+    <details><summary>¿Necesitamos dos cuentas?</summary><p>Para la demo basta con dos pantallas. Una persona crea la sala y la otra se une con el código. No necesitáis cuenta. En los juegos del pase, cada persona tiene su propia suscripción. Añadíos mutuamente en el perfil y elegid «En pareja» al entrar en el mismo caso.</p></details>
     <details><summary>¿Por dónde empezamos si queremos probar un juego?</summary><p>Podéis abrir la <a href="/cinta-87.html">demo de La cinta 87</a> desde el navegador. En el catálogo, cada ficha presenta el misterio y los papeles de la aventura.</p></details>
   </div></section>
   <section class="lectura oferta"><h2>Vuestra primera noche de misterio</h2><div><p>La primera cuota abre cuatro juegos de Código Valdemar. Si ambos tenéis suscripción activa y os añadís mutuamente, podéis ahorrar un 50 % desde la siguiente cuota. Consultad el precio por persona y las condiciones.</p><div class="acciones"><a class="primaria" href="/suscripcion/">Ver precio y suscripción</a></div></div></section>
@@ -249,3 +251,4 @@ export async function writeSearchPages(publicDir,items){
   await writeFile(join(listTarget,'index.html'),'<!doctype html><html lang="es"><meta charset="utf-8"><title>La Última Pieza</title><link rel="canonical" href="'+origin+'/"><meta name="robots" content="noindex,follow"><script>location.replace("/"+location.search+location.hash)</script><noscript><meta http-equiv="refresh" content="0;url=/"></noscript><a href="/">Abrir La Última Pieza</a></html>','utf8');
   return searchPages.map(({path})=>path);
 }
+

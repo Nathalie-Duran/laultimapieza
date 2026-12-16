@@ -248,7 +248,7 @@
         <div class="vd-file-intro"><p class="vd-label">${mansion?'Código Valdemar · Caso 01':`Código Valdemar · Bloque ${item.month} · Juego ${number(item.id)}`}</p>
           <h1 tabindex="-1">${mansion?esc(item.title).replace('dos mundos','<em>dos mundos</em>'):esc(item.title)}</h1><p class="vd-hook">${esc(item.question)}</p>
           <ul class="vd-file-facts" aria-label="Datos del juego"><li>${item.duration} estimados</li><li>A solas o en pareja</li></ul>
-          <a class="abre-prologo" href="/prologos/?caso=${item.id}">Jugar el prólogo gratis</a>
+          <a class="abre-prologo" href="/pareja/?caso=${item.id}">Jugar el prólogo gratis</a>
           <vd-block-progress${opts.games?' data-progress-known':''}><div class="vd-actions">${mainAction}${demo}</div></vd-block-progress>
           ${unlocked?'':'<p class="vd-availability">'+(mansion?firstMonth:esc(availability))+'</p>'}
         </div>
@@ -264,3 +264,4 @@
   }
   window.ValdemarCatalog=Object.freeze({items:Object.freeze(items),get,path,access,playAction,home,list,detail,mansionCover});
 })();
+

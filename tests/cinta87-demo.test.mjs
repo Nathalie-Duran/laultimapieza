@@ -8,6 +8,14 @@ const file = name => new URL('../web/'+name,import.meta.url);
 const source = await readFile(file('cinta87-demo.js'),'utf8');
 const catalogSource = await readFile(file('valdemar-catalog.js'),'utf8');
 const key = 'lup.cinta87.demo.v1';
+const room = '/pareja/?caso=87';
+
+function savedTurns(){
+  return new Map([[key,JSON.stringify({
+    version:1,mode:'duo',role:'cabina',view:'explore',detail:null,seen:[],items:[],
+    combined:false,solved:false,ending:null,hints:0
+  })]]);
+}
 
 function browser({storage=new Map(),blocked=false,options={},transcripts=false,withTools=false,club,motor=globalThis.MotorAventuras}={}) {
   const listeners=new Map(),windowListeners=new Map(),events=[],destinations=[];
@@ -67,8 +75,7 @@ test('la preferencia de transcripción muestra la señal y deja anotarla sin rep
 });
 
 function gather(h,mode,listen=false){
-  h.click('start',mode);
-  if(mode==='duo')h.click('uncover');
+  if(mode==='duo')h.click('uncover');else h.click('start',mode);
   h.click('place','magnetofono');
   if(listen)h.heard();else h.click('transcript');
   h.click('next');
@@ -87,6 +94,35 @@ function gather(h,mode,listen=false){
 
 const overlap={first:'hoja',second:'acetato',side:'izquierda'};
 const original={box:'c2',mark:'triangulo'};
+
+test('Jugar en pareja abre la sala de dos dispositivos sin crear una partida local por turnos',async()=>{
+  const page=await readFile(file('cinta-87.html'),'utf8');
+  assert.ok(page.includes('href="'+room+'">Jugar en pareja</a>'));
+  assert.doesNotMatch(page,/por turnos|un mismo dispositivo/);
+  for(const blocked of [true,false]){
+    const h=browser({blocked});
+    assert.match(h.html,/dos dispositivos/);
+    assert.match(h.html,/introduce el código/);
+    assert.doesNotMatch(h.html,/os turnáis|Un dispositivo/);
+    h.click('start','duo');
+    assert.deepEqual(h.destinations,[room]);
+    assert.equal(h.saved,null);
+    assert.equal(h.demo.hasProgress(),false);
+    assert.deepEqual(h.events,[]);
+  }
+});
+
+test('una partida guardada permite abrir una sala nueva sin borrar ni convertir su avance',()=>{
+  const storage=savedTurns(),before=storage.get(key);
+  const h=browser({storage});
+  assert.match(h.html,/Entrega el dispositivo/);
+  assert.ok(h.html.includes('href="'+room+'"'));
+  assert.equal(storage.get(key),before);
+  h.click('uncover');h.click('reset');h.click('confirm-reset');
+  h.click('start','solo');
+  assert.ok(h.html.includes('href="'+room+'"'));
+  assert.equal(h.saved.mode,'solo');
+});
 
 test('al terminar, cada portada enlaza a su ficha y la acción principal respeta la apertura y el acceso',()=>{
   const game=browser();
@@ -188,7 +224,7 @@ test('la mesa muestra cuatro herramientas, permite releer hallazgos y conserva l
 });
 
 test('la carpeta de evidencias respeta el relevo de la pareja y comparte la tabla solo tras su revelado',()=>{
-  const h=browser();
+  const h=browser({storage:savedTurns()});
   gather(h,'duo');
   h.click('view','evidence');
   assert.match(h.html,/Parte de cierre/);
@@ -245,10 +281,9 @@ test('las pistas abren el siguiente puesto, los errores dan feedback junto a la 
   assert.deepEqual(h.events,['start','receipt','solved','complete']);
 });
 
-test('en pareja cada relevo y cada reanudación protege las carpetas y el audio permite resolver sin transcripción',()=>{
-  const h=browser({options:{exitLabel:'Volver a la ficha'}});
+test('en una partida anterior cada relevo y reanudación protege las carpetas y el audio permite resolver sin transcripción',()=>{
+  const h=browser({storage:savedTurns(),options:{exitLabel:'Volver a la ficha'}});
   assert.match(h.html,/Volver a la ficha/);
-  h.click('start','duo');
   assert.match(h.html,/Entrega el dispositivo a Restauración/);
   assert.match(h.html,/Volver a la ficha/);
   assert.doesNotMatch(h.html,/Magnetófono|franja negra|precinto triangular|Dos pulsos/);
@@ -308,8 +343,8 @@ test('un navegador con guardado bloqueado puede jugar y reanudar dentro de la p�
 });
 
 test('un cambio en otra pestaña vuelve a proteger los datos de la pareja',()=>{
-  const storage=new Map(),one=browser({storage}),two=browser({storage});
-  one.click('start','duo');one.click('uncover');one.click('role');one.click('uncover');one.click('place','libro');
+  const storage=savedTurns(),one=browser({storage}),two=browser({storage});
+  one.click('uncover');one.click('role');one.click('uncover');one.click('place','libro');
   two.otherTabChanged();
   assert.match(two.html,/Entrega el dispositivo a Archivo/);
   assert.doesNotMatch(two.html,/Original de andén/);
@@ -329,8 +364,8 @@ test('el audio y la ilustración de la demo están disponibles en la distribuci�
 });
 
 test('cada papel abre únicamente sus dos objetos ilustrados y conserva ambos materiales al reunirlos',async()=>{
-  const h=browser();
-  h.click('start','duo');h.click('uncover');
+  const h=browser({storage:savedTurns()});
+  h.click('uncover');
   assert.match(h.html,/c87-magnetofono\.webp/);assert.match(h.html,/c87-acetato\.webp/);
   assert.doesNotMatch(h.html,/c87-registro\.webp|c87-fichero\.webp/);
   h.click('place','acetato');h.click('take','acetato');h.click('role');
