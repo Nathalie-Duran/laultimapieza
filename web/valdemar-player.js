@@ -410,7 +410,7 @@
     const copy=element('div',null,'mansion-start-copy');
     const heading=element('h1',item.title);heading.tabIndex=-1;
     copy.append(element('p','Código Valdemar · Caso 1','mansion-start-series'),heading,
-      element('p','Ada te envía una foto de tu infancia frente a una mansión que no recuerdas. ¿Qué pasó en esa casa?','mansion-start-story'));
+      element('p','Una mujer desaparecida hace 27 años acaba de llamar al plató. Demostrad que sigue viva sin revelar dónde se esconde.','mansion-start-story'));
     cover.append(copy,photo);
     const actions=element('div',null,'mansion-start-actions');actions.append(controls);
     const nav=element('nav',null,'vd-block-links');nav.setAttribute('aria-label','Navegación del juego');
@@ -800,7 +800,9 @@
     }
     function mountGame(state){
       c.mansionView?.destroy();
-      c.mansionView=window.MansionGame.mount(game,{state,role:paper,names:data.names,act,blockEntry:true,
+      const view=state.version===3?window.DosMundos:window.MansionGame;
+      if(state.version===3)activities.append(roomEntry);
+      c.mansionView=view.mount(game,{state,role:paper,names:data.names,act,blockEntry:true,
         roomEntry,activitiesHost:activities,openRoom:()=>roomEntry.click(),
         playerName:c.bridge.playerName?.(),editorialRolePreview:Boolean(data.editorialPreview&&!data.partner&&data.mode==='duo'),
         resumed:c.resume||Boolean(data.mode&&!c.freshMode)||state.current>1||Boolean(state.ending),playerId:c.bridge.playerId?.(),
@@ -808,7 +810,7 @@
       c.routeSection=new URLSearchParams(location.hash.split('?')[1]).get('seccion');
       if(c.routeSection)queueMicrotask(()=>{if(valid(c))c.mansionView.openSection(c.routeSection,true);});
     }
-    const story={roles:['Investiga la mansión habitada de Ada.','Explora las huellas que quedan en la mansión abandonada.']};
+    const story={roles:['Reconstruye la noche de la boda en el plató.','Encuentra la cinta original en la finca de Vera.']};
     const modeHost=element('div');
     attachModeControl(c,modeHost,story,async mode=>{
       const result=await request(c,'mode',{mode,mansionEntry:true});
@@ -837,8 +839,8 @@
       mountGame(data.mansion);
     }
     const header=data.mansion?blockEntry(c,{
-      title:'El secreto de los dos mundos',mode:c.modeControl,mapLabel:'Mapa de la temporada',
-      modeHelp:'A solas, cambia de casa para comparar lo que encuentres. En pareja, cada persona explora su propia versión de la mansión desde su cuenta. Contad qué veis y usad las pistas del otro para mover vuestro mecanismo.'
+      title:'La novia de Valdemar',mode:c.modeControl,mapLabel:'Mapa de la temporada',
+      modeHelp:'En pareja, una persona controla la emisión y la otra explora la finca. Contad lo que veis sin enseñaros las pantallas. En solitario, alterna las dos mesas.'
     }):mansionStart(c,c.modeControl.entry);
     if(data.mansion)header.classList.add('mansion-case-entry');
     if(!data.mansion)activities.append(roomEntry);

@@ -48,9 +48,12 @@ test('la portada presenta un caso, los doce juegos por mes, la demo y la cuota v
   const hero=html.slice(html.indexOf('<section class="misterio-portada"'),html.indexOf('<section class="demo"'));
   const demo=html.slice(html.indexOf('<section class="demo"'),html.indexOf('<section class="generos'));
   const offer=html.slice(html.indexOf('<section class="pase"'),html.indexOf('<footer'));
-  assert.ok(hero.includes('El secreto de <em>los dos mundos</em>'));
-  assert.ok(hero.includes('src="/valdemar-noche.webp"') && hero.includes('aria-controls="fotografia"'));
-  assert.ok(html.includes('<dialog id="fotografia"') && html.includes('data-acierto>En el hombro'));
+  assert.ok(hero.includes('La novia de <em>Valdemar</em>'));
+  assert.ok(hero.includes('src="/mansion-room-1.webp"') && hero.includes('aria-controls="fotografia"'));
+  assert.ok(html.includes('<dialog id="fotografia"') && html.includes('data-acierto>En la muñeca'));
+  assert.ok(html.includes('«Soy Vera. Si emitís esa cinta, demostraréis que estoy viva. Y mi marido sabrá dónde encontrarme».'));
+  assert.ok(html.includes('src="/novia-valdemar.jpg"')&&html.includes('12 de junio de 1999'));
+  assert.doesNotMatch(html+renderSearchPage(ValdemarCatalog.items),/El secreto de los dos mundos|mansion-photo\.webp|foto de vuestra infancia|mecanismo de Ada/);
   assert.deepEqual([...hero.matchAll(/data-mes="(\d)"/g)].map(match=>match[1]),['1','2','3','0']);
   assert.ok(html.includes('/#casos?mundo=umbravia')&&html.includes('/#casos?mundo=expedicion'));
   assert.ok(offer.includes('Suscripción a <em>juegos de misterio.</em>'));

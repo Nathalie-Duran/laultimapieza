@@ -116,7 +116,10 @@ async function accept(store,billing,user,row,now,scope){
     row.progress.mansionLegacy=personal.some(record=>record.mansionLegacy);
     if(!row.progress.mansionLegacy || personal.every(record=>record.mansionEdition==='mansion')) row.progress.mansionEdition='mansion';
     const checkpoints=personal.map(record=>record.mansion);
-    if(checkpoints.every(Boolean)){
+    // A stage number from a retired story does not prove that the two
+    // people have solved the corresponding stage of the new one.
+    const sameEdition=checkpoints.every(state=>state?.version===3) || checkpoints.every(state=>state?.version!==3);
+    if(sameEdition && checkpoints.every(Boolean)){
       const checkpoint=checkpoints.sort((a,b)=>Number(a.completed)-Number(b.completed)||a.current-b.current)[0];
       row.progress.mansion={...structuredClone(checkpoint),panels:[]};
       row.progress.mansion.missions=checkpoints[0].missions.filter(id=>checkpoints[1].missions.includes(id));

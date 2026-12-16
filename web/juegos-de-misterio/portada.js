@@ -130,17 +130,19 @@ function initPhotograph() {
     if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) modal.close();
   });
   clue.addEventListener('click', () => {
-    note.textContent = 'Fíjate en el borde izquierdo. Sigue la manga del abrigo.';
+    note.textContent = 'Vuelve al positivo y amplía la mitad derecha de la foto. Sigue el brazo de Vera.';
   });
   modal.querySelectorAll('.respuestas button').forEach(button => button.addEventListener('click', () => {
     if (!button.hasAttribute('data-acierto')) {
-      note.textContent = 'Ahí solo se ve parte de la casa. Busca un gesto entre dos personas.';
+      note.textContent = 'Busca un nudo rojo sobre la piel de Vera. Puedes ampliar la imagen y arrastrarla.';
       return;
     }
     reset();
-    modal.querySelector('.mesa-foto i').hidden = false;
+    const circle = modal.querySelector('.mesa-foto i');
+    Object.assign(circle.style,{left:'76%',top:'72%',transform:'translate(-50%, -50%)'});
+    circle.hidden = false;
     zoom.disabled=true;
-    note.textContent = 'Exacto. Una mano adulta descansa sobre el hombro del niño. ¿Por qué quedó esa persona fuera del encuadre?';
+    note.textContent = 'La cinta roja rodea su muñeca. Vestuario ya puede copiarla. ¿Cómo distinguiréis ahora la grabación original de la reconstrucción?';
     button.classList.add('correcta');
     clue.hidden = true;
     modal.querySelector('.boton').hidden = false;

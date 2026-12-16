@@ -132,15 +132,15 @@ test('al terminar, cada portada enlaza a su ficha y la acción principal respeta
   for(const [club,label,href] of [
     [{offerAction,price:'29,95 €'},'Avisarme de la apertura','/#alta-club'],
     [{offerAction:{href:'/#alta-club',label:'Suscribirme'},price:'29,95 €'},'Suscribirme','/#alta-club'],
-    [{canPlay:true,state:{seasonAccess:{availableCases:[1,2,3,4]}}},'Entrar en la mansión','/#valdemar-jugar?id=1&amp;retomar=1'],
+    [{canPlay:true,state:{seasonAccess:{availableCases:[1,2,3,4]}}},'Investigar la boda','/#valdemar-jugar?id=1&amp;retomar=1'],
     [{canPlay:true,state:{seasonAccess:{availableCases:[]}}},'Abrir mis juegos','/#casos']
   ]){
     const h=browser({club,storage:game.storage});
-    const cases=['El secreto de los dos mundos','Hotel Medianoche','Cita en otra vida','Frecuencia 23:17'];
+    const cases=['La novia de Valdemar','Hotel Medianoche','Cita en otra vida','Frecuencia 23:17'];
     for(const [i,name] of cases.entries()){
       assert.match(h.html,new RegExp('href="/valdemar/0'+(i+1)+'/"><img[^>]+><span>'+name+'</span>'));
     }
-    assert.match(h.html,/¿Por qué aparecéis en la foto de Ada/);
+    assert.match(h.html,/¿Y si la víctima te llamara antes del directo\?/);
     assert.ok(h.html.includes('data-offer-kind="'+(club.canPlay?'play':'subscription')+'" href="'+href+'">'+label+'</a>'));
     assert.ok(h.html.includes('<div class="c87-next-offer"'+(club.canPlay?' hidden':'')+'>'));
     assert.ok(h.html.includes('class="c87-member-link" href="/#archivo"'));

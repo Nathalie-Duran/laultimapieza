@@ -59,19 +59,19 @@ function visitorCover(){
    <div class="front-case-copy">
      <p class="front-case-genre">Escape room online para dos · También en solitario</p>
      <h1 id="front-case-title">Tú tienes una pista. La persona con la que juegas tiene la otra.</h1>
-     <p class="front-case-story">Ada te envía una foto de tu infancia en una casa que no recuerdas. Uno de vosotros explora la mansión habitada y el otro, la misma casa abandonada. Si juegas a solas, puedes recorrer ambas.</p>
+     <p class="front-case-story">Vera desapareció en su boda. Esta noche, 27 años después, llama al programa que investiga su asesinato. Comparad el decorado del plató con la finca original para desmontar la acusación sin revelar dónde está.</p>
      <p class="front-case-offer"><strong>Cuatro juegos de misterio al mes</strong><span>${esc(price)} por persona al mes · IVA incluido</span></p>
      <div class="front-case-actions"><a class="front-case-demo" href="/cinta-87.html" data-action="preview-open" data-home-demo><img src="/cinta87-mesa.webp" width="55" height="42" alt=""><span><strong data-home-demo-label>${demoAction()}</strong><small>La cinta 87 · 10–15 min · Sin cuenta</small></span></a><a class="front-case-join" href="${esc(offer)}">${open?'Suscribirme':'Ver el pase'}</a></div>
      ${discount?'<details class="front-case-partner"><summary>En pareja · 50 % desde la siguiente renovación</summary><p>La primera cuota es individual y completa. Cuando ambas suscripciones estén activas y os elijáis mutuamente en vuestros perfiles, cada persona tendrá un 50 % de descuento en sus renovaciones mientras se mantengan esas condiciones.</p></details>':''}
      ${savedNotice?'<a class="front-case-notice" href="/#alta-club">Ver mi aviso de apertura</a>':''}
    </div>
-   <figure class="front-case-photo"><img src="/mansion-photo.webp" alt="Una fotografía antigua muestra a dos personas delante de la mansión de Ada." width="768" height="576" fetchpriority="high"><figcaption>La fotografía de Ada <a href="/valdemar/01/?carta=1">Abrir su carta</a></figcaption></figure>
+   <figure class="front-case-photo"><img src="/novia-valdemar.jpg" alt="Vera se vuelve hacia la cámara el día de su boda." width="1536" height="1024" fetchpriority="high"><figcaption>La boda de Vera <a href="/valdemar/01/?carta=1">Leer la llamada</a></figcaption></figure>
  </section>`;
 }
 function firstCaseFiles(){
  const catalog=root.ValdemarCatalog;
  if(!catalog)return '';
- const hooks=['¿Por qué salís en una casa que no recordáis?','Tres llaves distintas abren la suite de Candela.','El pasajero de enfrente reconoce la letra de tu carta.','Una llamada reúne a un padre y a su hija en años distintos.'];
+ const hooks=['¿Cómo podéis defender al pianista sin delatar a Vera?','Tres llaves distintas abren la suite de Candela.','El pasajero de enfrente reconoce la letra de tu carta.','Una llamada reúne a un padre y a su hija en años distintos.'];
  const cards=catalog.items.slice(0,4).map((item,index)=>
    `<li><a href="${esc(catalog.path(item.id))}"><img src="${esc(item.image)}" width="764" height="508" alt="" loading="lazy"><div><h3>${esc(item.title)}</h3><p>${hooks[index]}</p><small>${esc(item.duration)} estimados</small></div></a></li>`
  ).join('');

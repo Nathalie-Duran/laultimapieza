@@ -75,7 +75,7 @@ test('La portada lleva al mapa de cada territorio y ofrece una sola entrada a la
    assert.equal(front.split('href="/#'+world+'"').length-1,1);
  }
  assert.equal(front.split('data-action="preview-open"').length-1,1);
- assert.equal(front.split('El secreto de los dos mundos').length-1,1);
+ assert.equal(front.split('La novia de Valdemar').length-1,1);
  assert.equal(front.split('href="/suscripcion/"').length-1,1);
  assert.equal(front.split('href="/valdemar/01/?carta=1"').length-1,1);
  assert.match(front,/Hotel Medianoche/);assert.match(front,/Frecuencia 23:17/);

@@ -62,7 +62,7 @@
       '<p>Resuelve el desafío de hoy o avanza en la misión semanal. Gana llaves para pedir pistas en tus juegos.</p></div></header>'+
       '<ul class="reto-periodos"><li><strong>Desafío diario</strong><span>Una prueba · 1 llave</span></li><li><strong>Misión semanal</strong><span>Tres pruebas de lunes a domingo · 2 llaves</span></li></ul>'+
       (signed?'':guestActions)+'<p role="status" aria-live="polite"></p><div data-challenges></div>'+
-      '<details class="calendar-rules"><summary>Cómo funciona el calendario</summary><p>Las cuatro temporadas comparten este calendario. Para jugar necesitas acceso a «El secreto de los dos mundos». Puedes continuar desde cualquier temporada. Las ediciones cambian a medianoche, hora de Madrid. Conservas las llaves que ganes.</p></details></section>'+
+      '<details class="calendar-rules"><summary>Cómo funciona el calendario</summary><p>Las cuatro temporadas comparten este calendario. Para jugar necesitas acceso a «La novia de Valdemar». Puedes continuar desde cualquier temporada. Las ediciones cambian a medianoche, hora de Madrid. Conservas las llaves que ganes.</p></details></section>'+
       (signed||!standalone?published:'');
   }
   function question(item,withMesa) {

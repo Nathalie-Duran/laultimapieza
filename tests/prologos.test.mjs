@@ -65,18 +65,20 @@ function testScenes(data,rules,js){
  }
  return results;
 }
-test('Cada prólogo se puede jugar, retomar tras cada paso y reiniciar',()=>{
+test('Los 47 prólogos con modo individual se pueden jugar, retomar tras cada paso y reiniciar',()=>{
   const ctx={};vm.runInNewContext(read('prologos/historias.js'),ctx);
   const games=ctx.Prologos;
   assert.equal(games.length,48);
   games.forEach((game,i)=>{
     assert.equal(game.id,i+1);
     assert.ok(existsSync(new URL(game.art.slice(1),web)),game.art);
+    if(game.id===1){assert.equal(game.duoOnly,true);assert.match(read('prologos/mesa.js'),/location\.replace\('\/pareja\/\?caso=1'\)/);return;}
     assert.ok(game.steps.some(s=>s.puzzle));
     assert.ok(game.steps.some(s=>s.use));
   });
-  const result=testScenes(games,read('prologos/reglas.js'),read('prologos/mesa.js'));
-  assert.equal(result.count,48);
+  const result=testScenes(games.slice(1),read('prologos/reglas.js'),read('prologos/mesa.js'));
+  assert.equal(result.count,47);
   assert.equal(Object.keys(result.types).length,6);
   assert.equal(result.actions,result.resumed);
 });
+

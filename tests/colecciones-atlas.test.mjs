@@ -18,7 +18,7 @@ test('el atlas público abre Valdemar y conserva las doce paradas oficiales de c
   assert.equal((html.match(/role="tab"/g)||[]).length,4);
   assert.equal((html.match(/role="tabpanel"/g)||[]).length,4);
   assert.equal((html.match(/data-atlas-state="preview"/g)||[]).length,48);
-  assert.match(html,/<h2>El secreto de los dos mundos<\/h2>/);
+  assert.match(html,/<h2>La novia de Valdemar<\/h2>/);
   assert.match(html,/<a class="atlas-play" href="\/valdemar\/01\/">Descubrir el juego/);
   assert.equal((html.match(/<details class="atlas-block" name="atlas-meses-\d" open>/g)||[]).length,4);
   for(const [index,season] of catalog.seasons.entries()) {

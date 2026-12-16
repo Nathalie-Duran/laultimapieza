@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import {createGameApi} from '../game-api.mjs';
 import {localDuoStore} from '../duo-preview.mjs';
+import {prologo,vista} from '../dos-mundos.mjs';
 
 const context={};
 runInNewContext(readFileSync(new URL('../web/prologos/historias.js',import.meta.url),'utf8'),context);
@@ -37,7 +38,7 @@ function assertPrivate(data){
   const common='code id title role revision expires level total phase';
   const active='history errors chosen partnerReady desk task';
   const archive=(data.level%2===0)===(data.role==='a');
-  const extra={
+  const extra=data.id===1&&data.phase!=='wait'?'mansion changed correct message completed':{
     wait:'intro art',end:'history end art',
     radio:active+' fragment options art audio',
     search:active+(archive?' fragments hint annotation':' art spots items intro'),
@@ -55,13 +56,18 @@ async function pair(id,store){
   const send=client(store);
   const created=await send('a',{op:'create',id});
   assert.equal(created.phase,'wait');
+  if(id===1){
+    assert.equal(created.title,'La novia de Valdemar');
+    assert.match(created.intro,/Vera desapareció durante su boda/);
+    assert.equal(created.mansion,undefined);
+  }
   assert.match(created.code,/^[A-Z2-9]{10}$/);
   const call=(role,op,params={},status)=>send(role,{code:created.code,op,...params},status);
   assert.deepEqual(await call('a','join'),created,'El creador no puede ocupar ambos puestos');
   assert.deepEqual(await call('a','mark',{index:0,revision:0}),created);
   const joined=await call('b','join');
   assert.equal(joined.revision,1);
-  assert.equal(joined.phase,id===87?'radio':'search');
+  assert.equal(joined.phase,id===1?'mansion':id===87?'radio':'search');
   const both=()=>Promise.all([call('a','sync'),call('b','sync')]);
   return {call,both,code:created.code};
 }
@@ -95,10 +101,10 @@ function solution(p){
   return p.answer;
 }
 
-test('Los 48 prólogos requieren dos puestos, alternan las pruebas y conservan la partida al volver',async()=>{
+test('Los prólogos 2 a 48 requieren dos puestos, alternan las pruebas y conservan la partida al volver',async()=>{
   assert.deepEqual(games.map(g=>g.id),Array.from({length:48},(_,i)=>i+1));
   const types=new Set();
-  for(const game of games){
+  for(const game of games.filter(game=>game.id!==1)){
     const {call,both}=await pair(game.id);
     const history=[],items=[];
     for(const [level,step] of game.steps.entries()){
@@ -181,6 +187,123 @@ test('Los 48 prólogos requieren dos puestos, alternan las pruebas y conservan l
   assert.deepEqual([...types].sort(),['balance','dial','order','pick','route','talk']);
 });
 
+test('La novia de Valdemar requiere ambas pantallas en cada escena',async()=>{
+  const store=localDuoStore(),{call,both,code}=await pair(1,store);
+  const resumed=client(store);
+  assert.equal(prologo.length,3);
+  for(const [index,scene] of prologo.entries()){
+    const stage=index+1;
+    const [a,b]=await both();
+    assert.equal(a.phase,'mansion');
+    assert.equal(a.level,index);
+    assert.equal(b.level,index);
+    assert.equal(a.total,prologo.length);
+    assert.notDeepEqual(a.mansion,b.mansion);
+    const internal=await store(db=>db.readDuo(code));
+    for(const client of [a,b]){
+      const expected=vista(internal.mansion,client.role.toUpperCase());
+      assert.deepEqual(client.mansion,JSON.parse(JSON.stringify(expected)));
+      assert.equal(client.mansion.current,stage);
+      assert.equal(client.mansion.version,3);
+      assert.ok(!client.mansion.ending);
+      assert.deepEqual(await resumed(client.role,{op:'sync',code}),client);
+    }
+    const entry=world=>({world,stage,revision:a.revision,answers:{tray:scene[world].answer}});
+    await call('a','solve',entry('B'),403);
+    await call('b','solve',entry('A'),403);
+    await call('a','mark',{index:0,revision:a.revision},400);
+    await call('c','join',{},409);
+    await call('c','sync',{},404);
+    assert.deepEqual(await both(),[a,b]);
+    if(index===1){
+      await Promise.all([call('b','solve',entry('B')),call('a','solve',entry('A'))]);
+    }else{
+      const pending=await call('a','solve',entry('A'));
+      assert.equal(pending.correct,true);
+      assert.equal(pending.level,index);
+      assert.equal(pending.revision,a.revision+1);
+      const retry=await call('a','solve',entry('A'));
+      assert.equal(retry.revision,pending.revision);
+      assert.equal(retry.level,index);
+      await call('b','solve',entry('B'));
+    }
+    const [nextA,nextB]=await both();
+    assert.equal(nextA.revision,a.revision+2);
+    assert.equal(nextB.revision,a.revision+2);
+    assert.equal(nextA.level,stage);
+    assert.equal(nextB.level,stage);
+    assert.deepEqual(await call('a','solve',entry('A')),nextA);
+    assert.deepEqual(await call('b','solve',entry('B')),nextB);
+  }
+  for(const end of await both()){
+    assert.equal(end.phase,'end');
+    assert.ok(end.mansion.ending?.title);
+    assert.deepEqual(await resumed(end.role,{op:'join',code}),end);
+  }
+});
+
+test('Las antiguas salas de la mansión ya no se pueden retomar, aunque tengan tiempo disponible',async()=>{
+  const store=localDuoStore(),{call,code}=await pair(1,store);
+  await store(async db=>{
+    const previous=await db.readDuo(code,true);
+    delete previous.mansion;
+    previous.phase='search';
+    await db.writeDuo(previous,false);
+  });
+  await call('a','sync',{},404);
+  await call('b','join',{},404);
+});
+
+test('La sala conserva la escena al sincronizar y confirma una acción enviada durante el sondeo',async()=>{
+  const store=localDuoStore(),{code,call}=await pair(1,store);
+  const player=client(store),mounted=Promise.withResolvers(),hold=Promise.withResolvers();
+  const room={dataset:{},innerHTML:'',addEventListener(){},querySelector:()=>({}),querySelectorAll:()=>[]};
+  const host={},net={textContent:''};
+  const cache=new Map([['player',keys.a],['edition-1','3'],['recent-1',code]]);
+  let poll,mounts=0,updates=0,last,delay=false,offline=false;
+  const env={
+    location:{search:'?caso=1',hash:'#'+code,pathname:'/pareja/'},history:{replaceState(){}},
+    localStorage:{getItem:k=>cache.get(k.slice(8)),setItem:(k,v)=>cache.set(k.slice(8),v)},
+    document:{getElementById:id=>({room,net,'dos-game':host})[id],addEventListener(){}},
+    window:{DosMundos:{mount(el,config){
+      assert.equal(el,host);mounts++;mounted.resolve(config);
+      return {update(state){updates++;last=state;}};
+    }}},
+    URLSearchParams,AbortSignal,setTimeout:fn=>{poll=fn;},clearTimeout(){},
+    fetch:async(url,{body})=>{
+      assert.equal(url,'/api/duo');
+      const request=JSON.parse(body);
+      assert.equal(request.key,keys.a);
+      if(offline)throw Error('offline');
+      if(delay&&request.op==='sync')await hold.promise;
+      const data=await player('a',request);
+      return {ok:true,json:async()=>data};
+    }
+  };
+  runInNewContext(readFileSync(new URL('../web/pareja/sala.js',import.meta.url),'utf8'),env);
+  const config=await mounted.promise;
+  assert.equal(config.role,'A');assert.equal(config.preview,true);
+  assert.equal(config.state.current,1);
+  assert.ok(room.innerHTML.includes('dos-game'));
+  const input={op:'solve',stage:1,world:'A',answers:{tray:prologo[0].A.answer}};
+  offline=true;
+  await assert.rejects(config.act(input),/Reconectando/);
+  offline=false;delay=true;
+  const sync=poll(),submit=config.act(input);
+  hold.resolve();await sync;
+  const result=await submit;
+  assert.equal(result.correct,true);
+  assert.equal(result.mansion.current,1);
+  assert.equal(mounts,1);
+  await call('b','solve',{stage:1,revision:1,world:'B',answers:{tray:prologo[0].B.answer}});
+  await poll();
+  assert.equal(last.current,2);
+  assert.equal(mounts,1);
+  const seen=updates;
+  await poll();
+  assert.equal(updates,seen,'El sondeo sin cambios no reinicia controles ni animaciones');
+});
+
 test('La cinta 87 concede un solo avance por dos respuestas correctas, incluso con envíos simultáneos',async()=>{
   const {call,both}=await pair(87);
   const answers=[['Triangular','Corto · corto · largo'],['A la izquierda','La franja negra'],['C2','B6'],['En el andén','Un silbato']];
@@ -226,7 +349,7 @@ test('La cinta 87 concede un solo avance por dos respuestas correctas, incluso c
 });
 
 test('El código identifica la sala, no sustituye al jugador ni admite un tercer puesto',async()=>{
-  const {call,both}=await pair(1);
+  const {call,both}=await pair(2);
   const before=await both();
   await call('c','join',{},409);
   await call('c','sync',{},404);

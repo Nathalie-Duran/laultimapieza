@@ -1,0 +1,156 @@
+/* Mandos de Valdemar. El tablero conserva el foco mientras se mueve cada pieza. */
+.dm-gear{
+  --dm-gold:#f7d497;--dm-light:#fff0d3;--dm-line:#9e8057;--dm-ink:#081619;
+  --dm-brass:linear-gradient(128deg,#a16e37,#f8da9c 33%,#c99757 64%,#edcb89 85%,#a47643);
+  --dm-enamel:linear-gradient(145deg,#294145,#121f22);
+  width:100%;min-width:0;container-type:inline-size;color:var(--dm-light);font:500 1rem/1.35 system-ui,sans-serif;
+}
+.dm-gear *{box-sizing:border-box}
+.dm-gear .dm-icon{width:1.15rem;height:1.15rem;display:block;flex:none}
+.dm-gear .dm-tip{color:#d8dacd;font-size:.94rem;margin-bottom:.8rem}
+.dm-gear .dm-board{min-width:0;position:relative;isolation:isolate}
+.dm-gear :is(.dm-board,.dm-tools) button{
+  font:inherit;line-height:1.22;letter-spacing:normal;min-width:0;min-height:44px;width:auto;text-align:center;
+  position:relative;display:flex;align-items:center;justify-content:center;gap:.45rem;
+  cursor:pointer;touch-action:manipulation;overflow-wrap:anywhere;white-space:normal;
+  padding:.55rem .45rem;border-radius:.34rem;color:var(--dm-light);
+  border:1px solid var(--dm-line);background:var(--dm-enamel);
+  box-shadow:inset 0 1px #fff2,0 3px 4px #0007;
+  transition:transform .14s,filter .14s,border-color .2s,box-shadow .25s;
+}
+.dm-gear button.dm-pick[aria-pressed=true]{color:#241906;background:var(--dm-brass);box-shadow:inset 0 0 0 2px #f5ca7a88,0 0 8px #faba4b21;border-color:#f8deb4}
+.dm-gear :is(.dm-board,.dm-tools) button:focus-visible{outline:3px solid #fff5c8;outline-offset:3px;z-index:5}
+.dm-gear :is(.dm-board,.dm-tools) button:enabled:hover{border-color:var(--dm-light);filter:brightness(1.15)}
+.dm-gear :is(.dm-board,.dm-tools) button:enabled:active{translate:0 2px;box-shadow:inset 0 3px 7px #0005}
+.dm-gear .dm-tools{display:flex;flex-wrap:wrap;gap:.5rem}
+.dm-gear .dm-tools .dm-tool{font-size:.875rem;flex:1;background:transparent;box-shadow:none;border-color:#baac8f83}
+.dm-gear .dm-tools .dm-tool:disabled{opacity:.55;cursor:default}
+.dm-gear .dm-read{
+  margin:.95rem 0 .6rem;padding:.45rem .7rem;font:600 .94rem/1.46 ui-monospace,monospace;
+  color:var(--dm-gold);text-align:center;overflow-wrap:anywhere;white-space:pre-wrap;
+  background:#03080977;border:1px solid #987a4d5e;box-shadow:inset 0 2px 6px #0006;border-radius:.25rem
+}
+.dm-gear .dm-read.dm-full{border-color:#8bc9af83;color:#b1efd4}
+.dm-gear .dm-badge:empty{display:none}
+.dm-gear .dm-badge:not(:empty){
+  display:grid;place-items:center;font:700 .78rem/1 ui-monospace,monospace;
+  border:1px solid #61472369;min-width:1.35rem;height:1.35rem;border-radius:50%;
+  background:#382a18;color:#ffdf9c
+}
+.dm-gear:is([data-device=orden],[data-device=pulso]) .dm-board,.dm-mass{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem
+}
+.dm-gear[data-device=orden] .dm-board .dm-pick{
+  min-height:54px;padding:.65rem .55rem;
+  outline:1px solid #dcb06e4d;outline-offset:-5px;
+  font:600 1.01rem/1.2 Georgia,serif
+}
+.dm-gear[data-device=orden] .dm-board .dm-pick:focus-visible{outline:3px solid #fff5c8;outline-offset:2px}
+.dm-gear[data-device=pulso] .dm-board{display:flex;flex-wrap:wrap}
+.dm-gear[data-device=pulso] button.dm-pick{
+  flex:1 1 4.5rem;min-height:72px;background:linear-gradient(180deg,#38464a,#0d181b 65%);
+  box-shadow:0 4px 0 #846441,0 7px 5px #000a,inset 0 1px 3px #ffd68f66;
+  border-radius:12px;flex-direction:column;font-weight:650
+}
+.dm-gear[data-device=pulso] .dm-icon{color:var(--dm-gold);width:1.65rem;height:1.65rem}
+.dm-gear[data-device=pulso] .dm-board .dm-pick:active .dm-icon{transform:rotate(12deg)}
+
+/* Ruedas y esferas mecánicas */
+.dm-gear:is([data-device=diales],[data-device=discos]) .dm-board{
+  display:grid;grid-template-columns:repeat(var(--dm-cols),minmax(0,1fr));gap:.6rem .45rem;align-items:end
+}
+.dm-dial{display:grid;grid-template-columns:100%;justify-items:center;align-content:end;gap:.4rem;min-width:0}
+.dm-gear .dm-title{font:500 .92rem/1.2 system-ui,sans-serif;color:var(--dm-light);text-align:center;overflow-wrap:anywhere;max-width:100%}
+.dm-gear .dm-dial .dm-turn{
+  min-height:44px;padding:.2rem;width:min(100%,6rem);color:var(--dm-gold);
+  border-color:#ae8958aa;background:linear-gradient(175deg,#283437,#141c20);border-radius:1.1rem 1.1rem .25rem .25rem
+}
+.dm-gear .dm-dial .dm-turn:last-child{border-radius:.25rem .25rem 1.1rem 1.1rem}
+.dm-gear .dm-turn .dm-icon{height:1.42rem;width:1.42rem}
+.dm-face{
+  position:relative;width:min(100%,7.6rem);display:grid;place-items:center;border:1px solid #d7ae6a;
+  padding:.65rem .35rem;min-height:4.7rem;border-radius:.32rem;color:#36240d;
+  background:linear-gradient(#694d2d,#e0ba75 15%,#f2d594 42%,#c6924e 85%,#573b23);
+  box-shadow:inset 0 0 0 3px #5b411b40,0 4px 8px #000b
+}
+.dm-number{
+  position:relative;font:600 clamp(1.05rem,5.6cqi,1.5rem)/1.08 Georgia,serif;text-align:center;
+  max-width:100%;min-width:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums
+}
+.dm-gear[data-device=diales] .dm-needle{display:none}
+.dm-gear[data-device=discos] .dm-face{
+  aspect-ratio:1;min-height:0;border-radius:50%;padding:16%;max-width:7rem;color:var(--dm-gold);
+  background:radial-gradient(closest-side,#142328 0 68%,#927246 70%,transparent 73% 88%,#775125 89%,#e0c283 96%,#6d512a 100%),
+  repeating-conic-gradient(#d5ac6d 0 1.5deg,transparent 1.5deg var(--dm-step)),#1c2727;
+}
+.dm-gear[data-device=discos] .dm-needle{
+  position:absolute;inset:1%;transition:transform .36s cubic-bezier(.27,.75,.45,1.2)
+}
+.dm-needle::before{
+  content:"";position:absolute;left:45%;top:0;width:10%;height:23%;
+  background:#fff0c2;filter:drop-shadow(0 0 4px gold);clip-path:polygon(0 0,100% 0,50% 100%)
+}
+.dm-gear[data-device=discos] .dm-number{font-size:clamp(.89rem,4.2cqi,1.18rem)}
+
+/* Trazos de un plano y de una bóveda estrellada */
+.dm-lines{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none;color:#ffd691;filter:drop-shadow(0 0 4px #ffc067);z-index:1}
+.dm-gear[data-device=ruta] .dm-board{
+  width:min(100%,20rem);margin-inline:auto;display:grid;grid-template-columns:1.5rem 1fr;grid-template-rows:1.5rem 1fr
+}
+.dm-cols,.dm-rows{display:grid;color:#dac597;font:500 .88rem/1 ui-monospace,monospace;place-items:center}
+.dm-cols{grid-column:2;grid-template-columns:repeat(var(--dm-side),1fr)}
+.dm-rows{grid-row:2;grid-template-rows:repeat(var(--dm-side),1fr)}
+.dm-cells{position:relative;grid-column:2;grid-row:2;display:grid;grid-template-columns:repeat(var(--dm-side),1fr);grid-template-rows:repeat(var(--dm-side),1fr);aspect-ratio:1}
+.dm-gear .dm-cells button.dm-pick{
+  min-height:0;margin:1px;border-radius:2px;border-color:#a98c564f;background:radial-gradient(circle,#dab57066 6%,transparent 8%),#15272c;
+  padding:0;box-shadow:none
+}
+.dm-gear .dm-cells button.dm-pick[aria-pressed=true]{background:#4f422a;border-color:#b08b4d}
+.dm-gear .dm-cells .dm-badge:not(:empty){position:relative;z-index:2;background:#f6cb83;color:#172222;font-size:.86rem}
+.dm-gear[data-device=cielo] .dm-board{
+  aspect-ratio:1.45;min-height:225px;width:100%;border-radius:.35rem;border:1px solid #cfaf7b70;
+  background:radial-gradient(circle at 54% 46%,#4560795c,transparent 55%),
+    radial-gradient(#ecdaba5e .75px,transparent 1px) 2px 9px / 23px 34px,
+    radial-gradient(#ecdec842 .7px,transparent 1px) 12px 6px / 33px 21px,
+    repeating-radial-gradient(circle at 50% 45%,transparent 1px 49px,#aaceec20 50px,transparent 51px),#0b1722;
+  box-shadow:inset 0 0 20px #0009
+}
+.dm-gear[data-device=cielo] .dm-board button.dm-pick{
+  position:absolute;width:31%;transform:translate(-50%,-1.35rem);padding:0;
+  color:#e4e6f4;border:none;border-radius:0;box-shadow:none;background:transparent;
+  z-index:2;flex-direction:column;justify-content:start;gap:0;overflow:visible;font-size:clamp(.78rem,4cqi,.94rem)
+}
+.dm-gear[data-device=cielo] .dm-pick .dm-icon{width:2.7rem;height:2.7rem;padding:.58rem;stroke-width:1.1;fill:#d7eaff99;filter:drop-shadow(0 0 5px #bdefff)}
+.dm-gear[data-device=cielo] .dm-board button.dm-pick[aria-pressed=true]{color:var(--dm-gold)}
+.dm-gear[data-device=cielo] .dm-pick[aria-pressed=true] .dm-icon{fill:currentColor;filter:drop-shadow(0 0 7px #ffc274);transform:scale(1.2)}
+.dm-gear[data-device=cielo] .dm-label{background:#081524d9;padding:2px 5px;border-radius:4px;max-width:100%}
+.dm-gear[data-device=cielo] .dm-badge:not(:empty){position:absolute;left:calc(50% + .72rem);top:0}
+
+/* Teclado de marfil y báscula */
+.dm-gear[data-device=piano] .dm-board{
+  display:flex;gap:2px;border:solid #604731;border-width:9px 4px 4px;box-shadow:inset 0 3px 0 #7b2c25,0 4px 7px #040807;
+  background:#070a0d;padding-top:4px
+}
+.dm-gear[data-device=piano] .dm-board .dm-pick{
+  flex:1 1 0;align-items:end;padding:0 1px .7rem;max-width:none;min-height:clamp(7.5rem,39cqi,10.5rem);
+  border:none;border-radius:0 0 3px 3px;box-shadow:0 4px #89744d,inset 0 -3px #c1b292,inset 0 5px 8px #44341d73;
+  background:linear-gradient(90deg,#c5baa4,#fff7df 16%,#ebdcc3 90%,#c8bda2);color:#32291f;
+  font:600 clamp(.76rem,4.1cqi,1.16rem)/1.1 Georgia,serif
+}
+.dm-gear[data-device=piano] .dm-pick:active{background:#efbd76;translate:0 3px}
+.dm-gear .dm-accidental::after{
+  content:"";pointer-events:none;position:absolute;z-index:2;top:0;right:-33%;width:61%;height:56%;border-radius:0 0 3px 3px;
+  background:linear-gradient(95deg,#071014,#343839 20%,#121a20 60%,#050708);
+  box-shadow:0 4px 3px #0008,inset 0 -6px 0 #080a0b,inset 2px 0 #6668
+}
+.dm-gear .dm-scale{display:grid;justify-items:center;gap:.35rem;margin:0 auto .9rem}
+.dm-gear .dm-scale svg{display:block;width:min(100%,15rem);color:var(--dm-gold)}
+.dm-beam,.dm-left,.dm-right{transform-origin:122px 19px;transform:rotate(var(--dm-tilt));transition:transform .48s cubic-bezier(.4,1.48,.46,1)}
+.dm-left,.dm-right{transform:rotate(calc(-1 * var(--dm-tilt)))}
+.dm-left{transform-origin:36px 22px}.dm-right{transform-origin:208px 22px}
+.dm-sum{font:500 1.12rem/1.15 Georgia,serif;color:var(--dm-gold)}
+.dm-gear .dm-mass .dm-pick{font-size:.9rem;flex-wrap:wrap}
+.dm-grams{font-weight:750}
+@media(prefers-reduced-motion:reduce){.dm-gear *, .dm-gear .dm-board button,.dm-gear .dm-tools button,.dm-gear[data-device=discos] .dm-needle{transition:none!important;animation:none!important}}
+html:is([data-fx-motion=off],.lup-still) .dm-gear *{transition:none!important;animation:none!important}
+@media(forced-colors:active){.dm-gear button[aria-pressed=true]{outline:2px solid Highlight}.dm-needle::before{background:CanvasText}.dm-lines{color:Highlight}}
