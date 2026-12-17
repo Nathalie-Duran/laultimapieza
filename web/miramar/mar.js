@@ -1,14 +1,17 @@
 import {nights,saga,people,progressText,at,correct,ending,lastDecision,tip,pad,escape as e,icon as ic,objectIcon} from './aventura.js';
+import {invitationPanel,montajes,demoGuide} from './portada.js';
+import {sesiones,ficha} from './sesiones.js';
+import {montarFinal,veraDecision} from './desenlace.js';
 import {postal} from './postal.js';
 import {mountControls} from './mandos.js';
 import {worlds,collect,collection,complete,migrate,gallery,vault,teaser,vignette} from './mundos.js';
 
 const $=s=>document.querySelector(s), root=$('#game'), modal=$('#modal');
-const fresh=(index=0)=>({index,role:'a',phase:'play',history:{},ready:{a:false,b:false},notes:{},drafts:{a:{},b:{}},stamp:Date.now()});
+const fresh=(index=0)=>({index,revision:2,role:'a',phase:'play',history:{},ready:{a:false,b:false},notes:{},drafts:{a:{},b:{}},stamp:Date.now()});
 const read=(key)=>{try{return JSON.parse(localStorage.getItem('miramar-'+key))}catch{return null}};
 const put=(key,data)=>{try{localStorage.setItem('miramar-'+key, JSON.stringify(data));return true}catch{return false}};
 let current=null,seat=null,coverOpen=true,poll=0,epoch=0,requesting=false,latestSignal=0,toast,choice=null,sound=false,ac,mainGain,nightFX,mutedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const saved=key=>{const s=read(key);return s&&Number.isInteger(s.index)&&s.index>=0&&s.index<72&&s.drafts?.a&&s.drafts?.b?s:null};
+const saved=key=>{const s=read(key);if(s&&typeof s==='object'&&s.revision!==2){if(s.index>0)s.drafts={a:{},b:{}};s.revision=2}return s&&Number.isInteger(s.index)&&s.index>=0&&s.index<72&&s.drafts?.a&&s.drafts?.b?s:null};
 const peopleNow=()=>people(current.index);
 const other=()=>current.role==='a'?'b':'a';
 const night=()=>nights[Math.floor(current.index/6)];
@@ -65,6 +68,50 @@ function how(){
   <p class="fine">Ficción de suspense para público adulto. La historia aborda la desaparición de menores, el maltrato y la pérdida familiar.</p>${button('close','Entendido','gold')}`)
 }
 let kept=true;
+let loginReady;
+async function credentials(){
+ try{
+   loginReady??=import('/auth-client.js').then(()=>window.AccountAccess.ready);
+   await loginReady;
+   if(window.AccountAccess.user)return {Authorization:'Bearer '+await window.AccountAccess.token()};
+ }catch{}
+ return {};
+}
+async function hasPass(){
+ try{
+  const result=await fetch('/api/miramar/pase',{cache:'no-store',headers:await credentials(),signal:AbortSignal.timeout(10500)});
+  if(!result.ok)throw Error();
+  const canContinue=(await result.json()).access===true;
+  if(!canContinue)offerPage();
+  return canContinue;
+ }catch{say('No hemos podido comprobar el pase. Vuelve a intentarlo en unos instantes.');return false}
+}
+function offerPage(){
+ popup('La historia continúa',invitationPanel(),'La otra hija · Pase personal','sale-window');montajes();
+}
+function bookInfo(n){
+ const {date,opener,min}=sesiones[n-1];
+ return '<details class="reading"><summary>Leer la apertura · '+min+' min estimados por sesión</summary><p>'+e(date)+'</p><p>'+textLines(opener)+'</p></details>'
+}
+function commercial(id,b){
+ if(id==='scroll-worlds'||id==='scroll-price'){
+   $(id==='scroll-price'?'#pase':'#mundos').scrollIntoView({behavior:mutedMotion?'instant':'smooth'});return true
+ }
+ if(id==='ambience'){
+   toggleSound();b.setAttribute('aria-pressed',String(sound));b.setAttribute('aria-label',sound?'Silenciar sonido ambiental':'Activar sonido ambiental');
+   b.querySelector('span').textContent=sound?'Silenciar':'Sonido';return true
+ }
+ if(['guide-a','guide-b','demo-info'].includes(id)){
+   popup('Dos versiones de la misma foto',demoGuide(id==='guide-b'),'Así se juega · La postal','guide-window');return true
+ }
+ if(!id.startsWith('direct-'))return false;
+ history.pushState(null,'',location.pathname+location.search+'#la-otra-hija');home();
+ if(id==='direct-pair')dispatch('create');
+ else if(id==='direct-join')joinForm();
+ else menu(id==='direct-resume');
+ return true;
+}
+
 function leaveStory(){
   save();epoch++;clearInterval(poll);requesting=false;seat=null;coverOpen=true;current=null;choice=null;
   modal.close();window.scrollTo(0,0);
@@ -77,7 +124,7 @@ function atlas(){
   if(sound)toggleSound();
   document.body.dataset.view='atlas';
   document.title='La Última Pieza · Seis mundos';
-  root.innerHTML=gallery(collection(read),recentGame(),read('origen-completo')===true);
+  root.innerHTML=gallery(collection(read),recentGame(),read('origen-completo')===true);montajes();
 }
 function galleryHome(){
   history.replaceState(null,'',location.pathname+location.search);
@@ -142,18 +189,21 @@ function joinForm(prefill=''){
     roomStart('join',{code});
   };
 }
-function startSolo(resume=false){
-  current=resume?saved('solo'):fresh();if(!current)return menu();
+async function startSolo(resume=false){
+  const run=resume?saved('solo'):fresh();if(!run)return menu();
+  const stamp=epoch;
+  if(run.index>0&&(!await hasPass()||stamp!==epoch||!modal.open))return;
+  current=run;
   seat=null;coverOpen=false;modal.close();save();paint();
   if(!resume)instruction();
 }
 function instruction(){
-  popup('Una foto imposible',`<p class="letter">«Clara, mamá tenía razón. Papá sabe dónde estoy. Dentro de doce noches van a destruir el faro. Ven sola. Y recuerda lo que hicimos con el pájaro.»<br><br>V.</p>
-  <p>${current.role==='a'?'Examina la postal en el escritorio de Clara. Marcos tiene los negativos en el estudio del padre de Vera.':'Busca el retrato original entre los negativos. Clara te dirá cómo aparece Vera en la postal.'}</p><p class="fine">${seat?'Hablad sin mostraros las pantallas. Los dos debéis resolver vuestra parte.':'Puedes cambiar de personaje en cualquier momento con «Ver a Marcos» o «Ver a Clara».'}</p>
-  ${button('close',current.role==='a'?'Abrir el escritorio':'Entrar en el archivo','gold')}`,'Sesión 1 · Barcelona y San Elías')
+  popup('Una foto imposible',`<p class="letter">«Clara, mamá tenía razón. Papá sabe dónde estoy. El día 14 van a demoler el faro. Ven sola. Y recuerda lo que hicimos con el pájaro.»<br><br>V.</p>
+  <p>${current.role==='a'?'Examina la postal en el escritorio de Clara. Marcos tiene los negativos del estudio de Gabriel.':'Busca el retrato original entre los negativos. Clara te dirá cómo aparece Vera en la postal.'}</p><p class="fine">${seat?'Hablad sin mostraros las pantallas. Los dos debéis resolver vuestra parte.':'Puedes cambiar de personaje en cualquier momento con «Ver a Marcos» o «Ver a Clara».'}</p>
+  ${bookInfo(1)}${button('close',current.role==='a'?'Abrir el escritorio':'Entrar en el archivo','gold')}`,'Sesión 1 · Barcelona y San Elías')
 }
 async function request(action,data){
-  const r=await fetch('/api/miramar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...data}),signal:AbortSignal.timeout(10500)});
+  const r=await fetch('/api/miramar',{method:'POST',headers:{'Content-Type':'application/json',...((action==='sync'&&!data.index&&!current?.index&&seat&&current?.phase==='play')||['ready','signal'].includes(action)&&!current?.index||action==='create'&&!data.index?{}:await credentials())},body:JSON.stringify({action,...data}),signal:AbortSignal.timeout(10500)});
   const answer=await r.json().catch(()=>null);
   if(!r.ok||!answer?.token)throw Object.assign(new Error(answer?.error||'No se ha podido abrir la sala.'),{status:r.status});
   return answer;
@@ -171,6 +221,7 @@ async function roomStart(action,data={}){
     latestSignal=r.signal?.at||0;syncState(r,true);
     clearInterval(poll);poll=setInterval(()=>{if(!document.hidden)roomAction('sync')},1900)
   }catch(err){
+    if(err.status===402)return offerPage();
     if($('#join-error'))$('#join-error').textContent=errorText(err);
     else popup('No se pudo entrar','<p>'+e(errorText(err))+'</p>'+button('resume','Volver a las partidas','gold'));
   }finally{if(stamp===epoch)requesting=false}
@@ -194,6 +245,7 @@ async function roomAction(action,data={}){
     $('#network')?.remove();
   }catch(err){
     if(stamp!==epoch)return;
+    if(err.status===402){if(action==='sync')clearInterval(poll);offerPage();return}
     if(err.status===404||err.status===403){
       clearInterval(poll);
       readyAfterSync=null;
@@ -265,53 +317,74 @@ function investigation(){
     <div class="story"><div class="n-track" aria-label="Prueba ${i%6+1} de 6">${Array.from({length:6},(_,j)=>'<i class="'+(j<i%6?'past':j===i%6?'here':'')+'"></i>').join('')}</div>
     <div class="over">${e(saga[Math.floor(i/24)])} &nbsp; / &nbsp; ${pad(i%6+1)} de 06</div>
     <h1 tabindex="-1">${e(step.title)}</h1>
-    ${i%6===0?`<div class="night-open">${last?'<p class="prior">'+textLines(last)+'</p>':''}<p>${textLines(n.intro)}</p></div>`:''}
-    <p>${textLines(step.intro)}</p></div>
+    ${i%6===0?`<div class="night-open">${last?'<p class="prior">'+textLines(last)+'</p>':''}<p>${textLines(n.intro)}</p>${bookInfo(n.n)}</div>`:''}
+    <p>${textLines(step.intro)}</p>
+    ${ficha(i).before?'<p>'+textLines(ficha(i).before)+'</p>':''}</div>
     <div class="panes"><div class="exhibit">
       <button class="viewfinder ${seen?'seen':''}" data-do="inspect" aria-label="${seen?'Ampliar la escena':'Examinar '+e(d.source)}">${photo(n.n)}
         <span class="glass">${ic('show')}</span><span class="location">${seen?'Ampliar escena':'Examinar · '+e(d.source)}</span>
       </button>
       ${seen?`<article class="paper"><div class="paperstamp">${peopleNow()[r]} &nbsp; / &nbsp; ${pad(n.n)} · ${pad(i%6+1)}</div>
-       <h2>${e(d.source)}</h2><p class="offer">Pistas para ${o} · Toca cada una al contarla</p>
+       <h2>${e(d.source)}</h2><p class="archival">${textLines(ficha(i)[r])}</p><p class="offer">Pistas para ${o} · Toca cada una al contarla</p>
        ${d.clues.map((l,j)=>`<button class="clue" data-do="mark" data-idx="${j}" aria-pressed="${!!archive.marks?.[j]}">${objectIcon(l,j)}<span>${textLines(l)}</span><i></i></button>`).join('')}</article>`:''}
     </div>
     <aside class="device">
-      <span class="over">${e(peopleNow()[r])} · Tu parte</span><h2>${['','Panel de cifras','Mesa de montaje','Señales','Plano','Selector','Panel de pistas','Ruedas de ajuste'][['','code','order','signal','map','choose','multi','dial'].indexOf(d.type)]}</h2>
+      <span class="over">${e(peopleNow()[r])} · Tu parte · ${ficha(i).min} min aprox.</span><h2>${['','Panel de cifras','Mesa de montaje','Señales','Plano','Selector','Panel de pistas','Ruedas de ajuste'][['','code','order','signal','map','choose','multi','dial'].indexOf(d.type)]}</h2>
       <p>${textLines(d.task)}</p>
       ${!seen?`<p class="guidance">Primero examina la escena. Encontrarás las pistas que necesita ${o}.</p>${button('inspect',ic('show')+'Examinar la escena','gold')}`:ready?`<div class="solved">${ic('ribbon')} Tu parte está lista.</div><p>${seat?'Ayuda a '+o+' con tu documento. Cuando acierte, avanzaréis juntos.':'Cambia de personaje para resolver la otra mitad.'}</p>${seat?btnIcon('signals','sound','Enviar señal'):btnIcon('swap','swap','Ver a '+o,'gold')}`:
         `<div id="control"></div><div class="under">${btnIcon('hint','help','Pista','plain')}${btnIcon('notes','file','Mis notas','plain')}</div>`}
     </aside></div></article></section>`
 }
+const decisionMarkup=(name,d,pick)=>`<div class="choices"><h3>${textLines(d.prompt)}</h3>
+ ${d.options.map(([label],idx)=>button(name+'-'+idx,e(label),'option','aria-pressed="'+(pick===idx)+'"')).join('')}</div>`;
 function reveal(){
-  const n=night(),r=current.role,i=current.index,step=at(i),read=current.ready[r];
-  const options=choiceNow(),theirs=current.choices?.[other()],mine=current.choices?.[r];
-  const disagree=mine!=null&&theirs!=null&&mine!==theirs;
-  const linkLabel=read&&seat?'Esperando a '+peopleNow()[other()]+'…':i===71?'Terminar la historia':isLast()?'Pasar a la sesión '+(n.n+1):'Continuar';
-  return `<section class="interlude scene">
-  ${photo(n.n)}
-  <div class="story-pane">
-   <div class="over">${isLast()?'Fin de la sesión '+n.n:'Diario · '+pad(n.n)+' / '+pad(i%6+1)}</div>
-   <h1>${e(step.keepsake||'Habitación 24')}</h1>
-   <p>${textLines(step.reveal)}</p>${vignette(step.eco)}
-   ${isLast()?`<div class="choices"><h3>${textLines(options.prompt)}</h3>
-   ${options.options.map(([label],idx)=>button('choose-'+idx,e(label),'option','aria-pressed="'+((choice??mine)===idx)+'"')).join('')}</div>
-   ${seat?`<p class="fine">${disagree?'Habéis elegido opciones distintas. Hablad y confirmad la misma decisión.':theirs!=null?'Tu pareja ha elegido «'+e(options.options[theirs]?.[0])+'».':'La decisión es conjunta. Acordad qué haréis.'}</p>`:''}`:''}
-   ${button('next',(read&&seat&&choice!=null&&choice!==mine?'Cambiar mi decisión':linkLabel)+ic('next'),'gold',(isLast()&&(choice??mine)==null||read&&seat&&(choice==null||choice===mine))?'disabled':'')}
-  </div></section>`
+ const n=night(),r=current.role,i=current.index,step=at(i),read=current.ready[r],last=i===71;
+ const options=last&&seat&&r==='b'?veraDecision:choiceNow(),theirs=current.choices?.[other()],mine=current.choices?.[r];
+ const disagree=mine!=null&&theirs!=null&&mine!==theirs;
+ const chosen=choice??mine,again=read&&seat&&choice!=null&&choice!==mine;
+ const item=current.drafts[r],extras=[];
+ if(i===66&&(!seat||r==='a'))extras.push(decisionMarkup('gesture',{prompt:'En el desayuno, Vera te ofreció el sobre vacío. ¿Qué hiciste?',options:[['Cogerle la mano'],['Servirle café'],['Guardar el sobre'],['Preguntar por Alba']]},item.gesto??1));
+ if(i===68)extras.push('<div class="cross-state"><label for="inscription">Al dorso · Una dedicatoria para las cuatro</label><textarea id="inscription" maxlength="240" placeholder="Escribe si quieres. Solo se guardará en este navegador.">'+e(current.notes.inscription||'')+'</textarea></div>');
+ if(i===70){
+  for(const role of seat?[r]:['a','b']){
+    const p=current.drafts[role];
+    extras.push(`<div class="cross-state"><h3>${peopleNow()[role]} · ¿Qué autorizas a proyectar?</h3>
+     <label><input type="checkbox" data-consent="foto" data-role="${role}" ${p.foto?'checked':''} ${read?'disabled':''}>La fotografía del jardín</label>
+     <label><input type="checkbox" data-consent="audio" data-role="${role}" ${p.audio?'checked':''} ${read?'disabled':''}>La voz de Gabriel</label></div>`);
+  }
+  extras.push('<p class="fine">Solo se proyectará lo que autoricen las dos hermanas. Podéis dejar ambas casillas vacías.</p>')
+ }
+ if(isLast()){
+  extras.push(decisionMarkup('choose',options,chosen));
+  if(last&&!seat)extras.push(decisionMarkup('voice',veraDecision,item.vera));
+  if(seat)extras.push('<p class="fine">'+(last?'Cada hermana elige por sí misma. La respuesta será privada hasta que confirméis las dos.':disagree?'Habéis elegido opciones distintas. Hablad y confirmad la misma decisión.':theirs!=null?'Tu pareja ha elegido «'+e(options.options[theirs]?.[0])+'».':'La decisión es conjunta. Acordad qué haréis.')+'</p>');
+ }
+ const label=again?'Cambiar mi decisión':read&&seat?'Esperando a '+peopleNow()[other()]+'…':last?'Abrir la jaula':isLast()?'Pasar a la sesión '+(n.n+1):i===0?'Continuar la investigación':i===70?'Confirmar selección':'Continuar';
+ const disabled=(isLast()&&(chosen==null||(last&&!seat&&item.vera==null)))||(read&&seat&&!again);
+ const lead=[59,68].includes(i)?'<p>'+textLines(ficha(i).scene)+'</p>':'';
+ return `<section class="interlude scene">
+ ${photo(n.n)}
+ <div class="story-pane">
+  <div class="over">${isLast()?'Fin de la sesión '+n.n:'Diario · '+pad(n.n)+' / '+pad(i%6+1)}</div>
+  <h1>${e(step.keepsake||'Habitación 24')}</h1>
+  ${lead}<p>${textLines(step.reveal)}</p>${vignette(step.eco)}
+  ${extras.join('')}
+  ${i===0?'<p class="fine">Fin de la prueba gratuita · La aventura completa requiere un pase personal.</p>':''}
+  ${button('next',label+ic('next'),'gold',disabled?'disabled':'')}
+ </div></section>`
 }
 function finale(){
- const f=ending(current.history);
  kept=collect('la-otra-hija',put);
- return `<section class="interlude scene final">${photo(12)}<div class="story-pane"><div class="over">La otra hija · Epílogo</div>
- <h1>${e(f.title)}</h1><p>${textLines(f.text)}</p><p class="hand">Fin</p>
- <div class="finale-piece">${ic('ribbon')}Pieza I obtenida${!kept?' · Solo durante esta visita':''}</div>
- ${button('prize','Examinar la pieza'+ic('next'),'gold')} ${button('worlds','Seis mundos','plain')}</div></section>`
+ return '<div id="epilogue"></div>'
 }
 function paint(reset=true){
   if(coverOpen||!current)return;
   const {index,role,phase,drafts}=current;
   document.body.dataset.view='game';ambiance();
   root.innerHTML=topBar()+(seat&&!current.joined?lobby():phase==='done'?finale():phase==='reveal'?reveal():investigation());
+  if($('#epilogue'))montarFinal($('#epilogue'),{history:current.history,final:ending(current.history),tono:tone,terminar:()=>showVault(true)});
+  if($('#inscription'))$('#inscription').oninput=ev=>{current.notes.inscription=ev.target.value;save()};
+  for(const field of root.querySelectorAll('[data-consent]'))field.onchange=()=>{current.drafts[field.dataset.role][field.dataset.consent]=field.checked;save()};
   if($('#postal'))postal($('#postal'),{role,solo:!seat,onReady:resolved,onSwitch:swap,onSound:toggleSound,onHome:pause,sound,progress:drafts[role]});
   const board=$('#control');
   if(board){
@@ -335,15 +408,24 @@ function swap(){
   if(seat||current?.phase!=='play')return;
   modal.close();current.role=other();save();paint()
 }
-function advance(){
+async function advance(){
   if(current?.phase!=='reveal')return;
-  const i=current.index;
-  const value=choice??current.choices?.[current.role];
+  const i=current.index,r=current.role,item=current.drafts[r];
+  const value=choice??current.choices?.[r];
   if(isLast()&&value==null)return;
-  if(seat)return roomAction('next',isLast()?{choice:value}:{});
+  if(seat){
+    const data=isLast()?{choice:value}:i===66&&r==='a'?{gesto:item.gesto??1}:i===70?{foto:!!item.foto,audio:!!item.audio}:{};
+    return roomAction('next',data);
+  }
+  if(i===0||i%6===5&&i!==71){
+    const run=current;
+    if(!await hasPass()||current!==run||current.phase!=='reveal')return;
+  }
+  if(i===66)current.history.gesto=item.gesto??1;
+  if(i===70)for(const k of ['foto','audio'])current.history[k]=!!(current.drafts.a[k]&&current.drafts.b[k]);
   if(isLast())current.history[Math.floor(i/6)]=value;
   choice=null;
-  if(i===71)current.phase='done';
+  if(i===71){if(item.vera==null)return;current.history.vera=item.vera;current.phase='done'}
   else current={...fresh(i+1),history:current.history,notes:current.notes};
   save();paint()
 }
@@ -353,9 +435,9 @@ function journal(){
     const step=at(j),n=nights[Math.floor(j/6)];
     let decision=n.decision?.options[current.history[n.n-1]];
     return `<details><summary>${pad(n.n)}.${j%6+1} · ${e(step.keepsake||'La postal')}</summary>
-    <p>${textLines(step.reveal)}</p>${vignette(step.eco)}${j%6===5&&decision?'<p class="prior">'+textLines(decision[1])+'</p>':''}</details>`;
+    <p>${textLines(step.reveal)}</p>${vignette(step.eco)}<details class="reading"><summary>Escena · ${e(ficha(j).title)}</summary><p>${textLines(ficha(j).scene)}</p></details>${j%6===5&&decision?'<p class="prior">'+textLines(decision[1])+'</p>':''}</details>`;
   }).reverse().join('');
-  popup(night().title,`<p>${textLines(night().intro)}</p>${button('notes',ic('file')+'Mis notas')}<div class="records">${record||'<p class="fine">Aquí aparecerán los hallazgos que hayáis contrastado.</p>'}</div>`,
+  popup(night().title,`<p>${textLines(night().intro)}</p>${bookInfo(night().n)}${button('notes',ic('file')+'Mis notas')}<div class="records">${current.notes.inscription?'<p>«'+e(current.notes.inscription)+'»</p>':''}${record||'<p class="fine">Aquí aparecerán los hallazgos que hayáis contrastado.</p>'}</div>`,
    'Diario · '+progressText(i),'log')
 }
 function notes(){
@@ -364,17 +446,21 @@ function notes(){
   $('#modal textarea').oninput=event=>{current.notes[k]=event.target.value;save()}
 }
 function pause(){
-  if(current.phase==='done')return home();
+  if(current.phase==='done')return galleryHome();
   popup('Pausa',`<p>${e(night().title)} · ${progressText(current.index)}</p>
   <p class="fine">Tu avance se guarda en este navegador. ${seat?'La sala sigue abierta para tu pareja mientras dure la sesión.':''}</p>
   <div class="stack">${button('close','Seguir jugando','gold')}${button('home','Guardar y volver a la portada')}</div>`)
 }
 function dispatch(id,b){
+  if(commercial(id,b))return;
   if(id.startsWith('world-')){
     const i=Number(id.slice(6));
     if(i===5)return showVault();
     const w=worlds[i];
     return popup(w.title,teaser(i),'Mundo '+w.number+' · '+w.genre+' · Previsto','atlas-tease');
+  }
+  if(id.startsWith('voice-')||id.startsWith('gesture-')){
+   current.drafts[current.role][id.startsWith('voice-')?'vera':'gesto']=Number(id.slice(-1));paint(false);save();root.querySelector('[data-do="'+id+'"]')?.focus({preventScroll:true});return
   }
   if(id.startsWith('choose-')){
     choice=Number(id.slice(7));paint(false);root.querySelector('[data-do="'+id+'"]')?.focus({preventScroll:true});return
@@ -402,12 +488,12 @@ function dispatch(id,b){
     case 'join':return joinForm();
     case 'swap':return swap();
     case 'exit':return pause();
-    case 'home':case 'reset-room':return home();
+    case 'home':case 'reset-room':return galleryHome();
     case 'signals':return popup('Señales',`<p>La otra persona verá el mensaje en su pantalla.</p><div class="stack">${signals.slice(1).map((text,j)=>button('signal-'+(j+1),text)).join('')}</div><p class="fine">Sala ${seat.code} · ${e(status())}</p>`);
     case 'next':return advance();
     case 'journal':return journal();
     case 'notes':return notes();
-    case 'hint':return popup('Pista de investigación',`<p>${e(tip[at(current.index)[current.role].type])}</p>
+    case 'hint':return popup('Pista de investigación',`<p>${textLines(ficha(current.index).hint)}</p><p class="fine">${e(tip[at(current.index)[current.role].type])}</p>
       <p>Contrasta lo que te cuente ${peopleNow()[other()]} con tu pregunta. Tu propio documento ayuda a resolver la otra parte.</p>${!seat?btnIcon('swap','swap','Ver a '+peopleNow()[other()]):''}`);
     case 'inspect':{
       const p=current.drafts[current.role];
@@ -449,7 +535,7 @@ document.body.classList.toggle('still',mutedMotion);
 migrate(saved('solo'),saved('duo'),put);
 window.addEventListener('storage',ev=>{
  if(ev.key?.startsWith('miramar-pieza-')&&document.body.dataset.view==='atlas'){
-   root.innerHTML=gallery(collection(read),recentGame(),read('origen-completo')===true);
+   root.innerHTML=gallery(collection(read),recentGame(),read('origen-completo')===true);montajes();
    if(modal.open&&modal.classList.contains('atlas-collection'))showVault();
  }
 });

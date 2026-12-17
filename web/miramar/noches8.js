@@ -2,380 +2,384 @@ export default [
   {
     n: 8,
     title: 'Las tres horas perdidas',
-    intro: 'Elena os espera en el faro. Deja una caja de dibujos en el suelo y se sienta junto a ella, con las piernas cruzadas, como cuando os leía en la cama.\n—Antes de abrirla, Clara, quiero que sepas una cosa. Tenías trece años.',
+    intro: '10 de noviembre. En el Miramar, Clara y Vera vuelven a escuchar la quinta llamada del 14 de noviembre de 1999. Esta vez las dos tienen una mano en el botón de pausa.',
     steps: [
       {
         title: 'La llamada',
-        intro: 'Vera reconoce la caja de lápices. Alguien ha pegado una cinta de contestador al fondo, bajo un plano del puerto que las niñas llenaron de golondrinas.',
+        intro: 'El borde de la moneda deja una hilera de dientes en el pulgar de Clara. En la cinta, una niña acaba de preguntar si podrá quedarse con mamá.',
         a: {
-          source: 'Plano de las golondrinas',
+          source: 'Cabina · Canal de Clara',
           clues: [
-            'La única golondrina posada está en B1. Lleva un hilo rojo en el pico.',
-            'El hilo baja hasta la fila 3 y cruza a la izquierda hasta el borde.',
-            'Desde allí baja una casilla y sigue toda la fila hacia el mar, a la derecha.'
+            'Contador 1 · Cae la moneda. El reloj marca las once y catorce de la noche.',
+            '3 · La niña respira. En el 4 se oye a Gabriel preguntar «¿En qué vais?».',
+            '5 · «En la barca». En el 7, «Julián nos espera…». En el 9, «…en el embarcadero».'
           ],
-          task: 'Pide a Vera los ruidos de la cinta. Ordena los tres que llegan de la calle, sin incluir el mecanismo del teléfono.',
+          task: 'Alinea las dos monedas. Resta el retraso a las marcas de Vera. Desde la pregunta de Gabriel, alterna las dos voces y ordena los seis fragmentos.',
           type: 'order',
-          items: ['Cadena', 'Moneda', 'Campana', 'Bocina', 'Disco de marcar'],
-          answer: [3, 0, 2]
+          items: ['En el embarcadero', '¿En qué vais?', 'Te quedarás con mamá', 'Julián nos espera', 'En la barca', '¿Quién os lleva?'],
+          answer: [1, 4, 5, 3, 2, 0]
         },
         b: {
-          source: 'Cinta del contestador',
+          source: 'Centralita · Retorno de Gabriel',
           clues: [
-            'Una moneda cae en la ranura. Gira el disco de marcar.',
-            'Se oye una bocina. Al apagarse, una cadena golpea el mástil.',
-            'La campana del muelle tapa el último golpe de la cadena. Una niña toma aire.'
+            'Contador 3 · Rebota la moneda. En el 6 apenas se distingue «¿En qué vais?».',
+            '8 · «¿Quién os lleva?». En el 10 Gabriel baja la voz. «Te quedarás con mamá».',
+            'Después de cada pregunta se pierde un trozo de la respuesta.'
           ],
-          task: 'Pide a Clara dónde empieza el hilo y sigue su recorrido, casilla a casilla, hasta la cabina del muelle.',
-          type: 'map',
-          answer: ['B1', 'B2', 'B3', 'A3', 'A4', 'B4', 'C4', 'D4']
+          task: 'Pide a Clara la hora de la moneda y completa con ella las palabras que faltan sobre la barca y el punto de salida. Registra la hora de la llamada en cuatro cifras de 24 horas.',
+          type: 'code',
+          answer: [2, 3, 1, 4]
         },
-        reveal: '—Papá, soy Clara. Nos vamos por el embarcadero de Julián. Si vienes ahora, todavía puedes alcanzarnos.\nLa Clara de trece años espera a que alguien coja el teléfono. La de ahora le pide en voz baja que cuelgue.',
-        keepsake: 'La voz de Clara'
+        reveal: '23:14. «Julián nos espera en el embarcadero». Al otro lado de la línea, Gabriel se lo promete otra vez. Podrá quedarse con Elena.\n—¿Paramos? —pregunta Vera.\nClara afloja la mano. Le ha quedado la moneda dibujada en la piel.\n—Dame un segundo.',
+        keepsake: 'La promesa de Gabriel'
       },
       {
         title: 'Dos niñas en la oscuridad',
-        intro: '14 de noviembre de 1999. El camino del acantilado se ha quedado sin luz. En el margen del dibujo, Vera le ha puesto pestañas al faro.',
+        intro: 'Vera baja la lámpara hasta que el cerrojo de la verja queda a la altura de sus ojos. Las líneas del mapa vuelven a tener la anchura de un camino.',
         a: {
-          source: 'Piedras pintadas',
+          source: 'A la altura de las niñas',
           clues: [
-            'Desde el puerto, la primera piedra tiene pintada una casa sin tejado. Solo queda un cuadrado.',
-            'La marca del recodo es el mismo cuadrado partido por una diagonal. Se conserva la mitad, un triángulo.',
-            'Junto al faro, la tiza ha dejado un aro blanco sin nada dentro.'
+            'Desde la barca veo dos ventanas. Al dejar atrás el muro del huerto, solo una. Después viene la verja.',
+            'Dos sombras pequeñas alcanzan la escalera seca. Una mujer se agacha para abrazarlas antes de que asomen los faros por arriba.',
+            'El coche de Gabriel tarda diez minutos desde la llamada de las 23:14. En la pista de abajo solo hay agua.'
           ],
-          task: 'Recupera el saludo de Vera. Pídele los trazos de la linterna y léelos desde el borde que lleva la estrella. Los puntos son destellos cortos y las rayas, largos.',
-          type: 'signal',
-          answer: [0, 1, 1, 0, 0]
+          task: 'Gira el plano de Vera hasta que las ventanas coincidan con lo que viste. Traza el camino a pie desde la barca hasta la escalera seca. Marca todas las casillas, incluida la salida.',
+          type: 'map',
+          answer: ['A4', 'A3', 'B3', 'B2', 'C2', 'D2', 'D1']
         },
         b: {
-          source: 'El dibujo de la linterna',
+          source: 'Acetato · Marea alta',
           clues: [
-            'Los trazos de luz ocupan una tira de papel arrancada de un cuaderno.',
-            'De izquierda a derecha hay dos puntos, dos rayas y un punto.',
-            'La estrella está en el extremo derecho. En el izquierdo queda un agujero de la espiral.'
+            'Con las dos ventanas en la parte baja, la barca queda en A4. El atajo por B4 está sumergido.',
+            'Sube una casilla y entra a la derecha, bajo el muro del huerto. Sube otra hasta ver una sola ventana.',
+            'Cruza hacia la derecha hasta la verja de la columna D. La escalera seca queda una casilla más arriba.'
           ],
-          task: 'Pregunta a Clara qué figuras se conservan en las piedras. Ajusta las tres ruedas en el sentido de la subida desde el puerto.',
-          type: 'dial',
-          items: ['Círculo', 'Estrella', 'Cuadrado', 'Cruz', 'Triángulo'],
-          answer: [2, 4, 0]
+          task: 'Pregunta a Clara qué sombras llegan a la escalera y cuándo se ven los faros. Coloca tres fichas en orden de llegada. Para el coche, comprueba la pista y la hora.',
+          type: 'order',
+          items: ['Coche · arriba 23:14', 'Alicia', 'Coche · abajo 23:24', 'Las niñas', 'Coche · arriba 23:24'],
+          answer: [3, 1, 4]
         },
-        reveal: 'Vera tenía once años. Hacía las señales con la mano dentro de la manga para que el plástico de la linterna no le quemara los dedos. Arriba las esperaba Alicia con el abrigo abierto. Cabían las dos.',
-        keepsake: 'El saludo de la linterna'
+        reveal: '23:24. En el plano, la pista de arriba termina en el mismo rellano que el camino del huerto.\n—Desde donde yo estaba se veían tus zapatos —dice Vera—. Llevabas uno de los cordones suelto.',
+        keepsake: 'Los dos caminos del faro'
       },
       {
         title: 'El último abrazo',
-        intro: 'Las dos recordáis el olor a lana mojada. Después, cada una recuerda un lado de la escalera. Elena os pide que tendáis los dibujos en el suelo.',
+        intro: 'En la primera foto todavía se ve el lazo deshecho. En la última, el zapato está de costado. Clara pide volver al principio.',
         a: {
-          source: 'Astillas de la barandilla',
+          source: 'Contactos de Lucía · La escalera',
           clues: [
-            'El borde que quedó en el muro tiene una mella en forma de V y una gota de pintura verde intacta.',
-            'La otra mitad debe tener una punta que entre en la V.',
-            'En el corte se ve la mitad de un clavo de cobre. La pintura verde no llega hasta la rotura.'
+            'Cuando se apagan los faros, las botas aún están en el coche. Luego suben por la escalera.',
+            'Gabriel intenta sujetarme. Mi sombra deja de moverse contra la pared. El pasamanos sigue entero.',
+            'Alicia me cubre con el abrigo. La barandilla se dobla antes de que el cristal de la lámpara salte en pedazos.'
           ],
-          task: 'Pide a Vera las relaciones entre las cuatro viñetas. Reconstruye lo que pasó en los escalones, desde la llegada de las botas hasta el último dibujo.',
-          type: 'order',
-          items: ['Mano en la manga', 'Barandilla rota', 'Botas en el rellano', 'Cabeza contra el muro'],
-          answer: [2, 0, 3, 1]
-        },
-        b: {
-          source: 'Cuatro viñetas sin fecha',
-          clues: [
-            'Cuando aparecen las botas en el rellano, la manga de Clara todavía cuelga libre.',
-            'Una mano agarra la manga. La cabeza de Clara golpea el muro mientras la mano sigue ahí.',
-            'En el momento del golpe la barandilla aún está entera.'
-          ],
-          task: 'Haz que Clara te describa la rotura. Elige la astilla que completaría el borde del muro y el clavo partido.',
+          task: 'Sincroniza con Vera la secuencia de un segundo por foto. ¿A qué segundos se detiene mi sombra y cede después la barandilla? Elige el par en ese orden, contando desde las 23:31:00.',
           type: 'choose',
-          items: ['Punta y hierro', 'Mella y cobre', 'Punta y cobre', 'Corte recto verde'],
+          items: ['03 y 04', '04 y 06', '03 y 05', '05 y 06', '03 y 06'],
           answer: [2]
         },
-        reveal: 'Gabriel cogió a Clara por la manga. Ella perdió pie y se golpeó la cabeza. Alicia se interpuso. Cuando él la apartó, la madera cedió.\n—Yo tenía su abrigo agarrado —dice Vera—. Mucho rato después de que se cayera, aún lo tenía agarrado.',
-        keepsake: 'La rotura del pasamanos'
+        b: {
+          source: 'Sonido de fondo · 23:31',
+          clues: [
+            'El contador arranca en 00 al pararse el motor. Tres segundos después se oye un golpe seco.',
+            'Durante el segundo siguiente no se oye nada. El metal cruje en el primer segundo después del silencio.',
+            'El cristal suena al final. No llegué a contar hasta diez.'
+          ],
+          task: 'Pide a Clara los movimientos que fijó Lucía. Ordena los cinco sonidos e intercala el silencio en el instante en que Alicia cubre a tu hermana.',
+          type: 'order',
+          items: ['Metal', 'Motor al pararse', 'Cristal', 'Golpe seco', 'Pasos', 'Silencio'],
+          answer: [1, 4, 3, 5, 0, 2]
+        },
+        reveal: '23:31. Gabriel intenta sujetar a Clara y la niña se golpea la cabeza contra el muro. En el segundo de silencio, Alicia se inclina sobre ella para protegerla. El pasamanos cede. Alicia cae al otro lado.\n—¿Se ve lo que hizo papá con las manos?\nVera acerca la lupa. Las manos quedan fuera del encuadre.',
+        keepsake: 'El segundo de silencio'
       },
       {
         title: 'La fecha de nacimiento',
-        intro: 'Elena le pide a Clara la pulsera que encontró la primera noche. En una foto de maternidad, una mujer sostiene a una recién nacida. Las dos llevan una pulsera igual.',
+        intro: 'Clara saca las pulseras de la maleta. Una es tan pequeña que, abrochada, apenas le pasa por dos dedos.',
         a: {
-          source: 'Pulsera de la primera noche',
+          source: 'Dos broches bajo luz rasante',
           clues: [
-            'En el plástico se lee SL-860312-04. El plástico está áspero junto al cierre.',
-            'En el reverso, un esquema explica los seis dígitos centrales. Año · mes · día, dos cifras por dato.',
-            'En las pulseras de madre e hija coinciden la fecha y el número de cuna, las dos cifras finales.'
+            'La pulsera pequeña lleva «SL». Tras el último guion se ve un cero seguido de un cuatro.',
+            'En el broche sobresalen dos dientes redondos. El de la pulsera grande conserva dos huecos redondos y el apellido Montenegro.',
+            'Una anotación de Gabriel en la maleta dice «La niña llegó a casa al día siguiente del parto».'
           ],
-          task: 'Vera tiene las anotaciones del parto y de la foto. Pídele la hora de nacimiento. Marca cuatro cifras, con el cero inicial.',
-          type: 'code',
-          answer: [0, 3, 1, 7]
+          task: 'Pide a Vera el formato de Santa Lucía y tu fecha de nacimiento. Tras las letras SL, monta los cuatro pares de cifras de la pulsera. Distingue la cuna del expediente.',
+          type: 'order',
+          items: ['12', '04', '01', '86', '03', '13'],
+          answer: [3, 4, 0, 1]
         },
         b: {
-          source: 'Reverso del retrato',
+          source: 'Santa Lucía · Libro de partos',
           clues: [
-            'En lápiz azul, «Primera respiración, tres y diecisiete de la madrugada».',
-            'La tinta roja corresponde al fotógrafo. «Toma junto a la ventana, 08:40».',
-            'En el margen han estampado el peso, 3.120 g.'
+            'Después de SL se graban dos cifras del año, dos del mes y dos del día. Tras el guion va la cuna.',
+            'Clara nació el 12 de marzo de 1986 a las 03:17. El número de expediente se añadió años más tarde.',
+            'El índice del día recoge la llegada a casa. Las muescas del cierre están calcadas al margen.'
           ],
-          task: 'Pídele a Clara cómo descifrar la pulsera. Elige la ficha materna que coincide tanto en la fecha como en la cuna.',
+          task: 'Pide a Clara el número de cuna, la forma del cierre y cuándo llegó a casa. Elige la ficha materna que encaja. La fecha de cada opción indica la llegada a casa en marzo.',
           type: 'choose',
-          items: ['3 dic 86 · 04', '12 mar 86 · 40', '12 mar 88 · 04', '12 mar 86 · 04', '3 dic 86 · 40'],
-          answer: [3]
+          items: ['Alicia Montenegro · 04 · ○○ · 12', 'Alicia Montenegro · 04 · ○○ · 13', 'Ana Montes · 04 · ○○ · 13', 'Alicia Montenegro · 04 · △△ · 13', 'Alicia Montenegro · 01 · ○○ · 13'],
+          answer: [1]
         },
-        eco:'reloj',
-        reveal: 'SL-860312-04. 12 de marzo de 1986. Niña, 3.120 gramos. Padre, Gabriel Valdés. Madre, Alicia Montenegro.\nEn la foto ya es de día. El reloj de la pared está detenido a las 03:17, la hora en que nació Clara.\nClara abre la carta que Alicia cerró en 1986 creyendo que su hija había muerto. «Te he tenido tan poco rato que aún llevo el brazo doblado para no despertarte».',
-        keepsake: 'La carta de Alicia'
+        eco: 'reloj',
+        reveal: 'SL-860312-04. El broche encaja. La tinta del libro se ha corrido debajo del pulgar de quien lo cerró a las 03:17. Aún se lee el nombre entero. Alicia Montenegro.\nEl 12 de marzo de 1986 nació Clara. El 13 llegó a casa de Gabriel. Entre una fecha y otra cabe una sola noche.',
+        keepsake: 'El registro de la cuna 04'
       },
       {
         title: 'Las dos madres',
-        intro: '—¿Cómo averiguaste que me estaba buscando?\nElena vacía dos sobres. Unas hojas llevan el membrete del sanatorio. Otras, el dibujo de una golondrina en el doblez.',
+        intro: 'Clara desdobla una hoja hasta reunir las dos mitades de una firma. En el otro lado de la mesa, Vera da la vuelta al casete de Elena.',
         a: {
-          source: 'La carpeta de Elena',
+          source: 'El pliegue de la autorización',
           clues: [
-            'En 1986, Gabriel le entregó la copia de una renuncia. El espacio de la firma está vacío.',
-            'En 1999, Elena encontró a Alicia. Compararon sus papeles antes de pedir cita para denunciar.',
-            'Al volver de pedir la cita compraron los billetes. Los guardaron doblados dentro de la solicitud.'
+            'La renuncia iba dentro de una carta de Gabriel a Elena. Ambas llevan el sello de 1986.',
+            'En 1999 Elena y Alicia usaron una misma hoja para preparar la denuncia. La firma de una termina donde empieza la de la otra.',
+            'En el dorso, las dos iniciales junto al itinerario de huida. El recibo del hotel va suelto y solo lleva una firma.'
           ],
-          task: 'Pregunta a Vera por las hojas reunidas por Alicia. Separa las dos que contradicen la versión de que entregó a su hija por voluntad propia.',
-          type: 'multi',
-          items: ['Factura de la sala', 'Petición de ver a la niña', 'Recibo de lavandería', 'Aviso de fallecimiento', 'Hoja de comidas'],
-          answer: [1, 3]
+          task: 'Pide a Vera que identifique las voces y las fechas. Ajusta las tres ruedas para clasificar, por este orden, la noticia de la muerte, la renuncia y las notas de 1999.',
+          type: 'dial',
+          items: ['Elena', 'Gabriel', 'Plan común', 'Alicia', 'Sin atribuir'],
+          answer: [3, 0, 2]
         },
         b: {
-          source: 'La carpeta de Alicia',
+          source: 'Testimonio de Elena · Cara B',
           clues: [
-            'Junto a las facturas, una petición de puño y letra. «Quiero que me traigan a mi hija».',
-            'Un aviso del sanatorio dice que la recién nacida murió durante la madrugada.',
-            'La cuenta de la habitación incluye las comidas y la ropa de cama.'
+            '«Cuando Alicia me enseñó el aviso de que la niña había muerto, lo primero que miré fue el año. El 86».',
+            '«Ese año Gabriel me había enseñado a mí una renuncia. Me la creí».',
+            '«En el 99 escribimos juntas lo que íbamos a hacer. No quería que una de las dos se quedara sin copia».'
           ],
-          task: 'Pide a Clara que reconstruya los pasos de Elena. Ordena los documentos y encuentros desde 1986 hasta la víspera de la huida.',
-          type: 'order',
-          items: ['Billetes', 'Copia sin firma', 'Cita para denunciar', 'Comparar papeles'],
-          answer: [1, 3, 2, 0]
+          task: 'Pide a Clara que siga las firmas a ambos lados del pliegue. Pasa al plan compartido solo las dos anotaciones que redactaron juntas en 1999.',
+          type: 'multi',
+          items: ['Plan de denuncia', 'Aviso de muerte', 'Recibo del hotel', 'Renuncia', 'Ruta de huida'],
+          answer: [0, 4]
         },
-        reveal: 'Gabriel le dijo a Elena que Alicia había renunciado a Clara. A Alicia le dijeron que su hija había muerto. En 1999 las dos mujeres preparaban la denuncia y la huida con las niñas.\n—¿Y ella cómo me llamaba?\n—Clara. En todas las cartas te llamaba Clara.',
-        keepsake: 'Los dos sobres'
+        reveal: 'La voz de Elena se interrumpe. Se oye el roce de un papel contra el micrófono.\n—La estás oyendo pasar la hoja —dice Clara—. Es esta.\nAl darle la vuelta, la firma de Elena queda justo debajo de la de Alicia. La cinta sigue corriendo.',
+        keepsake: 'El plan de Alicia y Elena'
       },
       {
         title: 'Las tres horas perdidas',
-        intro: 'Los relojes del hotel y del faro no se ven desde la cabina. Esta vez tenéis los partes de ambos. En el centro de la mesa quedan seis espacios vacíos.',
+        intro: 'En la mesa del hotel caben tres horas de película. Para ver también los extremos, Clara deja colgar la primera y la última tira por los bordes.',
         a: {
-          source: 'Libro del Miramar',
+          source: 'Tira panorámica · 14 y 15 de noviembre',
           clues: [
-            '22:16 · Gabriel llama al hotel. Beatriz descuelga.',
-            '23:09 · Beatriz facilita el número de habitación, la 24.',
-            '23:10 · Lucía corre por el pasillo para avisar a las niñas.'
+            'Margen inicial · 23:14, cabina. Tres minutos más tarde se registra la denuncia. Gabriel llega diez minutos después de la llamada.',
+            'El corte empieza con la caída a las 23:31. La tira mide tres horas exactas. Doce minutos después del corte final, Julián desata la barca.',
+            'Lucía fechó las fotos del depósito el día 15. La primera lleva 00:24. La última, 01:05.'
           ],
-          task: 'Pide a Vera que sitúe la llamada de la cabina, la denuncia y la llegada al faro. Ordena los tres hechos que ocurrieron después del aviso de Lucía.',
+          task: 'Vera tiene el parte y las fotos. Monta seis escenas en orden, desde la llamada hasta la salida. Coloca al inspector donde aparece en las imágenes, aunque su parte diga otra cosa.',
           type: 'order',
-          items: ['Llegada al faro', 'Llamada de Clara', 'Denuncia de Gabriel'],
-          answer: [1, 2, 0]
+          items: ['Gabriel llega', 'Salida con Julián', 'Caída de Alicia', 'Cabina', 'Andrade en el depósito', 'Denuncia'],
+          answer: [3, 5, 0, 2, 4, 1]
         },
         b: {
-          source: 'Registro de emergencias',
+          source: 'Parte de Andrade y fotos de Lucía',
           clues: [
-            'La llamada de Clara desde la cabina quedó registrada a las 23:14.',
-            'Tres minutos después, Gabriel denunció la desaparición. Mandó buscar a las niñas en dirección contraria al puerto.',
-            'El reloj del faro marca las 23:24 cuando Gabriel cruza su puerta.'
+            'La denuncia se cursó después de la llamada, antes de que Gabriel llegara al faro. La escalera todavía estaba intacta.',
+            'El inspector declara que no pasó por el depósito. Lucía lo fotografió allí junto a Gabriel después de la caída.',
+            'La siguiente foto es la de Julián en el embarcadero. Tanto el depósito como la barca llevan fecha del día 15.'
           ],
-          task: 'Pide a Clara la hora de la primera llamada de Gabriel al hotel y la del aviso de Lucía. Calcula los minutos transcurridos y añade detrás las dos cifras de la habitación.',
+          task: 'Pide a Clara los pies de foto del depósito. Calcula cuántos minutos faltan en el parte. Añade las dos cifras de los minutos del reloj al zarpar, tras las tres horas de película y el margen final.',
           type: 'code',
-          answer: [5, 4, 2, 4]
+          answer: [4, 1, 4, 3]
         },
-        reveal: 'A las 23:14 Clara le contó a su padre por dónde iban. A las 23:17 él ya desviaba la búsqueda. Siete minutos después llegó al faro.\n—Si yo no hubiera llamado…\n—Habrías seguido teniendo trece años —dice Vera—. Y él habría seguido siendo quien nos buscaba.\nAquella noche Vera consiguió huir a Portugal.',
-        keepsake: 'La cronología del faro'
+        reveal: '23:14 · Llamada. 23:17 · Denuncia. 23:24 · Llegada de Gabriel. 23:31 · Caída. La tira acaba a las 02:31 y la barca sale a las 02:43. Entre las 00:24 y la 01:05 faltan 41 minutos en el parte.\nMarcos proyecta las fotos sobre la pared del hotel. Gabriel sostiene a Alicia. Andrade alumbra el suelo. En la siguiente foto, la puerta del depósito se ha movido.\n—Mi padre firmó que no estuvo allí.\nQueda una diapositiva. Nueve cunas en dos filas. En el cristal, al revés, Clara lee SL-860312-04.\nEn otro despacho, Gabriel habla por teléfono.\n—¿Cuántos expedientes quedan? ¿Nueve?\nCierra la agenda.\n—Adelantad la demolición.\nEn la pared se ve el rectángulo claro que dejó una fotografía.',
+        keepsake: 'Los 41 minutos y las nueve cunas'
       }
     ],
     decision: {
-      prompt: 'Clara guarda la carta de Alicia. Elena se levanta para dejaros solas. ¿Qué le dices?',
+      prompt: 'Marcos va a pedir que protejan la zona. Se detiene en la foto de su padre con la linterna. «¿Qué adjunto a la solicitud?»',
       options: [
-        ['«Quédate. Quiero leértela».', 'Elena vuelve a sentarse. Cuando a Clara le falla la voz, Vera le acerca el vaso de agua.', 1],
-        ['«Hoy necesito estar con Vera».', 'Elena deja el abrigo sobre la silla y espera fuera. Clara dobla la carta por las líneas gastadas.', 0]
+        ['La serie completa y el parte', 'Marcos guarda los originales y adjunta las copias. Clara se queda a su lado hasta que llegan los acuses de recibo.', 1],
+        ['Solo la imagen de la puerta', 'Marcos envía la solicitud. En el sobre que guarda en el bolsillo, su padre sigue alumbrando el suelo.', 0]
       ]
     }
   },
   {
     n: 9,
     title: 'Alicia',
-    intro: 'En Santa Lucía han tapiado la puerta principal. Por la de servicio todavía se entra en la sala de las cunas. Clara saca la foto de 1986 y la sostiene a la altura de los ojos.\n—Vera, ponte donde estaba ella.',
+    intro: '11 de noviembre. En el antiguo pabellón de Santa Lucía, Vera apoya la diapositiva contra el cristal. A Clara le basta la distancia que hay entre dos barrotes para reconocer la sala.',
     steps: [
       {
         title: 'La sala de las cunas',
-        intro: 'A través de los cristales esmerilados, la luz de la calle dibuja cuadrados sobre el suelo. En la foto de Alicia hay una esquina del cuarto que ya no existe.',
+        intro: 'El linóleo ha vuelto a su sitio en casi toda la sala. Bajo la luz inclinada se ven pequeños surcos, como si las ruedas acabaran de pasar.',
         a: {
-          source: 'Fotografía de marzo de 1986',
+          source: 'Huellas en el suelo de la sala',
           clues: [
-            'Con la ventana al fondo, Alicia queda junto a la pared izquierda.',
-            'Detrás de su hombro, un radiador de hierro. En el suelo se ve una baldosa con una estrella.',
-            'La cruz de la farmacia aparece al otro lado de la sala.'
+            'Mirando de frente la sala, el radiador queda a mi derecha. Una tubería cruza por debajo de la ventana.',
+            'Junto al cristal cuento cinco sitios. Detrás hay uno menos.',
+            'La marca doble está delante, en el segundo sitio contando desde el radiador. En la tarjeta queda un hilo del mismo color que en la primera ficha de Alicia.'
           ],
-          task: 'Pide a Vera el recorrido por las baldosas del plano. Sigue todas las casillas desde la puerta de servicio hasta el hueco de la antigua pared.',
-          type: 'map',
-          answer: ['D4', 'D3', 'C3', 'B3', 'B2', 'B1', 'A1']
+          task: 'Pide a Vera las tarjetas del reflejo y corrige su orientación. Ordena la fila del cristal de izquierda a derecha tal como la ves en la sala. Deja fuera la tarjeta de la fila posterior.',
+          type: 'order',
+          items: ['Cuna 04', 'Cuna 02', 'Cuna 06', 'Cuna 01', 'Cuna 05', 'Cuna 03'],
+          answer: [3, 5, 1, 0, 4]
         },
         b: {
-          source: 'Plano de la reforma',
+          source: 'Diapositiva de Lucía · Cristal',
           clues: [
-            'Puerta de servicio en D4. Sube una baldosa hasta el pasillo.',
-            'Gira a la izquierda y cruza dos baldosas. Sube en línea recta hasta la primera fila.',
-            'La pared antigua empezaba una baldosa más a la izquierda.'
+            'En el reflejo, «Santa» se lee al revés y el radiador aparece a la izquierda.',
+            'Desde el borde izquierdo del reflejo leo las tarjetas del cristal. 05 · 04 · 02 · 03 · 01.',
+            'La tarjeta 06 asoma en la fila de atrás. Las otras tres están vueltas.'
           ],
-          task: 'Averigua qué dos detalles de la foto señalan el lugar exacto donde posó Alicia. Conserva solo lo que está junto a ella.',
-          type: 'multi',
-          items: ['Cruz de farmacia', 'Baldosa con estrella', 'Biombo', 'Lavabo', 'Radiador'],
-          answer: [1, 4]
+          task: 'Pregunta a Clara por las huellas. Marca una cifra por fila, primero junto al cristal y luego al fondo. Añade las dos cifras de la cuna de rueda doble, vinculada a la primera ficha.',
+          type: 'code',
+          answer: [5, 4, 0, 4]
         },
-        reveal: 'Vera se agacha junto a los tubos cortados del radiador. A la altura a la que una madre sentada podría apoyar la mano, el yeso se descascarilla. Debajo asoma la punta azul de un ala.',
-        keepsake: 'La baldosa de la estrella'
+        reveal: 'La rueda doble se asienta en los dos surcos. El hilo azul de la 04 pasa por el ojal de una ficha. Clara tira de él con cuidado y del bolsillo del archivador sale una golondrina de cartulina.',
+        keepsake: 'La tarjeta de la cuna 04'
       },
       {
         title: 'El árbol de las nueve golondrinas',
-        intro: 'Al retirar el papel pintado aparece un árbol. Hay tres nidos, nueve golondrinas y, en el tronco, una pequeña puerta de madera que alguien pintó para disimularla.',
+        intro: 'Cada hoja del árbol se abre por la mitad. Por un lado asoma un nombre de mujer, por el otro la dirección de una casa. Clara sujeta un extremo del hilo y Vera desenreda el resto.',
         a: {
-          source: 'Los tres nidos',
+          source: 'Anversos · Últimas cuatro madres',
           clues: [
-            'El nido de abajo tiene una pluma cruzada sobre el borde.',
-            'En el de arriba hay una hoja. El del centro está vacío salvo por la cáscara partida de un huevo.',
-            'Una flecha arranca en las raíces y termina en la copa.'
+            'Alicia numeró las aves al coserlas. En la sexta, el parto fue el 7 de enero del 87. Cuna 02, media luna.',
+            'Séptima y octava · 21 de mayo del 87. Primero la cuna 05 con una estrella. Luego la 03 con una cruz.',
+            'Novena · 8 de abril del 88. Cuna 01 y una flor partida por la mitad.'
           ],
-          task: 'Vera puede ver cómo se reparten las aves. Marca las tres cantidades de abajo arriba. Cuenta también las que solo se ven con luz lateral.',
-          type: 'code',
-          answer: [2, 4, 3]
+          task: 'Pide a Vera las cinco primeras altas, en el orden de los hilos. Une a cada una su golondrina. Las fichas muestran día, mes, año, cuna y mitad del sello. Empieza por Alicia.',
+          type: 'order',
+          items: ['18/06/85 · 03 · flor', '12/03/86 · 04 · luna', '02/10/86 · 02 · cruz', '04/09/84 · 01 · sol', '12/03/86 · 06 · sol'],
+          answer: [1, 4, 3, 0, 2]
         },
         b: {
-          source: 'Las alas bajo el barniz',
+          source: 'Reversos · Primeros cinco hogares',
           clues: [
-            'En la rama más baja se ven dos siluetas enteras.',
-            'En la del centro hay tres picos. Con luz lateral aparece una cuarta ave bajo el barniz.',
-            'En la rama superior hay una pareja y un polluelo.'
+            'Los dos primeros hilos salen de la rama del 12 de marzo del 86. El de Alicia termina en la cuna 04 con media luna. El siguiente, en la 06 con medio sol.',
+            'El tercero baja al 4 de septiembre del 84. Cuna 01, sol.',
+            'El cuarto pasa por el 18 de junio del 85. Cuna 03, flor. El quinto vuelve al 2 de octubre del 86. Cuna 02, cruz.'
           ],
-          task: 'Averigua con Clara qué hay en cada nido y dónde empieza la flecha. Ajusta las tres ruedas siguiendo la dirección del dibujo.',
-          type: 'dial',
-          items: ['Hoja', 'Flor', 'Huevo roto', 'Pluma', 'Llave'],
-          answer: [3, 2, 0]
+          task: 'Pide a Clara las aves sexta a novena, en ese orden. Enlaza cada una con el alta de un hogar por fecha, cuna y sello. Descarta el recorte que tiene un sello distinto.',
+          type: 'order',
+          items: ['21/05/87 · 03 · cruz', '07/01/87 · 02 · luna', '21/05/87 · 05 · cruz', '08/04/88 · 01 · flor', '21/05/87 · 05 · estrella'],
+          answer: [1, 4, 0, 3]
         },
-        reveal: 'La puerta se abre hacia dentro. Una lata de carrete cae en la palma de Vera. Tiene un mechón de pelo pegado con esparadrapo y una advertencia diminuta. «Haced copias antes de preguntar por nosotras».',
-        keepsake: 'El carrete del mural'
+        reveal: 'El hilo que sale de Alicia llega a la casa de Gabriel. Al tensarlo se abre la ficha siguiente. Isabel. Vera recorre con el dedo la costura de las nueve aves.\n—Mira las alas.\nEn todas, la misma rúbrica de dirección cruza el sello del archivo.',
+        keepsake: 'Nueve hilos entre dos familias'
       },
       {
         title: 'El archivo de las madres',
-        intro: 'En la primera tira hay cunas numeradas. En la segunda, nueve mujeres. Vera pone las dos filas una debajo de la otra y enseguida tiene que separarlas.',
+        intro: 'Varias madres hicieron la misma pregunta. En los márgenes de las respuestas, Alicia ha repasado con lápiz rojo el contorno de una firma hasta romper el papel.',
         a: {
-          source: 'Talones de ingreso',
+          source: 'Avisos y renuncias · Mesa de Alicia',
           clues: [
-            'Los expedientes de ingreso se numeraron del 001 al 009 entre 1986 y 1988.',
-            'La pulsera SL-860312-04 está grapada al primer talón. La ficha de Isabel lleva el número siguiente.',
-            'Al margen de la tercera ficha alguien anotó «copia», pero la cuna era distinta.'
+            'En las nueve cartas se comunica un fallecimiento. Ninguna lleva el número de la inscripción que debería figurar también en el libro de salidas.',
+            'Al superponer las renuncias, incluso la salpicadura encima de la firma cae siempre en el mismo sitio.',
+            'Alicia dibujó la encuadernación original de Inés. Dos orificios redondos arriba y uno cuadrado abajo. El fotógrafo grapaba las copias.'
           ],
-          task: 'Pregunta a Vera qué distingue los dos inventarios. Elige la única conclusión que permiten los documentos, sin deducir parentescos por la posición de las fotos.',
-          type: 'choose',
-          items: ['Nueve madres identificadas', 'Dos series independientes', 'Dieciocho cunas', 'Un expediente duplicado'],
-          answer: [1]
+          task: 'Compara los nueve avisos con las salidas que lea Vera. Marca los tres hallazgos que requieren investigación. Una visita al estudio, por sí sola, no demuestra una entrega.',
+          type: 'multi',
+          items: ['Nueve altas con vida', 'Visita del fotógrafo', 'Defunciones sin asiento', 'Cambio de turno', 'Firmas calcadas', 'Una baja inscrita'],
+          answer: [0, 2, 4]
         },
         b: {
-          source: 'Reversos de las dos tiras',
+          source: 'Libro de salidas y visitas',
           clues: [
-            'Una serie lleva números de cuna y fechas de parto. En la otra solo hay nombres de mujeres y fechas de desaparición.',
-            'Los números de los negativos empiezan desde uno en cada carrete.',
-            'Ningún documento identifica a una mujer con una cuna concreta.'
+            '001 a 003 · Tres altas con familia receptora. 004 a 006 · Otras tres, también con vida.',
+            '007 a 009 · Tres salidas con recién nacido. La columna de defunciones está vacía en los nueve casos.',
+            'Entre los originales de Inés, hermana de Beatriz, hay copias que dejó Gabriel al fotografiar el archivo.'
           ],
-          task: 'Pregunta a Clara qué pulsera figura en el primer talón. Es la que llevaba Clara. Marca las últimas cifras de su expediente, del de Isabel y del último de la serie, en ese orden.',
-          type: 'code',
-          answer: [1, 2, 9]
+          task: 'Pide a Clara las marcas de encuadernación. Separa los dos originales de Inés que permiten contrastar las cartas con las salidas. Las marcas se leen de arriba abajo.',
+          type: 'multi',
+          items: ['Avisos · grapa', 'Salidas · ○○□', 'Avisos · ○○□', 'Salidas · grapa', 'Visitas · ○○□', 'Avisos · □○○'],
+          answer: [1, 2]
         },
-        reveal: 'Nueve bebés sustraídos en Santa Lucía entre 1986 y 1988. Clara figura como 001. Isabel, como 002. Las nueve mujeres desaparecidas tienen un archivo aparte.\n—Me gustaría ver una foto suya sin un número debajo —dice Clara.\nEn la funda del carrete está la dirección de Alicia.',
-        keepsake: 'Dos inventarios de nueve'
+        reveal: 'Nueve avisos de muerte. Nueve altas con vida. Una sola firma repetida. En una hoja de visitas, Alicia rodeó el nombre de Gabriel.\n«Tenía fotos de lo que hacían. Les dijo qué quería a cambio».\nClara pasa la página. Allí está su nombre.',
+        keepsake: 'Avisos de muerte y altas con vida'
       },
       {
         title: 'La vida de Alicia',
-        intro: 'En el piso de Alicia, un cuenco de loza guarda todas las llaves que ya no abren nada. En el cajón de los cubiertos hay una tira de fotos de una niña en bicicleta.',
+        intro: 'Debajo de los registros hay una entrada de exposición doblada por la mitad. Alicia usaba el reverso para anotar las fotos que quería aprender a hacer.',
         a: {
-          source: 'Fotos del patio',
+          source: 'Caja de papel fotográfico',
           clues: [
-            'En la primera foto, la cadena cuelga fuera del plato. En la siguiente hay una mano manchada de grasa.',
-            'La misma mano sujeta después el sillín. En la última foto la niña ya pedalea sola.',
-            'El sello del laboratorio es del 9 de noviembre de 1999.'
+            'La primera nómina es del estudio de Gabriel. Grapada a ella hay una tira con el ruido del obturador dibujado a lápiz.',
+            'En un sobre devuelto, «Preguntar en el archivo». Alicia imitó el sonido del sello con dos golpes de tinta.',
+            'El dibujo de las cuatro sillas tiene una hoja de limonero pegada. «Para el vídeo que grabamos en el jardín de Elena».'
           ],
-          task: 'Pide a Vera los rasgos que Alicia repetía al pintar. Elige los dos que identificarían su trabajo en el cuarto del bebé.',
-          type: 'multi',
-          items: ['Cola en V', 'Cinco estrellas', 'Pico dorado', 'Ala con tres puntos', 'Nido rojo'],
-          answer: [0, 3]
+          task: 'Vera ha recuperado las frases de Alicia. Ordena seis momentos de su vida, desde el primer sueldo hasta lo que dejó junto al vídeo. Fíjate en cuándo pudo llamarte por tu nombre.',
+          type: 'order',
+          items: ['Buscar a su hija', 'Dibujar cuatro sillas', 'Nace su niña', 'Trabajar a los 19', 'Conocer a Elena', 'Recibir el aviso de muerte'],
+          answer: [3, 2, 5, 0, 4, 1]
         },
         b: {
-          source: 'Cuaderno de muestras',
+          source: 'La voz de Alicia · Tres cortes',
           clues: [
-            'Alicia probó tres siluetas de golondrina. En todas, la cola se abre como la letra V.',
-            'La punta de cada ala lleva tres puntos blancos. El pico es negro.',
-            'Una nota junto a la pintura azul dice «Para el cuarto de la niña».'
+            '«Tenía diecinueve años cuando empecé a trabajar. Guardé la primera nómina para enseñársela un día a mi niña».',
+            '«Después del parto me dijeron que había muerto. Empecé a buscarla en cuanto encontré la primera carta devuelta».',
+            '«En el 99 conocí a Elena. Me dijo que te llamabas Clara. Después dibujé la mesa que pondría si un día veníais todas».'
           ],
-          task: 'Pide a Clara que describa las fotos de la bicicleta. Ordena las cuatro ampliaciones desde la avería hasta que la niña sigue su camino.',
-          type: 'order',
-          items: ['Mano en el sillín', 'Cadena suelta', 'Pedalear sola', 'Grasa en la mano'],
-          answer: [1, 3, 0, 2]
+          task: 'Relaciona con Clara los papeles y los sonidos. Ajusta las ruedas en el orden en que se oyen al pasar del primer empleo a la búsqueda y al vídeo del jardín.',
+          type: 'dial',
+          items: ['Sello', 'Pasos', 'Hojas', 'Obturador', 'Motor'],
+          answer: [3, 0, 2]
         },
-        reveal: '—La señora de la bicicleta —dice Clara—. Me arregló la cadena unos días antes de lo del faro. Me preguntó si me apetecía que me acompañara a casa. Le dije que ya era mayor.\nEn el cuarto del bebé, Alicia había pintado las golondrinas tan bajas que se podían tocar desde la cuna.',
-        keepsake: 'La tira del patio'
+        reveal: 'La mesa tiene cuatro sillas. En la más pequeña, Alicia dibujó un cojín para que Vera llegara al plato. Clara coloca el dibujo junto al vídeo y por fin pulsa el botón de reproducción.',
+        keepsake: 'La mesa para cuatro'
       },
       {
         title: 'La décima persona',
-        intro: 'En la foto de una comida hay nueve personas sentadas. El cristal del aparador devuelve un pequeño destello azul justo donde termina el encuadre.',
+        intro: 'Al levantar la foto, Vera descubre en el reverso la marca redonda de una taza. Alguien apoyó el café sobre la copia todavía húmeda.',
         a: {
-          source: 'Ampliación del aparador',
+          source: 'Ampliación de la cucharilla',
           clues: [
-            'Del cuello de la persona que está de pie cuelga una media luna con una piedra azul.',
-            'En el reflejo, la piedra está en la punta izquierda de la luna.',
-            'Junto a la mano se distingue una carpeta con el sello de la dirección administrativa.'
+            'Hay nueve sillas ocupadas. Al borde de la mesa cuento una taza más que sillas.',
+            'La mano de la cucharilla aprieta el disparador. En la muñeca cuelga una tarjeta de la fundación.',
+            'La ampliación está invertida de lado a lado. En el reflejo se leen las cifras 7 · 1 · 4.'
           ],
-          task: 'Pregunta a Vera por las marcas de vasos. Toca una vez por cada una de las cinco marcas del mantel superior, desde la esquina bordada. Usa un pulso largo para un cerco entero y uno corto para un arco.',
-          type: 'signal',
-          answer: [1, 0, 1, 0, 0]
-        },
-        b: {
-          source: 'Mantel de la comida',
-          clues: [
-            'Hay cinco cercos en la mitad inferior y otros cinco en la superior. Ninguno se solapa.',
-            'En la mitad superior, desde la esquina bordada, se ven un círculo completo, un arco y otro círculo completo.',
-            'Los dos últimos de esa fila son arcos. Uno conserva la marca del carmín.'
-          ],
-          task: 'Pide a Clara la descripción del colgante. Corrige el efecto del espejo y busca la joya en las fotos del personal. Todas las piedras son azules.',
+          task: 'Pide a Vera los datos del 002 y de la orden de vigilancia. Une la acreditación reflejada con la ficha de personal que coincide en número y segundo apellido.',
           type: 'choose',
-          items: ['Beatriz · luna izquierda', 'Isabel · estrella', 'Inés · luna derecha', 'Alicia · luna sin piedra'],
+          items: ['Inés · S… · 417', 'Isabel · R… · 714', 'Isabel · R… · 417', 'Isabel · S… · 417', 'Inés · R… · 471'],
           answer: [2]
         },
-        reveal: 'Diez vasos. La mujer que falta en la mesa es Inés Salvatierra, hermana de Beatriz y directora administrativa de Santa Lucía. En el reverso, Alicia escribió «Inés me avisó. Me hizo prometer que no diría su nombre».',
-        keepsake: 'La luna de Inés'
+        b: {
+          source: 'Personal de la fundación · Seguimiento',
+          clues: [
+            'Del segundo apellido de la titular del 002 queda la inicial R. En la nómina de Isabel se ve la misma inicial.',
+            'La orden de vigilar a las hermanas lleva el número de la tarjeta de quien tomó la foto. Al final se conserva un 7.',
+            'El borde de la hoja de seguimiento tiene la firma de Gabriel. El índice de nacimientos termina en el 009.'
+          ],
+          task: 'Pide a Clara que cuente a todas las personas presentes, incluida la que hizo la foto. Introduce esa cantidad y, detrás, las tres cifras de la tarjeta tal como se leen fuera del reflejo.',
+          type: 'code',
+          answer: [1, 0, 4, 1, 7]
+        },
+        reveal: 'Isabel reconoce la tarjeta 417. Era la décima persona en aquella reunión y la segunda niña en el archivo de Alicia. Las hermanas le enseñan las órdenes firmadas por Gabriel.\n—Me pedía que le dijera adónde ibais. Os voy a enseñar lo que le mandé.',
+        keepsake: 'Las órdenes de vigilancia'
       },
       {
         title: 'El archivo del fotógrafo',
-        intro: 'En un falso fondo del archivador hay un microfilm enrollado en el eje de una bobina vacía. Cuando por fin encontráis el principio, alguien llama a la puerta del piso.',
+        intro: 'Inés extiende una mano sobre la mesa. Quedan dos pequeñas honduras en la palma, allí donde ha apretado las llaves del archivo durante todo el trayecto.',
         a: {
-          source: 'Índice del fotógrafo',
+          source: 'Funda vacía · Santa Lucía, 1986',
           clues: [
-            'Los trabajos se ordenan por fecha. El retrato de la niña fue el 12 de marzo de 1986.',
-            'El documento que buscáis se firmó a la mañana siguiente.',
-            'Para elegir entre copias del mismo día, buscad el marco con una perforación arriba y dos abajo.'
+            'Al trasluz se lee «Negativos originales». Una punta del plástico ha dejado una raya diagonal sobre la imagen de la tapa.',
+            'En la primera toma la caja tiene una marca distinta, un arañazo en forma de V junto al cierre. En la segunda, la cámara cambia de manos.',
+            'En el álbum familiar, Elena escribió «Limonero» bajo la única rama que sujetó con un pañuelo.'
           ],
-          task: 'Pide a Vera las marcas del microfilm. Ajusta las ruedas en el orden en que pasan por la lente, desde la cola suelta hasta el eje.',
+          task: 'Pide a Vera las marcas del índice de Inés. Orienta el microfilm con la muesca de entrada a la izquierda y ajusta las tres ruedas en el sentido de proyección.',
           type: 'dial',
-          items: ['Tijeras', 'Luna', 'Cámara', 'Sobre', 'Ojo', 'Árbol'],
-          answer: [4, 2, 3]
+          items: ['Cruz', 'Círculo', 'Luna', 'Triángulo', 'Cuadrado'],
+          answer: [3, 1, 0]
         },
         b: {
-          source: 'Borde del microfilm',
+          source: 'Índice de custodia y película del jardín',
           clues: [
-            'Junto al eje hay un sobre dibujado. A medio camino aparece una cámara con el fuelle abierto.',
-            'En la punta libre hay un ojo. Las tijeras están impresas fuera de la película, en la funda.'
+            'Santa Lucía · 1986. En el índice la muesca de entrada está a la derecha.',
+            'De izquierda a derecha, en el papel de Inés, hay una cruz, un círculo y un triángulo.',
+            'Tras el corte, la pala se acerca al suelo. Hay una segunda caja al pie de otra rama.'
           ],
-          task: 'Pregunta a Clara por la fecha y las perforaciones de la copia que debéis ampliar. Cada ficha indica día de marzo de 1986 y agujeros arriba y abajo.',
+          task: 'Compara con Clara el arañazo de la caja y la rama del limonero. Tras el cambio de cámara, detén la cinta en el primer contacto de la pala con la tierra.',
           type: 'choose',
-          items: ['12 · 1 y 2', '13 · 2 y 1', '14 · 1 y 2', '13 · 1 y 2', '12 · 2 y 1'],
+          items: ['V · rama libre · toca', 'Raya · pañuelo · toca', 'V · pañuelo · en alto', 'V · pañuelo · toca', 'V · pañuelo · ya cavado'],
           answer: [3]
         },
-        reveal: '13 de marzo de 1986. Gabriel fotografió las irregularidades del sanatorio y ofreció su silencio a cambio de Clara.\nIsabel espera en la puerta. Trabaja en la fundación y lleva tiempo pasando información. Trae una cinta de Alicia. En la pantalla, dos niñas entierran un botón blanco, otro azul y un sobre negro de negativos al pie del limonero.\nElena llama. Detrás de su voz ruge un motor.\n—¡Están arrancando el limonero!',
-        keepsake: 'La cinta de Alicia'
+        reveal: 'Inés entrega los originales y el índice. La funda de los negativos está vacía. La caja entra cerrada en la imagen y desaparece bajo la tierra.\nClara vuelve al principio del vídeo de Alicia. Lo para antes de la primera palabra.\n—Se mordía el interior del labio antes de hablar.\n—Tú haces lo mismo —dice Vera.\nEsta vez Clara lo ve hasta el final.\nLlega una imagen de la casa. Una excavadora en la entrada. Una cadena alrededor del limonero. Gabriel habla con el operario.\n—El árbol entero. Que no quede ninguna raíz.\nVera amplía el fotograma de las niñas.\n—Si hubiéramos querido esconder algo de papá, ¿lo habríamos enterrado justo donde él podía vernos desde la ventana?\n—A menos que quisiéramos que nos viera.',
+        keepsake: 'El índice, el microfilm y la cinta'
       }
     ],
     decision: {
-      prompt: 'En la puerta, Isabel sigue sujetando la funda vacía. Os ofrece guardar una copia del contrato mientras corréis al jardín.',
+      prompt: 'Antes de salir hacia el jardín, Vera sostiene el sobre de Inés. «¿Nos llevamos todo esto a casa de papá?»',
       options: [
-        ['Llevar el contrato y la cinta juntas.', 'Clara cierra el bolso. Isabel se hace a un lado para dejarla pasar.', 0],
-        ['Dejarle una copia y llevar el original.', 'Vera le pasa la copia. Isabel la guarda bajo el abrigo y se queda al teléfono con Elena.', 1]
+        ['Llevar todo en la misma bolsa', 'Clara guarda el microfilm junto al índice y la declaración de Isabel. Se cuelga la bolsa bajo el abrigo.', 0],
+        ['Dejar una copia a resguardo', 'Inés guarda copias del índice, el microfilm y la declaración de Isabel. Vera se lleva los originales.', 1]
       ]
     }
   }

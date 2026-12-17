@@ -1,0 +1,79 @@
+.aviso-temporada {
+  container-type:inline-size;
+  display:grid;
+  width:100%;
+  max-width:520px;
+  min-width:0;
+  gap:10px;
+  margin:0;
+  color:var(--ink,#f7ecd9);
+  font:15px/1.45 var(--sans,system-ui);
+  text-align:left;
+  text-transform:none;
+  letter-spacing:normal;
+}
+.aviso-temporada .aviso-fila {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.aviso-temporada .aviso-fila input[type=email],
+#modal .aviso-temporada .aviso-fila input[type=email] {
+  color:#fff5e0;
+  background:#061015d9;
+  width:100%;
+  min-width:0;
+  min-height:47px;
+  padding:10px 13px;
+  border:1px solid #c9b58996;
+  border-radius:4px;
+  font:400 16px/1.35 var(--sans,system-ui);
+  letter-spacing:normal;
+  text-transform:none;
+  margin:0;
+}
+.aviso-temporada .aviso-fila input::placeholder {color:#b4bfbe;opacity:1}
+.aviso-temporada .aviso-alta {
+  min-height:47px;
+  color:#1e1911;
+  font:650 15px/1.2 var(--sans,system-ui);
+  border:1px solid #ffe4ab;
+  border-radius:4px;
+  background:linear-gradient(120deg,#f7dfb0,#deb16a);
+  padding:11px 17px;
+}
+.aviso-temporada .aviso-alta:hover:enabled {background:#ffe5af}
+.aviso-temporada .aviso-permiso {
+  display:flex;
+  align-items:flex-start;
+  gap:9px;
+  cursor:pointer;
+  font-size:14px;
+  padding-top:2px;
+}
+.aviso-temporada .aviso-permiso input[type=checkbox],
+#modal .aviso-temporada .aviso-permiso input[type=checkbox] {
+  flex:none;
+  width:18px;
+  height:18px;
+  min-height:0;
+  margin:2px 0 0;
+  padding:0;
+  accent-color:var(--brass,#e9c88d);
+  cursor:pointer;
+}
+.aviso-temporada[aria-busy=true] :disabled {opacity:.68;cursor:progress}
+.aviso-temporada a,.aviso-temporada .aviso-retirar {
+  color:var(--brass,#e9c88d);
+  text-decoration:underline;
+  text-underline-offset:3px;
+}
+.aviso-temporada .aviso-letra,.aviso-temporada .aviso-local {color:#c3cecc;font-size:13px}
+.aviso-temporada .aviso-letra a {margin-left:4px}
+.aviso-temporada .aviso-ok {display:grid;gap:4px}
+.aviso-temporada .aviso-ok strong {color:var(--brass,#e9c88d);font-size:17px}
+.aviso-temporada .aviso-gestion {display:flex;align-items:center;gap:7px 20px;flex-wrap:wrap;font-size:14px}
+.aviso-temporada .aviso-retirar {min-height:44px;background:transparent;border:0;padding:0}
+.aviso-temporada a:hover,.aviso-temporada .aviso-retirar:hover:enabled {color:#fff3ce}
+.aviso-temporada .aviso-estado {color:#a8dbd2;font-size:14px}
+.aviso-temporada .aviso-error {color:#ffc4af}
+.aviso-temporada .aviso-estado:empty,.aviso-temporada .aviso-local:empty {display:none}
+@container (max-width:385px) {
+  .aviso-temporada .aviso-fila {grid-template-columns:minmax(0,1fr)}
+}

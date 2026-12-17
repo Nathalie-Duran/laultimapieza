@@ -1,4 +1,5 @@
 import {icon, escape as esc} from './aventura.js';
+import {storefront} from './portada.js';
 
 export const worlds=[
   {id:'la-otra-hija',number:'I',genre:'Suspense',title:'La otra hija',hook:'Creías conocer la historia de tu familia.'},
@@ -30,13 +31,7 @@ const arrow=glyph('M4 12h16M14 6l6 6-6 6');
 const art=i=>'<span aria-hidden="true" class="panorama pano-'+i+'"></span>';
 export function gallery(pieces,recent,originDone){
   const open=complete(pieces);
-  return `<section class="atlas" aria-labelledby="identidad">
-  <header class="atlas-head">
-    <button class="atlas-tool" data-do="pieces">${piece}<span>Mis piezas</span><strong>${pieces.length} / 5</strong></button>
-    <div class="identidad"><h1 id="identidad">La Última Pieza</h1><p>Seis mundos</p></div>
-    <a class="atlas-tool account" href="/aplicacion.html#perfil" aria-label="Mi cuenta">${profile}<span>Mi cuenta</span></a>
-  </header>
-  <div class="atlas-wall">${worlds.map((w,i)=>{
+  return storefront(pieces,recent,`<div class="atlas-wall">${worlds.map((w,i)=>{
     const done=pieces.includes(w.id),next=i>0&&i<5;
     const label=i===0?(recent?'Continuar':'Entrar'):next?'Previsto':open?(originDone?'Volver a jugar':'Entrar'):'Bloqueado';
     const interactive=i===0||i===5&&open;
@@ -50,8 +45,7 @@ export function gallery(pieces,recent,originDone){
         ${interactive?(done?'<span class="world-earned">'+piece+'Pieza obtenida</span>':''):'<i>'+arrow+'</i>'}</span>
       </span>
     </${i===0?'a':'button'}>`;
-  }).join('')}</div>
-  </section>`;
+  }).join('')}</div>`);
 }
 export function teaser(i){
   const w=worlds[i];

@@ -79,7 +79,7 @@ export function postal(host,{role,solo,onReady,onSwitch,onHome,onSound,sound,pro
         :progress.film?'Serie 14 · Toma 3. La cartulina estaba en blanco.':'Localizar la toma que coincide con la postal.'
       :progress.paper?'Reverso del recorte · Golondrina, caja 7.'
         :progress.found?'La esquina superior derecha está levantada. Marcos tiene la ficha del montaje.'
-        :'3 de noviembre de 2026 · Quedan doce noches. ¿Quién ha cambiado la fotografía?';
+        :'3 de noviembre de 2026 · El día 14 demuelen el faro. ¿Quién ha cambiado la fotografía?';
     pop('Diario de investigación',entry,marcos?[]:[['Examinar postal',()=>view(true)]]);
   }
   function negatives(){
@@ -158,7 +158,7 @@ export function postal(host,{role,solo,onReady,onSwitch,onHome,onSound,sound,pro
   }
   const targets=element('div','targets');
   function choose(name){
-    if(name==='Girar')return pop('Reverso de la postal','Clara, mamá tenía razón. Papá sabe dónde estoy. Dentro de doce noches van a destruir el faro. Ven sola. Y recuerda lo que hicimos con el pájaro.\n\nV.');
+    if(name==='Girar')return pop('Reverso de la postal','Clara, mamá tenía razón. Papá sabe dónde estoy. El día 14 van a demoler el faro. Ven sola. Y recuerda lo que hicimos con el pájaro.\n\nV.');
     tool=name;
     progress[savedTool]=name;
     lens.hidden=name!=='Lupa';beam.hidden=name!=='Luz rasante';

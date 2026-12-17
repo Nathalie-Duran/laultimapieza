@@ -15,20 +15,7 @@ export function correct(d,picks){
   if(!Array.isArray(picks)||!d?.answer||picks.length!==d.answer.length)return false;
   return d.type==='multi'?d.answer.every(x=>picks.includes(x)):d.answer.every((x,j)=>x===picks[j]);
 }
-export const lastDecision={
-  prompt:'La cámara se enciende. Gabriel te tiende la mano.',
-  options:[['Entregar el expediente y dejar que Vera hable','',1],['Aceptar el trato de Gabriel','',0],['Interrumpir la vigilia y acusarlo ante las cámaras','',0]]
-};
-export const endings=[
-  {title:'La verdad',text:'«Hace veintisiete años perdí a mi pequeña Vera». La voz de Gabriel sale de todos los altavoces a la vez.\n\n—Entonces hoy es tu día de suerte, papá.\n\nVera atraviesa las filas de velas. Cuando lo abraza, le dice al oído que se ha terminado. Para entonces el juzgado ya tiene una copia de los negativos, la carta de Alicia y los nombres de quienes pueden confirmar lo ocurrido.\n\nLa excavación se detiene. Meses después, junto al limonero, Clara coloca una copia de la única fotografía que nunca pudieron hacerse las cuatro. Dos retratos de madre e hija, unidos por el borde. Esta vez no ha recortado a nadie.'},
-  {title:'La hija perfecta',text:'Las copas chocan. Por la mañana las máquinas llegan al faro. Vera, Alba y Elena dejan de recibir llamadas.\n\nUn año después, una sala entera se pone en pie para aplaudir a la nueva presidenta de la fundación. Clara abre la carpeta de su primer discurso. Bajo los folios hay una fotografía de una mujer y una niña.\n\n«Expediente 47. Localizadas. Pendiente de informar al solicitante».\n\nSu padre le sonríe desde la primera fila. El micrófono está abierto.'},
-  {title:'La versión oficial',text:'Gabriel abraza a Vera delante de las cámaras. Dice que acaba de saber que está viva. Cuando le preguntan quién se la llevó, pronuncia el nombre de Elena.\n\nAl amanecer, la foto del abrazo ocupa todas las portadas. Las declaraciones que faltan dejan el caso en suspenso. Vera vuelve a Portugal con Alba.\n\nMeses después llega una postal sin remite. La imagen muestra el faro, todavía en pie. En el reverso, una sola pregunta.\n\n«Clara, ¿qué hicimos con el pájaro?»'}
-];
-export function ending(history){
-  if(history[11]===1)return endings[1];
-  const support=nights.slice(0,11).reduce((n,chapter,i)=>n+(chapter.decision?.options[history[i]]?.[2]===1?1:0),0);
-  return endings[history[11]===0&&support>=5?0:2];
-}
+export {lastDecision,veraDecision,endings,ending} from './desenlace.js';
 export const tip={
   order:'Pide que te dicten las posiciones de una en una. Vuelve a pulsar una ficha para retirarla.',
   map:'Cada casilla cuenta. Incluye la salida. Las letras avanzan hacia la derecha y los números hacia abajo.',

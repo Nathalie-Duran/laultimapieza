@@ -22,6 +22,10 @@ export function servicePage(path,source){
       .replace(/<meta name="description" content="[^"]*">/,'<meta name="description" content="Accede a tu cuenta y gestiona tus preferencias en La Última Pieza.">')
       .replace(/<script\b[^>]*src="\/cinta87-(?:demo|entry)\.js[^"]*"[^>]*><\/script>/g,'');
   }
+  if(path==='/condiciones.html'){
+    html=html.replace('<h1>Condiciones de contratación</h1>',
+      '<h1>Condiciones de contratación</h1><p><strong>La otra hija</strong> · La primera prueba es gratuita. La venta de pases para la nueva historia aún no está abierta.</p><h2>Condiciones del catálogo anterior</h2>');
+  }
   if(path==='/ayuda.html'){
     html=html.replace(/<section class="help-start"[\s\S]*?<\/section>/,
       '<section class="help-start"><h2>Ayuda con la historia</h2><p>Si necesitas ayuda, indica qué pantalla estás viendo y qué intentabas hacer. No incluyas códigos de acceso.</p><div class="help-shortcuts"><a href="/">Volver a la historia</a></div></section>')

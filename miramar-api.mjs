@@ -1,9 +1,12 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 
-// Each pair shares one short-lived room in this process. No accounts, IPs or free text.
+// Each pair shares one short-lived room in this process. Paid seats keep
+// a digest of their player's verified ID, never a bearer token or an email.
 const rooms = new Map();
 const lifespan = 12 * 60 * 60 * 1000;
 const maxRooms = 4000, stepsPerNight = 6, lastStep = 12 * stepsPerNight - 1;
+const gestureStep = lastStep - stepsPerNight + 1, projectionStep = lastStep - 1;
+const validGesture = value => Number.isInteger(value) && value >= 0 && value <= 3;
 const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const actions = new Set(['create','join','sync','ready','next','signal']);
 const digest = value => createHash('sha256').update(value).digest();
@@ -36,17 +39,59 @@ function quota(capacity, perSecond) {
   };
 }
 const allowCreate = quota(48, 1), allowGuest = quota(150, 3);
-const seat = key => ({ hash:digest(key), calls:quota(240, 3), signals:quota(5, .5) });
+const seat = (key,owner) => ({ hash:digest(key),owner,calls:quota(240, 3),signals:quota(5, .5) });
 const emptyReady = () => ({ a:false, b:false });
 const emptyChoices = () => ({ a:null, b:null });
 const reply = (data, status=200) => Response.json(data, {
-  status, headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff',
-    ...(status===405 ? {Allow:'POST'} : {}), ...(status===429 ? {'Retry-After':'2'} : {})}
+  status, headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Vary':'Authorization',
+    ...(status===429 ? {'Retry-After':'2'} : {})}
 });
 const fail = (status, error) => reply({error},status);
 const slowDown = () => fail(429,'Demasiadas solicitudes. Espera unos segundos y vuelve a intentarlo.');
+const needsPass = () => fail(402,'Para seguir jugando, cada persona necesita una cuenta con acceso activo.');
+const samePlayer = () => fail(409,'Cada persona debe entrar con su propia cuenta.');
+
+// Use the very same identity and billing providers as the account API. Check
+// identity before consulting this per-user cache, including on every room poll.
+export function createMiramarPass({verify,isAdministrator,withStore,billing,clock=Date.now}){
+  const cached=new Map();
+  return async request=>{
+    if(!request.headers.has('authorization'))return null;
+    let user;
+    try { user=await verify(request); }
+    catch(error){ if(error.status===401||error.status===403)return null; throw error; }
+    if(!user?.userId||user.emailVerified!==true)return null;
+    const uid=user.userId;
+    if(isAdministrator(user))return uid;
+    const id=digest(uid).toString('hex');
+    let check=cached.get(id);
+    if(!check||check.until<=clock()){
+      if(cached.size>=4000)cached.delete(cached.keys().next().value);
+      // Share concurrent lookups. A transient provider failure never grants
+      // access or becomes a cached negative answer.
+      check={until:clock()+60000,result:withStore(store=>billing.canPlay({store,uid}))};
+      cached.set(id,check);
+    }
+    try{
+      if(await check.result===true)return uid;
+      check.until=Math.min(check.until,clock()+4000);
+      return null;
+    }catch(error){
+      if(cached.get(id)===check)cached.delete(id);
+      throw error;
+    }
+  };
+}
+async function passOwner(request,pase){
+  if(!pase||!request.headers.has('authorization'))return null;
+  const uid=await pase(request);
+  return typeof uid==='string'&&uid.length?digest(uid).toString('hex'):null;
+}
 function snapshot(room, role, key) {
-  const {code,index,phase,ready,choices,history,signal} = room;
+  const {code,index,phase,ready,history,signal} = room;
+  // Clara and Vera choose separately. Never expose a pending answer through sync or signals.
+  const choices = index === lastStep && phase !== 'done'
+    ? {...emptyChoices(),[role]:room.choices[role]} : room.choices;
   return reply({code,token:key,role,index,phase,ready,choices,history,joined:!!room.b,signal});
 }
 function sameOrigin(request, url) {
@@ -78,10 +123,23 @@ async function payload(request) {
   finally { reader.releaseLock(); }
 }
 
-export async function miramarApi(request) {
+export async function miramarApi(request,pase) {
   const url = new URL(request.url);
+  if(url.pathname==='/api/miramar/pase'){
+    if(request.method!=='GET'){
+      const res=reply({access:false},405);
+      res.headers.set('Allow','GET');
+      return res;
+    }
+    try{ return reply({access:!!await passOwner(request,pase)}); }
+    catch{ return reply({access:false},503); }
+  }
   if (url.pathname !== '/api/miramar') return fail(404,'Ruta no disponible.');
-  if (request.method !== 'POST') return fail(405,'Utiliza POST para acceder a la sala.');
+  if (request.method !== 'POST') {
+    const res=fail(405,'Utiliza POST para acceder a la sala.');
+    res.headers.set('Allow','POST');
+    return res;
+  }
   if (!sameOrigin(request,url)) return fail(403,'Abre la sala desde la página del juego.');
   if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get('content-type')||'')) {
     return fail(415,'La solicitud debe enviarse en formato JSON.');
@@ -92,19 +150,23 @@ export async function miramarApi(request) {
   const {action,index,choice,signal} = data;
   const now = Date.now();
   expire(now);
-  // All mutations below are synchronous, including the claim on the second seat.
   if (action === 'create') {
     if (!Number.isInteger(index) || index < 0 || index > lastStep) return fail(400,'El paso inicial no es válido.');
     if (!allowCreate(now)) return slowDown();
+    const owner=index>0?await passOwner(request,pase):null;
+    if(index>0&&!owner)return needsPass();
     if (rooms.size >= maxRooms) return fail(503,'Todas las salas están ocupadas. Vuelve a intentarlo más tarde.');
     const code = newCode(), key = token();
-    const room = {code,index,expires:now+lifespan,a:seat(key),b:null,phase:'play',
+    const room = {code,index,expires:Date.now()+lifespan,a:seat(key,owner),b:null,phase:'play',
       ready:emptyReady(),choices:emptyChoices(),history:{},signal:null};
     // Both seats inherit the host's previous chapter decisions on resuming.
     for(let i=0; i<Math.floor(index/stepsPerNight); i++){
       const selected=data.history?.[i];
       if(Number.isInteger(selected)&&selected>=0&&selected<=3)room.history[i]=selected;
     }
+    if(index>gestureStep)room.history.gesto=validGesture(data.history?.gesto)?data.history.gesto:1;
+    // Permission for the projection belongs to this pair only.
+    if(index===lastStep)Object.assign(room.history,{audio:false,foto:false});
     rooms.set(code,room);
     return snapshot(room,'a',key);
   }
@@ -116,9 +178,14 @@ export async function miramarApi(request) {
   }
   if (action === 'join') {
     if (!allowGuest(now)) return slowDown();
+    const owner=room.index>0?await passOwner(request,pase):null;
+    if(room.index>0&&!owner)return needsPass();
+    if(owner&&owner===room.a.owner)return samePlayer();
+    // The seat claim must be atomic *after* any asynchronous entitlement check.
+    if(room.expires<=Date.now()||rooms.get(code)!==room)return fail(404,'La sala ha caducado.');
     if (room.b) return fail(409,'Los dos puestos de esta sala están ocupados.');
     const key = token();
-    room.b = seat(key);
+    room.b = seat(key,owner);
     return snapshot(room,'b',key);
   }
   const key = data.token;
@@ -127,6 +194,16 @@ export async function miramarApi(request) {
     : hash && room.b && timingSafeEqual(hash,room.b.hash) ? 'b' : null;
   if (!role) return allowGuest(now) ? fail(403,'El acceso a este puesto no es válido.') : slowDown();
   if (!room[role].calls(now)) return slowDown();
+  // Only the first puzzle and its reveal are public. Use the actual room index,
+  // including when sync omits the index or a client submits a stale one.
+  if(room.index>0||action==='next'){
+    const owner=await passOwner(request,pase);
+    if(!owner)return needsPass();
+    if(room.expires<=Date.now()||rooms.get(code)!==room)return fail(404,'La sala ha caducado.');
+    if(room[role].owner&&room[role].owner!==owner)return fail(403,'Este puesto pertenece a otra cuenta.');
+    if(room[role==='a'?'b':'a']?.owner===owner)return samePlayer();
+    if(room.index===0&&index===0&&room.phase==='reveal')room[role].owner=owner;
+  }
   if (action === 'sync') return snapshot(room,role,key);
   if (room.phase === 'done') return fail(409,'Esta partida ya ha terminado.');
   if (index !== room.index) return fail(409,'El paso ha cambiado. Sincroniza la partida.');
@@ -146,13 +223,32 @@ export async function miramarApi(request) {
   } else {
     if (room.phase !== 'reveal') return fail(409,'Antes de continuar, debéis resolver el paso los dos.');
     const nightEnds = (index+1) % stepsPerNight === 0;
+    if (index===gestureStep && role==='a') {
+      const {gesto=1}=data;
+      if (!validGesture(gesto)) return fail(400,'Elige uno de los cuatro gestos.');
+      room.history.gesto=gesto;
+    }
+    if (index===projectionStep) {
+      const {audio=false,foto=false}=data;
+      if (typeof audio!=='boolean'||typeof foto!=='boolean')return fail(400,'Revisa el permiso del audio y de la fotografía.');
+      room[role].projection={audio,foto};
+    }
     if (nightEnds) {
+      if (index===lastStep && ![0,1,2].includes(choice)) return fail(400,'Elige una de las tres decisiones.');
       if (!Number.isInteger(choice) || choice < 0 || choice > 3) return fail(400,'Elige una de las cuatro decisiones.');
       room.choices[role] = choice;
     }
     room.ready[role] = true;
-    if (room.ready.a && room.ready.b && room.choices.a === room.choices.b) {
+    if (room.ready.a && room.ready.b && (index===lastStep || room.choices.a === room.choices.b)) {
+      if(index===projectionStep){
+        const a=room.a.projection,b=room.b.projection;
+        room.history.audio=a.audio&&b.audio;
+        room.history.foto=a.foto&&b.foto;
+        delete room.a.projection;
+        delete room.b.projection;
+      }
       if (nightEnds) room.history[Math.floor(index/stepsPerNight)] = room.choices.a;
+      if (index===lastStep) room.history.vera=room.choices.b;
       room.phase = index === lastStep ? 'done' : 'play';
       if (index !== lastStep) room.index++;
       room.ready = emptyReady();

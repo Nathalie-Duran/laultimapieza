@@ -131,10 +131,10 @@ test('Miramar · las 6.144 combinaciones de decisiones conducen a los tres final
   const seen=new Set();
   for(let mask=0;mask<2**11;mask++){
     const history=decisions.map((_,i)=>(mask>>i)&1);
-    const support=history.reduce((sum,pick,i)=>sum+decisions[i].options[pick][2],0);
     for(const choice of [0,1,2]){
-      const expected=choice===1?1:choice===0&&support>=5?0:2;
+      const expected=choice;
       const branch=[...history,choice];
+      for(const vera of [0,1,2])assert.equal(ending({...branch,vera}),endings[expected]);
       assert.equal(ending(branch),endings[expected],branch.join(','));
       assert.equal(ending({...branch}),endings[expected],'Historial de sala '+branch.join(','));
       seen.add(expected);
