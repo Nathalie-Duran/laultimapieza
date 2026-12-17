@@ -1,378 +1,245 @@
 export default [
-  {
-    n: 3,
-    title: 'El hombre en quien confías',
-    intro: '5 de noviembre, nueve en punto. Clara deja la cinta de Elena sobre la mesa seis. Marcos ha pedido dos cafés y ha dejado libre la silla que mira a la puerta.\n—Tu padre se sentaba siempre ahí, Clara.\n—¿Y el tuyo?\n—El mío le hacía creer que estaba leyendo el periódico.',
-    steps: [
-      {
-        title: 'La mesa seis',
-        intro: 'Entre las hojas de un periódico viejo, el inspector guardó una foto de esta mesa. En el espejo del fondo se ve una mano alzando una persiana. Clara prueba a ponerse de pie. La mano desaparece detrás de una columna.',
-        a: {
-          source: 'Foto tomada desde la mesa seis',
-          clues: [
-            'En el espejo hay una taza a la izquierda, una columna en medio y un toldo a rayas a la derecha.',
-            'La mano se ve justo entre el toldo y la columna.',
-            'Se lee al revés hasta el nombre del café.'
-          ],
-          task: 'Pide a Marcos las dos líneas de visión. Elige el asiento desde el que el inspector podía ver a la vez la puerta y la persiana en el espejo.',
-          type: 'choose',
-          items: ['Sofá del fondo', 'Silla de la barra', 'Banco de la ventana', 'Taburete alto'],
-          answer: [2]
-        },
-        b: {
-          source: 'Croquis bajo el periódico',
-          clues: [
-            'Se ve la puerta desde el banco de la ventana, la silla de la barra y el taburete alto.',
-            'La persiana solo aparece en el espejo desde el sofá del fondo y el banco de la ventana.'
-          ],
-          task: 'Pregunta a Clara qué tres referencias ve en la foto y en qué orden. Corrige el reflejo para situarlas de izquierda a derecha tal como se verían de frente.',
-          type: 'order',
-          items: ['Columna', 'Taza', 'Toldo'],
-          answer: [2, 0, 1]
-        },
-        reveal: 'Marcos ocupa el asiento del inspector. En el espejo ve el local de enfrente. La mano estaba levantando la persiana del estudio de Gabriel. Mientras Clara se vuelve para mirarlo, la persiana sube unos centímetros.',
-        keepsake: 'La vista del inspector'
+{
+  n:3,title:'El hombre en quien confías',
+  intro:'5 de noviembre. En el Café del Puerto, Marcos deja el móvil boca arriba. El tercer sobre contiene un marco de cartón. «Hay una persona más en esta mesa. Mirad al otro lado de la calle».',
+  steps:[
+    {
+      title:'La mesa seis',
+      intro:'—Me citó aquí. Dijo que mi padre se había llevado algo del faro.\n—¿Y no reconociste a la mujer?\n—Cuando la conocí apenas me llegaba al hombro. No iba a ponerle un nombre para que tú vinieras corriendo.',
+      a:{
+        source:'El marco de cartón',
+        clues:['Se ve el reloj entero. La cruz de la farmacia queda debajo, sin ocultar la farola.','El extremo de la farola roza el borde de la mesa. Las líneas se cortan por encima del escaparate.'],
+        task:'Pide a Marcos los dos puntos de contacto que se ven desde la fachada correcta. Ajusta la silla hasta reproducirlos.',
+        type:'choose',items:['Cruz sobre reloj · farola en mesa','Cruz bajo reloj · farola en suelo','Cruz bajo reloj · farola en mesa','Cruz tapa farola · reloj oculto'],answer:[2]
       },
-      {
-        title: 'El escaparate',
-        intro: 'El estudio lleva quince años cerrado. En el cristal quedan los cercos de los retratos que Gabriel retiró al marcharse. Clara pega la frente al vidrio y ve dos veces la misma ventana.',
-        a: {
-          source: 'Marcas en el cristal',
-          clues: [
-            'La primera lámina lleva grabado un ojo. Por su otra cara se ve el dibujo de un peine.',
-            'La lámina del medio tiene un peine en una cara y una estrella en la otra.',
-            'La última une la estrella con una luna. La luna debe mirar hacia la calle.'
-          ],
-          task: 'Marcos observa el cristal desde ambos extremos. Pídele qué dibujos cambian de sitio respecto al marco. Señala los dos que son reflejos.',
-          type: 'multi',
-          items: ['Ancla', 'Barco', 'Farol', 'Sombrero', 'Flor de lis'],
-          answer: [0, 3]
-        },
-        b: {
-          source: 'Dos vistas de la vitrina',
-          clues: [
-            'Desde la puerta, el ancla tapa la proa del barco. Desde la esquina se desplaza hasta la popa.',
-            'El sombrero, antes sobre el farol, se aparta de él al caminar.',
-            'Barco, farol y flor de lis siguen en las mismas marcas del marco.'
-          ],
-          task: 'Pide a Clara las dos caras de cada lámina. Une los dibujos iguales. En las tres ruedas coloca lo que muestra cada lámina hacia la calle, empezando por la más cercana a la acera.',
-          type: 'dial',
-          items: ['Peine', 'Ojo', 'Sol', 'Luna', 'Estrella'],
-          answer: [3, 4, 0]
-        },
-        reveal: 'Dos cristales inclinados duplicaban la luz de la ventana. Detrás del falso fondo hay un sobre con la letra de Clara, la de cuando escribía la erre al revés. «Por si papá vuelve a dejarse la llave». La llave sigue dentro.',
-        keepsake: 'Llave del estudio'
+      b:{
+        source:'Plano de las fachadas',
+        clues:['Desde el balcón de la pensión el reloj queda oculto. A pie de calle la cruz tapa la farola.','Desde el piso del estudio se ve la cruz justo debajo del reloj y la farola toca el borde de la mesa.'],
+        task:'Descarta los puntos incompatibles con lo que ve Clara en el marco. Identifica el lugar desde donde se tomó la foto.',
+        type:'choose',items:['Acera frente al café','Balcón de la pensión','Primer piso del estudio de Gabriel'],answer:[2]
       },
-      {
-        title: 'El laboratorio rojo',
-        intro: 'La llave gira sin hacer ruido. En el cuarto oscuro hay una ampliadora, tres cubetas y una tira de prueba todavía húmeda. Alguien ha estado trabajando aquí esta noche.',
-        a: {
-          source: 'Tira de exposición',
-          clues: [
-            'Cinco franjas de prueba. En cada una aparece una figura al encender la lámpara roja.',
-            'Desde el extremo con la pinza se ven una torre, dos ventanas, otra torre y una última ventana.',
-            'Las torres son altas. Las ventanas tienen la mitad de altura.'
-          ],
-          task: 'Pregunta a Marcos por las cubetas y el orden de trabajo. Reconstruye el recorrido del papel fotográfico, desde la ampliadora hasta que se cuelga.',
-          type: 'order',
-          items: ['Fijador', 'Pinza', 'Ampliadora', 'Lavado', 'Revelador', 'Baño de paro'],
-          answer: [2, 4, 5, 0, 3, 1]
-        },
-        b: {
-          source: 'Cuaderno de prácticas',
-          clues: [
-            'El papel sale de la ampliadora y entra en el revelador.',
-            'El baño de paro separa el revelador del fijador.',
-            'Después del fijador se lava la copia. La pinza va al final.'
-          ],
-          task: 'Pide a Clara que lea la tira desde la pinza. Reproduce en la lámpara una exposición larga por figura alta y una corta por figura baja.',
-          type: 'signal',
-          answer: [1, 0, 0, 1, 0]
-        },
-        reveal: 'En el papel aparece una fachada de piedra. Hay una bicicleta en la entrada y un hombre de espaldas podando camelias.\n—Es mi padre —dice Marcos—. Esa tarde me castigó por dejar la bici fuera. Me acuerdo de lo que llovió.\nEn el reverso, Gabriel había anotado la hora a la que el inspector salía de casa.',
-        keepsake: 'La copia aún húmeda'
+      reveal:'Las líneas se cruzan en el primer piso del antiguo estudio de Gabriel. Desde allí alguien observaba la mesa seis. Clara aparta el marco. En el cristal del escaparate queda otro encuadre.',
+      keepsake:'La vista desde el estudio'
+    },
+    {
+      title:'El escaparate',
+      intro:'Al girar el filtro, la mano que sostiene una taza se desvanece. Quedan un gemelo y un bastón con una muesca. Marcos busca en su teléfono una foto de familia.',
+      a:{
+        source:'El cristal polarizado',
+        clues:['El seis de la mesa se lee bien sin invertir la imagen. Solo el reflejo del cristal está al revés.','Al girar esa capa, la mano queda justo detrás del montante, en el único asiento que no se ve desde la calle.'],
+        task:'Pide a Marcos los rasgos del bastón y el gemelo en la foto familiar. Elige la superposición que conserva el seis de la mesa y hace coincidir las dos marcas.',
+        type:'choose',items:['6 · muesca alta · A','6 · muesca baja · A','6 · muesca baja · G','6 invertido · muesca baja · A'],answer:[1]
       },
-      {
-        title: 'La casa de las camelias',
-        intro: 'Marcos abre la puerta de la casa de piedra con el hombro. En el recibidor, un calendario de sobremesa sigue abierto por noviembre. Clara le pregunta dónde guardaba su padre lo que no quería llevar a comisaría.',
-        a: {
-          source: 'La rutina del inspector',
-          clues: [
-            'Un lunes rodeado en rojo. «Volver a casa a las 19:35».',
-            'La caminata de regreso duraba veinte minutos.',
-            'Sobre el revistero, un reloj con una placa. «A la hora a la que salgo de comisaría».'
-          ],
-          task: 'Marcos recuerda el orden de las habitaciones. Sigue los pasos de su padre desde el recibidor hasta donde guardaba el periódico. Incluye todas las baldosas.',
-          type: 'map',
-          answer: ['A4', 'A3', 'B3', 'C3', 'C2', 'C1', 'B1']
-        },
-        b: {
-          source: 'El recorrido de vuelta',
-          clues: [
-            'Entraba en A4. Subía una baldosa para colgar el abrigo.',
-            'Cruzaba a la derecha hasta la columna C para soltar las llaves.',
-            'Subía hasta la primera fila y daba un paso a la izquierda para guardar el periódico.'
-          ],
-          task: 'Pide a Clara la hora a la que tu padre debía estar en casa y cuánto tardaba andando. Marca en el reloj las cuatro cifras de su hora de salida de comisaría.',
-          type: 'code',
-          answer: [1, 9, 1, 5]
-        },
-        reveal: 'La aguja de los minutos se detiene en el cuarto. Marcos retira el revistero. Uno de los ladrillos tiene el canto negro de tinta de periódico. Al sacarlo, el resto de la hilera se inclina hacia fuera.',
-        keepsake: 'El escondite del revistero'
+      b:{
+        source:'La fotografía familiar',
+        clues:['Mi padre llevaba en el gemelo la inicial de Andrade.','El bastón se astilló al pie de la escalera. Lo arreglaron cerca del suelo y quedó una muesca en la parte baja.'],
+        task:'Clara distingue el reflejo de la imagen directa. Elige qué capa invertir, dónde fijarla y qué asiento marcar, en ese orden.',
+        type:'order',items:['Tras el montante','Fijar al marco','Voltear mesa y cristal','Junto a la barra','Voltear solo cristal'],answer:[4,1,0]
       },
-      {
-        title: 'Las nueve carpetas',
-        intro: 'En el hueco hay nueve carpetas de cartón atadas con una media de nailon. Cada una tiene un nombre y una fecha. Marcos encuentra una nota de su padre. «Si vuelves a abrirlas, empieza por las fechas que alguien corrigió».',
-        a: {
-          source: 'Papel carbón del registro',
-          clues: [
-            'En la copia de carbón, el primer ingreso es del año 1985.',
-            'La última anotación se hizo en 1999. Las dos pertenecen a la misma serie.',
-            'La etiqueta del lomo usaba solo las dos últimas cifras de cada año.'
-          ],
-          task: 'Pide a Marcos las señales de manipulación. Aparta los dos expedientes donde coinciden una fecha raspada y una corrección en tinta violeta.',
-          type: 'multi',
-          items: ['Carpeta 1', 'Carpeta 3', 'Carpeta 5', 'Carpeta 7', 'Carpeta 9'],
-          answer: [1, 4]
-        },
-        b: {
-          source: 'Fechas a contraluz',
-          clues: [
-            'Los números 1, 3 y 9 tienen fibras levantadas donde se raspó el año.',
-            'Bajo la lámpara, las correcciones de las carpetas 3, 5 y 9 se vuelven violetas.',
-            'La 7 conserva el sello de entrada intacto.'
-          ],
-          task: 'Pregunta a Clara cómo fechaba tu padre las series en el lomo. Introduce primero las cifras del año más antiguo y después las del último.',
-          type: 'code',
-          answer: [8, 5, 9, 9]
-        },
-        reveal: 'Nueve mujeres desaparecidas entre 1985 y 1999. En las carpetas hay denuncias por malos tratos y copias de partes del sanatorio de Santa Lucía. Una mujer dejó escrito dónde recoger a su hija al salir del colegio. El inspector subrayó el nombre de la persona autorizada para hacerlo. Alicia Montenegro.',
-        keepsake: 'Los nombres de las nueve'
+      reveal:'El inspector Andrade también estuvo en la cita. Marcos retira la mano del ratón.\n—Me hizo prometer que no te diría que había venido.',
+      keepsake:'El asiento oculto'
+    },
+    {
+      title:'El laboratorio rojo',
+      intro:'En el estudio, el agua de la cubeta aún está templada. En tres hojas de contactos se repite el mismo portal. Clara hace una tira de exposición bajo la luz roja.',
+      a:{
+        source:'La tira de prueba',
+        clues:['En la franja clara se pierde el rótulo blanco. En la oscura se confunden la puerta y la pared.','En el centro se leen «Camelias» y un 17 azul junto al timbre. El 71 está pintado en el bordillo de enfrente.'],
+        task:'Marcos sabe qué marca corresponde al encargo de la fundación. Elige su hoja y una exposición que conserve a la vez el blanco del rótulo y el detalle del portal.',
+        type:'choose',items:['Ojo · clara','Anillos · media','Ojo · oscura','Ojo · media','Perfil · media'],answer:[3]
       },
-      {
-        title: 'Lo que Marcos sabía',
-        intro: 'Clara abre el diario del inspector por el pliegue más gastado. Marcos saca del bolsillo una carta que lleva doblada en cuatro.\n—¿Desde cuándo la tienes?\n—Desde antes de que me llamaras.',
-        a: {
-          source: 'Diario del inspector',
-          clues: [
-            'El inspector usaba un barco para las diligencias del puerto y una casa para las visitas a domicilio.',
-            'Una pluma señalaba las cartas privadas.',
-            'La única entrada con una esquina quemada lleva tres marcas. Visita, carta, visita.'
-          ],
-          task: 'En el diario hay dos entradas. Junto a la pluma se lee «G. V. ← A. M.». Junto a la casa, «G. V. → A. M.». Pide a Marcos la clave de las flechas. ¿Quién visitó a quién?',
-          type: 'choose',
-          items: ['El inspector visitó a Alicia', 'Gabriel visitó a Marcos', 'Gabriel visitó a Alicia', 'Alicia visitó a Gabriel'],
-          answer: [2]
-        },
-        b: {
-          source: 'Margen de la carta',
-          clues: [
-            '«G. V. es el fotógrafo, Gabriel Valdés. A. M. es Alicia Montenegro».',
-            '«En las cartas la punta de la flecha señala al destinatario. En las visitas señala a quien abre la puerta».'
-          ],
-          task: 'Pide a Clara las tres anotaciones de la página quemada y la leyenda del inspector. Gira los símbolos del cierre en orden de lectura.',
-          type: 'dial',
-          items: ['Barco', 'Casa', 'Pluma', 'Llave', 'Cruz'],
-          answer: [1, 2, 1]
-        },
-        reveal: 'Clara lee el diario. «Gabriel sospecha que una de las niñas no es quien cree ser. Alicia conserva los documentos».\nMarcos le entrega la carta. «Si aparece Irene Costa, no llames a Gabriel. Antes de llevar a Clara hasta ella, asegúrate de que ha dejado de confiar en su padre».\nEn el sobre, una foto del faro tomada desde el puerto. Dos luces brillan a distinta altura.',
-        keepsake: 'La advertencia del inspector'
-      }
-    ],
-    decision: {
-      prompt: 'Marcos deja la carta entre los dos. «Te he contado lo que me pidió. ¿Me dejas leer lo que escribió sobre las niñas?»',
-      options: [
-        ['Cerrar el diario por ahora', 'Clara envuelve el cuaderno en su bufanda. Marcos recoge su taza sin levantarse de la mesa.', 0],
-        ['Leer juntos la página entera', 'Clara le acerca la silla. Marcos reconoce una llamada a pie de página y la copia en el reverso de la foto.', 1]
-      ]
+      b:{
+        source:'Registro de encargos',
+        clues:['Los anillos indican bodas. El perfil identifica retratos y el ojo, seguimientos.','La fundación pagó tres carretes. Las tres facturas llevan dibujado un ojo.'],
+        task:'Clara puede leer el rótulo de la pared. Marca el número del azulejo que pertenece a esa calle. Descarta los números del bordillo.',
+        type:'code',answer:[1,7]
+      },
+      reveal:'Calle de las Camelias, 17. La fundación pagaba por una nueva serie de fotos cada cierto tiempo. Cambian los coches y el color de las hojas. La persiana del bajo está cerrada en todas.',
+      keepsake:'El azulejo del portal'
+    },
+    {
+      title:'La casa',
+      intro:'La persona que custodia la casa les abre y espera fuera. Clara cruza el recibidor contando baldosas. En el plano de Marcos la alacena parece dibujada dos veces.',
+      a:{
+        source:'El recibidor',
+        clues:['Entre la cocina y la calle hay catorce baldosas de treinta centímetros.','La chimenea está empotrada. La alacena se apoya contra la pared que queda detrás.','Todos los estantes tienen polvo menos el del centro. Detrás asoma una guía horizontal.'],
+        task:'Marcos ha medido el exterior. Resta las catorce baldosas que ves a las que cabrían según el plano. Marca la anchura que falta en centímetros. Cada baldosa mide treinta.',
+        type:'code',answer:[1,5,0]
+      },
+      b:{
+        source:'La planta exterior',
+        clues:['Desde la cocina hasta la calle, el exterior equivale a diecinueve baldosas.','Superpón los dos dibujos por la chimenea. La segunda alacena coincide con la franja que falta.'],
+        task:'Clara distingue qué parte del mueble se ha usado. Elige el punto fijo del plano, el estante que debes retirar y la dirección en que se desliza la trasera.',
+        type:'order',items:['Estante alto','Hacia un lado','Chimenea','Hacia arriba','Estante central','Ventana'],answer:[2,4,1]
+      },
+      reveal:'La trasera se desliza y deja libre una franja de metro y medio. Hay camas plegables, ropa de viaje y nueve carpetas. En el yeso, a la altura de la cintura de Clara, un niño pintó un pájaro.',
+      keepsake:'El cuarto tras la alacena'
+    },
+    {
+      title:'Las nueve carpetas',
+      intro:'Las nueve carpetas pertenecen a mujeres desaparecidas. Un billete partido y la foto de una maleta acompañan a cada denuncia. En los acuses de llegada hay otros nombres.',
+      a:{
+        source:'Las costuras de las maletas',
+        clues:['Ala y luna tienen corte recto. Faro y flor, corte en pico.','Ancla y hoja, corte ondulado. Pez, sol y barca, corte en escalón.','Para unir los reversos, sigue la costa desde el faro. Luego vienen playa, cala, puente, río y puerto.'],
+        task:'Marcos tiene las otras mitades de los billetes. Marca únicamente las seis llegadas en las que coincidan tanto el dibujo cosido como la forma del corte. Deja las otras pendientes.',
+        type:'multi',items:['Ala','Pez','Luna','Ancla','Flor','Hoja','Sol','Faro','Barca'],answer:[0,2,3,4,5,7]
+      },
+      b:{
+        source:'Los resguardos de llegada',
+        clues:['En los billetes con corte recto hay un ala y una luna. Los que tienen un pico llevan una flor y un faro.','Los dos bordes ondulados llevan un ancla y una hoja. No hay más confirmaciones de llegada.'],
+        task:'Pregunta a Clara por el recorrido de la costa. Ordena los seis reversos por el paisaje que dibujan para leer el nombre de la operación.',
+        type:'order',items:['Puente · GOL','Playa · RA','Puerto · RINA','Faro · OPE','Río · OND','Cala · CIÓN'],answer:[3,1,5,0,4,2]
+      },
+      reveal:'«Operación Golondrina». La casa daba refugio a mujeres que huían. Seis llegaron a destino. De las otras tres todavía no hay noticias. Clara aparta las direcciones actuales de las fotografías. Las nueve eran adultas. Estas carpetas pertenecen a un archivo distinto del de la clínica.',
+      keepsake:'Operación Golondrina'
+    },
+    {
+      title:'Lo que Marcos sabía',
+      intro:'Clara deja sobre la mesa el billete y las dos pulseras. Marcos admite que ya había llamado a salvamento marítimo. Tiene el parte de salida, el de una incidencia y el de regreso.',
+      a:{
+        source:'El reverso del billete',
+        clues:['El billete es para la madrugada del 15 de noviembre de 1999. La barca es la de Julián, el farero.','Una anotación junto al sello fija las 02:43 como hora de referencia. El aviso se recibió después.','La casilla de pasajeros del parte de salida está vacía.'],
+        task:'Marcos conoce las personas que figuran en el aviso de socorro. Selecciona la combinación que describe la travesía sin inventar el nombre de la pasajera.',
+        type:'choose',items:['Dos adultos · regreso','Un adulto y Vera · salida','Un adulto y una menor sin identificar · incidencia','Un solo adulto · salida'],answer:[2]
+      },
+      b:{
+        source:'El registro de salvamento',
+        clues:['En el aviso recibido durante la travesía se oyen dos voces. Un hombre adulto y una niña.','El operador no consiguió averiguar el nombre de la menor. No constan pasajeros en la salida.'],
+        task:'Cruza la barca y la fecha del billete con el límite horario de Clara. Todos los avisos son de noviembre de 1999. Elige el único compatible.',
+        type:'choose',items:['15 · Julián · 02:41','15 · Julián · 02:51','14 · Julián · 02:55','15 · Patrulla · 02:55'],answer:[1]
+      },
+      reveal:'Julián viajaba con una menor. Falta una imagen que permita identificarla. Clara y Marcos dejan las dos fotos del teléfono sobre la mesa.\n—Tú querías proteger a tu padre —dice Clara.\n—Sí. ¿Y tú?\n—Hasta ayer habría jurado que el mío había dedicado su vida a encontrarla.\nLlama Julián. Entre el mar y un golpe metálico se oye su voz. «Hay alguien en el faro. Han encontrado la cámara. Marcos, no dejes que se lleven el último carrete».\nLa llamada se corta. Al otro lado de la bahía se enciende una luz fuera de ritmo. En el marco de cartón hay dos perforaciones a la altura de los ojos.',
+      keepsake:'El último carrete'
     }
-  },
-  {
-    n: 4,
-    title: 'La última fotografía',
-    intro: '6 de noviembre. A la hora en que el fotógrafo tomó la imagen, Clara y Marcos vuelven al puerto. La linterna del faro barre la bahía. Un poco más abajo, una luz diminuta parece contestarle.',
-    steps: [
-      {
-        title: 'La luz equivocada',
-        intro: 'Clara apoya la foto del inspector en el pretil. Marcos corre hasta la lonja con el plano abierto. Desde allí, la luz que parecía salir del agua se ve encima del tejado de una caseta.',
-        a: {
-          source: 'Prueba de luz del inspector',
-          clues: [
-            'La señal de la linterna grande se repite en grupos de tres destellos iguales.',
-            'La pequeña empieza con una raya. Después hay dos puntos entre esa raya y otra.',
-            'Una última raya cierra el grupo de la luz pequeña.'
-          ],
-          task: 'Pide a Marcos las dos líneas de visión del plano. Localiza el único punto donde se cortan para saber de dónde sale la luz baja.',
-          type: 'choose',
-          items: ['Azotea de la lonja', 'Espigón', 'Boya del canal', 'Ventana del faro', 'Muelle viejo'],
-          answer: [3]
-        },
-        b: {
-          source: 'Dos líneas sobre la carta del puerto',
-          clues: [
-            'Desde el pretil, la visual pasa por el muelle viejo, la boya y una ventana baja del faro.',
-            'Desde la lonja se alinean el espigón, la ventana baja del faro y la caseta del motor.'
-          ],
-          task: 'Pregunta a Clara qué destellos da la luz que se distingue de la linterna grande. Devuelve un pulso largo por raya y uno corto por punto.',
-          type: 'signal',
-          answer: [1, 0, 0, 1, 1]
-        },
-        reveal: 'La luz baja responde al instante. Marcos echa a correr por las escaleras del faro. Al llegar a la ventana encuentra una linterna de bolsillo sujeta al mecanismo de giro con una cinta del pelo. Clara recuerda el tirón que daba Vera para quitársela de la coleta.',
-        keepsake: 'La cinta del pelo'
-      },
-      {
-        title: 'El corazón del faro',
-        intro: 'Se va la luz. El haz da media vuelta por inercia y se detiene. Desde el interior del pedestal, algo golpea la chapa una vez por segundo.',
-        a: {
-          source: 'Esquema de la maqueta de guardia',
-          clues: [
-            'La manivela mueve la rueda grande mediante una correa.',
-            'La rueda acciona un piñón pequeño y el piñón arrastra la leva.',
-            'La campanilla solo suena cuando la leva la toca.'
-          ],
-          task: 'Pide a Marcos que cuente los golpes entre dos campanadas y las vueltas que necesita el mecanismo. Introduce los golpes de una vuelta y, detrás, el total de golpes, con dos cifras por dato.',
-          type: 'code',
-          answer: [1, 2, 3, 6]
-        },
-        b: {
-          source: 'Anotación del farero',
-          clues: [
-            'Desde que suena la campana hasta que vuelve a sonar hay doce golpes. Es una vuelta completa.',
-            'Para que salga el cajón hacen falta tres vueltas seguidas, siempre en el mismo sentido.'
-          ],
-          task: 'Pide a Clara que siga el movimiento en el dibujo de la maqueta. Ordena las piezas desde la que se gira con la mano hasta la que emite el sonido.',
-          type: 'order',
-          items: ['Leva', 'Rueda', 'Campana', 'Manivela', 'Piñón', 'Correa'],
-          answer: [3, 5, 1, 4, 0, 2]
-        },
-        reveal: 'El golpe se interrumpe. Sale un cajón tan estrecho que apenas cabe una mano. En el fondo hay un croquis de las galerías bajo el faro. Una frase escrita con bolígrafo azul sigue la línea del agua. «Solo a la vuelta de la marea».',
-        keepsake: 'El croquis de las galerías'
-      },
-      {
-        title: 'El túnel de las mareas',
-        intro: 'El agua ha dejado una cenefa de algas en la pared. En cada cruce hay una flecha de tiza y otra arañada en la piedra. Nunca apuntan en la misma dirección.',
-        a: {
-          source: 'Leyenda del embarcadero',
-          clues: [
-            'La tiza indica la entrada desde el agua. Las incisiones en piedra conducen en sentido contrario, hacia el mar.',
-            'En la primera bifurcación, la piedra señala un pez. En la segunda, una caracola.',
-            'En la tercera, la piedra repite el primer dibujo. La tiza señala un ancla.'
-          ],
-          task: 'Marcos tiene la ruta que parte de la escalera. Dibuja el trayecto completo hasta la hornacina. Marca la salida y cada casilla por la que pasas.',
-          type: 'map',
-          answer: ['B4', 'B3', 'A3', 'A2', 'A1', 'B1', 'C1', 'C2']
-        },
-        b: {
-          source: 'Trazado de la galería seca',
-          clues: [
-            'La escalera desemboca en B4. Sube una casilla y toma la salida de la izquierda hasta la columna A.',
-            'Sigue por esa columna hasta la fila 1.',
-            'Cruza dos casillas a la derecha y baja una hasta el hueco en la roca.'
-          ],
-          task: 'Avanzáis hacia el mar. Pregunta a Clara qué marcas seguir. Coloca en el cierre de la hornacina los tres dibujos que indican el camino de salida.',
-          type: 'dial',
-          items: ['Ancla', 'Caracola', 'Gaviota', 'Pez', 'Faro'],
-          answer: [3, 1, 3]
-        },
-        reveal: 'Una caja de hojalata, sellada con cera, guarda una cámara infantil. En la correa hay dos iniciales bordadas en amarillo. V. V.\n—Se me cayó una vez —dice Clara—. Le dije a Vera que había sido el perro.\nPasa el pulgar por la abolladura. Sigue ahí.',
-        keepsake: 'La cámara de Vera'
-      },
-      {
-        title: 'Treinta y seis recuerdos',
-        intro: 'Al otro extremo del túnel hay un embarcadero. Julián espera con una lámpara de pesca a sus pies. Al reconocer la cámara, pasa la mano por un banco y os hace sitio entre las redes.',
-        a: {
-          source: 'La funda de la cámara',
-          clues: [
-            'En el forro, Vera dibujó una barca sobre dos rayas onduladas.',
-            'En las esquinas de sus tiras de prueba hacía dos agujeros juntos y uno separado.',
-            'Los rollos del estudio llevaban una sola raya y tres agujeros seguidos.'
-          ],
-          task: 'Pide a Marcos que lea las notas de Julián. Ordena las cuatro fotos del embarcadero según lo que va cambiando en la barca.',
-          type: 'order',
-          items: ['Barca vacía y suelta', 'Cuerda en el poste', 'Remo en el agua', 'Cuerda en la borda'],
-          answer: [1, 3, 0, 2]
-        },
-        b: {
-          source: 'El cuaderno de Julián',
-          clues: [
-            'Al llegar, la cuerda seguía en el poste.',
-            'Julián la soltó y la apoyó un instante en la borda antes de guardarla en el muelle.',
-            'La barca quedó vacía y suelta. Solo entonces subió Julián y metió el remo en el agua.'
-          ],
-          task: 'Pide a Clara los dos rasgos que distinguen las tiras de Vera. Separa las dos fundas de su carrete de las que pertenecen al estudio.',
-          type: 'multi',
-          items: ['A · dos olas · •• / •', 'B · una ola · •••', 'C · dos olas · •••', 'D · una ola · •• / •', 'E · dos olas · •• / •'],
-          answer: [0, 4]
-        },
-        reveal: '—Me pidió que lo revelara yo —dice Julián—. Se quedó a mi lado hasta que se secó la última tira.\nLas fundas son de un carrete de treinta y seis fotos. Clara cuenta treinta y cinco negativos. El último está cortado a ras del número.',
-        keepsake: 'El carrete incompleto'
-      },
-      {
-        title: 'El negativo perdido',
-        intro: 'En la hoja de inventario, Julián escribió «cámara, funda, correa, placa». Clara vuelve a vaciar la caja. Le sobran dos tornillos y le falta una placa.',
-        a: {
-          source: 'Dibujo de la base de la cámara',
-          clues: [
-            'Mirando la base de frente, a la izquierda hay un tornillo de cruz. En el centro, una ranura recta.',
-            'A la derecha se distingue un hueco triangular.',
-            'La tapa debe apoyarse boca abajo para que la placa resbale. Al darle la vuelta se intercambian izquierda y derecha.'
-          ],
-          task: 'Pide a Marcos que te describa las muescas del resorte, desde el extremo del objetivo. Para liberar la placa, imita las profundas con pulsos largos y las superficiales con cortos.',
-          type: 'signal',
-          answer: [0, 1, 0, 0, 1, 1]
-        },
-        b: {
-          source: 'Resorte de la correa',
-          clues: [
-            'Del lado del objetivo hay una muesca superficial seguida de otra profunda.',
-            'En el centro hay dos superficiales juntas.',
-            'En el extremo más alejado se hunden los dos últimos dientes hasta el fondo.'
-          ],
-          task: 'Pide a Clara las formas del dibujo y cómo hay que apoyar la tapa. Ajusta las tres ruedas de izquierda a derecha tal como quedan en la posición de apertura.',
-          type: 'dial',
-          items: ['Cruz', 'Círculo', 'Triángulo', 'Ranura', 'Cuadrado'],
-          answer: [2, 3, 0]
-        },
-        reveal: 'La placa cae sobre las rodillas de Clara. En la cara interior hay dos mitades de película protegidas por papel de seda. Junto al corte se lee «36».\n—Esta la sacó la cámara sola —dice Julián—. Vera puso el disparador y vino corriendo.',
-        keepsake: 'Las dos mitades del negativo'
-      },
-      {
-        title: 'La última fotografía',
-        intro: 'Clara ilumina la mitad izquierda. Marcos apoya la derecha sobre el cristal de la lámpara. El corte se llevó una franja de imagen, pero las sombras continúan a ambos lados.',
-        a: {
-          source: 'Mitad izquierda · Las figuras',
-          clues: [
-            'El borde de abajo conserva el sello de la denuncia. 14 de noviembre de 1999, 23:17.',
-            'Julián anotó junto al marco el intervalo hasta la foto. Tres horas y veintiséis minutos.',
-            'Los dos puntos del reloj separan horas de minutos. El primer dígito se ha velado.'
-          ],
-          task: 'Pregunta a Marcos por el reflejo del agua. Ordena de izquierda a derecha las tres figuras reales, empezando por la que queda más lejos de la barca. Debes corregir el orden de su tira.',
-          type: 'order',
-          items: ['Niña con caja', 'Hombre de gorra', 'Hombre de abrigo'],
-          answer: [2, 0, 1]
-        },
-        b: {
-          source: 'Mitad derecha · El puerto',
-          clues: [
-            'La barca está a la derecha. En el reflejo se distinguen los pies de tres figuras junto a la borda.',
-            'Leí la tira desde la barca hacia tierra, de derecha a izquierda.',
-            'Primero el hombre de gorra. Después, una niña con una caja. Al final, el hombre del abrigo.'
-          ],
-          task: 'Clara tiene la hora de la denuncia y el tiempo que pasó hasta esta foto. Reconstruye las cuatro cifras del reloj del puerto en formato de 24 horas. Ten en cuenta el cambio de día.',
-          type: 'code',
-          answer: [0, 2, 4, 3]
-        },
-        eco:'abrigo',
-        reveal: '15 de noviembre de 1999, 02:43. Tres horas y veintiséis minutos después de la denuncia, Vera seguía viva. Sonríe, con el abrigo blanco y una caja de madera en los brazos. Julián y el inspector Andrade la ayudan a subir a la barca rumbo a Portugal.\n—¿Qué hicimos con el pájaro, Clara?\nLa voz viene de detrás de ella.\n—Abrimos la jaula. Y enterramos los botones bajo el limonero. Tú el blanco. Yo el azul.\nUna mujer de abrigo rojo se aparta el pelo de la ceja izquierda. Clara reconoce la cicatriz.\n—Hola, Clarita.\nSe abrazan. Cuando se separan, Vera sigue sujetándola por los codos.',
-        keepsake: 'Fotografía 36'
-      }
-    ],
-    decision: {
-      prompt: 'Frente al mar, el móvil de Clara empieza a sonar. Es Gabriel. Vera mira la pantalla.\n—¿Sigues contándole todo a papá?',
-      options: [
-        ['Contestar delante de Vera', 'Al oír la voz de su padre, Vera se aparta un paso y busca con la mirada el camino del hotel.', 0],
-        ['Silenciar el móvil y quedarte con ella', '—He venido a escucharte.\nVera coge a Clara de la mano. Las dos se quedan mirando el mar.', 1]
-      ]
-    }
+  ],
+  decision:{
+    prompt:'De camino al faro, Marcos pregunta si Clara le dejará ver las pulseras de cerca.',
+    options:[
+      ['Dejar que las examine junto al parte','Marcos fotografía los cierres y devuelve las dos pulseras a Clara. —Esta vez te llamaré antes de hacer ninguna consulta.',1],
+      ['Volver a guardarlas en la funda','—Primero quiero saber quién iba en esa barca. Marcos cierra el parte y le abre la puerta del coche.',0]
+    ]
   }
-]
+},
+{
+  n:4,title:'La última fotografía',
+  intro:'6 de noviembre. La puerta de la torre está abierta. Hay agua salada en la escalera. Desde abajo responde el golpe de una cadena. Clara sube hasta la linterna y Marcos despliega la carta náutica en la sala de guardia.',
+  steps:[
+    {
+      title:'La luz equivocada',
+      intro:'El cuarto sobre contiene una tira transparente con dos marcas. «¿Cuál de las luces se encendía cuando mamá quería que volviéramos a casa?». El marco del café encaja en el catalejo.',
+      a:{
+        source:'El catalejo',
+        clues:['La linterna está en A2. Su visual pasa hacia el este por la boya de B2.','Hay una luz fija en el puerto, dos destellos en el espigón y tres cortos entre las rocas.','Desde la sala de guardia, la segunda visual pasa por el campanario antes de alcanzar el muelle.'],
+        task:'Marcos tiene el libro de señales. Descarta las balizas oficiales y reproduce con el foco los destellos que quedan entre las rocas.',
+        type:'signal',answer:[0,0,0]
+      },
+      b:{
+        source:'La carta náutica antigua',
+        clues:['El puerto usa una baliza fija. La del espigón da dos destellos. Son las únicas luces autorizadas.','Para contestar al muelle hay que repetir las pulsaciones que quedan sin identificar.'],
+        task:'Traza desde la linterna por la boya que ve Clara. Detente al cruzar la vertical que sube desde la sala de guardia en C4 por el campanario en C3. Incluye la salida.',
+        type:'map',answer:['A2','B2','C2']
+      },
+      reveal:'Tres destellos cortos. En el viejo embarcadero, Julián alza el brazo. Una mujer de abrigo rojo recoge algo en el muelle y desaparece en dirección a la torre.',
+      keepsake:'La señal del embarcadero'
+    },
+    {
+      title:'El corazón del faro',
+      intro:'Una cadena golpea el interior de la torre. Clara sujeta el freno con las dos manos. Cada vez que la corona da una vuelta, una muesca pasa junto a la aguja de bronce.',
+      a:{
+        source:'La cadena del contrapeso',
+        clues:['La cadena pasa por la polea antes de llegar a los reguladores. Las dos marcas deben quedar a la misma altura.','Hay que soltar el freno solo hasta la primera muesca y volver a fijarlo antes de levantar el pestillo.'],
+        task:'Marcos tiene el dibujo de mantenimiento. Ajusta el número de dientes desde la rueda motriz hasta la corona, pasando por la rueda intermedia.',
+        type:'dial',items:['6','12','18','24'],answer:[1,0,3]
+      },
+      b:{
+        source:'El dibujo de mantenimiento',
+        clues:['La rueda motriz tiene doce dientes. La intermedia tiene la mitad y cambia el sentido del giro.','La corona tiene el doble de dientes que la motriz. Sigue la cadena desde el peso.'],
+        task:'Clara ve las marcas y la aguja. Ordena las cinco operaciones para liberar la escalera sin dejar caer el contrapeso.',
+        type:'order',items:['Fijar freno','Igualar marcas','Levantar pestillo','Cadena por polea','Soltar hasta primera muesca'],answer:[3,1,4,0,2]
+      },
+      reveal:'La escalera se separa de la pared. En el yeso aparecen dos rayas a distinta altura. «Clara · 13 años. Vera · 11 años». Debajo, escrito mucho después, «Volví a buscarte».',
+      keepsake:'Las alturas de las niñas'
+    },
+    {
+      title:'El túnel de las mareas',
+      intro:'La escalera baja hasta una galería. Algunas puertas devuelven un golpe hueco. En otras, al pasar la mano por la cerradura, a Clara se le quedan los dedos manchados de pintura.',
+      a:{
+        source:'Las compuertas de madera',
+        clues:['En la puerta de la concha se lee «Dar salida al agua hacia el mar».','En la del ancla, «Aislar la cisterna». La estrella tiene un piloto que se apaga cuando el suelo está seco.'],
+        task:'Pide a Marcos los tres tramos transitables de la carta de mareas. Sigue las marcas desde la torre hasta la cámara seca.',
+        type:'order',items:['Ancla','Faro','Estrella','Concha','Luna'],answer:[3,0,2]
+      },
+      b:{
+        source:'El drenaje en bajamar',
+        clues:['Con la salida al mar abajo, la primera galería seca está marcada con una concha.','La galería del ancla une la concha con la estrella. La estrella termina en la cámara.'],
+        task:'Clara lee las compuertas. Acciona los dos desvíos y comprueba el indicador antes de dejarla pasar. Sigue el orden de la ruta.',
+        type:'order',items:['Cerrar mar','Esperar suelo seco','Abrir cisterna','Abrir mar','Cerrar cisterna'],answer:[3,4,1]
+      },
+      reveal:'En la cámara seca hay una mochila infantil. Clara reconoce la correa de la cámara de Vera. El contador marca 36. Levanta la tapa y ve que alguien se ha llevado el carrete.',
+      keepsake:'La cámara vacía'
+    },
+    {
+      title:'Treinta y seis recuerdos',
+      intro:'Julián los espera con seis fundas de seis huecos. Las tiras se fotografiaron desde ambos extremos de una mesa. En una de ellas el último hueco lo ocupa un trozo de papel negro.',
+      a:{
+        source:'Los bordes de la costa',
+        clues:['El carrete empieza en la puerta del hotel y sigue por la playa. Las siguientes vistas son la cala y el espigón.','Después aparece el faro. La última imagen, ya en el muelle, lleva el número 35. El papel ocupa el hueco siguiente.'],
+        task:'Pide a Marcos la numeración de cada paisaje. Ordena los seis tramos desde la salida del hotel hasta la entrega de la cámara en el muelle.',
+        type:'order',items:['19–24','31–35','1–6','25–30','13–18','7–12'],answer:[2,5,4,0,3,1]
+      },
+      b:{
+        source:'Los códigos del borde',
+        clues:['Hotel · 1–6. Playa · 7–12. La tira de la cala aparece invertida, del 18 al 13.','Espigón · 19–24. Faro · 25–30. Muelle · 31–35. Gira todas las tiras para que los números crezcan hacia la derecha.'],
+        task:'Clara tiene las imágenes inicial y final. Con todos los números en el mismo sentido, señala el paisaje que abre el carrete, el que lo cierra y el hueco reservado al papel.',
+        type:'order',items:['Hueco 36','Playa','Muelle','Hotel','Hueco 35','Faro'],answer:[3,2,0]
+      },
+      reveal:'En la toma 35 una mano infantil entrega la cámara a una persona con el brazalete del Miramar. Alguien decidió guardar aparte la siguiente. En el papel negro que ocupa su lugar se distingue la silueta de una llave y cuatro perforaciones.',
+      keepsake:'El papel del hueco 36'
+    },
+    {
+      title:'El negativo perdido',
+      intro:'En el fondo de la mochila, Clara encuentra una llave, un filtro rojo y una foto de la sala. Frente a Marcos hay dos filas de tres casilleros.',
+      a:{
+        source:'La mesa de luz',
+        clues:['El filtro rojo elimina los números de la fila superior. Solo queda legible la de abajo.','Al cubrir las cuatro lámparas con las perforaciones, se apagan los extremos. La ventana central deja pasar la luz.'],
+        task:'Sigue las indicaciones de Marcos para montar las cuatro capas desde la mesa hacia arriba. El filtro debe borrar los números impresos en rojo.',
+        type:'order',items:['Ficha de inventario','Filtro rojo','Foto de la sala','Papel perforado'],answer:[2,3,0,1]
+      },
+      b:{
+        source:'El inventario de la sala',
+        clues:['Coloca primero la fotografía de la sala. Haz coincidir los agujeros del papel negro con las cuatro lámparas.','Sobre el papel se apoya la ficha de inventario. El filtro va por encima de todo.'],
+        task:'Clara ve qué fila conserva los números y qué ventana deja pasar la luz. Elige ese casillero para abrirlo con la llave y retirar el cristal protector.',
+        type:'choose',items:['Arriba · izquierda','Arriba · centro','Arriba · derecha','Abajo · izquierda','Abajo · centro','Abajo · derecha'],answer:[4]
+      },
+      reveal:'Bajo el cristal hay dos sobres separados. Cada uno contiene un fragmento del fotograma 36. En el de Clara se ve el reloj del muelle. En el de Marcos, una pasarela que baja hasta la barca.',
+      keepsake:'Los dos fragmentos'
+    },
+    {
+      title:'La última fotografía',
+      intro:'Clara enfoca el lado izquierdo de la foto. Marcos amplía el derecho hasta que coinciden la cuerda y el horizonte. Ahora pueden aclarar las sombras de la pasarela.',
+      a:{
+        source:'La ventana de la caseta',
+        clues:['En la pasarela se distingue la correa bordada con las iniciales de Vera. Junto a ella hay una chaqueta de guardia y un bastón con una muesca baja.','En tierra, el cristal refleja la mano que acciona el disparador. Lleva el brazalete del Miramar de la toma 35.','El billete es para la madrugada del 15 de noviembre.'],
+        task:'Marcos puede leer el reflejo del reloj de agujas. Invierte la hora respecto a las doce, como en un espejo. Escribe cuatro cifras de la madrugada.',
+        type:'code',answer:[0,2,4,3]
+      },
+      b:{
+        source:'La pasarela ampliada',
+        clues:['Al igualar la escala se ve la esfera reflejada en el cristal. En el reflejo marca las 09:17.','Las agujas de la imagen y las verdaderas son simétricas respecto al eje de las doce y las seis. Las dos horas suman doce horas exactas.'],
+        task:'Pide a Clara las señas de la pasarela. Ordena a la niña, al farero de guardia, a quien la ayudó desde tierra con su bastón y a quien tomó la foto con el brazalete del hotel.',
+        type:'order',items:['Inspector Andrade','Gabriel','Beatriz','Vera','Julián','Elena'],answer:[3,4,0,2]
+      },
+      eco:'abrigo',
+      reveal:'15 de noviembre de 1999, 02:43. Beatriz disparó la cámara. Vera llegó viva al embarcadero. El inspector la ayudó en tierra y Julián se la llevó en la barca.\n—La primera vez que vi esa foto me enfadé mucho con Beatriz. Le había dicho que no quería que pudieran seguirme.\nDetrás de Clara, una mujer se quita el abrigo rojo empapado. Tiene treinta y ocho años.\n—¿Qué hicimos con el pájaro?\n—Abrimos la jaula. Tú querías quedarte despierta por si volvía. Yo me dormí en el suelo.\nClara recuerda el estampado de aquel pijama antes de reconocer la voz.\n—¿Vera?\n—Hola, Clara.\nClara intenta abrazarla y se detiene a medio camino. Vera cubre la distancia que falta. Marcos sale al rellano.\n—Tenemos que llamar a papá.\n—Clara, papá sabe dónde estoy. Lo sabe desde que tenía doce años.',
+      keepsake:'Veintisiete años'
+    }
+  ],
+  decision:{
+    prompt:'El teléfono de Clara se ilumina. Vera mira el nombre de Gabriel en la pantalla.',
+    options:[
+      ['Contestar delante de Vera','Al oír la voz de su padre, Vera se aparta un paso y busca con la mirada el camino del hotel.',0],
+      ['Silenciar el móvil y quedarte con ella','—He venido a escucharte.\nVera coge a Clara de la mano. Las dos se quedan mirando el mar.',1]
+    ]
+  }
+}
+];

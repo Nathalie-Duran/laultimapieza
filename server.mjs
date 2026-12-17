@@ -11,7 +11,7 @@ import { cover, servicePage, services, sitemap, retiredApi, retiredLink } from '
 const root = fileURLToPath(new URL('./public/', import.meta.url));
 const types = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.css':'text/css; charset=utf-8', '.json':'application/json; charset=utf-8', '.png':'image/png', '.svg':'image/svg+xml', '.jpg':'image/jpeg', '.webp':'image/webp', '.wav':'audio/wav', '.mp3':'audio/mpeg', '.webm':'video/webm', '.mp4':'video/mp4', '.vtt':'text/vtt; charset=utf-8', '.pdf':'application/pdf', '.ico':'image/x-icon', '.xml':'application/xml; charset=utf-8', '.txt':'text/plain; charset=utf-8' };
 
-export function createApp({api,authProxy=firebaseAuthProxy,env=process.env} = {}) {
+export function createApp({api,pase=api?.miramarPass,authProxy=firebaseAuthProxy,env=process.env} = {}) {
   return createServer(async (req, res) => {
     const reply = (status, message) => { res.writeHead(status, {'Content-Type':'text/plain; charset=utf-8'}); res.end(req.method === 'HEAD' ? undefined : message); };
     res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -34,8 +34,9 @@ export function createApp({api,authProxy=firebaseAuthProxy,env=process.env} = {}
         const request = new Request('https://laultimapieza.es'+req.url, {method:req.method,
           headers:req.headers, ...(!['GET','HEAD'].includes(req.method)?{body:Buffer.concat(chunks)}:{})});
         const path=new URL(request.url).pathname;
-        if(path!=='/api/miramar'&&!retiredApi(path)&&!api)return reply(503,'Servicio de cuentas no disponible');
-        const response=path==='/api/miramar'?await miramarApi(request):
+        const miramar=path==='/api/miramar'||path==='/api/miramar/pase';
+        if(!miramar&&!retiredApi(path)&&!api)return reply(503,'Servicio de cuentas no disponible');
+        const response=miramar?await miramarApi(request,pase):
           retiredApi(path)?Response.json({error:'Este juego ya no está disponible.'},{status:410}):await api(request);
         response.headers.forEach((value,key)=>res.setHeader(key,value));
         res.writeHead(response.status);res.end(Buffer.from(await response.arrayBuffer()));

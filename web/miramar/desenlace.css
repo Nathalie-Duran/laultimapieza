@@ -1,0 +1,127 @@
+.dh-fin{min-height:84svh;background:radial-gradient(ellipse at 32% 40%,#49321c47,transparent 58%),#081215;color:var(--ink)}
+.dh-escena{padding:clamp(27px,6svh,85px) 5vw;min-height:84svh;animation:dh-entrada .75s ease-out}
+.dh-escena [hidden]{display:none}
+.dh-escena:focus,.dh-escena h1:focus{outline:none}
+.dh-escena h1{font-size:clamp(35px,4.35vw,76px);margin:10px 0 22px}
+.dh-escena p{font:clamp(18px,1.46vw,23px)/1.52 var(--serif);text-wrap:pretty;color:#e8e4da}
+.dh-escena p+p{margin-top:16px}
+.dh-sello{color:var(--brass);font:600 11px/1.5 var(--sans);letter-spacing:.17em;text-transform:uppercase}
+.dh-btn{
+  min-width:44px;min-height:46px;padding:10px 15px;cursor:pointer;font:550 15px/1.35 var(--sans);color:#e9dfc5;
+  background:#101f22;border:1px solid #d6bd885c;border-radius:6px;transition:background .22s,color .22s,opacity .22s
+}
+.dh-btn:disabled{opacity:.54;cursor:default}
+.dh-btn:hover:not(:disabled){background:#423520;color:#fff4d7}
+.dh-btn.dh-oro{
+  margin-top:23px;background:linear-gradient(112deg,#fae5bb,#dcad67);border-color:#f7d8a1;color:#171910;font-weight:650;
+  min-height:50px;padding:12px 23px
+}
+.dh-btn.dh-oro:hover{background:#ffedc8;color:#161912}
+.dh-lectura,.dh-hotel{
+  display:grid;max-width:1510px;margin:auto;grid-template-columns:1fr 1.01fr;align-items:center;gap:clamp(40px,6vw,114px)
+}
+.dh-postal{
+  width:100%;padding:clamp(7px,1vw,18px);background:#eee3cb;transform:rotate(-2.2deg);box-shadow:0 12px 36px #0006;
+  text-align:center;color:#3c3425;font:italic clamp(14px,1.25vw,19px)/1.5 var(--serif)
+}
+.dh-postal>span{display:block;margin:10px 0 2px}
+.dh-lamina,.dh-visor,.dh-papel{
+  width:100%;aspect-ratio:16/9;position:relative;overflow:hidden;isolation:isolate;background:#061013
+}
+.dh-teatro,.dh-imagen,.dh-encuadre{position:absolute;inset:0;display:block;width:100%;height:100%}
+.dh-imagen{background:url('/miramar/escenas.jpg') 0 0/200% 200% no-repeat;transform:scale(1.015)}
+.dh-imagen-1{background-position:100% 0}
+.dh-imagen-2{background-position:0 100%}
+.dh-imagen-3{background-position:100% 100%}
+.dh-imagen-4,.dh-imagen-5,.dh-imagen-6{background-image:url('/miramar/mar3.jpg')}
+.dh-imagen-4{background-position:0 100%}
+.dh-imagen-5{background-position:100% 0}
+.dh-imagen-6{background-position:100% 100%}
+.dh-jardin,.dh-copia,.dh-mesa,.dh-cierre,.dh-dentro{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.dh-jardin,.dh-mesa{padding-top:25px}
+.dh-jardin h1,.dh-mesa h1{font-size:clamp(30px,3vw,53px);margin:6px 0 12px}
+.dh-jardin p,.dh-mesa p{max-width:690px;text-wrap:balance;font-size:clamp(17px,1.4vw,21px)}
+.dh-visor,.dh-papel{width:min(100%,90svh,930px);box-shadow:0 18px 48px #0008;margin:19px auto 17px}
+.dh-visor{outline:2px solid #a68a5b;outline-offset:3px}
+.dh-encuadre{transform:translateX(var(--dh-d)) scale(var(--dh-z));transition:transform .28s}
+.dh-familia{opacity:0;transition:opacity 1.65s}
+.dh-abrazo .dh-familia,.dh-papel .dh-familia{opacity:1}
+.dh-antigua{display:none}
+.dh-con-copia .dh-antigua{
+  display:block;position:absolute;inset:0;background:url('/miramar/escenas.jpg') 100% 0/200% 200% no-repeat;
+  transform:scale(1.015);clip-path:polygon(79% 60%,91% 61%,90% 68%,79% 67%)
+}
+.dh-antigua span{position:absolute;left:85%;top:63%;font-size:1px;color:#14130e}
+.dh-reticula{
+  position:absolute;inset:6%;opacity:.83;background:
+    linear-gradient(#fff,#fff) center/28px 1px no-repeat,linear-gradient(#fff,#fff) center/1px 28px no-repeat;
+  border:solid 2px #fff9;border-image:linear-gradient(135deg,#fff 8%,transparent 8% 92%,#fff 92%) 1;
+  box-shadow:0 0 0 100px #0002
+}
+.dh-num{position:absolute;inset:0;display:grid;place-items:center;font:clamp(68px,11vw,155px)/1 var(--serif);color:#fffce5;text-shadow:0 2px 21px #000}
+.dh-revelada{outline-color:#fff;box-shadow:0 0 0 10px #fdf2d9;animation:dh-disparo 1.3s}
+.dh-revelada .dh-reticula{display:none}
+.dh-linea{min-height:32px;position:relative;z-index:1;font:italic clamp(17px,1.38vw,21px)/1.4 var(--serif);color:#f3dcc0;text-wrap:balance}
+.dh-camara{margin-top:9px}
+.dh-mandos{display:flex;gap:6px;align-items:center;justify-content:center;margin-top:8px}
+.dh-mandos .dh-btn:not(.dh-disparo){font-size:21px;padding:6px}
+.dh-disparo{display:inline-flex;align-items:center;justify-content:center;gap:10px;color:#fff2da;border:1px solid #d3b27e;background:#523b23}
+.dh-disparo span{display:inline-block;width:19px;height:19px;border-radius:50%;background:#c99057;box-shadow:inset 0 0 0 2px #2c2622,0 0 0 2px #f4d8ac}
+.dh-papel{outline:10px solid #f7eedb;transform:rotate(-1.6deg);margin:32px auto}
+.dh-escritorio{
+  position:relative;isolation:isolate;background:radial-gradient(ellipse at center,#604322c7,#150e0bf2 94%),url('/miramar/foto1.jpg') center/cover;
+  width:min(100%,700px);aspect-ratio:1.75;margin:20px auto 0;border-radius:5px;overflow:hidden;box-shadow:0 12px 48px #0006
+}
+.dh-sobre,.dh-dorso{
+  position:absolute;display:grid;place-content:center;color:#433321;width:54%;height:54%;box-shadow:0 13px 22px #0004;
+  font:italic clamp(16px,2.4vw,34px)/1.25 var(--serif);padding:3%
+}
+.dh-sobre{top:33%;left:28%;transform:rotate(6deg);background:#b08a55}
+.dh-sobre i,.dh-sobre:before{content:'';position:absolute;inset:0;display:block;background:linear-gradient(25deg,#c59f67,#f7e5b7)}
+.dh-sobre:before{clip-path:polygon(0 0,50% 62%,100% 0,100% 100%,0 100%)}
+.dh-sobre i{z-index:-1;transform-origin:top;transform:rotateX(180deg);clip-path:polygon(0 0,100% 0,50% 51%);transition:transform .82s}
+.dh-sobre strong{position:absolute;right:9%;bottom:8%;font-weight:normal}
+.dh-dorso{top:17%;left:10%;width:48%;height:48%;background:#f6ead0;transform:rotate(-9deg);animation:dh-giro .78s}
+.dh-dorso small{font-size:.52em;letter-spacing:.14em;margin-top:8px}
+.dh-guardada .dh-dorso{z-index:-1;transform:translate(44%,37%) rotate(6deg);animation:dh-guardar 1.1s}
+.dh-cerrada .dh-sobre i{transform:rotateX(0);z-index:1}
+.dh-cerrada{animation:dh-apagar 1.4s both}
+.dh-cierre,.dh-dentro{background:#030608;color:#f8eed8}
+.dh-cierre h1,.dh-credito h2{font-size:clamp(40px,5vw,85px);letter-spacing:.02em;font-variant:small-caps}
+.dh-cierre p{font:italic clamp(19px,2vw,29px)/1.5 var(--serif)}
+.dh-cierre p+p{margin-top:3px}
+.dh-cierre .dh-oro{margin-top:68px;background:transparent;color:#e6cc98;border-color:#9c79497d}
+.dh-credito{min-height:185px;display:grid;place-content:center;margin-top:20px}
+.dh-credito>div{animation:dh-entrada 1s}
+.dh-credito h2{font-size:clamp(32px,3.8vw,54px);margin-bottom:20px}
+.dh-credito p{font-size:clamp(18px,1.55vw,24px)}
+.dh-rendija{
+  position:absolute;left:84.2%;top:9.6%;height:61%;transition:width .5s;transform:translateX(-50%);
+  background:#050402;box-shadow:0 0 7px 3px #10080277
+}
+.dh-hotel blockquote{margin:18px 0 0;border-left:2px solid #996e43;padding-left:17px;font:italic 20px/1.5 var(--serif);color:#efd4a7}
+.dh-tira{display:flex;gap:6px;justify-content:flex-start;flex-wrap:wrap;margin:15px 0}
+.dh-tira span{border:1px solid #d6b3746e;padding:5px 7px;color:var(--brass);font:16px var(--serif)}
+.dh-dentro .dh-lamina{width:min(100%,134svh);animation:dh-apagar 1.5s 3.4s both}
+.dh-puerta{animation:dh-entrada 2.2s}
+@keyframes dh-entrada{from{opacity:0;transform:translateY(4px)}}
+@keyframes dh-disparo{0%{filter:brightness(1.65)}100%{filter:none}}
+@keyframes dh-giro{from{transform:rotateY(-85deg) rotate(-9deg)}}
+@keyframes dh-guardar{from{transform:rotate(-9deg)}40%{transform:translate(39%,-38%) rotate(6deg)}}
+@keyframes dh-apagar{from{opacity:1}to{opacity:0}}
+@media(max-width:850px){
+  .dh-lectura,.dh-hotel{grid-template-columns:minmax(0,1fr);gap:29px;max-width:640px}
+  .dh-postal{width:min(100%,400px);margin:auto}
+  .dh-jardin,.dh-mesa,.dh-copia{padding-left:4%;padding-right:4%}
+  .dh-dorso{font-size:clamp(14px,4vw,27px)}
+  .dh-grafico{max-width:100%}
+  .dh-disparo{padding:7px;gap:5px;font-size:13px}
+  .dh-disparo span{height:13px;width:13px}
+}
+@media(max-width:371px){
+  .dh-mandos{gap:4px;flex-wrap:wrap}
+  .dh-disparo{order:5;flex-basis:100%}
+}
+@media(prefers-reduced-motion:reduce){
+  .dh-fin *{animation:none!important;transition:none!important}
+}
