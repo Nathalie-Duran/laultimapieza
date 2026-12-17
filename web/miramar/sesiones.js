@@ -43,15 +43,15 @@ export const sesiones = [
         "a": "En el depósito, tres maletas verdes llevan etiquetas intercambiadas. Una tiene la esquina cosida y un paraguas de mango curvo encajado bajo el asa.",
         "b": "La ficha 17 muestra una reparación en cruz y el dibujo de un paraguas. Un sello circular tiene dos mitades, una en el resguardo y otra en el cierre.",
         "hint": "La etiqueta se cambia en un segundo. Una costura deja agujeros. Comparad también la altura exterior con la profundidad interior.",
-        "scene": "Hay dos pulseras hospitalarias, una fotografía de Alicia Montenegro y una autorización firmada por Elena. Conservarlas sin asignar nombres a las pulseras."
+        "scene": "Hay dos pulseras hospitalarias, una fotografía de Alicia Montenegro y una autorización firmada por Elena. Clara guarda las pulseras. Todavía no sabe a quién pertenecían."
       },
       {
         "min": 13,
         "title": "La última huésped",
         "a": "Beatriz dice que la habitación se cerró en 2001 y que nadie ha reclamado la maleta. Clara puede presentar un objeto por respuesta y retirar una acusación.",
-        "b": "En el registro figuran un duplicado reciente de la llave, una consulta de Gabriel por la maleta y el depósito de un vestido rojo asociado a la 12.",
+        "b": "Marcos localiza el duplicado de la llave de la 24, la consulta de Gabriel por la maleta y dos talones solapados. Uno lleva el sello de consigna. El otro, el número 12.",
         "hint": "Empezad por una contradicción que Beatriz pueda comprobar sin hablar de su familia.",
-        "scene": "«Irene Costa dejó esta caja. Dijo que sabrías qué hacer con ella. El talón de la 12 no lleva nombre». El primer sobre contiene la copia de la reserva y una instrucción."
+        "scene": "«Irene Costa dejó esto para ti», dice Beatriz. Clara pregunta por la 12. Beatriz mira hacia la escalera. «La mujer que acaba de subir llevaba un vestido rojo». El sobre 1 contiene la reserva y una instrucción."
       }
     ]
   },
@@ -59,7 +59,7 @@ export const sesiones = [
     "date": "04 NOV 2026 · HOTEL MIRAMAR",
     "title": "La mujer del vestido rojo",
     "min": 83,
-    "opener": "Clara llega al rellano cuando aún vibra el cristal de la puerta. En el suelo hay una bufanda enganchada en el carro de la ropa. Un hilo de lana roja se pierde bajo una puerta de servicio. Detrás se oye un ascensor muy antiguo. El sobre 2 contiene una tira de papel perforado. «Cuando éramos pequeñas sabíamos quién pedía el desayuno sin mirar el número de la habitación. ¿Te acuerdas de cómo?». Clara golpea sin querer el llamador. A dos calles, Marcos despliega un muestrario de campanas del hotel. —A mi padre le sacaba de quicio que las hiciéramos sonar todas a la vez. —A tu padre le sacaban de quicio muchas cosas, Clara. —Al tuyo también.",
+    "opener": "Cuando Clara llega al rellano, aún vibra el cristal de la puerta. Al fondo ve un instante el vestido rojo en el espejo del ascensor. La mujer le da la espalda. De la muñeca izquierda le cuelga un reloj. La puerta se cierra. En el carro de la ropa se ha enganchado una bufanda gris. El sobre 2 contiene una tira de papel perforado. «Cuando éramos pequeñas sabíamos quién pedía el desayuno sin mirar el número de la habitación. ¿Te acuerdas de cómo?». Clara golpea sin querer el llamador. A dos calles, Marcos despliega un muestrario de campanas del hotel. —A mi padre le sacaba de quicio que las hiciéramos sonar todas a la vez. —A tu padre le sacaban de quicio muchas cosas, Clara. —Al tuyo también.",
     "steps": [
       {
         "min": 12,
@@ -67,12 +67,12 @@ export const sesiones = [
         "a": "Sobre el mostrador se agitan tres indicadores. Tras el portazo se oyen una nota grave, dos agudas y una pausa larga. La tira reproduce los intervalos con agujeros.",
         "b": "El muestrario asigna grave y aguda a la 21, dos agudas y grave a la 24 y grave seguida de dos agudas a la 12. Un timbre sostenido pide ropa limpia.",
         "hint": "El eco no levanta ninguna bandera. Contad solo los golpes que mueven el mecanismo.",
-        "scene": "La hoja de ocupación deja la 12 vacía. En la lavandería acaba de entrar una prenda de esa habitación."
+        "scene": "La ficha de la 12 carece de firma. La bufanda lleva una etiqueta del hotel. Bajo ella, en el carro, hay tres prendas antiguas del almacén de objetos perdidos."
       },
       {
         "min": 14,
         "title": "Las prendas olvidadas",
-        "a": "Clara rota las perchas de un carrusel y examina dobladillos. El abrigo del inventario tiene una trabilla nueva. En un bolsillo hay una fotografía pegada al forro por la humedad.",
+        "a": "Clara gira el carrusel de perchas. Uno de los tres abrigos del inventario de 1999 lleva una trabilla nueva. En un bolsillo hay una fotografía pegada al forro por la humedad.",
         "b": "El libro de arreglos usa puntadas en vez de nombres. Dos largas y una corta identifican la reparación de una trabilla. Las otras dos prendas se arreglaron en el puño y el cuello.",
         "hint": "Buscad la reparación, incluso si el color ha cambiado con la luz. La foto se libera levantando el forro.",
         "scene": "Elena, Beatriz y Alicia posan junto al montacargas en 1999. En el fondo asoma una palanca con un dibujo de sábanas."
@@ -115,15 +115,15 @@ export const sesiones = [
     "date": "05 NOV 2026 · CAFÉ DEL PUERTO Y CALLE DE LAS CAMELIAS",
     "title": "El hombre en quien confías",
     "min": 83,
-    "opener": "La mesa seis queda al fondo, junto a la ventana. Marcos llega primero. Deja el móvil boca arriba. Si compartió su foto, Clara se sienta a su lado para estudiar el encuadre. Si la ocultó, Clara se queda de pie hasta que él se la enseña. —Me citó aquí. Dijo que mi padre se había llevado algo del faro. —¿Era Vera? —Eso le pregunté. Apartó la taza y dijo «Ya ha llegado». El sobre 3 contiene un marco de cartón y una instrucción. «Hay una persona más en esta mesa. Mirad al otro lado de la calle». Afuera solo hay un escaparate cerrado.",
+    "opener": "La mesa seis queda al fondo, junto a la ventana. Marcos llega primero. Deja el móvil boca arriba. —Me citó aquí. Dijo que mi padre se había llevado algo del faro. —¿Era Vera? —Eso le pregunté. Apartó la taza, miró a la puerta y dijo «Ya ha llegado». —¿Quién? Marcos baja los ojos hacia el escaparate de enfrente. El sobre 3 contiene un marco de cartón y una instrucción. «Hay una persona más en esta mesa. Mirad al otro lado de la calle». Afuera solo hay un escaparate cerrado.",
     "steps": [
       {
         "min": 13,
         "title": "La mesa seis",
-        "a": "Desde el asiento de Marcos, Clara encuadra la farola, la cruz de la farmacia y el reloj del puerto. Puede mover la silla, deslizar el marco y variar la altura.",
+        "a": "La copia ampliada del café muestra dos tomas separadas por cuatro minutos. En la primera, el reloj del puerto marca las seis de la tarde. Desde el asiento de Marcos, Clara encuadra la farola, la cruz de la farmacia y el reloj del puerto. Puede mover la silla, deslizar el marco y variar la altura.",
         "b": "El plano de fachadas ofrece tres puntos de toma. En el balcón de la pensión se oculta el reloj y a pie de calle la cruz tapa la farola.",
         "hint": "Una fotografía tomada con zoom conserva las relaciones entre los objetos. Buscad el punto donde sus bordes se tocan.",
-        "scene": "Alguien ha usado el estudio para observar el café. Sobre el cristal del local de enfrente queda un segundo encuadre."
+        "scene": "Alguien ha usado el estudio para observar el café. En la segunda toma, la mujer retira algo de la mesa."
       },
       {
         "min": 14,
@@ -179,7 +179,7 @@ export const sesiones = [
         "a": "Por el catalejo se ven una luz fija del puerto, dos destellos del espigón y tres cortos entre las rocas. El marco del café permite fijar dos visuales.",
         "b": "Marcos coloca el faro y la sala de guardia en la carta. El libro de señales solo reconoce la luz fija y la doble. Una línea de costa antigua conserva un muelle.",
         "hint": "La señal desconocida queda alineada con la boya desde arriba y con el campanario desde abajo.",
-        "scene": "Julián levanta el brazo. Una mujer de vestido rojo recoge algo en el muelle y desaparece hacia la torre."
+        "scene": "Julián levanta el brazo. Una mujer de vestido rojo cruza el embarcadero y desaparece tras la caseta. Antes de que Clara pueda seguirla con el catalejo, alguien tira de la cadena dentro de la torre."
       },
       {
         "min": 15,
@@ -227,7 +227,7 @@ export const sesiones = [
     "date": "07 NOV 2026 · FARO DE SAN ELÍAS Y OPORTO",
     "title": "Una desconocida llamada Vera",
     "min": 83,
-    "opener": "Clara ha imaginado cientos de veces el reencuentro. En ninguna de esas versiones se quedaban las dos de pie, sin saber dónde dejar los abrigos. Por fin Vera pone una toalla sobre una silla y le enseña la documentación que lleva en la cartera. —En Oporto me llamo Irene Costa. Es mi nombre legal. Tengo un estudio de fotografía y una hija. —¿Una hija? —Alba. Tiene once años. Está en casa, con su padre. Antes de enseñarte nada necesito que me prometas que vas a preguntarme qué puedes guardar. Clara acepta. Vera abre el estuche de su portátil. Hay una golondrina de papel sobre el teclado. «Llevaba años esperando poder abrir contigo el quinto sobre».",
+    "opener": "Clara ha imaginado cientos de veces el reencuentro. En ninguna de esas versiones se quedaban las dos de pie, sin saber qué decirse. Por fin Vera pone una toalla sobre una silla y le enseña la documentación que lleva en la cartera. —En Oporto me llamo Irene Costa. Es mi nombre legal. Tengo un estudio de fotografía y una hija. —¿Una hija? —Alba. Tiene once años. Está en casa, con su padre. Antes de enseñarte nada necesito que me prometas que vas a preguntarme qué puedes guardar. Clara acepta. —¿Y la habitación 12? —Dejé la caja en consigna y le pedí a Beatriz que hiciera sonar el timbre cuando llegaras. Era nuestro juego. —¿Sabías que se alojaba alguien allí? —Creía que seguía vacía. Vera abre el estuche de su portátil. Hay una golondrina de papel sobre el teclado. «Llevaba años esperando poder abrir contigo el quinto sobre». Al guardar el móvil, Vera enseña a Clara una tira de contactos de su estudio. En una toma aparece trabajando en Oporto. El reloj de la estación, al otro lado del cristal, marca las cinco. Clara abre la foto de la mesa seis. Mismo día, seis de la tarde en Galicia. Las hermanas dejan las dos fotos juntas.",
     "steps": [
       {
         "min": 12,
@@ -347,7 +347,7 @@ export const sesiones = [
         "a": "Clara alinea las marcas de las patas y mueve el espejo sobre una guía. En la reflexión aparece una franja clara junto a la chimenea.",
         "b": "Vera gira la foto de Beatriz y reconoce el piano, la alfombra y una manilla que no se ve desde el centro de la sala.",
         "hint": "Fijad las patas del piano. Invertid la copia antes de intentar situar la manilla.",
-        "scene": "Se abre una puerta de servicio detrás del espejo. Del otro lado aún quedan fichas de guardarropa colgadas de cordeles."
+        "scene": "Se abre una puerta de servicio detrás del espejo. Del otro lado aún quedan fichas de guardarropa colgadas de cordeles. Al mover el espejo queda a la vista una foto suelta entre el cristal y el marco."
       },
       {
         "min": 13,
@@ -659,7 +659,7 @@ export const sesiones = [
         "a": "Entre bastidores, Clara controla cortinas translúcidas, iluminación y marcas de suelo. Tiene discurso, programa, postal, sobre vacío y dos botones.",
         "b": "En cabina, Vera controla dos proyectores, sonido, escala, transparencia y monitores de prensa. Accede con el pase privado o con el acta de revisión de la sesión 6.",
         "hint": "Situad la postal en la pantalla central. Si el marco encaja y el fondo se duplica, corregid la profundidad de la cortina antes de tocar el zoom.",
-        "scene": "«Proyección preparada». La pantalla sigue en negro. El programa de la gala sigue su curso."
+        "scene": "«Proyección preparada». La pantalla sigue en negro. Para emitir hace falta una segunda confirmación. El programa de la gala sigue su curso."
       },
       {
         "min": 8,
@@ -667,8 +667,7 @@ export const sesiones = [
         "a": "Clara vuelve a su escritorio. Cierra los sobres anteriores, palpa el fondo del último y extrae una cartulina. Tiene el botón azul de cuatro agujeros.",
         "b": "Vera recibe el botón blanco y conserva la orientación del jardín. En la cartulina se lee «¿Recuerdas qué hicimos con el pájaro?».",
         "hint": "Colocad el dibujo con el banco abajo. La sombra señala el primer botón. La puerta abierta de la jaula orienta el segundo.",
-        "scene": "«Si de verdad quieres a alguien, tienes que dejarle elegir si quiere quedarse». Dos niñas, una jaula, una golondrina. Verano de 1995. Es una frase que les enseñó Gabriel.",
-        "before": "El presentador entrega a Gabriel la golondrina dorada. El teatro se queda a oscuras salvo por las velas y la luz del atril.\n«Hace exactamente veintisiete años, a esta misma hora, comenzó la peor noche de mi vida. Una noche que todavía no ha terminado».\nEn el móvil de Clara parpadea un mensaje de Vera. «Estoy aquí. Esta vez no voy a desaparecer. Pero necesito saber que puedo elegir»."
+        "scene": "«Si de verdad quieres a alguien, tienes que dejarle elegir si quiere quedarse». Dos niñas, una jaula, una golondrina. Verano de 1995. Es una frase que les enseñó Gabriel."
       }
     ]
   }

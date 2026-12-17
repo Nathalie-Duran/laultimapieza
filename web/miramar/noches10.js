@@ -139,8 +139,7 @@ export default [
           task:'Busca en el reflejo el equipo de Gabriel. Compara cuero, hebilla y remiendo con la foto que conserva Clara. Lee las fichas de izquierda a derecha.',
           type:'choose',items:['Negra · XX · hebilla','Clara · hebilla · XX','Negra · hebilla · XX','Negra · hebilla · X','Clara · XX · hebilla'],answer:[2]
         },
-        eco:'simbolo',
-        reveal:'En el borde de la toma 11 asoma un círculo abierto atravesado por una raya. Vera retira el visor. —La correa se le rompió una vez en la playa. Mamá se pasó la noche remendándosela con hilo de vela.',
+        reveal:'En el reflejo de la toma 11, Clara distingue el remiendo de la correa de Gabriel. Vera retira el visor. —La correa se le rompió una vez en la playa. Mamá se pasó la noche remendándosela con hilo de vela.',
         keepsake:'La cámara en el reflejo'
       },
       {
@@ -244,7 +243,7 @@ export default [
   },
   {
     n:12,title:'La última fotografía',
-    intro:'En el Miramar se enfría el café. Las hermanas vuelven a la casa familiar con el último sobre de Vera. A las once en punto la puerta sigue abierta.',
+    intro:'A las 09:12, Clara encuentra el impermeable azul marino de Vera sobre la segunda cama del Miramar. Hay una nota. «He ido a comprar el desayuno. No sabía si seguías tomando el café con dos cucharadas de azúcar». A las once, las hermanas vuelven a la casa familiar con el último sobre de Vera. La puerta sigue abierta.',
     steps:[
       {
         title:'Lo que ocurrió entre dos frases',

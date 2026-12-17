@@ -10,30 +10,50 @@ const ruta = [3,1,2,0,4];
 const escenas = [
   {
     title:'Cinco negativos',
-    intro:'La llave de latón abre una caja de madera. Dentro hay un visor. Al trasluz, cada pieza deja ver un negativo diminuto. En todos aparece la mujer del abrigo rojo.',
-    nota:'«En París me dieron dos llaves. Una abría la 613. Al salir, seguí el Nilo hasta ver el faro. Allí me esperaba un agente de una división que no existe».',
+    intro:'La caja de madera se abre al encajar la quinta pieza. Dentro hay un visor y una llave de latón sin número. Al trasluz, cada pieza deja ver un negativo diminuto. En los cinco, la misma mujer de rojo, de espaldas.',
+    nota:'«En París recibí una carta de la 613. Al salir del hotel, seguí el Nilo hasta ver el faro. Allí me esperaba un agente de una división que no existe».',
     tarea:'Coloca las piezas en el orden de su viaje. Si sois dos, una persona puede leer la nota y la otra montar el disco.',
     ayuda:'Sigue los lugares de la nota de izquierda a derecha. Empieza por París y termina con División Cero.',
     confirmar:'Mirar por el visor',
     error:'Los bordes de las fotos no casan. Sigue el viaje de la mujer. Puedes deshacer los últimos pasos.'
   },{
     title:'Los nueve minutos',
-    intro:'Las cinco fotos encajan. Son cinco vistas del mismo andén. En todas, alguien ha raspado del papel la figura de una niña. Bajo el banco se lee una hora. Las 03:17.',
-    nota:'«Todos los relojes se pararon cuando mi hija desapareció. Solo estuvo nueve minutos en el andén. Quiero verla llegar otra vez».',
-    tarea:'Ajusta el reloj al minuto exacto en que la niña llegó al andén.',
-    ayuda:'Resta nueve minutos a las 03:17. Mueve la aguja corta hasta el 3 y la larga hasta el minuto 08.',
+    intro:'Las fotos encajan. Son cinco vistas del mismo andén. Hay un banco vacío y una sombra larga sobre las baldosas. Donde debería estar la persona que la proyecta, el papel está raspado.',
+    nota:'«En la última toma, mi reloj marca las 03:17. Entre la primera y la última pasaron exactamente nueve minutos. En la primera todavía se veía el cristal entero».',
+    tarea:'Ajusta el reloj a la hora de la primera fotografía.',
+    ayuda:'Resta nueve minutos a las 03:17. Ajusta la hora a 03 y los minutos a 08.',
     confirmar:'Revelar la primera toma',
-    error:'El andén sigue vacío. Las 03:17 corresponden a su desaparición. Busca el instante anterior de su llegada.'
+    error:'La imagen sigue velada. Las 03:17 corresponden a la última toma. Retrocede nueve minutos.'
   },{
     title:'Al otro lado del cristal',
-    intro:'La niña dibuja un círculo abierto con una raya en el cristal. Años después, una mujer traza el mismo signo desde el otro lado. Sus manos casi se tocan.',
-    nota:'«El negativo rojo se deslizó dos muescas a la derecha y una hacia arriba. Si consigues que las dos marcas coincidan, podrá verme».',
+    intro:'Sobre el cristal empañado de la taquilla alguien ha trazado un círculo abierto con una raya. El negativo rojo lleva el mismo trazo. Detrás del cristal empieza a sonar un teléfono.',
+    nota:'«El negativo rojo se deslizó dos muescas a la derecha y una hacia arriba. Si juntas las marcas, podrás pasar».',
     tarea:'Mueve la lámina roja para superponer su símbolo al dorado. Cada pulsación desplaza una muesca.',
     ayuda:'Desde la posición inicial, mueve el negativo dos muescas a la izquierda y una hacia abajo. «Reiniciar» devuelve la lámina al principio.',
     confirmar:'Abrir el paso',
     error:'Aún se ven dos marcas. Invierte los desplazamientos que describe la nota.'
   }
 ];
+const decisiones = {
+  atender: {
+    accion:'Descolgar',
+    titulo:'Al otro lado',
+    escena:'El auricular está tibio. Oyes tu propia voz, un poco más cansada. «Llevo toda la noche llamando. ¿Sigues ahí?»',
+    gesto:'Dices que sí. Al otro lado, alguien deja por fin de contener la respiración. Os quedáis un rato escuchando llover.'
+  },
+  esperar: {
+    accion:'Dejar que suene',
+    titulo:'El último timbrazo',
+    escena:'El teléfono se calla. En el silencio oyes un golpecito contra el cristal. Luego otro. Descubres que llevas un rato marcando ese mismo ritmo con los dedos.',
+    gesto:'Apartas la mano y esperas. Al otro lado, los golpes continúan. Acercas la silla al cristal.'
+  },
+  pasar: {
+    accion:'Pasar el teléfono por la ventanilla',
+    titulo:'La otra taquilla',
+    escena:'Empujas el teléfono por el hueco donde antes se vendían billetes. Alguien tira despacio del cable. El timbre se corta a mitad de una nota.',
+    gesto:'«Gracias», dice una voz detrás del cristal. Por la ranura vuelve un billete recién cortado. La casilla de destino está en blanco.'
+  }
+};
 const boton = (id, label, cls='', extra='') =>
   `<button type="button" class="og-btn ${cls}" data-og="${id}" ${extra}>${label}</button>`;
 const trazo = (i, color='currentColor') =>
@@ -80,8 +100,9 @@ function reloj(h,m){
     <g transform="rotate(${30*h+m/2})"><path fill="url(#og-bronce)" stroke="#fae4ab" d="M-4 14V-44L-8-55 0-75 8-55 4-44V14Z"/></g>
     <g transform="rotate(${6*m})"><path fill="#f3d7ac" d="M-3 23V-90L0-118 3-90V23Z"/></g>`);
 }
-function placa(x,y,final=false){
+function placa(x,y,final=false,decision=null){
   const u=x*22,v=y*22;
+  const atendido=decision==='atender', pasado=decision==='pasar';
   return `<svg aria-hidden="true" class="og-foto" viewBox="0 0 400 288">
     ${gradientes}
     <rect width="400" height="288" fill="url(#og-niebla)"/>
@@ -89,15 +110,29 @@ function placa(x,y,final=false){
     <path d="M0 80 200 13 400 80M-50 80 200 0 450 80M0 108 200 54 400 108M0 139 200 96 400 139M25 218V60M375 218V60M85 212V85M315 212V85" stroke="#112326" stroke-width="9" fill="none" opacity=".69"/>
     <path d="M0 240H400M0 268H400M35 288 160 208M365 288 240 208M200 288V208" opacity=".52" stroke="#a89976"/>
     <path d="M200 0V55m-14 16 9-16h10l9 16Z" stroke="#263339" fill="#273234"/>
+    <path d="M195 72h10L338 238H62Z" fill="#fff3cd" opacity=".23"/>
     <circle cx="200" cy="73" r="5" fill="#fff5c3"/>
-    <g transform="translate(${final?33:0} 0)" fill="#15242a">
-      <circle cx="153" cy="161" r="10"/><path d="M145 162q-6-7-10 5 7 0 10-5M148 171l12-1 6 9 23-25 5 4-26 35-6-3 9 24h-35l7-32-3 20-6-3 4-21Zm-5 42h7l-4 23h-9zm12 0h8l6 23h-8z"/>
+    <path d="M40 166h95v7H40zm0 10h95v7H40zm-3 11h101v6H37zm7 6h6v19h-6zm79 0h6v19h-6z" fill="#29302d"/>
+    <path d="M98 206l13 1-28 44-48 18z" fill="#102226" opacity=".55"/>
+    <g fill="#132127">
+      <path d="M0 26h400v12H0zM8 32h10v190H8zM382 32h10v190h-10zM0 215h400v73H0z"/>
+      <path d="M0 230h400v14H0z" fill="url(#og-bronce)" opacity=".42"/>
+      <path d="M19 39h48L18 163zm63 0h7L18 201v-14zm255 0h25l-70 173h-28z" fill="#fff5c3" opacity=".11"/>
     </g>
-    <g transform="translate(${u-(final?34:0)} ${v})">
-      <path d="M232 133q1-18 17-17 16 4 12 22l6 12-36-5Z" fill="#251920"/>
-      <path d="M238 142h19l9 9 11 42-9 4-7-24 8 49h-52l18-61-18 12-10-17 6-5 6 8Z" fill="#852528" stroke="#5d181b"/>
-      <path d="M230 222h9l-3 14h-10zm18 0h11l5 14h-10Z" fill="#221f20"/>
-    </g>
+    ${pasado?`<g transform="translate(145 201) rotate(-8)">
+      <rect width="109" height="43" rx="3" fill="#f3d9aa"/>
+      <path d="M80 0v43" stroke="#5d3026" stroke-dasharray="3 3"/>
+      <path d="M7 8h64v26H7Z" stroke="#86503e" fill="none"/>
+      <text x="96" y="27" text-anchor="middle" fill="#77403c" font-size="16">VI</text></g>`:`
+    <g transform="translate(200 195) scale(${final?1:.73})">
+      <ellipse cx="0" cy="32" rx="88" ry="7" fill="#070e11" opacity=".65"/>
+      <path d="M46 4q57 42 98-6q15-24 75 4" stroke="#091619" stroke-width="4" fill="none"/>
+      <path d="M-65 30l7-15 17-15 3-23h76L41 0l17 15 7 15z" fill="#722123" stroke="#491419" stroke-width="3"/>
+      <ellipse cx="0" cy="6" rx="29" ry="20" fill="#311719" stroke="url(#og-bronce)" stroke-width="4"/>
+      ${Array.from({length:10},(_,i)=>`<circle transform="translate(0 6) scale(1 .66) rotate(${i*32})" cy="-21" r="4.3" fill="#dbba88"/>`).join('')}
+      <path transform="${atendido?'translate(92 -49) rotate(34)':''}" d="M-65-24q-7-14 3-19Q0-60 62-43q10 5 3 19l-26 4-7-12h-64l-7 12Z" fill="#9d3535" stroke="#48171b" stroke-width="3"/>
+      ${!decision&&final?'<path class="og-pulso" d="M-76-24q-11-8-4-21m-5 28q-16-12-9-33M76-24q11-8 4-21m5 28q16-12 9-33" stroke="#ffe0a6" stroke-width="3" fill="none"/>':''}
+    </g>`}
     ${final?'':`<rect x="${37+u}" y="${28+v}" width="326" height="232" fill="#8d242f15" stroke="#9e3739" stroke-width="2"/>
     <g transform="translate(200 143)" color="#513915"><circle r="27" fill="#16292a"/><g color="#ffe29a">${signo}</g></g>
     <g transform="translate(${200+u} ${143+v})" color="#f36a56"><circle r="27" fill="#57111433" stroke="#a63534"/>${signo}</g>`}
@@ -106,7 +141,7 @@ function placa(x,y,final=false){
 }
 
 export function iniciarOrigen(host,{salir,terminar,tono}){
-  let paso=0, montaje=[], hora=2, minuto=5, x=2, y=-1;
+  let paso=0, montaje=[], hora=2, minuto=5, x=2, y=-1, decision=null;
   const escena=()=>escenas[paso];
   const raiz=host.ownerDocument.createElement('section');
   raiz.className='og-capitulo';
@@ -136,6 +171,7 @@ export function iniciarOrigen(host,{salir,terminar,tono}){
   }
   function dibujar(){
     const act=escena();
+    const final=decisiones[decision];
     raiz.innerHTML=`<header class="og-cabecera">${boton('salir','← Mundos','og-texto')}<span>VI &nbsp; / &nbsp; El origen</span></header>
       ${act?`<article class="og-plano">
         <div class="og-relato"><span class="og-num">Prueba 0${paso+1} de 03</span>
@@ -148,15 +184,18 @@ export function iniciarOrigen(host,{salir,terminar,tono}){
           <div class="og-mandos"></div><div role="alert" class="og-error"></div>${boton('comprobar',act.confirmar,'og-confirmar')}
         </div>
       </article>`:`<article class="og-plano og-final">
-        <div class="og-grafico">${placa(0,0,true)}</div>
+        <div class="og-grafico">${placa(0,0,true,decision)}</div>
         <div class="og-relato">
-          <span class="og-num">El andén &nbsp; / &nbsp; 03:18</span>
+          <span class="og-num">El andén &nbsp; / &nbsp; ${final?'03:18':'03:17'}</span>
+          ${final?`<h1 tabindex="-1">${final.titulo}</h1>
+          <p>${final.escena}</p><p>${final.gesto}</p>
+          <blockquote>El minutero avanza. Le das la vuelta a la fotografía. En el papel, aún húmedo, acaba de aparecer lo que has hecho.</blockquote>
+          ${boton('terminar','Volver a los seis mundos','og-confirmar')}`:`
           <h1 tabindex="-1">La última pieza</h1>
-          <p>Por primera vez, el minutero avanza. La niña atraviesa el cristal y su madre la envuelve en el abrigo rojo.</p>
-          <p>—¿Cómo sabías por dónde iba a volver?<br>—No lo sabía, cariño. Dejé una luz encendida en cada casa.</p>
-          <p>La caja expulsa una sexta fotografía. El faro, el hotel, el Nilo, la ventana de París y el archivo de División Cero dan al mismo andén. Al dorso, la letra que ya conoces.</p>
-          <blockquote>«Cada vez que cruzaba, perdía un recuerdo de mi hija. Dejé uno a salvo en cada mundo. Necesitaba a alguien que pudiera recordarlos todos a la vez. Por eso te busqué. Tú eras la última pieza».</blockquote>
-          ${boton('terminar','Cerrar la caja','og-confirmar')}
+          <p>Estás dentro de la taquilla. El teléfono rojo suena a tu lado. Por debajo de la ventanilla se desliza una sexta foto. La tomaron desde el banco hace un instante.</p>
+          <p>En el cristal reconoces tu reflejo. Al dorso hay una sola línea, escrita con tu letra.</p>
+          <blockquote>«¿Qué significa realmente estar vivo?»</blockquote>
+          <div class="og-decision">${Object.entries(decisiones).map(([id,d])=>boton(id,d.accion)).join('')}</div>`}
         </div></article>`}`;
     if(act)actualizar();
     buscar('h1').focus({preventScroll:true});
@@ -166,8 +205,14 @@ export function iniciarOrigen(host,{salir,terminar,tono}){
     const b=ev.target.closest('[data-og]');
     if(!b||b.disabled)return;
     const id=b.dataset.og;
-    if(id==='salir')return salir();
-    if(id==='terminar'&&paso===3)return terminar();
+    if(id==='salir')return decision?terminar():salir();
+    if(paso===3){
+      if(decision)return id==='terminar'?terminar():undefined;
+      if(Object.hasOwn(decisiones,id)){
+        decision=id;sonar(.36,392);dibujar();
+      }
+      return;
+    }
     if(id==='comprobar'){
       const bien=paso===0?ruta.every((v,i)=>montaje[i]===v):paso===1?hora===3&&minuto===8:x===0&&y===0;
       if(!bien){

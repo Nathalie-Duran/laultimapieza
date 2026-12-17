@@ -57,6 +57,11 @@
 .og-btn.og-confirmar{background:linear-gradient(108deg,#f6dfb4,#dfb879);color:#171a18;min-height:49px;min-width:min(100%,240px);margin-top:14px;border:1px solid #fde2b8}
 .og-btn.og-confirmar:hover:not(:disabled){background:#ffe5af;color:#161912}
 .og-final .og-grafico .og-foto{border:10px solid #ebd8b7;box-shadow:0 5px 35px #000b;transform:rotate(-3deg);animation:og-revelado 2s ease-out}
+.og-decision{display:grid;gap:9px}
+.og-decision .og-btn{justify-content:space-between;text-align:left;min-height:49px;padding:12px 16px}
+.og-decision .og-btn:after{content:'→';color:var(--brass);font-size:19px}
+.og-pulso{animation:og-sonar 2.4s ease-in-out infinite}
+@keyframes og-sonar{0%,32%,64%,100%{opacity:.08}16%,48%{opacity:1}}
 @keyframes og-subir{from{opacity:0;transform:translateY(7px)}}
 @keyframes og-revelado{from{filter:sepia(1) brightness(.15)}to{filter:none}}
 @media(max-width:850px){
@@ -77,6 +82,6 @@
   .og-relato p.og-tarea,.og-relato details p{font-size:15px}
 }
 @media(prefers-reduced-motion:reduce){
-  .og-plano,.og-final .og-grafico .og-foto{animation:none}
+  .og-plano,.og-final .og-grafico .og-foto,.og-pulso{animation:none}
   .og-btn{transition:none}
 }

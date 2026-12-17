@@ -68,6 +68,25 @@
 .dh-disparo{display:inline-flex;align-items:center;justify-content:center;gap:10px;color:#fff2da;border:1px solid #d3b27e;background:#523b23}
 .dh-disparo span{display:inline-block;width:19px;height:19px;border-radius:50%;background:#c99057;box-shadow:inset 0 0 0 2px #2c2622,0 0 0 2px #f4d8ac}
 .dh-papel{outline:10px solid #f7eedb;transform:rotate(-1.6deg);margin:32px auto}
+.dh-marco{position:relative;isolation:isolate}
+.dh-ventana .dh-imagen{transform:scale(1.87);transform-origin:32% 26%;filter:sepia(.32) brightness(.77) blur(1.6px)}
+.dh-ventana svg,.dh-aumento svg{position:absolute;inset:0;width:100%;height:100%}
+.dh-btn.dh-lupa{
+  position:absolute;right:3%;bottom:5%;display:grid;place-items:center;min-height:44px;
+  padding:0;border-radius:50%;border:1px solid #e7cd99b3;color:#f9e4b7;background:#101917e6;box-shadow:0 2px 8px #0006
+}
+.dh-lupa svg{width:21px;height:21px}
+.dh-lupa[aria-pressed=true] svg path{d:path("M15 15L22 22M7 10H13")}
+.dh-lupa:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.dh-aumento{
+  position:absolute;left:2%;top:6%;width:30%;aspect-ratio:1;border-radius:50%;overflow:hidden;
+  box-shadow:0 0 0 2px #4f3218,0 0 0 4px #d3b072,0 1px 0 6px #382308,0 11px 26px 4px #0704008a;
+  isolation:isolate;background:#252921;animation:dh-entrada .25s ease-out;pointer-events:none
+}
+.dh-marco .dh-aumento{left:50%;top:10%;width:38%;filter:saturate(.79)}
+.dh-aumento .dh-imagen{width:480%;height:270%;left:-76%;top:-54%;filter:blur(1.5px) brightness(.94)}
+.dh-aumento svg{filter:blur(.45px)}
+.dh-aumento:after{content:'';position:absolute;inset:0;border-radius:50%;box-shadow:inset 0 0 19px 2px #130e08cc;background:linear-gradient(125deg,#ede7b349,transparent 46%,#faf6cc15)}
 .dh-escritorio{
   position:relative;isolation:isolate;background:radial-gradient(ellipse at center,#604322c7,#150e0bf2 94%),url('/miramar/foto1.jpg') center/cover;
   width:min(100%,700px);aspect-ratio:1.75;margin:20px auto 0;border-radius:5px;overflow:hidden;box-shadow:0 12px 48px #0006

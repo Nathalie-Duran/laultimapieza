@@ -1,12 +1,14 @@
+import {presentacion} from './avance.js';
+import {discoveredCast} from './reparto.js';
 import {icon, escape as esc} from './aventura.js';
 import {storefront} from './portada.js';
 
 export const worlds=[
   {id:'la-otra-hija',number:'I',genre:'Suspense',title:'La otra hija',hook:'Creías conocer la historia de tu familia.'},
-  {id:'habitacion-613',number:'II',genre:'Terror psicológico',title:'La habitación 613',hook:'Despiertas en una habitación de hotel. No recuerdas cómo has llegado. En recepción insisten en que llevas allí seis años.'},
-  {id:'ultimo-meridiano',number:'III',genre:'Aventuras',title:'El último meridiano',hook:'Una arqueóloga desaparece durante una expedición en Egipto. En el mapa que deja atrás hay una ruta que nadie se ha atrevido a seguir.'},
-  {id:'todas-las-vidas',number:'IV',genre:'Romance',title:'Todas las vidas que no vivimos',hook:'Dos desconocidos reciben las llaves de un apartamento en París. Las dos abren la misma puerta.'},
-  {id:'division-cero',number:'V',genre:'Policíaco paranormal',title:'División Cero',hook:'Acabas de entrar en una división policial que oficialmente no existe. Tu primer caso empieza donde se cerró el último expediente.'},
+  {id:'habitacion-613',number:'II',genre:'Terror psicológico',title:'La habitación 613',hook:'Por fin has dormido ocho horas seguidas. En la factura del Gran Hotel Belladonna, junto a tu habitación, hay una línea escrita a mano. Debes ocho horas.'},
+  {id:'ultimo-meridiano',number:'III',genre:'Aventuras',title:'El último meridiano',introKey:'explorador',hook:'Antes de desaparecer en Egipto, un explorador envió un mapa. Cinco civilizaciones dibujaron en él un mismo lugar. Ninguna pudo conocer a las otras cuatro.'},
+  {id:'todas-las-vidas',number:'IV',genre:'Romance',title:'Todas las vidas que no vivimos',introKey:'protagonista',hook:'Una librería de París envía doce sobres a Carlota. En el primero hay una foto de 1998, dos billetes sin usar y una carta del hombre que se fue sin despedirse.'},
+  {id:'division-cero',number:'V',genre:'Policíaco paranormal',title:'División Cero',introKey:'inspectora',hook:'Barcelona, 02:48. Un cadáver de 1976 lleva tu placa. Las huellas coinciden con las de doce personas desaparecidas. Acaban de abrir el expediente trece.'},
   {id:'el-origen',number:'VI',genre:'El origen',title:'La última pieza'}
 ];
 export const required=worlds.slice(0,5).map(w=>w.id);
@@ -48,7 +50,8 @@ export function gallery(pieces,recent,originDone){
 }
 export function teaser(i){
   const w=worlds[i];
-  return `<div class="atlas-still">${art(i)}</div><p class="atlas-hook">${esc(w.hook)}</p><div class="atlas-nav"><button data-do="close" class="bt plain">Volver</button><button class="bt" data-do="world-${i+1}">Mundo ${worlds[i+1].number}${arrow}</button></div>`;
+  const [first]=discoveredCast(w.id,[w.introKey]);
+  return `${presentacion(i,w,first,art(i))}<div class="atlas-nav"><button data-do="close" class="bt plain">Volver</button><button class="bt" data-do="world-${i+1}">Mundo ${worlds[i+1].number}${arrow}</button></div>`;
 }
 // Each engraved brass sector belongs to one story, independently of its ending.
 export function mechanism(pieces){
@@ -79,14 +82,4 @@ export function vault(pieces,isPrize=false,persistent=true){
   <ul>${required.map((id,i)=>`<li class="${pieces.includes(id)?'collected':''}"><span>${worlds[i].number}</span> ${worlds[i].title} ${pieces.includes(id)?'<em aria-label="Pieza obtenida">✓</em>':''}</li>`).join('')}</ul></div></div>
   <p class="fine">${persistent?'Las piezas se guardan en este navegador.':'No se ha podido guardar la pieza. Se conservará mientras mantengas esta página abierta.'}</p>
   <div class="atlas-nav">${isPrize?'<button class="bt" data-do="worlds">Volver a los mundos</button>':'<button class="bt" data-do="close">Cerrar</button>'}${open?'<button class="bt gold" data-do="unlock">Abrir el mecanismo'+arrow+'</button>':!isPrize&&!pieces.includes(required[0])?'<a class="bt gold" href="#la-otra-hija">Ir al mundo I '+arrow+'</a>':''}</div>`;
-}
-export function vignette(code){
-  const drawing={
-    abrigo:'<path fill="#9d463d" stroke="#542f25" d="M44 21l8-5 8 5 12 4 7 37-7 2-8-24 8 40-20 4-22-4 9-40-8 24-7-2 8-37Z"/><path d="m44 21 9 13-9 10 8 39m8-62-8 13-2 42M32 63l12-5m13 0 11 5"/>',
-    reloj:'<circle cx="50" cy="50" r="36"/><circle cx="50" cy="50" r="32"/>'+Array.from({length:12},(_,i)=>'<path d="M50 20v4" transform="rotate('+i*30+' 50 50)"/>').join('')+'<path stroke-width="3" d="M50 50l18 2.7M50 50l26 5.5"/><circle cx="50" cy="50" r="2"/>',
-    llave:'<g transform="rotate(42 50 50)"><circle cx="50" cy="25" r="14"/><circle cx="50" cy="25" r="9"/><path d="M47 39V86H54V82H63V75H60V70H64V66H54V39M43 44h15M44 48h13"/></g>',
-    foto:'<g transform="rotate(-13 50 50)"><path d="M14 20h72v60H14ZM19 25h62v43H19ZM19 56l14-11 19 14 15-11 14 8"/><path d="M44 67l2-14 3-5-2-7 5-6 4 3 2 9 5 5 4 15" fill="#2b3030" stroke-dasharray="2 2"/></g>',
-    simbolo:'<path d="M62 26a27 27 0 1 1-24 0 M50 13v74" stroke-width="2.8"/>'
-  }[code];
-  return drawing?'<svg class="marginalia" viewBox="0 0 100 100" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">'+drawing+'</svg>':'';
 }

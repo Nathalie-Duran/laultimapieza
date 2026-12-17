@@ -111,7 +111,7 @@ export default [
           source: 'Santa Lucía · Libro de partos',
           clues: [
             'Después de SL se graban dos cifras del año, dos del mes y dos del día. Tras el guion va la cuna.',
-            'Clara nació el 12 de marzo de 1986 a las 03:17. El número de expediente se añadió años más tarde.',
+            'Clara nació el 12 de marzo de 1986. El número de expediente se añadió años más tarde.',
             'El índice del día recoge la llegada a casa. Las muescas del cierre están calcadas al margen.'
           ],
           task: 'Pide a Clara el número de cuna, la forma del cierre y cuándo llegó a casa. Elige la ficha materna que encaja. La fecha de cada opción indica la llegada a casa en marzo.',
@@ -119,8 +119,7 @@ export default [
           items: ['Alicia Montenegro · 04 · ○○ · 12', 'Alicia Montenegro · 04 · ○○ · 13', 'Ana Montes · 04 · ○○ · 13', 'Alicia Montenegro · 04 · △△ · 13', 'Alicia Montenegro · 01 · ○○ · 13'],
           answer: [1]
         },
-        eco: 'reloj',
-        reveal: 'SL-860312-04. El broche encaja. La tinta del libro se ha corrido debajo del pulgar de quien lo cerró a las 03:17. Aún se lee el nombre entero. Alicia Montenegro.\nEl 12 de marzo de 1986 nació Clara. El 13 llegó a casa de Gabriel. Entre una fecha y otra cabe una sola noche.',
+        reveal: 'SL-860312-04. El broche encaja. La tinta del libro se ha corrido bajo la huella de un pulgar. Aún se lee el nombre entero. Alicia Montenegro.\nEl 12 de marzo de 1986 nació Clara. El 13 llegó a casa de Gabriel. Entre una fecha y otra cabe una sola noche.',
         keepsake: 'El registro de la cuna 04'
       },
       {
