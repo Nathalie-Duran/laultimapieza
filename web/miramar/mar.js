@@ -138,9 +138,15 @@ async function roomStart(action,data={}){
   }finally{if(stamp===epoch)requesting=false}
 }
 const signals=['','Tengo la pista','Repite, por favor','Ya lo tengo'];
+let readyAfterSync=null;
 async function roomAction(action,data={}){
   if(!seat)return;
-  if(requesting){if(action!=='sync')say('Espera un instante y vuelve a pulsar.');return}
+  if(requesting){
+    // Keep an accepted puzzle answer if a poll is already in flight.
+    if(action==='ready')readyAfterSync={epoch,index:current.index};
+    else if(action!=='sync')say('Espera un instante y vuelve a pulsar.');
+    return
+  }
   requesting=true;const stamp=epoch;
   try{
     const r=await request(action,{...seat,index:current.index,...data});
@@ -152,10 +158,21 @@ async function roomAction(action,data={}){
     if(stamp!==epoch)return;
     if(err.status===404||err.status===403){
       clearInterval(poll);
+      readyAfterSync=null;
       popup('La sala se ha cerrado',`<p>${e(errorText(err))} Puedes crear otra sala desde la última prueba guardada.</p>${button('reset-room','Volver a la portada','gold')}`)
+    }else if(action==='ready'){
+      // Re-arm the confirm button while retaining all selections.
+      paint(false);say(errorText(err));
     }else if(action!=='sync')say(errorText(err));
     else if(!$('#network'))root.insertAdjacentHTML('afterbegin','<div id="network" role="status">Reconectando con la otra pantalla…</div>');
-  }finally{if(stamp===epoch)requesting=false}
+  }finally{
+    if(stamp===epoch){
+      requesting=false;
+      const queued=readyAfterSync;
+      readyAfterSync=null;
+      if(queued?.epoch===epoch&&queued.index===current.index&&current.phase==='play'&&!current.ready[current.role])roomAction('ready');
+    }
+  }
 }
 function syncState(r,opening=false){
   const old=current.index,joined=current.joined;
