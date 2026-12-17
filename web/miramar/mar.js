@@ -1,6 +1,7 @@
 import {nights,saga,people,progressText,at,correct,ending,lastDecision,tip,pad,escape as e,icon as ic,objectIcon} from './aventura.js';
 import {postal} from './postal.js';
 import {mountControls} from './mandos.js';
+import {worlds,collect,collection,complete,migrate,gallery,vault,teaser,vignette} from './mundos.js';
 
 const $=s=>document.querySelector(s), root=$('#game'), modal=$('#modal');
 const fresh=(index=0)=>({index,role:'a',phase:'play',history:{},ready:{a:false,b:false},notes:{},drafts:{a:{},b:{}},stamp:Date.now()});
@@ -63,18 +64,55 @@ function how(){
   <h3>Al parar</h3><p>La partida se guarda en este navegador. La sala dura hasta 12 horas. Si caduca, quien tenga el último avance puede abrir otra desde ese punto. El sonido es opcional.</p>
   <p class="fine">Ficción de suspense para público adulto. La historia aborda la desaparición de menores, el maltrato y la pérdida familiar.</p>${button('close','Entendido','gold')}`)
 }
-function home(){
+let kept=true;
+function leaveStory(){
   save();epoch++;clearInterval(poll);requesting=false;seat=null;coverOpen=true;current=null;choice=null;
-  modal.close();document.body.dataset.view='cover';
-  const recent=[saved('solo'),saved('duo')].filter(Boolean).sort((a,b)=>b.stamp-a.stamp)[0];
+  modal.close();window.scrollTo(0,0);
+}
+function recentGame(){
+  return [saved('solo'),saved('duo')].filter(s=>s&&s.phase!=='done').sort((a,b)=>b.stamp-a.stamp)[0];
+}
+function atlas(){
+  leaveStory();
+  if(sound)toggleSound();
+  document.body.dataset.view='atlas';
+  document.title='La Última Pieza · Seis mundos';
+  root.innerHTML=gallery(collection(read),recentGame(),read('origen-completo')===true);
+}
+function galleryHome(){
+  history.replaceState(null,'',location.pathname+location.search);
+  atlas();
+}
+function showVault(prize=false){
+  const items=collection(read);
+  popup(prize?'Una pieza de latón':worlds[5].title,vault(items,prize,kept),
+    prize?'La otra hija · Mundo completado':'Mundo VI · El origen','atlas-collection');
+}
+async function openOrigin(){
+  if(!complete(collection(read)))return showVault();
+  const stamp=epoch;
+  try{
+    const {iniciarOrigen}=await import('./origen.js');
+    if(stamp!==epoch||!modal.open||!complete(collection(read)))return;
+    leaveStory();
+    document.body.dataset.view='origin';
+    document.title='El origen · La Última Pieza';
+    iniciarOrigen(root,{salir:galleryHome,terminar:()=>{put('origen-completo',true);galleryHome()},tono:tone});
+  }catch{say('No se pudo abrir la historia. Comprueba la conexión e inténtalo de nuevo.')}
+}
+function home(){
+  leaveStory();document.body.dataset.view='cover';
+  document.title='La otra hija · La Última Pieza';
+  const recent=recentGame();
   const start='Comenzar la aventura';
   const extra=recent?button('resume','Continuar · '+progressText(recent.index),'continue'):'';
   root.innerHTML=`<section class="cover">
     <div class="landscape"><img src="/miramar/foto0.jpg" width="1672" height="941" fetchpriority="high" alt="Faro de San Elías sobre el acantilado. En el alféizar, una llave, un negativo y una fotografía rota.">
     <i class="lamp"></i><div class="drizzle" aria-hidden="true">${Array.from({length:48},(_,i)=>'<i style="left:'+(2+(i*43)%96)+'%;animation-delay:-'+((i*73)%100)*.022+'s;animation-duration:'+(1.15+i%7*.19)+'s"></i>').join('')}</div>
+    <span class="edition">12 sesiones &nbsp; · &nbsp; 1 o 2 jugadores &nbsp; · &nbsp; 72 pruebas</span>
     ${button('start','','cover-hit','aria-label="'+start+'"')}${extra}</div>
-    <div class="mobile-title"><span>La Última Pieza</span><h1>La otra hija</h1><p>Creías conocer la historia de tu familia.</p><div class="smalltype">12 noches &nbsp; · &nbsp; 1 o 2 jugadores</div>${button('start',start+ic('next'),'gold')}${extra}</div>
-    <nav class="cover-actions">${btnIcon('how','help','Cómo jugar')}${audioBtn()}${button('motion',mutedMotion?'Activar lluvia':'Pausar lluvia','motion')}</nav>
+    <div class="mobile-title"><span>Mundo I · Suspense</span><h1>La otra hija</h1><p>Creías conocer la historia de tu familia.</p><div class="smalltype">12 sesiones &nbsp; · &nbsp; 1 o 2 jugadores</div>${button('start',start+ic('next'),'gold')}${extra}</div>
+    <nav class="cover-actions">${btnIcon('worlds','home','Seis mundos','to-atlas')}${btnIcon('how','help','Cómo jugar')}${audioBtn()}${button('motion',mutedMotion?'Activar lluvia':'Pausar lluvia','motion')}</nav>
   </section>`;
   window.scrollTo(0,0);
 }
@@ -112,7 +150,7 @@ function startSolo(resume=false){
 function instruction(){
   popup('Una foto imposible',`<p class="letter">«Clara, mamá tenía razón. Papá sabe dónde estoy. Dentro de doce noches van a destruir el faro. Ven sola. Y recuerda lo que hicimos con el pájaro.»<br><br>V.</p>
   <p>${current.role==='a'?'Examina la postal en el escritorio de Clara. Marcos tiene los negativos en el estudio del padre de Vera.':'Busca el retrato original entre los negativos. Clara te dirá cómo aparece Vera en la postal.'}</p><p class="fine">${seat?'Hablad sin mostraros las pantallas. Los dos debéis resolver vuestra parte.':'Puedes cambiar de personaje en cualquier momento con «Ver a Marcos» o «Ver a Clara».'}</p>
-  ${button('close',current.role==='a'?'Abrir el escritorio':'Entrar en el archivo','gold')}`,'Noche 1 · Barcelona y San Elías')
+  ${button('close',current.role==='a'?'Abrir el escritorio':'Entrar en el archivo','gold')}`,'Sesión 1 · Barcelona y San Elías')
 }
 async function request(action,data){
   const r=await fetch('/api/miramar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...data}),signal:AbortSignal.timeout(10500)});
@@ -248,13 +286,13 @@ function reveal(){
   const n=night(),r=current.role,i=current.index,step=at(i),read=current.ready[r];
   const options=choiceNow(),theirs=current.choices?.[other()],mine=current.choices?.[r];
   const disagree=mine!=null&&theirs!=null&&mine!==theirs;
-  const linkLabel=read&&seat?'Esperando a '+peopleNow()[other()]+'…':i===71?'Terminar la historia':isLast()?'Pasar a la noche '+(n.n+1):'Continuar';
+  const linkLabel=read&&seat?'Esperando a '+peopleNow()[other()]+'…':i===71?'Terminar la historia':isLast()?'Pasar a la sesión '+(n.n+1):'Continuar';
   return `<section class="interlude scene">
   ${photo(n.n)}
   <div class="story-pane">
-   <div class="over">${isLast()?'Fin de la noche '+n.n:'Diario · '+pad(n.n)+' / '+pad(i%6+1)}</div>
+   <div class="over">${isLast()?'Fin de la sesión '+n.n:'Diario · '+pad(n.n)+' / '+pad(i%6+1)}</div>
    <h1>${e(step.keepsake||'Habitación 24')}</h1>
-   <p>${textLines(step.reveal)}</p>
+   <p>${textLines(step.reveal)}</p>${vignette(step.eco)}
    ${isLast()?`<div class="choices"><h3>${textLines(options.prompt)}</h3>
    ${options.options.map(([label],idx)=>button('choose-'+idx,e(label),'option','aria-pressed="'+((choice??mine)===idx)+'"')).join('')}</div>
    ${seat?`<p class="fine">${disagree?'Habéis elegido opciones distintas. Hablad y confirmad la misma decisión.':theirs!=null?'Tu pareja ha elegido «'+e(options.options[theirs]?.[0])+'».':'La decisión es conjunta. Acordad qué haréis.'}</p>`:''}`:''}
@@ -263,8 +301,11 @@ function reveal(){
 }
 function finale(){
  const f=ending(current.history);
+ kept=collect('la-otra-hija',put);
  return `<section class="interlude scene final">${photo(12)}<div class="story-pane"><div class="over">La otra hija · Epílogo</div>
- <h1>${e(f.title)}</h1><p>${textLines(f.text)}</p><p class="hand">Fin</p>${button('exit','Volver a la portada','gold')}</div></section>`
+ <h1>${e(f.title)}</h1><p>${textLines(f.text)}</p><p class="hand">Fin</p>
+ <div class="finale-piece">${ic('ribbon')}Pieza I obtenida${!kept?' · Solo durante esta visita':''}</div>
+ ${button('prize','Examinar la pieza'+ic('next'),'gold')} ${button('worlds','Seis mundos','plain')}</div></section>`
 }
 function paint(reset=true){
   if(coverOpen||!current)return;
@@ -312,14 +353,14 @@ function journal(){
     const step=at(j),n=nights[Math.floor(j/6)];
     let decision=n.decision?.options[current.history[n.n-1]];
     return `<details><summary>${pad(n.n)}.${j%6+1} · ${e(step.keepsake||'La postal')}</summary>
-    <p>${textLines(step.reveal)}</p>${j%6===5&&decision?'<p class="prior">'+textLines(decision[1])+'</p>':''}</details>`;
+    <p>${textLines(step.reveal)}</p>${vignette(step.eco)}${j%6===5&&decision?'<p class="prior">'+textLines(decision[1])+'</p>':''}</details>`;
   }).reverse().join('');
   popup(night().title,`<p>${textLines(night().intro)}</p>${button('notes',ic('file')+'Mis notas')}<div class="records">${record||'<p class="fine">Aquí aparecerán los hallazgos que hayáis contrastado.</p>'}</div>`,
    'Diario · '+progressText(i),'log')
 }
 function notes(){
   let k=Math.floor(current.index/6);
-  popup('Mis notas',`<p>Solo se guardan en este navegador.</p><textarea maxlength="1800" rows="7" placeholder="Anota una fecha, una pista o lo que te dicten…" aria-label="Notas de esta noche">${e(current.notes[k]||'')}</textarea>${button('close','Volver a la prueba','gold')}`,'Diario · Noche '+(k+1));
+  popup('Mis notas',`<p>Solo se guardan en este navegador.</p><textarea maxlength="1800" rows="7" placeholder="Anota una fecha, una pista o lo que te dicten…" aria-label="Notas de esta sesión">${e(current.notes[k]||'')}</textarea>${button('close','Volver a la prueba','gold')}`,'Diario · Sesión '+(k+1));
   $('#modal textarea').oninput=event=>{current.notes[k]=event.target.value;save()}
 }
 function pause(){
@@ -329,11 +370,21 @@ function pause(){
   <div class="stack">${button('close','Seguir jugando','gold')}${button('home','Guardar y volver a la portada')}</div>`)
 }
 function dispatch(id,b){
+  if(id.startsWith('world-')){
+    const i=Number(id.slice(6));
+    if(i===5)return showVault();
+    const w=worlds[i];
+    return popup(w.title,teaser(i),'Mundo '+w.number+' · '+w.genre+' · Previsto','atlas-tease');
+  }
   if(id.startsWith('choose-')){
     choice=Number(id.slice(7));paint(false);root.querySelector('[data-do="'+id+'"]')?.focus({preventScroll:true});return
   }
   if(id.startsWith('signal-'))return roomAction('signal',{signal:Number(id.slice(-1))});
   switch(id){
+    case 'worlds':return galleryHome();
+    case 'pieces':return showVault();
+    case 'prize':return showVault(true);
+    case 'unlock':return openOrigin();
     case 'motion':mutedMotion=!mutedMotion;document.body.classList.toggle('still',mutedMotion);b.textContent=mutedMotion?'Activar lluvia':'Pausar lluvia';return;
     case 'close':modal.close();return;
     case 'sound':return toggleSound();
@@ -386,9 +437,20 @@ document.addEventListener('visibilitychange',()=>{
 window.addEventListener('pagehide',save);
 function invited(){
  const code=location.hash.match(/^#sala=([a-z0-9]{10})$/i)?.[1];
- if(!code)return;
- home();history.replaceState(null,'',location.pathname+location.search);joinForm(code);
+ if(!code){
+   if(location.hash==='#la-otra-hija')home();
+   else atlas();
+   return;
+ }
+ home();history.replaceState(null,'',location.pathname+location.search+'#la-otra-hija');joinForm(code);
 }
 window.addEventListener('hashchange',invited);
 document.body.classList.toggle('still',mutedMotion);
-home();invited();
+migrate(saved('solo'),saved('duo'),put);
+window.addEventListener('storage',ev=>{
+ if(ev.key?.startsWith('miramar-pieza-')&&document.body.dataset.view==='atlas'){
+   root.innerHTML=gallery(collection(read),recentGame(),read('origen-completo')===true);
+   if(modal.open&&modal.classList.contains('atlas-collection'))showVault();
+ }
+});
+invited();

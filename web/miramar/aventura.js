@@ -7,7 +7,7 @@ import vigilia from './noches10.js';
 export const nights=[...primeras.slice(0,2),...faro,...familia,...alicia,...vigilia];
 export const saga=['La desaparición','La familia perfecta','La verdad'];
 export const people=i=>({a:'Clara',b:i<24?'Marcos':'Vera'});
-export const progressText=i=>'Noche '+(1+Math.floor(i/6))+' · Prueba '+(1+i%6);
+export const progressText=i=>'Sesión '+(1+Math.floor(i/6))+' · Prueba '+(1+i%6);
 export const at=i=>nights[Math.floor(i/6)].steps[i%6];
 export const pad=i=>String(i).padStart(2,'0');
 export const escape=s=>String(s??'').replace(/[<>"'&]/g,c=>({'<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','&':'&amp;'}[c]));

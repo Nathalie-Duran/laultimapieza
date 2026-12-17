@@ -139,7 +139,8 @@ export default [
         task:'Distingue los dos sellos de la lata entre las marcas del laboratorio. Clara tiene el calco.',
         type:'multi',items:['V en círculo','Estrella de cinco','Flor de seis','V en cuadrado','Media luna'],answer:[1,3]
       },
-      reveal:'«Defectuosos». Dentro, un carrete envuelto en papel negro y una tira de negativos. Vera lee su letra infantil. «Para cuando sepamos estar las tres quietas».',
+      eco:'simbolo',
+      reveal:'«Defectuosos». Dentro, un carrete envuelto en papel negro y una tira de negativos. En el hueco de una de las perforaciones, Clara distingue un círculo abierto atravesado por una línea vertical. Inclina la tira y la marca desaparece.\nVera lee su letra infantil. «Para cuando sepamos estar las tres quietas».',
       keepsake:'La lata de Vera'
     },
     {

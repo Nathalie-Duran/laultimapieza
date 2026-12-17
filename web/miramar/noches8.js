@@ -118,7 +118,8 @@ export default [
           items: ['3 dic 86 · 04', '12 mar 86 · 40', '12 mar 88 · 04', '12 mar 86 · 04', '3 dic 86 · 40'],
           answer: [3]
         },
-        reveal: 'SL-860312-04. 12 de marzo de 1986, 03:17. Niña, 3.120 gramos. Padre, Gabriel Valdés. Madre, Alicia Montenegro.\nClara abre la carta que Alicia cerró en 1986 creyendo que su hija había muerto. «Te he tenido tan poco rato que aún llevo el brazo doblado para no despertarte».',
+        eco:'reloj',
+        reveal: 'SL-860312-04. 12 de marzo de 1986. Niña, 3.120 gramos. Padre, Gabriel Valdés. Madre, Alicia Montenegro.\nEn la foto ya es de día. El reloj de la pared está detenido a las 03:17, la hora en que nació Clara.\nClara abre la carta que Alicia cerró en 1986 creyendo que su hija había muerto. «Te he tenido tan poco rato que aún llevo el brazo doblado para no despertarte».',
         keepsake: 'La carta de Alicia'
       },
       {

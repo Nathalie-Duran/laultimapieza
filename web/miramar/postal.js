@@ -1,4 +1,4 @@
-// La otra hija · Noche 1. The host owns the two roles, audio and progression.
+// La otra hija · Sesión 1. The host owns the two roles, audio and progression.
 export function postal(host,{role,solo,onReady,onSwitch,onHome,onSound,sound,progress={}}) {
   const doc=host.ownerDocument, marcos=role==='b';
   const tools=['Girar','Lupa','Luz rasante','Pinzas'];
@@ -54,7 +54,7 @@ export function postal(host,{role,solo,onReady,onSwitch,onHome,onSound,sound,pro
     heading.id='p87-heading';
     const text=element('p','copy',body),buttons=element('div','answers');
     if(title==='Reverso de la postal')text.classList.add('p87-letter');
-    panel.replaceChildren(element('small','chapter','La otra hija · Noche 1'),heading,text,buttons);
+    panel.replaceChildren(element('small','chapter','La otra hija · Sesión 1'),heading,text,buttons);
     for(const [label,fn] of options)button(buttons,label,()=>{panel.close();fn();});
     button(buttons,'Volver',()=>panel.close(),'cancel');
     panel.showModal();
@@ -183,7 +183,7 @@ export function postal(host,{role,solo,onReady,onSwitch,onHome,onSound,sound,pro
     bar.append(targets);
   }
   function pause(){
-    pop('Pausa','Noche 1 · '+sceneName[scene],onHome?[['Ir al inicio',onHome]]:[]);
+    pop('Pausa','Sesión 1 · '+sceneName[scene],onHome?[['Ir al inicio',onHome]]:[]);
   }
   say(initial[scene]);
   if(scene===1){
