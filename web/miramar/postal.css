@@ -1,0 +1,143 @@
+/* La postal imposible. Keep the full frame, including the illustrated controls. */
+#postal{min-width:0;width:100%}
+#postal .p87-play,#postal .p87-play *{box-sizing:border-box}
+#postal .p87-play{
+  --p87-ink:#fcefd9;--p87-metal:#c19e62;--p87-light:#ffe2a2;
+  width:100%;margin:0 auto;background:#080e11;color:var(--p87-ink);
+  font:400 1.0625rem/1.5 Georgia,serif;text-align:left;
+}
+#postal .p87-stage{
+  width:min(100%,max(55vw,calc((100dvh - 10.5rem)*1.77683)));
+  margin:auto;position:relative;aspect-ratio:1672/941;isolation:isolate;
+  overflow:hidden;container-type:inline-size;touch-action:pan-y pinch-zoom;
+}
+#postal .p87-photo{
+  display:block;margin:0;padding:0;width:100%;height:auto;max-height:none;object-fit:contain;
+  border:0;border-radius:0;pointer-events:none;user-select:none;-webkit-user-drag:none;
+}
+#postal .p87-play [hidden]{display:none!important}
+#postal .p87-play button{
+  display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:0;
+  margin:0;padding:.58rem .88rem;cursor:pointer;border:1px solid #aa9265;
+  border-radius:.4rem;background:#121b1e;box-shadow:none;color:var(--p87-ink);
+  font:inherit;line-height:1.28;letter-spacing:normal;text-transform:none;text-align:center;
+  white-space:normal;overflow-wrap:anywhere;touch-action:manipulation;
+}
+#postal .p87-play button:focus-visible{
+  outline:3px solid #ffdc8d;outline-offset:3px;color:var(--p87-light);border-color:#ffe4a3;
+}
+#postal .p87-stage button.p87-spot{
+  position:absolute;border:0;padding:0;min-height:0;min-width:0;max-width:none;
+  border-radius:.35rem;background:none;box-shadow:none;touch-action:pan-y pinch-zoom;
+}
+#postal .p87-stage.p87-tracking,#postal .p87-stage.p87-tracking button.p87-spot{touch-action:pinch-zoom}
+#postal .p87-stage button.p87-spot[aria-pressed=true]{
+  box-shadow:inset 0 -3px #ffd17a,0 2px 12px #ec964f55;background:#ffc56016;
+}
+#postal .p87-stage button.p87-spot:focus-visible{outline-offset:-3px}
+#postal .p87-rain{
+  position:absolute;pointer-events:none;left:40%;right:12%;top:0;height:32%;overflow:hidden;
+  mask-image:linear-gradient(180deg,#000 55%,transparent 100%);
+}
+#postal .p87-drop{
+  position:absolute;top:-21%;width:clamp(1px,.12cqw,2.5px);height:22%;opacity:.73;
+  background:linear-gradient(transparent,#ebf6ff90);animation:p87-rain 2s linear infinite;
+}
+@keyframes p87-rain{to{transform:translate(-.6cqw,20cqw);opacity:.2}}
+#postal .p87-beam{
+  position:absolute;inset:0;pointer-events:none;mix-blend-mode:multiply;z-index:1;
+  mask-image:linear-gradient(0deg,transparent 9%,#000 14% 86%,transparent 94%);
+}
+#postal .p87-lens{
+  position:absolute;z-index:2;pointer-events:none;width:clamp(6.6rem,21cqw,23rem);aspect-ratio:1;
+  border:clamp(3px,.36cqw,6px) ridge #cf9a50;border-radius:50%;
+  box-shadow:0 9px 22px #000b,inset 0 0 24px #100a086b;transform:translate(-50%,-50%);
+  background-color:#121b1e;background-repeat:no-repeat;background-origin:border-box;
+}
+#postal .p87-stage button.p87-peel{
+  position:absolute;top:51%;left:37%;z-index:3;min-height:0;
+  background:linear-gradient(145deg,#f6e5bb,#d4b68a);color:#322218;transform:rotate(6deg);
+  border:1px solid #ad8d58;border-radius:2px;font:italic clamp(.86rem,1.65cqw,1.8rem)/1.2 Georgia,serif;
+  padding:2cqw;box-shadow:1px 5px 12px #0009;animation:p87-open .7s both;
+}
+@keyframes p87-open{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+#postal .p87-bar{
+  max-width:100rem;margin:auto;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;
+  padding:.65rem clamp(.8rem,2vw,2rem);gap:.5rem 1rem;font:400 1rem/1.42 system-ui,sans-serif;
+}
+#postal .p87-msg{
+  flex:1 1 16rem;max-width:44rem;margin:0;padding:.24rem 0;
+  font:inherit;color:#e5cda0;text-wrap:pretty;
+}
+#postal .p87-msg:focus-visible{outline:2px solid #ffe4a3;outline-offset:.25rem}
+#postal :is(.p87-actions,.p87-targets,.p87-answers){
+  display:flex;align-items:stretch;justify-content:center;flex-wrap:wrap;gap:.45rem;
+}
+#postal .p87-bar button{font:500 .92rem/1.28 system-ui,sans-serif;padding:.5rem .76rem}
+#postal .p87-bar button[aria-pressed=true],#postal .p87-bar button.p87-reservations,
+#postal .p87-dialog .p87-button:first-child{
+  background:linear-gradient(135deg,#ffe4a9,#d4b477);border-color:#ffe3a3;color:#171514;
+}
+#postal .p87-targets{
+  width:100%;padding-top:.55rem;border-top:1px solid #c9ab7038;gap:.42rem;
+}
+#postal .p87-target-label{align-self:center;color:#c5c6bd;margin-right:.5rem;font-size:.92rem}
+#postal .p87-targets button{background:#0d1418;border-color:#586567;color:#e5e3d8}
+#postal .p87-dialog{
+  position:fixed;inset:0;margin:auto;z-index:auto;width:min(31.25rem,94vw);max-width:94vw;
+  height:fit-content;max-height:90dvh;overflow:auto;overscroll-behavior:contain;
+  border:1px solid #927849;border-radius:.62rem;background:linear-gradient(145deg,#172427,#081115);
+  color:var(--p87-ink);padding:clamp(1.05rem,4vw,2.25rem);text-align:center;
+  box-shadow:0 15px 70px #000b;font:400 1.125rem/1.5 Georgia,serif;
+}
+#postal .p87-dialog:not([open]){display:none}
+#postal .p87-dialog::backdrop{background:#010809b5;backdrop-filter:blur(4px)}
+#postal .p87-chapter{
+  color:#edc680;font:500 .79rem/1.5 system-ui,sans-serif;
+  letter-spacing:.18em;text-transform:uppercase;
+}
+#postal .p87-heading{
+  margin:.65rem 0;color:#fff4de;font:400 clamp(1.65rem,4.2vw,2rem)/1.13 Georgia,serif;
+  letter-spacing:-.02em;text-wrap:balance;
+}
+#postal .p87-copy{
+  margin:.9rem 0 1.25rem;color:var(--p87-ink);font:inherit;
+  line-height:1.55;white-space:pre-line;text-wrap:pretty;
+}
+#postal .p87-copy.p87-letter{font-style:italic;text-align:left}
+#postal .p87-dialog button{font-size:1.04rem}
+#postal .p87-dialog .p87-cancel{border-color:transparent;background:none;color:#f4d395}
+@media(hover:hover){
+  #postal .p87-play button:hover{color:#ffd785;background:#59442370;border-color:#ffe4a3}
+  #postal .p87-stage button.p87-spot:hover{
+    box-shadow:0 0 15px #f4c88488,inset 0 0 1px 1px #ffda8b;background:#ffca6310;
+  }
+  #postal .p87-stage.p87-tracking button.p87-spot:hover{box-shadow:none;background:transparent}
+}
+@media(max-width:62rem),(max-aspect-ratio:1/1){
+  #postal .p87-stage{width:100%}
+  #postal .p87-msg{flex-basis:100%;text-align:center;text-wrap:balance}
+  #postal .p87-bar{padding:.75rem .9rem 1.25rem}
+}
+@media(max-width:36rem){
+  #postal .p87-bar{gap:.65rem}
+  #postal :is(.p87-actions,.p87-targets){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}
+  #postal .p87-bar button{padding:.54rem .3rem}
+  #postal .p87-target-label,#postal .p87-actions button:last-child:nth-child(odd){
+    grid-column:1/-1;text-align:center;margin:0;
+  }
+  #postal .p87-dialog .p87-button{flex:1 1 40%}
+  #postal .p87-dialog .p87-cancel{flex-basis:100%}
+  #postal .p87-lens{width:33cqw}
+  #postal .p87-stage button.p87-peel{left:30%;font-size:clamp(.85rem,3.8cqw,1rem);padding:3cqw}
+}
+@media(max-height:32rem) and (orientation:landscape){
+  #postal .p87-stage{width:min(100%,156dvh)}
+  #postal .p87-bar{padding:.5rem .8rem}
+}
+@media(prefers-reduced-motion:reduce){
+  #postal .p87-drop{display:none}
+  #postal .p87-stage button.p87-peel{animation:none}
+}
+html.lup-still #postal .p87-drop,[data-still=true] #postal .p87-drop{display:none}
+html.lup-still #postal .p87-stage button.p87-peel,[data-still=true] #postal .p87-stage button.p87-peel{animation:none}
