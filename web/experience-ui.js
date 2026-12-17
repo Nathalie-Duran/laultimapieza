@@ -41,14 +41,15 @@ function clubCover(m) {
    <p class="front-club-kicker">Suscripción de misterio</p><${tag} id="front-club-title">Cuatro juegos de misterio al mes</${tag}>
    <p>¿Qué detalle de una foto contradice el testimonio? Compara las pruebas y decide el desenlace. A solas reúnes las dos carpetas. En pareja, cada uno recibe pistas que el otro necesita.</p>
    <div class="front-club-offer"><a class="front-join" href="${esc(offer.href)}">${esc(offer.label)}</a>${m.canPlay||!price?'':'<span><strong>'+esc(price)+'</strong> por persona al mes · IVA incluido</span>'}</div><a class="front-guide" href="/#como-se-juega">Cómo se juega</a></div>
-   <a class="front-demo" href="/cinta-87.html" data-action="preview-open" data-home-demo>
-    <span class="front-demo-photo"><img src="/cinta87-mesa.webp" width="1536" height="1024" fetchpriority="high" alt=""></span>
-    <span class="front-demo-copy"><small>Demo sin cuenta · 10–15 min</small><strong>La cinta 87</strong>
-    <span class="front-demo-hook">Sigue el rastro de la última emisión de Radio Valdemar.</span>
-    <span class="front-demo-label" data-home-demo-label>${demoAction()}</span></span></a></section>`;
+   <a class="front-demo" href="/prologos/">
+    <span class="front-demo-photo"><img src="/ines-san-telmo.jpg" width="1860" height="846" fetchpriority="high" alt=""></span>
+    <span class="front-demo-copy"><small>Gratis · Dos pantallas</small><strong>48 prólogos</strong>
+    <span class="front-demo-hook">Probad una historia antes de elegir vuestra próxima noche de juego.</span>
+    <span class="front-demo-label">Explorar los cuatro mundos</span></span></a></section>`;
 }
 
 function visitorCover(){
+ const first=root.ValdemarCatalog.get(1);
  const access=root.ClubAccess;
  const open=access?.salesState==='open';
  const offer=open?access.offerAction?.href||'/#alta-club':'/suscripcion/';
@@ -59,33 +60,23 @@ function visitorCover(){
    <div class="front-case-copy">
      <p class="front-case-genre">Escape room online para dos · También en solitario</p>
      <h1 id="front-case-title">Tú tienes una pista. La persona con la que juegas tiene la otra.</h1>
-     <p class="front-case-story">Vera desapareció en su boda. Esta noche, 27 años después, llama al programa que investiga su asesinato. Comparad el decorado del plató con la finca original para desmontar la acusación sin revelar dónde está.</p>
+     <p class="front-case-story">${esc(first.question)}</p>
      <p class="front-case-offer"><strong>Cuatro juegos de misterio al mes</strong><span>${esc(price)} por persona al mes · IVA incluido</span></p>
-     <div class="front-case-actions"><a class="front-case-demo" href="/cinta-87.html" data-action="preview-open" data-home-demo><img src="/cinta87-mesa.webp" width="55" height="42" alt=""><span><strong data-home-demo-label>${demoAction()}</strong><small>La cinta 87 · 10–15 min · Sin cuenta</small></span></a><a class="front-case-join" href="${esc(offer)}">${open?'Suscribirme':'Ver el pase'}</a></div>
+     <div class="front-case-actions"><a class="front-case-demo" href="/pareja/?caso=${first.id}"><img src="${esc(first.image)}" width="55" height="42" alt=""><span><strong>Jugar gratis en pareja</strong><small>Dos pantallas · Sin registro</small></span></a><a class="front-case-join" href="${esc(offer)}">${open?'Suscribirme':'Ver el pase'}</a></div>
      ${discount?'<details class="front-case-partner"><summary>En pareja · 50 % desde la siguiente renovación</summary><p>La primera cuota es individual y completa. Cuando ambas suscripciones estén activas y os elijáis mutuamente en vuestros perfiles, cada persona tendrá un 50 % de descuento en sus renovaciones mientras se mantengan esas condiciones.</p></details>':''}
      ${savedNotice?'<a class="front-case-notice" href="/#alta-club">Ver mi aviso de apertura</a>':''}
    </div>
-   <figure class="front-case-photo"><img src="/novia-valdemar.jpg" alt="Vera se vuelve hacia la cámara el día de su boda." width="1536" height="1024" fetchpriority="high"><figcaption>La boda de Vera <a href="/valdemar/01/?carta=1">Leer la llamada</a></figcaption></figure>
+   <figure class="front-case-photo"><img src="/ines-san-telmo.jpg" alt="Inés sostiene la postal de luto a la entrada del balneario San Telmo." width="1860" height="846" fetchpriority="high"><figcaption>La postal de Inés <a href="/prologos/">Ver los 48 casos</a></figcaption></figure>
  </section>`;
 }
 function firstCaseFiles(){
  const catalog=root.ValdemarCatalog;
  if(!catalog)return '';
- const hooks=['¿Cómo podéis defender al pianista sin delatar a Vera?','Tres llaves distintas abren la suite de Candela.','El pasajero de enfrente reconoce la letra de tu carta.','Una llamada reúne a un padre y a su hija en años distintos.'];
- const cards=catalog.items.slice(0,4).map((item,index)=>
-   `<li><a href="${esc(catalog.path(item.id))}"><img src="${esc(item.image)}" width="764" height="508" alt="" loading="lazy"><div><h3>${esc(item.title)}</h3><p>${hooks[index]}</p><small>${esc(item.duration)} estimados</small></div></a></li>`
+ const cards=catalog.items.slice(0,4).map(item=>
+   `<li><a href="${esc(catalog.path(item.id))}"><img src="${esc(item.image)}" width="764" height="508" alt="" loading="lazy"><div><h3>${esc(item.title)}</h3><p>${esc(item.id===1?item.open:item.question)}</p><small>${esc(item.duration)}</small></div></a></li>`
  ).join('');
- return `<section class="front-cases" aria-labelledby="front-cases-title"><header><h2 id="front-cases-title">Los cuatro misterios de tu primera cuota</h2><a href="/#tableros?mundo=mapa">Ver los 12 juegos de Código Valdemar</a></header><ul>${cards}</ul></section>`;
+ return `<section class="front-cases" aria-labelledby="front-cases-title"><header><h2 id="front-cases-title">Los cuatro misterios de tu primera cuota</h2><a href="/#tableros?mundo=mapa">Ver los 12 juegos de Los que cobraron mi muerte</a></header><ul>${cards}</ul></section>`;
 }
-
-function demoAction(){
- if(root.CasePreview?.isComplete?.())return 'Revisar mi desenlace';
- return root.CasePreview?.hasProgress?.()?'Continuar la demo':'Jugar la demo gratis';
-}
-root.addEventListener?.('case-preview-progress',()=>{
- const button=root.document?.querySelector('[data-home-demo-label]');
- if(button)button.textContent=demoAction();
-});
 
 
 function activityTime(value){

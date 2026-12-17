@@ -80,7 +80,8 @@ function missingEndingRewards(data,scope) {
     const record=records[id];
     if(!record)continue;
     const mansion=id===1 && record.mansion?.completed===true;
-    if(!mansion && (typeof record.choice!=='string'||!record.choice.trim()||record.choice==='mansion-sealed'))continue;
+    const series=record.mansion?.version===4 && record.mansion.id===id && record.mansion.completed===true;
+    if(!mansion && !series && (typeof record.choice!=='string'||!record.choice.trim()||record.choice==='mansion-sealed'))continue;
     if(!rewarded.has(id))missing.push({id,mansion,at:Number.isFinite(record.completedAt)?record.completedAt:null});
   }
   return missing;
@@ -125,16 +126,31 @@ export function markRoomCooperation(data,scope,caseId,stationId) {
   return true;
 }
 
-export function purchaseMansionHint(data,scope,stage,tier,quotedCost) {
+// Keep the first case's existing receipt IDs. All other case numbers use an
+// explicit prefix so buying help on one desk never opens the next episode.
+export const mansionHintKey=(caseId,stage,tier)=>(caseId===1?'':caseId+'/')+stage+'/'+tier;
+export function mansionHintKeys(wallet,caseId) {
+  const keys=(wallet?.mansionHints || []).filter(key=>typeof key==='string' &&
+    (caseId===1 ? /^\d+\/(open|second|solution)$/.test(key) : key.startsWith(caseId+'/') && key.split('/').length===3));
+  // A former dossier sold one of each tier. Carry these purchases forward
+  // to the opening paid scene of that same case.
+  for(const [tier,field] of Object.entries(hintFields)){
+    if(wallet?.[field]?.includes(caseId))keys.push(mansionHintKey(caseId,1,tier));
+  }
+  return keys;
+}
+
+export function purchaseMansionHint(data,scope,stage,tier,quotedCost,caseId=1) {
+  if(!Number.isInteger(caseId)||caseId<1||caseId>WORLD_CASE_COUNT)throw new ApiError(400,'Elige un caso disponible.');
   if(!Number.isInteger(stage) || stage<1 || stage>15 || !Object.hasOwn(hintFees,tier))throw new ApiError(400,'Elige una ayuda de esta prueba.');
   const wallet=walletRecord(data,scope==='editorial');
-  const key=stage+'/'+tier;
+  const key=mansionHintKey(caseId,stage,tier);
   const owned=wallet.mansionHints ||= [];
-  if(owned.includes(key))return false;
+  if(mansionHintKeys(wallet,caseId).includes(key))return false;
   const cost=hintFees[tier];
   if(quotedCost!==cost)throw new ApiError(409,'Comprueba el precio antes de abrir la ayuda.','HINT_PRICE_CHANGED');
   if(snapshot(wallet).balance<cost)throw new ApiError(409,'Te faltan llaves para esta ayuda. Puedes ganarlas en las misiones y recreativas.','NOT_ENOUGH_KEYS');
-  addEntry(wallet,tier,'mansion/'+key,-cost,1);
+  addEntry(wallet,tier,'mansion/'+key,-cost,caseId);
   owned.push(key);
   return true;
 }
@@ -205,6 +221,24 @@ export function worldSeasonAccess(data,{editorial=false,now=Date.now(),active=Bo
     previousReady = previousReady && finished.length===12;
   }
   return {availableCases,completed,seasons,nextPurchase,billingPlan:data.billingPlan||'season'};
+}
+
+// Keep billing rights and previously unlocked boards intact. Only real endings
+// in this edition can reveal its story epilogues and completion links.
+export function campaignAccess(access,data,scope) {
+  if(!Array.isArray(access?.completed)||!Array.isArray(access.seasons))return access;
+  const completed=access.completed.filter(id=>{
+    const state=data.valdemarCaseProgress?.[scope]?.[id]?.mansion;
+    return state?.version===4 && state.id===id && state.preview===false && state.completed===true;
+  });
+  if(completed.length===access.completed.length)return access;
+  const seasons=access.seasons.map((item,index)=>{
+    const base=index*12;
+    const earned=completed.filter(id=>id>base && id<=base+12).map(id=>id-base);
+    return {...item,completed:earned.length,seal:{earned,complete:earned.length===12}};
+  });
+  for(let n=1;n<seasons.length;n++)seasons[n].previousCompleted=seasons[n-1].completed;
+  return {...access,completed,seasons};
 }
 
 // Called in the same locked member transaction as the verified Stripe update.

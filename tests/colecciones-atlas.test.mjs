@@ -13,16 +13,16 @@ async function atlas(hash='#tableros') {
   return context.Colecciones;
 }
 
-test('el atlas público abre Valdemar y conserva las doce paradas oficiales de cada territorio',async()=>{
+test('el atlas público abre Los que cobraron mi muerte y conserva las doce paradas oficiales de cada territorio',async()=>{
   const catalog=await atlas(),html=catalog.boards();
   assert.equal((html.match(/role="tab"/g)||[]).length,4);
   assert.equal((html.match(/role="tabpanel"/g)||[]).length,4);
   assert.equal((html.match(/data-atlas-state="preview"/g)||[]).length,48);
-  assert.match(html,/<h2>La novia de Valdemar<\/h2>/);
+  assert.match(html,/<h2>Mi más sentido pésame<\/h2>/);
   assert.match(html,/<a class="atlas-play" href="\/valdemar\/01\/">Descubrir el juego/);
   assert.equal((html.match(/<details class="atlas-block" name="atlas-meses-\d" open>/g)||[]).length,4);
   for(const [index,season] of catalog.seasons.entries()) {
-    assert.ok(html.includes('src="'+(index?'/mundo-'+(12*index+1)+'.webp':'/mansion-room-1.webp')+'"'));
+    assert.ok(html.includes('class="atlas-cover" src="'+(index?'/mundo-'+(12*index+1)+'.webp':'/valdemar-art-01.webp')+'"'));
     for(let i=1;i<=12;i++){
       const href=index?'/#'+season.board+'?lugar='+i+'&amp;seccion=ficha':'/valdemar/'+String(i).padStart(2,'0')+'/';
       assert.ok(html.includes('href="'+href+'" data-atlas-state="preview" data-atlas-game="'+(12*index+i)+'"'));
@@ -39,12 +39,12 @@ test('los bloques abonados y las piezas ganadas permanecen separados incluso con
   const html=catalog.boards(access);
   assert.match(html,/4\/12 aventuras disponibles/);
   assert.match(html,/1\/12 piezas recuperadas/);
-  assert.match(html,/<h2>El Consejo de la Isla<\/h2>/);
+  assert.match(html,/<h2>El barco de los domingos<\/h2>/);
   assert.match(html,/<a class="atlas-play" href="\/#valdemar-jugar\?id=5">Empezar juego/);
   assert.match(html,/name="atlas-meses-1" open><summary><strong>Mes 2/);
   assert.match(html,/href="\/#valdemar-jugar\?id=6" data-atlas-state="done"[^<]*>[^<]*<span[^>]*>06<\/span><span>[^<]*<small>Ver mi desenlace/);
   assert.match(html,/href="\/valdemar\/01\/" data-atlas-state="closed"/);
-  assert.match(html,/href="\/#tableros\?mundo=mapa">Volver a Código Valdemar/);
+  assert.match(html,/href="\/#tableros\?mundo=mapa">Volver a Los que cobraron mi muerte/);
   assert.equal((html.match(/data-atlas-state="open"/g)||[]).length,3);
 });
 

@@ -14,7 +14,7 @@ function homepage(salesState,member=false,overrides={}){
   return context.ExperienceUI.home(model);
 }
 
-test('la portada ofrece un pase comprobado y conserva la demo en los tres estados comerciales',()=>{
+test('la portada ofrece un pase comprobado y conserva el prólogo de Inés en los tres estados comerciales',()=>{
   for(const status of [undefined,'waitlist','open']){
     const html=homepage(status);
     const action=html.match(/<a class="front-case-join" href="([^"]+)">([^<]+)<\/a>/);
@@ -22,8 +22,10 @@ test('la portada ofrece un pase comprobado y conserva la demo en los tres estado
     assert.ok(html.includes('29,95 € por persona al mes')&&html.includes('50 % desde la siguiente renovación'));
     assert.match(html,/<h1[^>]*>Tú tienes una pista\. La persona con la que juegas tiene la otra\.<\/h1>/);
     assert.ok(html.includes('Escape room online para dos') && html.includes('Cuatro juegos de misterio al mes'));
-    assert.ok(html.includes('data-action="preview-open"')&&html.includes('/cinta-87.html'));
-    assert.ok(html.includes('/novia-valdemar.jpg')&&html.includes('/cinta87-mesa.webp'));
+    assert.match(html,/<a class="front-case-demo" href="\/pareja\/\?caso=1">[\s\S]*?Jugar gratis en pareja/);
+    assert.ok(html.includes('/ines-san-telmo.jpg')&&html.includes('/valdemar-art-01.webp'));
+    assert.ok(html.includes('Inés recibe una postal por su propia muerte')&&html.includes('Dos pantallas · Sin registro'));
+    assert.doesNotMatch(html,/novia-valdemar\.jpg|cinta-87\.html|preview-open/);
     const cards=html.match(/<section class="front-cases"[\s\S]*?<\/section>/)[0];
     assert.deepEqual([...cards.matchAll(/href="(\/valdemar\/\d+\/)"/g)].map(m=>m[1]),['/valdemar/01/','/valdemar/02/','/valdemar/03/','/valdemar/04/']);
     assert.ok(html.indexOf(cards)<html.indexOf('id="mapa"'));
@@ -34,6 +36,7 @@ test('la persona abonada vuelve al mapa y a su partida',()=>{
   const html=homepage('open',true);
   assert.ok(html.startsWith('<section id="mapa"></section><home-resume'));
   assert.ok(!html.includes('class="front-case-join"')&&html.includes('Elegir un juego'));
+  assert.ok(html.includes('href="/prologos/"')&&html.includes('48 prólogos'));
 });
 test('una cuenta gratuita vuelve al pase sin desplazar accesos comprados, editoriales o partidas anteriores',()=>{
   const member={userId:'cuenta',membership:{canPlay:false}};

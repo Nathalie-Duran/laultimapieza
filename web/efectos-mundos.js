@@ -4,10 +4,10 @@
   const $=sel=>document.querySelector(sel),html=document.documentElement;
   if($('#lup-fx,.misterio-portada'))return;
   const modes={
-    casa:['Código Valdemar','#a7d6d1','#f5bd72',146.83,820, [0,7,10,5]],
-    ruta:['La ruta prohibida','#87d5ac','#fbc775',164.81,420,[0,5,7,12]],
-    sombra:['El tercer jugador','#bbafe7','#ded5ff',110,190,[0,1,7,3]],
-    ra:['La ira de Ra','#e4824b','#ffdd8d',130.81,510,[0,1,4,7]],
+    casa:[window.Cartelera?.[0]?.world||'El hotel','#a7d6d1','#f5bd72',146.83,820, [0,7,10,5]],
+    ruta:[window.Cartelera?.[12]?.world||'Los tejados','#87d5ac','#fbc775',164.81,420,[0,5,7,12]],
+    sombra:[window.Cartelera?.[24]?.world||'El sueño','#bbafe7','#ded5ff',110,190,[0,1,7,3]],
+    ra:[window.Cartelera?.[36]?.world||'El Nilo','#e4824b','#ffdd8d',130.81,510,[0,1,4,7]],
     cinta:['Radio Valdemar','#91d7be','#eda664',123.47,1670,[0,7,3,10]]
   };
   const names=['casa','ruta','sombra','ra'];

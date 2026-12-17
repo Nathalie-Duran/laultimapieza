@@ -2,11 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createGameApi} from '../game-api.mjs';
 import {worldSeasonAccess} from '../valdemar-wallet.mjs';
-import {escenas,inicio} from '../dos-mundos.mjs';
+import {getStages,getCase,inicio,catalog} from '../series.mjs';
+import {SEASON_NAMES} from '../progression.mjs';
+const escenas=getStages(1);
 
 const route='/api/valdemar/cases/1';
 const address=id=>id+'@example.test';
-const solve=(n,world,air=false)=>({op:'solve',stage:n,world,answers:{tray:[...escenas[n-1][world].answer],...(n===15?{air}:{})}});
+const solve=(n,world,air=false,id=1)=>({op:'solve',stage:n,world,answers:{tray:[...getStages(id)[n-1][world].answer],...(n===6?{air}:{})}});
 
 // Two independently billed accounts go through the public controller and
 // the real invitation flow. There is deliberately no old release or key.
@@ -54,15 +56,16 @@ function play(){
     if(!response.ok)throw Object.assign(new Error(data.error),{status:response.status,code:data.code});
     return data;
   }
-  const invite=uid=>ask(uid,'/api/partners/play',{caseId:1});
+  const invite=(uid,caseId)=>ask(uid,'/api/partners/play',{caseId});
   const game=(uid,input)=>ask(uid,route+'/mansion',input?{partnerId:pair?.id,...input}:undefined);
   return {ask,game,members,notices,record:uid=>members[uid].valdemarCaseProgress.paid[1],
-    async together(){await invite('uno');await invite('dos');assert.equal(pair.status,'accepted');return pair;},
+    async together(caseId=1){await invite('uno',caseId);await invite('dos',caseId);assert.equal(pair.status,'accepted');return pair;},
     solo:uid=>ask(uid,route+'/mode',{mode:'solo',mansionEntry:true})};
 }
 
-test('las 30 soluciones se pueden introducir con sus mandos y las rutas solo cruzan lados',()=>{
-  for(const scene of escenas)for(const world of ['A','B']){
+test('las 576 soluciones de pago se pueden introducir con sus mandos y las rutas solo cruzan lados',()=>{
+  assert.equal(catalog.length,48);
+  for(const entry of catalog)for(const scene of getStages(entry.id))for(const world of ['A','B']){
     const {device,answer}=scene[world];
     const label=scene.title+' · '+world;
     const {type,options,count,size,start,labels}=device;
@@ -82,15 +85,15 @@ test('las 30 soluciones se pueden introducir con sus mandos y las rutas solo cru
   }
 });
 
-test('dos cuentas de pago necesitan ambas aportaciones en las quince pruebas y reciben un solo cierre',async()=>{
+test('dos cuentas de pago necesitan ambas aportaciones en las seis pruebas y reciben un solo cierre',async()=>{
   const h=play();
   await assert.rejects(h.game('sinPase'),{status:402});
   assert.equal((await h.game('uno')).mansion,null);
   const pair=await h.together();
   const a=await h.game('uno'), b=await h.game('dos');
   assert.equal(a.partner.role,'A');assert.equal(b.partner.role,'B');
-  assert.equal(a.mansion.version,3);assert.equal(a.mansion.current,1);
-  assert.equal(escenas.length,15);
+  assert.equal(a.mansion.version,4);assert.equal(a.mansion.current,1);
+  assert.equal(escenas.length,6);
   assert.deepEqual(a.mansion.stage.hintOptions.map(h=>h.cost),[1,2,3]);
   await assert.rejects(h.game('uno',{...solve(1,'B'),paper:'B'}),{status:403});
   await assert.rejects(h.game('uno',{...solve(1,'A'),partnerId:'otra'}),{code:'PAIR_CHANGED'});
@@ -99,7 +102,7 @@ test('dos cuentas de pago necesitan ambas aportaciones en las quince pruebas y r
   assert.equal((await h.game('uno',hint)).mansion.balance,0);
   const shared=await h.game('dos',hint);
   assert.equal(shared.mansion.balance,1);assert.ok(shared.mansion.stage.hintOptions[0].text);
-  for(let n=1;n<=15;n++){
+  for(let n=1;n<=6;n++){
     const [first,second]=n%2?['uno','dos']:['dos','uno'];
     const [left,right]=n%2?['A','B']:['B','A'];
     const open=await h.game(first);
@@ -120,23 +123,23 @@ test('dos cuentas de pago necesitan ambas aportaciones en las quince pruebas y r
     assert.equal(poll.partner.id,pair.id);assert.equal(poll.mansionRevision,half.mansionRevision);
     const finish=await h.game(second,solve(n,right,true));
     assert.equal(finish.stageCompleted,n);
-    assert.equal(finish.mansion.current,Math.min(n+1,15));
+    assert.equal(finish.mansion.current,Math.min(n+1,6));
     assert.equal(finish.trialScore.solved,true);
     assert.ok(!Object.hasOwn(finish,'trialAnswer'));
     if(n===4){
       const {games}=await h.ask(first,'/api/valdemar/partidas');
-      assert.equal(games[0].title,'La novia de Valdemar');
+      assert.equal(games[0].title,'Mi más sentido pésame');
       assert.equal(games[0].checkpoint.title,escenas[4].title);
       assert.equal(games[0].current,4);
     }
   }
-  assert.equal((await h.game('dos',solve(15,'B'))).changed,false);
+  assert.equal((await h.game('dos',solve(6,'B'))).changed,false);
   for(const uid of ['uno','dos']){
     const final=await h.game(uid);
     assert.ok(final.mansion.ending);assert.equal(h.record(uid).choice,'mansion-sealed');
     assert.deepEqual(h.record(uid).mansion.votes,{A:true,B:true});
-    assert.equal(final.mansion.ending.title,'El novio pide la palabra');
-    assert.equal(h.record(uid).mansionPairStages.length,15);
+    assert.equal(final.mansion.ending.text,getCase(1).endings[1]);
+    assert.equal(h.record(uid).mansionPairStages.length,6);
     const wallet=await h.ask(uid,'/api/valdemar/wallet');
     assert.equal(wallet.wallet.history.filter(x=>x.kind==='mansionEnding').length,1);
     assert.equal(h.notices.filter(([user,event])=>user===uid && event==='case_finished').length,1);
@@ -162,17 +165,18 @@ test('no se retoman la estación ni la mansión retirada aunque se haya guardado
     await assert.rejects(h.ask('uno',route+'/stage',{index:1}),{code:'EDITION_UNAVAILABLE'});
     await h.solo('uno');
     const record=h.record('uno');
-    assert.equal(record.mansion.version,3);assert.equal(record.mansion.current,1);
+    assert.equal(record.mansion.version,4);assert.equal(record.mansion.current,1);
     assert.ok(!record.deduced && !record.hourStep && !record.mansionSoloStages && !record.mansionPairStages);
     assert.deepEqual(h.members.uno.valdemarCaseProgress.paid[2],others);
     const index=await h.ask('uno','/api/valdemar/partidas');
     assert.equal(index.games.find(g=>g.id===1).finished,false);
     assert.ok(!index.access.completed.includes(1));
-    assert.ok(index.access.seasons[0].seal.earned.includes(1));
-    assert.ok(index.access.completed.includes(2));
-    for(let n=1;n<=15;n++)for(const world of ['A','B'])await h.game('uno',solve(n,world,world==='B'));
+    assert.ok(!index.access.seasons[0].seal.earned.includes(1));
+    assert.ok(worldSeasonAccess(h.members.uno).seasons[0].seal.earned.includes(1));
+    assert.ok(!index.access.completed.includes(2));
+    for(let n=1;n<=6;n++)for(const world of ['A','B'])await h.game('uno',solve(n,world,world==='B'));
     const final=await h.game('uno');
-    assert.equal(final.mansion.ending.title,'Un bis para Vera');
+    assert.equal(final.mansion.ending.text,getCase(1).endings[2]);
     assert.equal(final.mansion.balance,initial.mansion.balance);
     assert.ok((await h.ask('uno','/api/valdemar/seasons')).completed.includes(1));
     assert.equal(h.notices.length,0);
@@ -188,7 +192,7 @@ test('una pareja mixta comienza en la primera escena y descarta las pruebas de l
   await h.together();
   assert.equal((await h.game('dos')).mansion.current,1);
   await h.game('dos',solve(1,'B'));await h.game('uno',solve(1,'A'));
-  assert.equal(h.record('uno').mansion.version,3);
+  assert.equal(h.record('uno').mansion.version,4);
   assert.equal(h.record('uno').mansion.current,2);
   assert.equal(h.record('uno').mansionSoloStages,undefined);
   assert.equal(h.record('dos').mansion.current,2);
@@ -223,7 +227,7 @@ test('una pareja anterior conserva sus pases y ayudas pero debe resolver de nuev
   assert.equal(second.mansion.current,2);
   for(const uid of ['uno','dos']){
     const saved=h.record(uid);
-    assert.equal(saved.mansion.version,3);
+    assert.equal(saved.mansion.version,4);
     assert.equal(saved.mansion.current,2);
     assert.equal(saved.mansionLegacy,false);
     assert.equal(saved.mansionEdition,'mansion');
@@ -234,7 +238,7 @@ test('un error repetido se cuenta una sola vez y cada miembro conserva su propia
   const h=play();
   await h.together();
   const wrong=solve(1,'A');
-  [wrong.answers.tray[0],wrong.answers.tray[1]]=[wrong.answers.tray[1],wrong.answers.tray[0]];
+  wrong.answers.tray.pop();
   await assert.rejects(h.game('uno',{...wrong,mission:'nox'}),{status:400});
   for(let i=0;i<2;i++){
     const failed=await h.game('uno',wrong);
@@ -245,6 +249,129 @@ test('un error repetido se cuenta una sola vez y cada miembro conserva su propia
   assert.equal((await h.game('dos')).mansion.stage.score.errors,0);
   await h.game('dos',solve(1,'B'));
   await h.game('uno',solve(1,'A'));
-  assert.equal(h.members.uno.trialScores.paid[1]['mansion/1'].awarded,8);
-  assert.equal(h.members.dos.trialScores.paid[1]['mansion/1'].awarded,10);
+  assert.equal(h.members.uno.trialScores.paid[1]['series4/1'].awarded,8);
+  assert.equal(h.members.dos.trialScores.paid[1]['series4/1'].awarded,10);
+});
+
+function paidThrough(data,blocks) {
+  const {subscription}=data;
+  const now=Date.now();
+  const day=86400000;
+  data.cycles=Array.from({length:blocks},(_,i)=>({
+    id:subscription+'-'+i,subscription,start:now-(blocks-1-i)*30*day-day,end:now-(blocks-2-i)*30*day-day,worldBlock:i+1
+  }));
+}
+
+test('las dos cuentas recorren los 48 casos y cierran cada mundo sin ver el otro puesto ni el epílogo anticipado',async t=>{
+  t.mock.timers.enable({apis:['Date'],now:Date.now()});
+  const h=play();
+  for(const uid of ['uno','dos'])paidThrough(h.members[uid],12);
+  for(let id=1;id<=48;id++){
+    // One session per evening, respecting invitation and action limits.
+    t.mock.timers.tick(12*3600*1000);
+    const chapter=getCase(id);
+    const season=Math.ceil(id/12);
+    const path='/api/valdemar/cases/'+id;
+    const seal='/api/valdemar/seals/'+season;
+    const game=(uid,post)=>h.ask(uid,path+'/mansion',post?{...post,partnerId:pair.id}:undefined);
+    assert.equal(chapter.id,id);
+    assert.equal(chapter.world,SEASON_NAMES[season-1]);
+    assert.equal(getStages(id).length,6);
+    await assert.rejects(h.ask('uno',seal),{code:'SEAL_INCOMPLETE'});
+    if(id%12===1 && id<37)await assert.rejects(h.ask('dos','/api/valdemar/cases/'+(id+12)),{code:'PREVIOUS_SEASON_REQUIRED'});
+    const pair=await h.together(id);
+    assert.equal(pair.caseId,id);
+    const entry=await h.ask('uno',path);
+    assert.equal(entry.title,chapter.title);
+    assert.equal(entry.mansion.id,id);
+    assert.equal(entry.mansion.total,6);
+    assert.equal(entry.mansion.current,1);
+    assert.equal(entry.mansion.preview,false);
+    assert.equal(entry.mansion.role,'A');
+    assert.deepEqual(entry.roles,chapter.roles);
+    assert.doesNotMatch(JSON.stringify(entry),/"(answer|votes|endings|beats|epilogue)"\s*:/);
+    assert.ok(!JSON.stringify(entry).includes(chapter.endings[0]));
+    assert.ok(!JSON.stringify(entry).includes(chapter.epilogue));
+    await assert.rejects(game('dos',solve(1,'A',false,id)),{status:403});
+    const hint={op:'hint',stage:1,tier:'open',quotedCost:1};
+    assert.equal(entry.mansion.stage.hintOptions[0].text,null);
+    const bought=await game('uno',hint);
+    assert.equal(bought.mansion.balance,entry.mansion.balance-1);
+    assert.ok(bought.mansion.stage.hintOptions[0].text);
+    const shared=await game('dos',hint);
+    assert.equal(shared.changed,false);
+    assert.ok(shared.mansion.stage.hintOptions[0].text);
+    assert.equal(shared.mansion.balance,id);
+    for(let n=1;n<=6;n++){
+      const sign=(who,side)=>game(who,solve(n,side,id%3===1 || id%3===2&&side==='B',id));
+      const first=await sign('dos','B');
+      assert.ok(first.changed);
+      assert.equal(first.mansion.current,n);
+      assert.deepEqual(Object.keys(first.mansion.stage.desks),['B']);
+      assert.deepEqual(first.mansion.stage.ready,['B']);
+      assert.equal(first.mansion.history.length,n-1);
+      assert.equal(Boolean(first.mansion.stage.vote),n===6);
+      const poll=await h.ask('uno',path+'/pair-state');
+      assert.equal(poll.mansionRevision,first.mansionRevision);
+      assert.equal(poll.partner.role,'A');
+      assert.doesNotMatch(JSON.stringify(poll),/"(votes|answer|desks|clue|stage|history)"\s*:/);
+      const second=await sign('uno','A');
+      assert.equal(second.stageCompleted,n);
+      assert.equal(second.trialScore.awarded,10);
+      assert.equal(second.trialScore.caseId,id);
+      assert.equal(second.mansion.history.length,n);
+      assert.equal(second.mansion.history.at(-1).result,getStages(id)[n-1].result);
+      if(n!==6)assert.deepEqual(Object.keys(second.mansion.stage.desks),['A']);
+      else assert.equal(second.mansion.ending.text,chapter.endings[id%3]);
+    }
+    const mine=await game('dos');
+    assert.equal(mine.mansion.ending.text,chapter.endings[id%3]);
+    assert.equal((await game('uno',solve(6,'A',false,id))).changed,false);
+    for(const uid of ['uno','dos']){
+      const record=h.members[uid].valdemarCaseProgress.paid[id];
+      assert.deepEqual(record.mansionPairStages,[1,2,3,4,5,6]);
+      assert.ok(record.mansion.completed);
+      const receipts=h.members[uid].valdemarSeasonOne.paid.entries.filter(x=>x.caseId===id);
+      assert.equal(receipts.filter(x=>x.amount===1).length,1);
+      assert.equal(receipts.filter(x=>x.amount===-1).length,uid==='uno'?1:0);
+      assert.equal(h.members[uid].trialScores.paid[id]['series4/6'].awarded,10);
+    }
+    if(id%12===0){
+      assert.deepEqual(await h.ask('uno',seal),{number:season,title:chapter.world,epilogue:chapter.epilogue});
+      const all=await h.ask('dos','/api/valdemar/partidas');
+      assert.equal(all.access.completed.length,id);
+      assert.equal(all.games.length,id);
+      assert.ok(all.games.every(x=>x.finished&&x.current===6&&x.total===6));
+      assert.equal(all.career.modes.cooperative,id*6);
+      assert.equal(all.career.caseResults[id].stageCount,6);
+    }
+  }
+  for(const uid of ['uno','dos']){
+    assert.equal(h.notices.filter(([member,type])=>member===uid&&type==='board_finished').length,4);
+    assert.equal(h.notices.filter(([member,type])=>member===uid&&type==='case_finished').length,44);
+  }
+});
+
+test('la versión 4 ignora los cierres retirados sin retirar el acceso adquirido ni revelar el nuevo epílogo',async()=>{
+  const h=play();
+  const data=h.members.uno;
+  paidThrough(data,4);
+  for(let id=1;id<=12;id++)data.valdemarCaseProgress.paid[id]={
+    mode:'solo',choice:'anterior',hourStep:5,mansion:{version:3,current:15,completed:true,revision:57}
+  };
+  const games=await h.ask('uno','/api/valdemar/partidas');
+  assert.equal(games.games.length,0);
+  assert.ok(games.access.availableCases.includes(13));
+  assert.equal(games.access.seasons[0].seal.complete,false);
+  await assert.rejects(h.ask('uno','/api/valdemar/seals/1'),{code:'SEAL_INCOMPLETE'});
+  const next=await h.ask('uno','/api/valdemar/cases/13');
+  assert.equal(next.title,getCase(13).title);
+  assert.equal(next.mansion,null);
+  await h.ask('uno','/api/valdemar/cases/13/mode',{mode:'solo'});
+  const active=await h.ask('uno','/api/valdemar/cases/13/mansion');
+  assert.equal(active.mansion.current,1);
+  assert.equal(active.mansion.id,13);
+  assert.deepEqual(Object.keys(active.mansion.stage.desks),['A','B']);
+  await assert.rejects(h.ask('uno','/api/valdemar/cases/13/ending',{choice:'anterior'}),{code:'EDITION_UNAVAILABLE'});
+  await assert.rejects(h.ask('uno','/api/valdemar/cases/17'),{code:'CASE_NOT_RELEASED'});
 });

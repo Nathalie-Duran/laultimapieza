@@ -4,17 +4,17 @@ import {readFile} from 'node:fs/promises';
 import {createContext,runInContext} from 'node:vm';
 import {seasonProgress} from '../season-journey.mjs';
 const ctx=createContext({structuredClone,crypto:globalThis.crypto});ctx.window=ctx;
-test('Cada ficha pública de Valdemar enlaza la demo con el caso de procedencia',async()=>{
+test('Cada ficha pública de la primera serie enlaza un único prólogo de dos pantallas de ese caso',async()=>{
   const catalog=createContext({});catalog.window=catalog;
   runInContext(await readFile(new URL('../web/valdemar-catalog.js',import.meta.url),'utf8'),catalog);
   for(const item of catalog.ValdemarCatalog.items){
-    const code=String(item.id).padStart(2,'0');
     const page=catalog.ValdemarCatalog.detail(item.id,{});
-    assert.ok(page.includes('href="/cinta-87.html?caso='+code+'"'),item.title);
+    assert.deepEqual([...page.matchAll(/href="\/pareja\/\?caso=(\d+)"/g)].map(m=>Number(m[1])),[item.id],item.title);
+    assert.doesNotMatch(page,/cinta-87\.html\?caso=/);
     assert.doesNotMatch(page,/data-action="preview-open"/);
   }
 });
-for(const file of ['stories.js','season.js','engine.js','colecciones.js','valdemar-catalog.js','experience-ui.js'])runInContext(await readFile(new URL('../public/'+file,import.meta.url),'utf8'),ctx);
+for(const file of ['public/stories.js','public/season.js','public/engine.js','web/colecciones.js','web/valdemar-catalog.js','web/experience-ui.js'])runInContext(await readFile(new URL('../'+file,import.meta.url),'utf8'),ctx);
 test('La ruta coincide con todas las ramas reales de las trece historias y termina sin decisiones pendientes',()=>{
  for(const c of ctx.STORIES){
   const total=c.decisionCount||4;
@@ -68,17 +68,21 @@ test('el mapa clásico y su llamada a continuar describen la misma partida al ha
  assert.match(ctx.ExperienceUI.detail(story,{...model,journey:both}),/data-id="activa">Continuar/);
 });
 
-test('La portada lleva al mapa de cada territorio y ofrece una sola entrada a la demo y a la carta',()=>{
+test('La portada lleva al mapa de cada territorio, al prólogo de Inés y al catálogo de 48 casos',()=>{
  const model={stories:ctx.STORIES,sessions:[],canPlay:false};
  const front=ctx.ExperienceUI.home(model);
  for(const world of ['mapa','expedicion','umbravia','necropolis']){
    assert.equal(front.split('href="/#'+world+'"').length-1,1);
  }
- assert.equal(front.split('data-action="preview-open"').length-1,1);
- assert.equal(front.split('La novia de Valdemar').length-1,1);
+ assert.equal(front.split('href="/pareja/?caso=1"').length-1,1);
+ assert.equal(front.split('href="/prologos/"').length-1,1);
  assert.equal(front.split('href="/suscripcion/"').length-1,1);
- assert.equal(front.split('href="/valdemar/01/?carta=1"').length-1,1);
- assert.match(front,/Hotel Medianoche/);assert.match(front,/Frecuencia 23:17/);
+ assert.doesNotMatch(front,/data-action="preview-open"|carta=1|novia-valdemar|8 escenas estimados/);
+ assert.equal(front.split('<small>8 escenas</small>').length-1,4);
+ for(const item of ctx.ValdemarCatalog.items.slice(0,4)){
+   assert.equal(front.split('<h3>'+item.title+'</h3>').length-1,1);
+   assert.ok(front.includes(item.question),item.title);
+ }
 });
 
 test('la portada, la guía y Juegos comparten la oferta vigente y respetan un aviso ya enviado',async()=>{
@@ -111,7 +115,8 @@ test('la portada, la guía y Juegos comparten la oferta vigente y respetan un av
    ctx.CasePreview={hasProgress:()=>true};
    for(const page of open())assert.match(page,/href="\/#alta-club">Suscribirme/);
    html=open()[0];
-   assert.match(html,/data-home-demo-label>Continuar la demo/);
+   assert.match(html,/href="\/pareja\/\?caso=1"[^>]*>[\s\S]*?Jugar gratis en pareja/);
+   assert.doesNotMatch(html,/Continuar la demo/);
    html=ctx.ExperienceUI.home({...model,canPlay:true});
    assert.match(html,/href="\/#casos">Elegir un juego/);
    assert.doesNotMatch(html,/Avisarme de la apertura|Suscribirme/);

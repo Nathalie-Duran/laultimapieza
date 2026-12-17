@@ -1,10 +1,10 @@
 (() => {
   'use strict';
   const seasons = [
-    {name:'Código Valdemar', genre:'Misterio', route:'casos', board:'mapa', art:'valdemar-cartografia.webp', seal:'Rosa de los Doce Rumbos', action:'Desplegar el plano'},
-    {name:'La ruta prohibida', genre:'Aventura', route:'expedicion', board:'expedicion', art:'ambar-tallado.webp', seal:'Medallón de Ámbar', action:'Abrir el tablero'},
-    {name:'El tercer jugador', genre:'Terror psicológico', route:'umbravia', board:'umbravia', art:'umbravia-farol.webp', seal:'Farol del pueblo', action:'Explorar el pueblo abandonado'},
-    {name:'La ira de Ra', genre:'Antiguo Egipto', route:'necropolis', board:'necropolis', art:'necropolis-descenso.webp', seal:'Disco del Sol Velado', action:'Descender a las cámaras'}
+    {name:'Los que cobraron mi muerte', genre:'Suspense familiar', route:'casos', board:'mapa', art:'valdemar-cartografia.webp', seal:'Rosa de los Doce Rumbos', action:'Desplegar el plano'},
+    {name:'El mar de los tejados', genre:'Aventura', route:'expedicion', board:'expedicion', art:'ambar-tallado.webp', seal:'Medallón de Ámbar', action:'Abrir el tablero'},
+    {name:'Cuando te duermas', genre:'Terror psicológico', route:'umbravia', board:'umbravia', art:'umbravia-farol.webp', seal:'Farol del pueblo', action:'Explorar el pueblo abandonado'},
+    {name:'El beso de los ladrones', genre:'Romance y aventura', route:'necropolis', board:'necropolis', art:'necropolis-descenso.webp', seal:'Disco del Sol Velado', action:'Descender a las cámaras'}
   ];
   function catalogRoute(board,month=1) {
     const world=board==='mapa'?'':'mundo='+board;
@@ -64,7 +64,7 @@
       <${heading} id="universe-heading">Mapa de temporadas</${heading}><p>${description}</p></div>
       <nav class="universe-chart" aria-label="Explorar las cuatro temporadas"><img src="/atlas-cuatro-mundos.webp" width="1520" height="855" alt="" ${primary?'fetchpriority="high"':'loading="lazy"'}>${pins}</nav>
       ${home?`<div class="universe-front-actions"><a class="universe-progress" href="/#tableros">Ver el recorrido de las cuatro temporadas <span aria-hidden="true">→</span></a>
-      ${letter?'<div class="universe-front-first"><span>Primer juego · Código Valdemar</span><h3>La novia de Valdemar</h3><p>El programa va a señalar al asesino de Vera. A segundos del directo, ella llama al plató.</p><a class="universe-door" href="/valdemar/01/?carta=1">Leer la llamada de Vera <span aria-hidden="true">→</span></a></div>':''}</div>`:''}</section>`;
+      ${letter?'<div class="universe-front-first"><span>Primer juego · Los que cobraron mi muerte</span><h3>Mi más sentido pésame</h3><p>Cada octubre, Inés recibe una postal por su propia muerte. Este año firma su hijo. Inés nunca ha tenido hijos.</p><a class="universe-door" href="/valdemar/01/">Abrir la postal <span aria-hidden="true">→</span></a></div>':''}</div>`:''}</section>`;
   }
   const two = value => String(value).padStart(2,'0');
   const placeHref = (season,local) => '/#'+season.board+'?lugar='+local;
@@ -131,7 +131,7 @@
     const next=items.find(item=>item.id!==1&&allowed.has(item.id));
     const entry=next&&window.RetosTemporada.ficha(next.id);
     const shortcut=entry?window.RetosTemporada.enlace(next.id,allowed.has(next.id)):null;
-    return `<aside class="atlas-side-stop" aria-labelledby="atlas-side-${number}">${window.RetosTemporada.puertaSala(season.board)}<div class="atlas-extra-copy"><h3 id="atlas-side-${number}">Retos de aventura</h3><p>${number===1?'Las once aventuras que siguen a La novia de Valdemar tienen un reto opcional cada una.':'Cada una de las doce aventuras de '+esc(season.name)+' tiene un reto opcional.'}</p><div class="atlas-extra-actions"><a class="atlas-extra-open" href="${directory}">Ver todos los retos</a>${shortcut?'<a class="atlas-extra-play" href="'+esc(shortcut.href)+'">Jugar a «'+esc(entry.title)+'»</a>':''}</div></div></aside>`;
+    return `<aside class="atlas-side-stop" aria-labelledby="atlas-side-${number}">${window.RetosTemporada.puertaSala(season.board)}<div class="atlas-extra-copy"><h3 id="atlas-side-${number}">Retos de aventura</h3><p>${number===1?'Las once aventuras que siguen a Mi más sentido pésame tienen un reto opcional cada una.':'Cada una de las doce aventuras de '+esc(season.name)+' tiene un reto opcional.'}</p><div class="atlas-extra-actions"><a class="atlas-extra-open" href="${directory}">Ver todos los retos</a>${shortcut?'<a class="atlas-extra-play" href="'+esc(shortcut.href)+'">Jugar a «'+esc(entry.title)+'»</a>':''}</div></div></aside>`;
   }
   function itinerary(data) {
     const {number,base,season,items,pass,allowed,earned}=data;

@@ -84,7 +84,7 @@ export async function mansionArcadeRequest({method,input,uid,editorial,withStore
     const scope = editorial ? 'editorial' : 'paid';
     const data = await store.getMemberData(uid,{readOnly:true});
     const access = !editorial && membership?.seasonAccess || worldSeasonAccess(data,{editorial,active:membership?.canPlay===true});
-    if (!access.availableCases.includes(1)) throw new ApiError(403,'Necesitas acceso al primer caso de Código Valdemar para jugar en la mansión.','MANSION_ACCESS_REQUIRED');
+    if (!access.availableCases.includes(1)) throw new ApiError(403,'Necesitas acceso al primer caso para jugar en esta sala.','MANSION_ACCESS_REQUIRED');
     if (method === 'GET') {
       const pair=await arcadePair(store,billing,uid,1,scope);
       const findings=adaFindings(data,scope);

@@ -9,7 +9,7 @@ import {secretArchive} from './secret-archive.mjs';
 import './web/motor-aventuras.js';
 import {trialEvent} from './aventuras-autor.mjs';
 import {explorerCollection,explorerCase} from './explorador-lup.mjs';
-import {adaRoomRewarded,creditSecretMission,creditMansionMission,creditAdventureEnding,purchaseMansionHint} from './valdemar-wallet.mjs';
+import {settleEndingRewards,adaRoomRewarded,creditSecretMission,creditMansionMission,creditAdventureEnding,purchaseMansionHint,mansionHintKey,mansionHintKeys} from './valdemar-wallet.mjs';
 import {createMansionRules} from './mansion-episode.mjs';
 import {keepPersonalMansion,mansionTrialNumber} from './mansion-route.mjs';
 import {adventureScore,saveAdventureAttempt} from './adventure-trial-scores.mjs';
@@ -17,7 +17,7 @@ import {useInventory, inspectInventory} from './expedition.mjs';
 import {readFile} from 'node:fs/promises';
 import {ApiError} from './auth-provider.mjs';
 import {CASE_ORDER} from './progression.mjs';
-import {worldSeasonAccess, valdemarWallet, withValdemarTransaction, WORLD_CASE_COUNT, hintFees, parallelPrize} from './valdemar-wallet.mjs';
+import {worldSeasonAccess, campaignAccess, valdemarWallet, withValdemarTransaction, WORLD_CASE_COUNT, hintFees, parallelPrize} from './valdemar-wallet.mjs';
 import {readValdemarRelease} from './valdemar-release.mjs';
 import {evaluateHourStage,readHour,requireHourComplete,roleMaterials,relayFor,checkReport} from './valdemar-hour.mjs';
 import {hasCaseActivity,recordCaseActivity} from './season-activity.mjs';
@@ -85,23 +85,28 @@ function hasOldStation(record, wallet) {
     ['won','opened','second','solution'].some(field=>wallet?.[field]?.includes(1)));
 }
 
-async function personalGames(data,scope,access,store,loadRelease,pairedCases,firstCase) {
+async function personalGames(data,scope,access,store,loadRelease,pairedCases,campaign) {
   const records=data.valdemarCaseProgress?.[scope] || {};
+  const index=()=>{
+    const stats=campaign?campaign.profile(data,scope):data;
+    const firstTitle=campaign?campaign.episodeInfo(1).title:'El despertar de Valdemar';
+    return {games,access,career:seasonCareer(stats,scope,firstTitle),archive:secretArchive(stats,scope,access)};
+  };
   const wallet=data.valdemarSeasonOne?.[scope] || {};
   const sideProgress=new Set([...(wallet.won || []),...(wallet.opened || []),...(wallet.second || []),...(wallet.solution || [])]);
   const games=[];
   for(let id=1;id<=WORLD_CASE_COUNT;id++){
     const record=records[id] || {};
-    if(id===1 && firstCase && !firstCase.currentMansion(record))continue;
+    if(campaign && !campaign.currentMansion(record,id))continue;
     const mode=record.mode==='duo' && scope==='paid' && !pairedCases.includes(id)?'solo':playModes.has(record.mode)?record.mode:null;
-    const mansion=id===1 && record.mansionEdition==='mansion';
+    const mansion=Boolean(campaign) || id===1 && record.mansionEdition==='mansion';
     const finished=mansion?Boolean(record.mansion?.completed):Boolean(record.choice && record.choice!==mansionEnding);
-    const total=mansion?15:5;
-    const current=mansion ? finished?15:(record.mansion?.current||1)-1
+    const total=campaign?campaign.stageCount(id):mansion?15:5;
+    const current=mansion ? finished?total:(record.mansion?.current||1)-1
       : finished?5:Math.max(0,Math.min(5,Number.isInteger(record.hourStep)?record.hourStep:0));
     if(mode || current || record.deduced || sideProgress.has(id)){
       games.push({id,mode,current,total,finished,available:access.availableCases.includes(id),
-        ...(mansion?{edition:'mansion',title:firstCase?'La novia de Valdemar':'El secreto de los dos mundos'}:id===1?{edition:'legacy',title:'Mundos cruzados · La estación'}:{}),
+        ...(mansion?{edition:'mansion',title:campaign?campaign.episodeInfo(id).title:'El secreto de los dos mundos'}:id===1?{edition:'legacy',title:'Mundos cruzados · La estación'}:{}),
         ...(Number.isFinite(record.updatedAt)?{updatedAt:record.updatedAt}:{})});
     }
   }
@@ -110,10 +115,10 @@ async function personalGames(data,scope,access,store,loadRelease,pairedCases,fir
   if(latest){
     try{
       if(latest.edition==='mansion'){
-        const rules=firstCase?.dosMundosRules ?? mansionRules(releasedStory(await loadRelease(store),1));
-        const view=rules.inspectMansion(records[1],'solo');
-        latest.checkpoint={title:view.stage?.title||'La mansión',task:view.stage?.brief||'Continúa la investigación en la mansión.'};
-        return {games,access,career:seasonCareer(data,scope),archive:secretArchive(data,scope,access)};
+        const rules=campaign?.rulesFor(latest.id) ?? mansionRules(releasedStory(await loadRelease(store),1));
+        const view=rules.inspectMansion(records[latest.id],'A');
+        latest.checkpoint={title:view.stage?.title||latest.title,task:view.stage?.brief||'Continúa la investigación.'};
+        return index();
       }
       const story=releasedStory(await loadRelease(store),latest.id);
       const stage=story?.hour?.stages?.[latest.current];
@@ -129,7 +134,7 @@ async function personalGames(data,scope,access,store,loadRelease,pairedCases,fir
       if(err.code!=='VALDEMAR_RELEASE_PENDING')throw err;
     }
   }
-  return {games,access,career:seasonCareer(data,scope),archive:secretArchive(data,scope,access)};
+  return index();
 }
 
 function releasedStory(release,id) {
@@ -336,7 +341,7 @@ function copyMansionProgress(personal, shared) {
   const keep = old && (old.completed || keepPersonalMansion(old,shared) || (!shared.completed && (old.current > shared.current ||
     (old.current===shared.current && old.revision>shared.revision))));
   const merged = structuredClone(keep ? old : shared);
-  merged.missions=[...new Set([...(old?.missions || []), ...shared.missions])];
+  merged.missions=[...new Set([...(old?.missions || []), ...(shared.missions||[])])];
   if(old?.discoveries || shared.discoveries) merged.discoveries=[...new Set([...(old?.discoveries||[]),...(shared.discoveries||[])])];
   personal.mansion = merged;
 }
@@ -348,17 +353,17 @@ function mansionTrialMeta(index,mission,pair){
   return {skill:mission?mansionMissionSkills[mission]:mansionSkills[index-1],mode:pair?'duo':'solo',cooperative:Boolean(pair)};
 }
 
-async function mansionSession({store,data,uid,scope,editorial,pair,mode,partner,waitingForPartner,input,method,access,loadRelease,firstCase}) {
+async function mansionSession({id,store,data,uid,scope,editorial,pair,mode,partner,waitingForPartner,input,method,access,loadRelease,campaign}) {
   let purse=await valdemarWallet(store,uid,{editorial,seasonAccess:access,pair});
   data=await store.getMemberData(uid);
-  const personal = data.valdemarCaseProgress?.[scope]?.[1];
-  firstCase?.retireMansion(personal);
-  firstCase?.retireMansion(pair?.progress,true);
+  const personal = data.valdemarCaseProgress?.[scope]?.[id];
+  campaign?.retireMansion(personal,id);
+  campaign?.retireMansion(pair?.progress,id,true);
   const holder = pair ? pair.progress : personal;
-  const legacy = !firstCase && (pair ? (holder.mansionLegacy ?? hasOldStation(personal,data.valdemarSeasonOne?.[scope])) : hasOldStation(personal,data.valdemarSeasonOne?.[scope]));
-  let edition = firstCase ? 'mansion' : holder?.mansionEdition || (legacy ? 'choose' : 'mansion');
+  const legacy = !campaign && (pair ? (holder.mansionLegacy ?? hasOldStation(personal,data.valdemarSeasonOne?.[scope])) : hasOldStation(personal,data.valdemarSeasonOne?.[scope]));
+  let edition = campaign ? 'mansion' : holder?.mansionEdition || (legacy ? 'choose' : 'mansion');
   const needsRules=(edition==='mansion'&&mode||input?.op==='start')&&!waitingForPartner;
-  const rules=needsRules ? firstCase?.dosMundosRules ?? mansionRules(releasedStory(await loadRelease(store),1)) : null;
+  const rules=needsRules ? campaign?.rulesFor(id) ?? mansionRules(releasedStory(await loadRelease(store),1)) : null;
   const role = partner?.role || (editorial && mode==='duo' ? input?.paper==='B'?'B':'A' : 'solo');
   const missionSession={uid,pairId:pair?.id??null};
   const names={};
@@ -368,35 +373,39 @@ async function mansionSession({store,data,uid,scope,editorial,pair,mode,partner,
     names.B=firstName(guest?.name||pair.guestName);
     partner={...partner,name:names[role==='A'?'B':'A']};
   }
+  const trialKey=stage=>(campaign?'series4/':'mansion/')+stage;
   const view = record => {
     const mansion=edition==='mansion' && mode && rules ? rules.inspectMansion(record||{},role,input?.roomId,missionSession) : null;
     if(mansion){
       mansion.balance=purse.balance;
       const identity=mansionTrialNumber(record?.mansion,mansion.current);
-      if(mansion.stage)mansion.stage.score=adventureScore(data,scope,1,'mansion/'+identity,mansionTrialMeta(identity,null,pair));
-      for(const mission of mansion.missions)mission.score=adventureScore(data,scope,1,'mansion-mission/'+mission.id,mansionTrialMeta(null,mission.id,pair));
-      const owned=data.valdemarSeasonOne?.[scope]?.mansionHints || [];
+      if(mansion.stage)mansion.stage.score=adventureScore(data,scope,id,trialKey(identity),mansionTrialMeta(identity,null,pair));
+      for(const mission of mansion.missions||[])mission.score=adventureScore(data,scope,id,'mansion-mission/'+mission.id,mansionTrialMeta(null,mission.id,pair));
+      const owned=mansionHintKeys(data.valdemarSeasonOne?.[scope],id);
       if(mansion.stage)mansion.stage.hintOptions=Object.entries(hintFees).map(([op,cost])=>{
-        const key=identity+'/'+op;
+        const key=mansionHintKey(id,identity,op);
         const unlocked=owned.includes(key) || pair?.progress.mansionSharedHints?.includes(key);
         return {op,cost,text:unlocked?rules.mansionHint(record||{},op,role):null};
       });
     }
-    return {edition,legacy,mode,partner,names,waitingForPartner,editorialPreview:editorial===true,
+    return {...(campaign?campaign.episodeInfo(id):{}),edition,legacy,mode,partner,names,waitingForPartner,editorialPreview:editorial===true,
       mansionRevision:record?.mansion?.revision || 0,mansion};
   };
   if (method==='GET') return view(holder);
   const op = input?.op;
   if (op==='inspect') return view(holder);
-  if(firstCase && op==='legacy')throw new ApiError(409,'Vuelve a abrir el caso para empezar la nueva aventura.','EDITION_UNAVAILABLE');
-  if (waitingForPartner)throw new ApiError(409,'Tu compañero debe confirmar la partida para entrar en la mansión.','MODE_REQUIRED');
-  if (!mode && !['start','legacy'].includes(op)) throw new ApiError(409,'Elige la modalidad antes de entrar en la mansión.','MODE_REQUIRED');
+  if(campaign && op==='legacy')throw new ApiError(409,'Vuelve a abrir el caso para empezar la nueva aventura.','EDITION_UNAVAILABLE');
+  if (waitingForPartner)throw new ApiError(409,'Tu compañero debe confirmar la partida para abrir el caso.','MODE_REQUIRED');
+  if (!mode && !['start','legacy'].includes(op)) throw new ApiError(409,'Elige la modalidad antes de abrir el caso.','MODE_REQUIRED');
   if (op==='legacy' && !legacy) throw new ApiError(409,'Esta cuenta carece de una partida anterior de la estación.','EDITION_UNAVAILABLE');
-  if (!['legacy','start','act','solve','hint','observe'].includes(op)) throw new ApiError(400,'Elige una acción de la mansión.');
-  if (!['legacy','start'].includes(op) && edition!=='mansion') throw new ApiError(409,'Abre la mansión antes de continuar.','EDITION_REQUIRED');
-  const before = hasCaseActivity(data,scope,1);
+  if (!['legacy','start','act','solve','hint','observe'].includes(op)) throw new ApiError(400,'Elige una acción de esta escena.');
+  if (!['legacy','start'].includes(op) && edition!=='mansion') throw new ApiError(409,'Abre el caso antes de continuar.','EDITION_REQUIRED');
+  const before = hasCaseActivity(data,scope,id);
   const records = (data.valdemarCaseProgress ||= {})[scope] ||= {};
-  const record = pair ? pair.progress : records[1] ||= {};
+  const record = pair ? pair.progress : records[id] ||= {};
+  if(campaign && op==='solve' && (!Number.isInteger(input.stage) || input.stage<1 || input.stage>campaign.stageCount(id))) {
+    throw new ApiError(400,'Elige una escena válida.');
+  }
   const previousStage = record.mansion?.current || 1;
   const identity=mansionTrialNumber(record.mansion,input.stage);
   const priorMission=record.mansion?.missions?.includes(input.mission)===true;
@@ -409,9 +418,9 @@ async function mansionSession({store,data,uid,scope,editorial,pair,mode,partner,
   } else if(op==='hint'){
     if(input.stage!==(record.mansion?.current||1) || record.mansion?.completed)throw new ApiError(409,'Actualiza la etapa antes de abrir una ayuda.');
     if(!Object.hasOwn(hintFees,input.tier))throw new ApiError(400,'Elige una ayuda disponible.');
-    const key=identity+'/'+input.tier;
+    const key=mansionHintKey(id,identity,input.tier);
     const shared=pair && (pair.progress.mansionSharedHints ||= []);
-    const bought=!shared?.includes(key) && purchaseMansionHint(data,scope,identity,input.tier,input.quotedCost);
+    const bought=!shared?.includes(key) && purchaseMansionHint(data,scope,identity,input.tier,input.quotedCost,id);
     const share=shared && !shared.includes(key);
     if(share)shared.push(key);
     result={changed:Boolean(bought || share),correct:true,message:'Ayuda abierta.'};
@@ -419,15 +428,15 @@ async function mansionSession({store,data,uid,scope,editorial,pair,mode,partner,
   } else result = rules.applyMansion(record,role,input,missionSession);
   let trialScore;
   if((op==='solve'||op==='act'&&result.trialAnswer) && (result.adjudicated||result.stageCompleted||result.missionReward)){
-    const key=input.mission?'mansion-mission/'+input.mission:'mansion/'+identity;
+    const key=input.mission?'mansion-mission/'+input.mission:trialKey(identity);
     // Role-specific controls have different field IDs. Panel submissions include their own panel ID.
     const answer=result.trialAnswer||{answers:Object.fromEntries(Object.entries(input.answers).map(([id,value])=>[id,value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ')]))};
-    trialScore=await saveAdventureAttempt({store,uid,scope,data,pair,caseId:1,key,answer,correct:!result.adjudicated,
+    trialScore=await saveAdventureAttempt({store,uid,scope,data,pair,caseId:id,key,answer,correct:!result.adjudicated,
       meta:mansionTrialMeta(identity,input.mission,pair),...(!pair?{selfPreviouslySolved:input.mission?priorMission:false}:{}),
       deferSoloSave:result.changed===true});
   }else if(result.trialReplay||op==='solve' && (input.stage<previousStage||record.mansion?.completed||input.mission&&priorMission)){
-    const key=input.mission?'mansion-mission/'+input.mission:'mansion/'+identity;
-    trialScore=adventureScore(data,scope,1,key,mansionTrialMeta(identity,input.mission,pair));
+    const key=input.mission?'mansion-mission/'+input.mission:trialKey(identity);
+    trialScore=adventureScore(data,scope,id,key,mansionTrialMeta(identity,input.mission,pair));
   }
   if (result.changed) {
     record.mansionEdition = edition;
@@ -437,18 +446,19 @@ async function mansionSession({store,data,uid,scope,editorial,pair,mode,partner,
     for (const member of members) {
       const memberScope = pair ? partnerScope(pair,member) : scope;
       const account = member===uid ? data : await store.getMemberData(member);
-      const started = pair ? hasCaseActivity(account,memberScope,1) : before;
+      const started = pair ? hasCaseActivity(account,memberScope,id) : before;
       const cases = (account.valdemarCaseProgress ||= {})[memberScope] ||= {};
-      const saved = cases[1] ||= {};
+      const saved = cases[id] ||= {};
       if (pair) {
-        firstCase?.retireMansion(saved);
+        if(campaign)settleEndingRewards(account,memberScope);
+        campaign?.retireMansion(saved,id);
         saved.mansionLegacy ??= hasOldStation(saved,account.valdemarSeasonOne?.[memberScope]);
         saved.mansionEdition = edition;
         saved.mode = 'duo';
         copyMansionProgress(saved,record.mansion);
       }
       if (result.missionReward) creditMansionMission(account,memberScope,result.mission,result.missionReward);
-      if (result.completed) creditAdventureEnding(account,memberScope,1,{mansion:true});
+      if (result.completed) creditAdventureEnding(account,memberScope,id,{mansion:id===1});
       if(result.stageCompleted){
         const stages=pair?(saved.mansionPairStages ||= []):(saved.mansionSoloStages ||= []);
         const solvedIdentity=mansionTrialNumber(record.mansion,result.stageCompleted);
@@ -456,10 +466,10 @@ async function mansionSession({store,data,uid,scope,editorial,pair,mode,partner,
       }
       const newlyClosed = result.completed && !saved.choice;
       if (newlyClosed) saved.choice = mansionEnding;
-      recordCaseActivity(account,memberScope,1,started,newlyClosed?'end':'mansion');
+      recordCaseActivity(account,memberScope,id,started,newlyClosed?'end':'mansion');
       if (!saved.firstAdvancedAt && previousStage===1 && record.mansion?.current>1) saved.firstAdvancedAt=saved.updatedAt;
       if (memberScope==='paid') await store.touchNoticeActivity?.(member);
-      if (newlyClosed) await notifyEnding(store,member,account,memberScope,1);
+      if (newlyClosed) await notifyEnding(store,member,account,memberScope,id);
       await store.saveMemberData(member,account);
     }
   }
@@ -494,7 +504,8 @@ export async function valdemarRequest({path,method,input,uid,editorial,withStore
   if ((!walletRoute && !seasonsRoute && !gamesRoute && !sealRoute && !match && !explorer) || id>WORLD_CASE_COUNT) throw new ApiError(404,'Esta historia no está disponible.');
   const newWorld = id > CASE_ORDER.length;
   const action = explorer?'explorer':match?.[2] || 'read';
-  if(action==='mansion' && id!==1)throw new ApiError(404,'Esta mansión pertenece al primer caso.');
+  const campaign=loadRelease===readValdemarRelease ? await import('./mansion-dos.mjs') : null;
+  if(!campaign && action==='mansion' && id!==1)throw new ApiError(404,'Esta mansión pertenece al primer caso.');
   if (action==='mansion' || explorer ? !['GET','POST'].includes(method) : method !== (action==='read' || action==='pair-state' ? 'GET' : 'POST')) throw new ApiError(405,'Método no permitido.');
   return withValdemarTransaction(withStore, async store => {
     const reservation=id && store.getCasePartner ? await store.getCasePartner(uid,id,Date.now()) : null;
@@ -505,25 +516,17 @@ export async function valdemarRequest({path,method,input,uid,editorial,withStore
     const scope = editorial ? 'editorial' : 'paid';
     // A previous seal still grants access to later boards. It cannot be used
     // as a link to an ending in the replacement story.
-    const mansion=data.valdemarCaseProgress?.[scope]?.[1]?.mansion;
-    const access=loadRelease===readValdemarRelease && earned.completed?.includes(1) &&
-      !(mansion?.version===3 && mansion.completed)
-      ? {...earned,completed:earned.completed.filter(caseId=>caseId!==1)} : earned;
-    // The deployed campaign has replaced its first case. Independently
-    // supplied editions continue to use their own content and rules.
-    const firstCase=loadRelease===readValdemarRelease && (id===1 || gamesRoute)
-      ? await import('./mansion-dos.mjs') : null;
+    const access=campaign?campaignAccess(earned,data,scope):earned;
     if (gamesRoute){
       const pairedCases=!editorial && store.listPairedCases ? await store.listPairedCases(uid) : [];
-      return personalGames(data,scope,access,store,loadRelease,pairedCases,firstCase);
+      return personalGames(data,scope,access,store,loadRelease,pairedCases,campaign);
     }
     if (sealRoute) {
       const number=Number(sealRoute[1]),season=access.seasons[number-1];
       if(!season)throw new ApiError(404,'Este sello no está disponible.');
       if(!editorial && !season.previousReady)throw new ApiError(409,'Completa antes las temporadas anteriores.','PREVIOUS_SEASON_REQUIRED');
       if(!season.seal.complete)throw new ApiError(409,'Guarda los doce desenlaces de este tablero para abrir su sello.','SEAL_INCOMPLETE');
-      const release=await loadRelease(store);
-      const seal=release.sellos?.find(s=>s.number===number);
+      const seal=campaign?campaign.boardSeal(number):(await loadRelease(store)).sellos?.find(s=>s.number===number);
       if(!seal || typeof seal.title!=='string' || typeof seal.epilogue!=='string' || !seal.epilogue.trim())throw new ApiError(503,'El epílogo está temporalmente fuera de servicio.','VALDEMAR_RELEASE_PENDING');
       return {number,title:seal.title,epilogue:seal.epilogue};
     }
@@ -539,7 +542,7 @@ export async function valdemarRequest({path,method,input,uid,editorial,withStore
     if (walletRoute || seasonsRoute) {
       const wallet = await valdemarWallet(store,uid,{editorial,seasonAccess:access,summaryOnly:seasonsRoute});
       if (seasonsRoute) return {...access,wallet,released:access.availableCases.length};
-      const availableCases = access.availableCases.filter(caseId=>caseId<=CASE_ORDER.length);
+      const availableCases = campaign ? access.availableCases : access.availableCases.filter(caseId=>caseId<=CASE_ORDER.length);
       const completed = availableCases.filter(caseId=>access.completed.includes(caseId));
       return {wallet,released:availableCases.length,availableCases,completed};
     }
@@ -557,8 +560,12 @@ export async function valdemarRequest({path,method,input,uid,editorial,withStore
     }
     const partner=partnerInfo(pair,uid);
     const record=pair?pair.progress:personal;
-    const mode=pair?'duo':accepted || !editorial && personal?.mode==='duo'?'solo':playModes.has(personal?.mode)?personal.mode:null;
-    if(firstCase && (poll || explorer))firstCase.retireMansion(record,Boolean(pair));
+    // A lapsed seat cannot turn the other player's private desk into a solo view.
+    // They can still end the team and explicitly resume from their own account.
+    const mode=pair?'duo':accepted || !editorial && personal?.mode==='duo'?(campaign?null:'solo'):playModes.has(personal?.mode)?personal.mode:null;
+    if(campaign && poll)return {partner,mode,waitingForPartner,edition:'mansion',
+      mansionRevision:campaign.currentMansion(record,id)?record.mansion.revision:0};
+    if(campaign && explorer)throw new ApiError(410,'La ficha de esta edición se ha retirado. Abre el nuevo caso.','EDITION_UNAVAILABLE');
     if(poll)return pair
       ? {partner,mode,waitingForPartner:false,...(id===1?{mansionRevision:record.mansion?.revision||0,edition:record.mansionEdition}:{}),sharedHintCount:record.sharedHints?.length||0,hour:{...(id>=7?{reportStep:record.teamReport?.step||0}:{}),...([4,5,6].includes(id)?{radioStep:record.radioHandoff?.step||0}:{}),...(id===3?{trainMechanism:record.trainMechanism||0}:{}),current:record.choice?5:record.hourStep||0,inventory:{revision:record.inventoryRevision||0}},progress:{deduced:record.deduced===true,choice:record.choice||null}}
       : {partner:null,mode,waitingForPartner};
@@ -567,7 +574,7 @@ export async function valdemarRequest({path,method,input,uid,editorial,withStore
       return explorerCase({store,uid,scope,data,story,record,role:partner?.role||(editorial&&mode==='duo'?'A':null),
         mode,waiting:waitingForPartner,pairId:pair?.id,input,method});
     }
-    if(action==='mansion' || (firstCase && action==='read'))return mansionSession({store,data,uid,scope,editorial,pair,mode,partner,waitingForPartner,input,method,access,loadRelease,firstCase});
+    if(action==='mansion' || (campaign && action==='read'))return mansionSession({id,store,data,uid,scope,editorial,pair,mode,partner,waitingForPartner,input,method,access,loadRelease,campaign});
     if (action==='mode') {
       const mode=input?.mode;
       if (!playModes.has(mode)) throw new ApiError(400,'Elige jugar en solitario o en pareja.','INVALID_PLAY_MODE');
@@ -578,14 +585,15 @@ export async function valdemarRequest({path,method,input,uid,editorial,withStore
       }
       if(reservation && !accepted && mode==='solo')await endPair(store,reservation);
       if(pair)return {mode:'duo',partner};
-      if (record?.mode!==mode || (firstCase && !firstCase.currentMansion(record))) {
+      if (record?.mode!==mode || (campaign && !campaign.currentMansion(record,id))) {
         const alreadyStarted = hasCaseActivity(data,scope,id);
         data.valdemarCaseProgress ||= {};
         const cases=data.valdemarCaseProgress[scope] ||= {};
         const saved=cases[id] ||= {};
-        if(firstCase){
-          firstCase.retireMansion(saved);
-          firstCase.dosMundosRules.startMansion(saved);
+        if(campaign){
+          settleEndingRewards(data,scope);
+          campaign.retireMansion(saved,id);
+          campaign.rulesFor(id).startMansion(saved);
         }else if(id===1 && input.mansionEntry && !alreadyStarted) {
           saved.mansionLegacy=false;
           saved.mansionEdition='mansion';
@@ -596,7 +604,7 @@ export async function valdemarRequest({path,method,input,uid,editorial,withStore
       }
       return {mode};
     }
-    if(firstCase)throw new ApiError(409,'Vuelve a abrir el caso para empezar la nueva aventura.','EDITION_UNAVAILABLE');
+    if(campaign)throw new ApiError(409,'Vuelve a abrir el caso para empezar la nueva aventura.','EDITION_UNAVAILABLE');
     const release = await loadRelease(store);
     const story = releasedStory(release,id);
     if (!story) throw new ApiError(503,'El expediente está temporalmente fuera de servicio.');

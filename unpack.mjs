@@ -53,6 +53,8 @@ await writeFile(seasonFile,(await readFile(seasonFile,'utf8'))+'\n'+await readFi
 await writeFile(seasonFile,(await readFile(seasonFile,'utf8'))+'\n'+await readFile(new URL('./web/cartas-coop.js',import.meta.url),'utf8'));
 const engineFile=new URL('./public/engine.js',import.meta.url);
 await writeFile(engineFile,(await readFile(engineFile,'utf8'))+'\n'+await readFile(new URL('./web/revision-engine.js',import.meta.url),'utf8'));
+const {shop}=await import('./series.mjs');
+await writeFile(resolve(root,'cartelera.js'),'window.Cartelera=Object.freeze('+JSON.stringify(shop)+');');
 const {buildEvidence,buildInvitations}=await import('./build-evidence.mjs');
 await buildEvidence();
 await buildInvitations();
