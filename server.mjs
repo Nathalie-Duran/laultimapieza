@@ -5,6 +5,8 @@ import { resolve, sep, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { firebaseAuthProxy } from './firebase-proxy.mjs';
 import { publicOperatorDetails } from './legal-operator.mjs';
+import { miramarApi } from './miramar-api.mjs';
+import { cover, servicePage, services, sitemap, retiredApi, retiredLink } from './miramar-routes.mjs';
 
 const root = fileURLToPath(new URL('./public/', import.meta.url));
 const types = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.css':'text/css; charset=utf-8', '.json':'application/json; charset=utf-8', '.png':'image/png', '.svg':'image/svg+xml', '.jpg':'image/jpeg', '.webp':'image/webp', '.wav':'audio/wav', '.mp3':'audio/mpeg', '.webm':'video/webm', '.mp4':'video/mp4', '.vtt':'text/vtt; charset=utf-8', '.pdf':'application/pdf', '.ico':'image/x-icon', '.xml':'application/xml; charset=utf-8', '.txt':'text/plain; charset=utf-8' };
@@ -26,13 +28,15 @@ export function createApp({api,authProxy=firebaseAuthProxy,env=process.env} = {}
     }
     if (req.url?.startsWith('/api/')) {
       res.setHeader('Cache-Control', 'no-store');
-      if (!api) return reply(503, 'Servicio de cuentas no disponible');
       try {
         const chunks=[];let bytes=0;
         for await (const chunk of req) {bytes+=chunk.length;if(bytes>(req.url==='/api/billing/webhook'?1048576:16384))return reply(413,'Petición demasiado grande');chunks.push(chunk);}
         const request = new Request('https://laultimapieza.es'+req.url, {method:req.method,
           headers:req.headers, ...(!['GET','HEAD'].includes(req.method)?{body:Buffer.concat(chunks)}:{})});
-        const response=await api(request);
+        const path=new URL(request.url).pathname;
+        if(path!=='/api/miramar'&&!retiredApi(path)&&!api)return reply(503,'Servicio de cuentas no disponible');
+        const response=path==='/api/miramar'?await miramarApi(request):
+          retiredApi(path)?Response.json({error:'Este juego ya no está disponible.'},{status:410}):await api(request);
         response.headers.forEach((value,key)=>res.setHeader(key,value));
         res.writeHead(response.status);res.end(Buffer.from(await response.arrayBuffer()));
       } catch { res.writeHead(503,{'Content-Type':'application/json; charset=utf-8'});res.end(JSON.stringify({error:'El servicio no está disponible. Vuelve a intentarlo.'})); }
@@ -40,7 +44,7 @@ export function createApp({api,authProxy=firebaseAuthProxy,env=process.env} = {}
     }
     if (!['GET', 'HEAD'].includes(req.method)) { res.setHeader('Allow','GET, HEAD'); return reply(405, 'Método no permitido'); }
     let route;
-    try { route = decodeURIComponent(new URL(req.url, 'http://localhost').pathname); } catch { return reply(400, 'Ruta no válida'); }
+    try { route = decodeURIComponent(new URL(req.url, 'http://localhost').pathname).replace(/\/{2,}/g,'/'); } catch { return reply(400, 'Ruta no válida'); }
     if(route==='/mansion-vestibulo-A.webp'){
       res.writeHead(308,{Location:'/mansion-vestibulo-cojin.webp'});
       return res.end();
@@ -49,36 +53,32 @@ export function createApp({api,authProxy=firebaseAuthProxy,env=process.env} = {}
       res.writeHead(308,{Location:'/'+new URL(req.url,'http://localhost').search});
       return res.end();
     }
-    if (/^\/caso\/habitacion-309(?:\/(?:index\.html)?)?$/.test(route)) {
-      res.writeHead(301, {Location: '/#casos'});
+    if(route.includes('\0')||route.includes('\\')||route.includes(':')||route.split('/').some(p=>p.startsWith('.')))return reply(404,'No encontrado');
+    const redirect=()=>{
+      res.writeHead(302,{Location:'/','Cache-Control':'no-store','X-Robots-Tag':'noindex'});
       return res.end();
-    }
-    if (route === '/caso/habitacion-309/portada.png') return reply(410, 'Portada retirada');
-    if (/^\/caso\/[a-z0-9-]+(?:\/(?:index\.html)?)?$/.test(route) || /^\/bellamar(?:\/|$)/.test(route) || /^\/evidence\/habitacion-309\.(?:html|svg)$/.test(route)) {
-      res.setHeader('X-Robots-Tag', 'noindex');
-    }
-    if(route==='/prologos/'||route==='/prologos'||route==='/prologos/index.html'){
-      const id=Number(new URL(req.url,'http://localhost').searchParams.get('caso'));
-      if(Number.isInteger(id)&&id>=1&&id<=48){
-        res.writeHead(308,{Location:'/pareja/?caso='+id});
-        return res.end();
-      }
-    }
+    };
+    const sendDocument=(html,type=types['.html'])=>{
+      res.writeHead(200,{'Content-Type':type,'Cache-Control':'no-cache','Content-Length':Buffer.byteLength(html)});
+      return res.end(req.method==='HEAD'?undefined:html);
+    };
     if (route === '/health') return reply(200, 'ok');
-    if (route === '/aviso-legal.html') {
+    if (route === '/sitemap.xml')return sendDocument(sitemap,types['.xml']);
+    if (route==='/'||services.has(route)) {
       try {
-        const template = await readFile(resolve(root, 'aviso-legal.html'), 'utf8');
-        const html = template.replace('<!-- PUBLIC_OPERATOR -->', () => publicOperatorDetails(env));
-        res.writeHead(200, {'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache','Content-Length':Buffer.byteLength(html)});
-        return res.end(req.method === 'HEAD' ? undefined : html);
-      } catch { return reply(503, 'No se pudo cargar el aviso legal.'); }
+        const source=await readFile(resolve(root,route==='/'?'miramar/index.html':route.slice(1)),'utf8');
+        if(route==='/')return sendDocument(cover(source));
+        const page=servicePage(route,source);
+        return sendDocument(route==='/aviso-legal.html'?page.replace('<!-- PUBLIC_OPERATOR -->',()=>publicOperatorDetails(env)):page);
+      }catch{return reply(503,'No se pudo cargar la página.');}
     }
-    if (route.includes('\0') || route.includes('\\') || route.split('/').some(p => p.startsWith('.'))) return reply(404, 'No encontrado');
+    if(/^\/caso\/[^/]+\/portada\.png$/i.test(route))return reply(410,'Portada retirada');
+    if(retiredLink(route))return redirect();
     let file = resolve(root, '.' + route);
     if (file !== resolve(root) && !file.startsWith(resolve(root) + sep)) return reply(404, 'No encontrado');
     try {
       let info = await stat(file);
-      if (info.isDirectory()) { file = resolve(file, 'index.html'); info = await stat(file); }
+      if (info.isDirectory()||/\.html?$/i.test(file))return redirect();
       if (!info.isFile()) return reply(404, 'No encontrado');
       const headers = { 'Content-Type':types[extname(file).toLowerCase()] || 'application/octet-stream', 'Accept-Ranges':'bytes', 'Cache-Control': /\.(html|js|css)$/.test(file) ? 'no-cache' : 'public, max-age=86400' };
       let start = 0, end = info.size - 1, status = 200;
