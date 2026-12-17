@@ -139,7 +139,7 @@ export function journalBody(state,tab,opener=()=>"",illustrate=()=>""){
  }
  const latest=entries[0];
  const lead=final?final.text:latest?latest.text:nights[0].intro;
- let html=nav+'<div class="diary-lead"><small>'+e(final?.title|| (latest?'Último hallazgo · '+source(count):'3 de noviembre · Barcelona'))+'</small><p>'+e(lead)+'</p></div>';
+ let html=nav+personalClues(state)+'<div class="diary-lead"><small>'+e(final?.title|| (latest?'Último hallazgo · '+source(count):'3 de noviembre · Barcelona'))+'</small><p>'+e(lead)+'</p></div>';
  for(let k=Math.floor(state.index/6);k>=0;k--){
   const n=nights[k],items=entries.filter(item=>Math.ceil(item.n/6)===k+1);
   html+=`<details class="diary-session" ${k===Math.floor(state.index/6)?'open':''}><summary>${pad(k+1)} · ${e(n.title)}</summary>${count||k?'<p>'+e(n.intro)+'</p>':''}${opener(k+1)}`;
@@ -151,4 +151,23 @@ export function journalBody(state,tab,opener=()=>"",illustrate=()=>""){
   html+='</details>';
  }
  return html;
+}
+
+// While the puzzle is open, only the active reader's own observations are visible.
+function personalClues({index,role,phase,drafts}){
+ const mine=drafts?.[role];
+ if(!mine||phase!=='play')return '';
+ let observations=[];
+ if(index===0){
+   if(role==='a'){
+     if(mine.found)observations.push('La esquina superior derecha del recorte está levantada.');
+     if(mine.paper)observations.push('En el reverso se lee «Golondrina · Caja 7».');
+   }else{
+     if(mine.film)observations.push('Serie 14 · Toma 3. Vera sostenía una cartulina en blanco.');
+     if(mine.log)observations.push('La ficha de entrega indica Hotel Miramar, habitación 24.');
+   }
+ }else if(mine.seen){
+   observations=[ficha(index)[role],...at(index)[role].clues];
+ }
+ return observations.length?'<section class="diary-lead"><small>Mis pistas · Prueba en curso</small>'+observations.map(s=>'<p>'+e(s)+'</p>').join('')+'</section>':'';
 }

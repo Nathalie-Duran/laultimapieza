@@ -398,7 +398,7 @@ function paint(reset=true){
   if($('#epilogue'))montarFinal($('#epilogue'),{history:current.history,final:ending(current.history),tono:tone,terminar:()=>showVault(true)});
   if($('#inscription'))$('#inscription').oninput=ev=>{current.notes.inscription=ev.target.value;save()};
   for(const field of root.querySelectorAll('[data-consent]'))field.onchange=()=>{current.drafts[field.dataset.role][field.dataset.consent]=field.checked;save()};
-  if($('#postal'))postal($('#postal'),{role,solo:!seat,onReady:resolved,onSwitch:swap,onSound:toggleSound,onHome:pause,sound,progress:drafts[role]});
+  if($('#postal'))postal($('#postal'),{role,solo:!seat,onReady:resolved,onSwitch:swap,onSound:toggleSound,onHome:pause,onJournal:()=>journal(),sound,progress:drafts[role]});
   const board=$('#control');
   if(board){
     const desk=at(index)[role];
