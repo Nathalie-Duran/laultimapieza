@@ -1,3 +1,4 @@
+import {journalBody} from './diario.js';
 import {nights,saga,people,progressText,at,correct,ending,lastDecision,tip,pad,escape as e,icon as ic,objectIcon} from './aventura.js';
 import {invitationPanel,montajes,demoGuide} from './portada.js';
 import {sesiones,ficha} from './sesiones.js';
@@ -441,21 +442,18 @@ async function advance(){
   else current={...fresh(i+1),history:current.history,notes:current.notes};
   save();paint()
 }
-function journal(){
-  const i=current.index,read= current.phase!=='play';
-  const record=Array.from({length:i+(read?1:0)},(_,j)=>{
-    const step=at(j),n=nights[Math.floor(j/6)];
-    let decision=n.decision?.options[current.history[n.n-1]];
-    return `<details><summary>${pad(n.n)}.${j%6+1} · ${e(step.keepsake||'La postal')}</summary>
-    <p>${textLines(step.reveal)}</p>${vignette(step.eco)}<details class="reading"><summary>Escena · ${e(ficha(j).title)}</summary><p>${textLines(ficha(j).scene)}</p></details>${j%6===5&&decision?'<p class="prior">'+textLines(decision[1])+'</p>':''}</details>`;
-  }).reverse().join('');
-  popup(night().title,`<p>${textLines(night().intro)}</p>${bookInfo(night().n)}${button('notes',ic('file')+'Mis notas')}<div class="records">${current.notes.inscription?'<p>«'+e(current.notes.inscription)+'»</p>':''}${record||'<p class="fine">Aquí aparecerán los hallazgos que hayáis contrastado.</p>'}</div>`,
-   'Diario · '+progressText(i),'log')
-}
-function notes(){
-  let k=Math.floor(current.index/6);
-  popup('Mis notas',`<p>Solo se guardan en este navegador.</p><textarea maxlength="1800" rows="7" placeholder="Anota una fecha, una pista o lo que te dicten…" aria-label="Notas de esta sesión">${e(current.notes[k]||'')}</textarea>${button('close','Volver a la prueba','gold')}`,'Diario · Sesión '+(k+1));
-  $('#modal textarea').oninput=event=>{current.notes[k]=event.target.value;save()}
+function journal(tab='journal'){
+  const title={journal:'Diario de investigación',cast:'Personajes',questions:'Preguntas',notes:'Mis notas'}[tab];
+  const k=Math.floor(current.index/6);
+  let body=journalBody(current,tab,bookInfo,vignette);
+  if(tab==='notes'){
+    const previous=Array.from({length:k},(_,i)=>i).reverse().filter(i=>current.notes[i]?.trim());
+    body+='<p class="fine">Sesión '+pad(k+1)+' · Solo se guardan en este navegador.</p>'+
+      '<textarea maxlength="1800" rows="7" placeholder="Anota una fecha, una pista o lo que te dicten…" aria-label="Notas de esta sesión">'+e(current.notes[k]||'')+'</textarea>'+
+      previous.map(i=>'<details><summary>'+pad(i+1)+' · '+e(nights[i].title)+'</summary><p class="diary-text">'+e(current.notes[i])+'</p></details>').join('');
+  }
+  popup(title,body+button('close','Volver a la partida','plain'),progressText(current.index),'log');
+  if(tab==='notes')$('#modal textarea').oninput=event=>{current.notes[k]=event.target.value;save()};
 }
 function pause(){
   if(current.phase==='done')return galleryHome();
@@ -503,8 +501,7 @@ function dispatch(id,b){
     case 'home':case 'reset-room':return galleryHome();
     case 'signals':return popup('Señales',`<p>La otra persona verá el mensaje en su pantalla.</p><div class="stack">${signals.slice(1).map((text,j)=>button('signal-'+(j+1),text)).join('')}</div><p class="fine">Sala ${seat.code} · ${e(status())}</p>`);
     case 'next':return advance();
-    case 'journal':return journal();
-    case 'notes':return notes();
+    case 'journal':case 'cast':case 'questions':case 'notes':return journal(id);
     case 'hint':return popup('Pista de investigación',`<p>${textLines(ficha(current.index).hint)}</p><p class="fine">${e(tip[at(current.index)[current.role].type])}</p>
       <p>Contrasta lo que te cuente ${peopleNow()[other()]} con tu pregunta. Tu propio documento ayuda a resolver la otra parte.</p>${!seat?btnIcon('swap','swap','Ver a '+peopleNow()[other()]):''}`);
     case 'inspect':{
