@@ -1,5 +1,5 @@
 // La otra hija · Sesión 1. The host owns the two roles, audio and progression.
-export function postal(host,{role,solo,onReady,onSwitch,onHome,onSound,sound,progress={}}) {
+export function postal(host,{role,solo,onReady,onSwitch,onHome,onSound,onJournal,sound,progress={}}) {
   const doc=host.ownerDocument, marcos=role==='b';
   const tools=['Girar','Lupa','Luz rasante','Pinzas'];
   const sceneName=['','El escritorio de Clara','La postal de Vera','El archivo de Marcos'];
@@ -61,7 +61,7 @@ export function postal(host,{role,solo,onReady,onSwitch,onHome,onSound,sound,pro
   }
   function view(open,chosen=''){
     progress.postalOpen=open;progress.claraTool=chosen;
-    postal(host,{role,solo,onReady,onSwitch,onHome,onSound,sound,progress});
+    postal(host,{role,solo,onReady,onSwitch,onHome,onSound,onJournal,sound,progress});
     host.querySelector('.p87-msg')?.focus({preventScroll:true});
   }
   function hint(){
@@ -74,6 +74,7 @@ export function postal(host,{role,solo,onReady,onSwitch,onHome,onSound,sound,pro
     pop('Una pista',clue,solo&&onSwitch?[[marcos?'Ver a Clara':'Ver a Marcos',onSwitch]]:[]);
   }
   function journal(){
+    if(onJournal)return onJournal();
     const entry=marcos
       ?progress.log?'Serie 14 · Toma 3. La ficha de entrega indica Hotel Miramar, habitación 24.'
         :progress.film?'Serie 14 · Toma 3. La cartulina estaba en blanco.':'Localizar la toma que coincide con la postal.'

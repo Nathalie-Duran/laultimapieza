@@ -34,3 +34,14 @@ test('El diario respeta la decisión final, conserva el misterio y escapa la ded
  assert.match(journalBody(game,'journal'),/La hija perfecta/);
  assert.doesNotMatch(journalBody(game,'journal'),/<b>prueba|La versión oficial/);
 });
+test('Las pistas de una prueba en curso no se filtran entre puestos',()=>{
+ const drafts={a:{found:true,paper:true},b:{log:true,film:true}};
+ const read=(role,index=0)=>journalBody({...state(index),role,drafts},'journal');
+ assert.match(read('a'),/Caja 7/);
+ assert.doesNotMatch(read('a'),/habitación 24/);
+ assert.match(read('b'),/habitación 24/);
+ assert.doesNotMatch(read('b'),/esquina superior/);
+ drafts.a.seen=true;
+ assert.match(read('a',1),/Mis pistas/);
+ assert.doesNotMatch(read('b',1),/Mis pistas/);
+});
