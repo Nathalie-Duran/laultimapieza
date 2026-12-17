@@ -122,10 +122,13 @@ test('no se pueden reutilizar señales de sincronización después de salir de l
   assert.equal(play(def,state,'A','listo').estado.completada,true);
 });
 
-test('el script se carga antes de Gestión y los juegos de temporada mantienen sus propios motores',async()=>{
+test('el editor carga antes de Gestión y los cuatro mundos comparten el jugador de series y sus mandos',async()=>{
   const html=await readFile(new URL('../web/index.html',import.meta.url),'utf8');
   const files=[...html.matchAll(/<script[^>]* src="\/([^"?]+)[^"]*"/g)].map(m=>m[1]);
   assert.equal(files.filter(s=>s==='motor-aventuras.js').length,1);
   assert.ok(files.indexOf('motor-aventuras.js')<files.indexOf('management.js'));
-  for(const existing of ['mansion-game.js','valdemar-player.js','mundos-jugador.js'])assert.ok(files.includes(existing));
+  const dependencies=['cartelera.js','dos-mandos.js','dos-mundos.js','series-jugador.js','app.js'];
+  for(const file of dependencies)assert.equal(files.filter(f=>f===file).length,1,file);
+  assert.deepEqual(files.filter(f=>dependencies.includes(f)),dependencies);
+  for(const retired of ['valdemar-player.js','mundos-jugador.js'])assert.ok(!files.includes(retired),retired);
 });

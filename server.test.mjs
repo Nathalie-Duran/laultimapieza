@@ -48,13 +48,18 @@ test('Entrega páginas y medios; admite búsqueda en vídeo y protege archivos i
     const home = await fetch(base);
     assert.equal(home.status,200);
     const html=await home.text();
-    assert.match(html, /Suscripción a <em>juegos de misterio\.<\/em>/);
-    assert.ok(html.includes('href="#juegos-incluidos">Los juegos</a>'));
-    assert.ok(html.includes('href="#demo">Demo gratis</a>'));
-    assert.ok(html.includes('href="/#perfil?acceso=login">Entrar</a>'));
+    assert.ok(html.includes('Los que cobraron<br><em>mi muerte</em>'));
+    assert.ok(html.includes('href="/#juegos-incluidos">Las cuatro series</a>'));
+    assert.ok(html.includes('href="/pareja/?caso=1"'));
+    assert.ok(html.includes('href="/prologos/">48 prólogos</a>'));
+    assert.ok(html.includes('href="/#perfil?acceso=login">Entrar'));
+    const retired=await fetch('/prologos/?caso=25&solo=1');
+    assert.equal(retired.status,308);assert.equal(retired.headers.get('location'),'/pareja/?caso=25');
+    const all=await (await fetch('/prologos/')).text();
+    assert.equal((all.match(/<article class="card">/g)||[]).length,48);
     for(const path of ['/','/suscripcion/','/valdemar/01/','/aplicacion.html','/cinta-87.html','/escape-room-online-en-pareja/','/ayuda.html','/aviso-legal.html','/privacidad.html','/condiciones.html','/desistimiento.html']){
       const page=await (await fetch(path)).text();
-      const header=path==='/' ? /<header class="mast">/g : /id="site-menu"/g;
+      const header=path==='/' ? /<header class="rail">/g : /id="site-menu"/g;
       assert.equal((page.match(header)||[]).length,1,path);
       assert.equal((page.match(/id="site-footer"/g)||[]).length,1,path);
       assert.match(page,/¿Cómo se renueva la suscripción\?/);
@@ -115,3 +120,4 @@ test('Los enlaces publicados de casos anteriores llevan a Juegos y no figuran en
     assert.doesNotMatch(html,/data-featured-case|Archivo clásico/i);
   }finally{server.close();}
 });
+

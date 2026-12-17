@@ -4,11 +4,8 @@ import {readFileSync} from 'node:fs';
 import {runInNewContext} from 'node:vm';
 import {createGameApi} from '../game-api.mjs';
 import {localDuoStore} from '../duo-preview.mjs';
-import {prologo,vista} from '../dos-mundos.mjs';
-
-const context={};
-runInNewContext(readFileSync(new URL('../web/prologos/historias.js',import.meta.url),'utf8'),context);
-const games=structuredClone(context.Prologos);
+import {getStages,vista,shop} from '../series.mjs';
+const prologo=getStages(1,true);
 const origin='https://www.laultimapieza.es';
 const keys={a:'a'.repeat(48),b:'b'.repeat(48),c:'c'.repeat(48)};
 
@@ -38,7 +35,7 @@ function assertPrivate(data){
   const common='code id title role revision expires level total phase';
   const active='history errors chosen partnerReady desk task';
   const archive=(data.level%2===0)===(data.role==='a');
-  const extra=data.id===1&&data.phase!=='wait'?'mansion changed correct message completed':{
+  const extra=data.id!==87&&data.phase!=='wait'?'mansion changed correct message completed':{
     wait:'intro art',end:'history end art',
     radio:active+' fragment options art audio',
     search:active+(archive?' fragments hint annotation':' art spots items intro'),
@@ -57,8 +54,8 @@ async function pair(id,store){
   const created=await send('a',{op:'create',id});
   assert.equal(created.phase,'wait');
   if(id===1){
-    assert.equal(created.title,'La novia de Valdemar');
-    assert.match(created.intro,/Vera desapareció durante su boda/);
+    assert.equal(created.title,'Mi más sentido pésame');
+    assert.match(created.intro,/Inés Vidal/);
     assert.equal(created.mansion,undefined);
   }
   assert.match(created.code,/^[A-Z2-9]{10}$/);
@@ -67,130 +64,17 @@ async function pair(id,store){
   assert.deepEqual(await call('a','mark',{index:0,revision:0}),created);
   const joined=await call('b','join');
   assert.equal(joined.revision,1);
-  assert.equal(joined.phase,id===1?'mansion':id===87?'radio':'search');
+  assert.equal(joined.phase,id===87?'radio':'mansion');
   const both=()=>Promise.all([call('a','sync'),call('b','sync')]);
   return {call,both,code:created.code};
 }
 
-// Derive routes from the visible grid and loads from the weights, independently of server validation.
-function solution(p){
-  if(p.type==='route'){
-    const cells=p.grid.join(''),w=p.grid.length;
-    const queue=[[cells.indexOf('S')]],seen=new Set();
-    while(queue.length){
-      const path=queue.shift(),k=path.at(-1);
-      if(cells[k]==='F')return path;
-      if(seen.has(k))continue;
-      seen.add(k);
-      for(const n of [k-1,k+1,k-w,k+w]){
-        if(!cells[n]||cells[n]==='#'||Math.abs(k%w-n%w)>1)continue;
-        queue.push([...path,n]);
-      }
-    }
-    assert.fail('Laberinto sin salida');
-  }
-  if(p.type==='balance'){
-    const matches=[];
-    for(let i=1;i<2**p.weights.length;i++){
-      const indices=p.weights.map((_,j)=>j).filter(j=>i&(1<<j));
-      if(indices.reduce((sum,j)=>sum+p.weights[j],0)===p.target)matches.push(indices);
-    }
-    assert.equal(matches.length,1);
-    return matches[0];
-  }
-  return p.answer;
-}
-
-test('Los prólogos 2 a 48 requieren dos puestos, alternan las pruebas y conservan la partida al volver',async()=>{
-  assert.deepEqual(games.map(g=>g.id),Array.from({length:48},(_,i)=>i+1));
-  const types=new Set();
-  for(const game of games.filter(game=>game.id!==1)){
-    const {call,both}=await pair(game.id);
-    const history=[],items=[];
-    for(const [level,step] of game.steps.entries()){
-      const views=await both();
-      const archive=views[level%2],scene=views[1-level%2];
-      const label=game.name+' · '+(level+1);
-      for(const v of views){
-        assert.equal(v.phase,'search',label);
-        assert.equal(v.level,level);
-        assert.deepEqual(v.history,history);
-        assert.equal(v.chosen,null);
-        assert.equal(v.partnerReady,false);
-      }
-      assert.equal(archive.desk,'Archivo');
-      assert.equal(archive.hint,step.hint);
-      assert.deepEqual([...archive.fragments].sort(),game.spots.map(s=>s[3]).sort());
-      assert.equal(scene.desk,'Escenario');
-      assert.equal(scene.task,step.verb);
-      assert.deepEqual(scene.spots,game.spots.map(s=>s.slice(0,3)));
-      assert.deepEqual(scene.items,items);
-      const revision=scene.revision;
-      const index=archive.fragments.indexOf(game.spots[step.at][3]);
-      assert.notEqual(index,-1,label);
-      const mark={revision,index:step.at,item:step.use};
-      if(step.use){
-        assert.ok(items.includes(step.use),label);
-        await call(scene.role,'mark',{...mark,item:''},422);
-      }
-      const pending=await call(archive.role,'mark',{revision,index});
-      assert.equal(pending.chosen,index);
-      assert.equal(pending.annotation,game.spots[step.at][0]);
-      assert.equal(pending.level,level);
-      assert.equal(pending.partnerReady,false);
-      assert.deepEqual(await call(archive.role,'join'),pending);
-      assert.deepEqual(await call(archive.role,'mark',{revision,index}),pending);
-      const partner=await call(scene.role,'join');
-      assert.equal(partner.partnerReady,true);
-      assert.equal(partner.chosen,null);
-      assert.equal(partner.level,level);
-      // Both players can have submitted from the same revision.
-      let after=await call(scene.role,'mark',mark);
-      if(step.puzzle){
-        const p=step.puzzle;
-        types.add(p.type);
-        assert.equal(after.phase,'puzzle',label);
-        assert.equal(after.level,level);
-        assert.equal(after.type,p.type);
-        for(const field of ['options','labels','weights'])assert.deepEqual(after[field],p[field]);
-        const book=await call(archive.role,'join');
-        assert.equal(book.rule,p.q);
-        assert.equal(book.hint,step.hint);
-        assert.deepEqual(book.fragments,archive.fragments,'El cuaderno debe conservar los indicios al abrir el enigma');
-        if(p.type==='route'){
-          assert.deepEqual(book.grid,p.grid);
-          assert.equal(after.width,p.grid.length);
-          assert.equal(after.start,p.grid.join('').indexOf('S'));
-        }
-        const answer=solution(p);
-        await call(archive.role,'solve',{revision:after.revision,answer},400);
-        const wrong=await call(scene.role,'solve',{revision:after.revision,answer:[]});
-        assert.equal(wrong.level,level);
-        assert.equal(wrong.errors,1);
-        assert.deepEqual(await call(scene.role,'join'),wrong);
-        const solve={revision:wrong.revision,answer};
-        after=await call(scene.role,'solve',solve);
-        assert.deepEqual(await call(scene.role,'solve',solve),after,'El reenvío no resuelve el paso siguiente');
-      }
-      assert.equal(after.level,level+1,label);
-      history.push(step.result);
-      if(step.use)items.splice(items.indexOf(step.use),1);
-      if(step.get)items.push(step.get);
-    }
-    for(const end of await both()){
-      assert.equal(end.phase,'end');
-      assert.deepEqual(end.history,history);
-      assert.equal(end.end,game.end);
-      assert.deepEqual(await call(end.role,'join'),end);
-    }
-  }
-  assert.deepEqual([...types].sort(),['balance','dial','order','pick','route','talk']);
-});
-
-test('La novia de Valdemar requiere ambas pantallas en cada escena',async()=>{
-  const store=localDuoStore(),{call,both,code}=await pair(1,store);
+test('Los 48 episodios exigen dos vistas privadas por escena y permiten reconectar',async()=>{
+ for(const c of shop){
+  const prologo=getStages(c.id,true);
+  const store=localDuoStore(),{call,both,code}=await pair(c.id,store);
   const resumed=client(store);
-  assert.equal(prologo.length,3);
+  assert.equal(prologo.length,2);
   for(const [index,scene] of prologo.entries()){
     const stage=index+1;
     const [a,b]=await both();
@@ -204,7 +88,7 @@ test('La novia de Valdemar requiere ambas pantallas en cada escena',async()=>{
       const expected=vista(internal.mansion,client.role.toUpperCase());
       assert.deepEqual(client.mansion,JSON.parse(JSON.stringify(expected)));
       assert.equal(client.mansion.current,stage);
-      assert.equal(client.mansion.version,3);
+      assert.equal(client.mansion.version,4);
       assert.ok(!client.mansion.ending);
       assert.deepEqual(await resumed(client.role,{op:'sync',code}),client);
     }
@@ -240,6 +124,7 @@ test('La novia de Valdemar requiere ambas pantallas en cada escena',async()=>{
     assert.ok(end.mansion.ending?.title);
     assert.deepEqual(await resumed(end.role,{op:'join',code}),end);
   }
+ }
 });
 
 test('Las antiguas salas de la mansión ya no se pueden retomar, aunque tengan tiempo disponible',async()=>{
@@ -259,13 +144,13 @@ test('La sala conserva la escena al sincronizar y confirma una acción enviada d
   const player=client(store),mounted=Promise.withResolvers(),hold=Promise.withResolvers();
   const room={dataset:{},innerHTML:'',addEventListener(){},querySelector:()=>({}),querySelectorAll:()=>[]};
   const host={},net={textContent:''};
-  const cache=new Map([['player',keys.a],['edition-1','3'],['recent-1',code]]);
+  const cache=new Map([['player',keys.a],['edition-1','4'],['recent-1',code]]);
   let poll,mounts=0,updates=0,last,delay=false,offline=false;
   const env={
     location:{search:'?caso=1',hash:'#'+code,pathname:'/pareja/'},history:{replaceState(){}},
     localStorage:{getItem:k=>cache.get(k.slice(8)),setItem:(k,v)=>cache.set(k.slice(8),v)},
     document:{getElementById:id=>({room,net,'dos-game':host})[id],addEventListener(){}},
-    window:{DosMundos:{mount(el,config){
+    window:{Cartelera:shop,DosMundos:{mount(el,config){
       assert.equal(el,host);mounts++;mounted.resolve(config);
       return {update(state){updates++;last=state;}};
     }}},
@@ -349,7 +234,7 @@ test('La cinta 87 concede un solo avance por dos respuestas correctas, incluso c
 });
 
 test('El código identifica la sala, no sustituye al jugador ni admite un tercer puesto',async()=>{
-  const {call,both}=await pair(2);
+  const {call,both}=await pair(87);
   const before=await both();
   await call('c','join',{},409);
   await call('c','sync',{},404);

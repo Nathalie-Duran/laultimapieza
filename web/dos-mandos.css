@@ -1,4 +1,4 @@
-/* Mandos de Valdemar. El tablero conserva el foco mientras se mueve cada pieza. */
+/* El tablero conserva el foco mientras se mueve cada pieza. */
 .dm-gear{
   --dm-gold:#f7d497;--dm-light:#fff0d3;--dm-line:#9e8057;--dm-ink:#081619;
   --dm-brass:linear-gradient(128deg,#a16e37,#f8da9c 33%,#c99757 64%,#edcb89 85%,#a47643);
@@ -23,7 +23,7 @@
 .dm-gear :is(.dm-board,.dm-tools) button:enabled:hover{border-color:var(--dm-light);filter:brightness(1.15)}
 .dm-gear :is(.dm-board,.dm-tools) button:enabled:active{translate:0 2px;box-shadow:inset 0 3px 7px #0005}
 .dm-gear .dm-tools{display:flex;flex-wrap:wrap;gap:.5rem}
-.dm-gear .dm-tools .dm-tool{font-size:.875rem;flex:1;background:transparent;box-shadow:none;border-color:#baac8f83}
+.dm-gear .dm-tools .dm-tool{font-size:.875rem;flex:1 1 5.7rem;background:transparent;box-shadow:none;border-color:#baac8f83}
 .dm-gear .dm-tools .dm-tool:disabled{opacity:.55;cursor:default}
 .dm-gear .dm-read{
   margin:.95rem 0 .6rem;padding:.45rem .7rem;font:600 .94rem/1.46 ui-monospace,monospace;
@@ -154,3 +154,8 @@
 @media(prefers-reduced-motion:reduce){.dm-gear *, .dm-gear .dm-board button,.dm-gear .dm-tools button,.dm-gear[data-device=discos] .dm-needle{transition:none!important;animation:none!important}}
 html:is([data-fx-motion=off],.lup-still) .dm-gear *{transition:none!important;animation:none!important}
 @media(forced-colors:active){.dm-gear button[aria-pressed=true]{outline:2px solid Highlight}.dm-needle::before{background:CanvasText}.dm-lines{color:Highlight}}
+.dm-gear[data-device=cielo] .dm-board:has(.dm-pick){min-height:clamp(295px,92cqi,355px)}
+.dm-gear[data-device=cielo] .dm-board .dm-pick .dm-label{line-height:1.15;overflow-wrap:anywhere;white-space:normal;text-align:center;hyphens:auto}
+.dm-gear .dm-read,.dm-gear .dm-pick .dm-label{overflow-wrap:anywhere;white-space:normal}
+.dm-gear[data-device=orden] .dm-board .dm-pick .dm-label{text-wrap:pretty;line-height:1.27}
+.dm-gear:is([data-device=piano],[data-device=pulso]) .dm-read.dm-full{color:var(--brass,#ffda88)}

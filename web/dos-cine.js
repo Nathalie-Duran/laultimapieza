@@ -21,7 +21,7 @@
     canvas.setAttribute('aria-hidden','true');
     canvas.style.cssText='position:absolute;inset:0;pointer-events:none;width:100%;height:100%;z-index:1;display:block';
     container.append(canvas);
-    const ghost=fx==='verja'&&ruin?new Image():null;
+    const ghost=(fx==='verja'&&ruin||fx==='insomnio')?new Image():null;
     if(ghost)ghost.src='/juegos-de-misterio/abrigo.png';
     // Independent particle phases keep the same world when a player resizes.
     const field=Array.from({length:166},()=>[random(),random(),random(),random()]);
@@ -224,7 +224,56 @@
       glow(ruin?850:151,225,279,277,world,.1+.06*sin(.76*t));
       dust(492,249,505,282,60);
     }
-    const scene=({verja:gate,umbral:threshold,salon,pozo:courtyard,riego:greenhouse,
+    // Independent lighting cues for the four stories. No image stretching.
+    function glass(){
+      rain(.74);
+      for(let i=0;i<40;i++){
+        const [p,q,d,k]=field[i];
+        const v=fract(q+t*(.017+.12*d*d)),x=1000*p+1.7*sin(17*v+k),y=690*v-40;
+        const film=c.createLinearGradient(x,y-48*k-6,x,y);
+        film.addColorStop(0,'#def7ff00');film.addColorStop(1,'#e8ffff48');
+        c.fillStyle=film;c.fillRect(x-1,y-48*k-6,1+d*2,48*k+6);
+        oval(x,y,1.3+d,2+d*2,'#06131e50');oval(x-.4,y-.7,.6+d,.8+d,'#d7f0ff94');
+      }
+      const u=fract(t*.09);
+      glow(1060-1250*u,210,270,500,sky,.16*sin(PI*u));
+    }
+    function tide(){
+      const v=.5+.5*cos(.94*t);
+      const wave=(x,j)=>551+22*v+j*6+5*sin(x*.016+t+j)+4*sin(.039*x-t*1.35);
+      for(let j=0;j<7;j++){
+        c.beginPath();c.moveTo(0,600);
+        for(let x=0;x<=1000;x+=5)c.lineTo(x,wave(x,j));
+        c.lineTo(1000,600);c.fillStyle=rgba('38,139,145',.09);c.fill();
+        c.strokeStyle=rgba('188,251,242',.12+.05*cos(t+j));c.lineWidth=1.1;c.stroke();
+      }
+      for(let i=0;i<62;i++){
+        const [p,q,d,k]=field[i],x=1000*fract(p+.008*d*t),y=wave(x,6*q);
+        oval(x,y,1+k*12,.8,rgba(sky,.22+.21*cos(t*3+d*17)));
+      }
+      glow(720,550,430,135,sky,.13+.07*v);
+    }
+    function visitor(){
+      const u=fract(t/18),presence=ease((u-.35)/.09)*(1-ease((u-.48)/.12));
+      if(ghost?.naturalWidth&&presence>0){
+        c.save();c.globalAlpha=.55*presence;c.drawImage(ghost,626,323,93,140);c.restore();
+      }
+      for(let i=0;i<14;i++){
+        const [p,q,d]=field[i],v=fract(p+t*(.026+.03*d));
+        glow(1250*v-110,410+155*q+sin(t*.72+i)*12,282,64+43*d,'174,181,232',sin(PI*v)*.16);
+      }
+      glow(670,352,164,217,'205,184,255',.24*presence);
+    }
+    function desert(){
+      const wind=.7+.3*sin(t*.84);
+      glow(960,165,362,396,'255,158,78',.12+.09*wind);
+      for(const [p,q,d,k] of field){
+        const v=fract(p+t*(.04+.17*d)),x=1080*v-40,y=606*q-6+11*sin(v*11+d*12+t);
+        oval(x,y,.9+2*k,.55+.6*k,rgba('255,208,132',(.22+.46*wind)*sin(PI*v)));
+      }
+      dust(340,195,328,202,45);
+    }
+    const scene=({lluvia:glass,puerto:tide,insomnio:visitor,desierto:desert,verja:gate,umbral:threshold,salon,pozo:courtyard,riego:greenhouse,
       astros:orrery,tunel:echoes,camara:chamber})[fx]||desk;
     function feedback(){
       const [x,y]=prevPoint,p=(t-ping)/.58;

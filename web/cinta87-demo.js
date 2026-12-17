@@ -280,7 +280,7 @@
       const club=window.ClubAccess;
       if(club?.canPlay){
         const catalog=window.ValdemarCatalog;
-        if(catalog?.access(catalog.get(1),club.state||{}))return {kind:'play',href:'/#valdemar-jugar?id=1&retomar=1',label:'Investigar la boda'};
+        if(catalog?.access(catalog.get(1),club.state||{}))return {kind:'play',href:'/#valdemar-jugar?id=1&retomar=1',label:'Investigar la postal'};
         return {kind:'play',href:'/#casos',label:'Abrir mis juegos'};
       }
       const offer=club?.offerAction||{href:'/#planes',label:'Ver la suscripción'};
@@ -296,8 +296,8 @@
     }
     function followup(){
       const offer=nextAction(),member=offer.kind==='play',price=window.ClubAccess?.price;
-      return '<section class="c87-followup"><p class="c87-kicker">Código Valdemar · Primer mes</p><h3>¿Y si la víctima te llamara antes del directo?</h3>'+
-        '<p>Hace 27 años, Vera desapareció durante su boda. Ahora una cinta puede librar al pianista de una acusación de asesinato. Emitirla pondría a Vera en peligro.</p>'+firstMonth()+
+      return '<section class="c87-followup"><p class="c87-kicker">Los que cobraron mi muerte · Primer mes</p><h3>¿Quién cobra por la muerte de Inés?</h3>'+
+        '<p>Cada octubre llega una postal de pésame por la muerte de Inés. Esta vez firma su hijo. Inés sigue viva y nunca ha tenido hijos.</p>'+firstMonth()+
         '<div class="c87-next-step"><div class="c87-next-offer"'+(member?' hidden':'')+'><strong>Cuatro juegos al mes'+
           '<span data-c87-offer-price>'+safe(price?' · '+price+' por persona, IVA incluido':'')+'</span></strong>'+
           '<span>Añade a tu pareja y ahorra un 50 % desde tu siguiente cuota. Ambos debéis elegiros en Mi cuenta y mantener vuestros pases activos.</span></div>'+

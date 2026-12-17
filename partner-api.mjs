@@ -2,7 +2,7 @@ import {mergeInventory} from './expedition.mjs';
 import {createHash,randomUUID} from 'node:crypto';
 import {ApiError} from './auth-provider.mjs';
 import {mailKey} from './mail-service.mjs';
-import {creditSecretMission,creditAdventureEnding,WORLD_CASE_COUNT,withValdemarTransaction} from './valdemar-wallet.mjs';
+import {creditSecretMission,creditAdventureEnding,WORLD_CASE_COUNT,withValdemarTransaction,mansionHintKeys} from './valdemar-wallet.mjs';
 import {hasCaseActivity,recordCaseActivity} from './season-activity.mjs';
 import {mergeStageEvidence} from './season-career.mjs';
 import {notifyEnding} from './play-notices.mjs';
@@ -96,8 +96,8 @@ async function accept(store,billing,user,row,now,scope){
   for(const member of [row.ownerId,uid].sort()){
     const memberScope=partnerScope(row,member);
     const memberData=await store.getMemberData(member);
-    if(row.caseId===1)row.progress.mansionSharedHints=[...new Set([...(row.progress.mansionSharedHints||[]),
-      ...(memberData.valdemarSeasonOne?.[memberScope]?.mansionHints || [])])];
+    row.progress.mansionSharedHints=[...new Set([...(row.progress.mansionSharedHints||[]),
+      ...mansionHintKeys(memberData.valdemarSeasonOne?.[memberScope],row.caseId)])];
     const saved=progress(memberData,row.caseId,memberScope);
     personal.push(saved);
     if(row.caseId===1 && saved.mansionLegacy===undefined){
@@ -112,10 +112,19 @@ async function accept(store,billing,user,row,now,scope){
   // Resume at the last checkpoint reached by both. Previous solo endings remain personal.
   row.progress.hourStep=Math.min(...personal.map(record=>record.choice && record.choice!=='mansion-sealed'?5:record.hourStep||0));
   row.progress.deduced=personal.every(record=>record.deduced||record.choice && record.choice!=='mansion-sealed');
-  if(row.caseId===1) {
+  const checkpoints=personal.map(record=>record.mansion);
+  if(checkpoints.some(state=>state?.version===4)) {
+    row.progress.mansionEdition='mansion';
+    row.progress.mansionLegacy=false;
+    if(checkpoints.every(state=>state?.version===4 && state.id===row.caseId && state.preview===false)){
+      // Start at the earliest shared chapter. Answers and ballots from another
+      // pairing are private. Even if both finished before, play the decision together.
+      const first=checkpoints.sort((a,b)=>a.current-b.current)[0];
+      row.progress.mansion={...structuredClone(first),completed:false,panels:[],votes:{},revision:0};
+    }
+  } else if(row.caseId===1) {
     row.progress.mansionLegacy=personal.some(record=>record.mansionLegacy);
     if(!row.progress.mansionLegacy || personal.every(record=>record.mansionEdition==='mansion')) row.progress.mansionEdition='mansion';
-    const checkpoints=personal.map(record=>record.mansion);
     // A stage number from a retired story does not prove that the two
     // people have solved the corresponding stage of the new one.
     const sameEdition=checkpoints.every(state=>state?.version===3) || checkpoints.every(state=>state?.version!==3);

@@ -30,10 +30,11 @@
     const solo=button('En solitario',soloChoice),duo=button('En pareja',duoChoice);
     const preview=editorial?button('Revisión editorial de los dos papeles',previewChoice):null;
     if(options.mansionStart){
-      solo.replaceChildren(element('strong',null,'Jugar en solitario'),element('span',null,'Alterna entre el plató y la finca para comparar las pistas.'));
-      duo.replaceChildren(element('strong',null,'Jugar en pareja'),element('span',null,'Una persona en el plató y otra en la finca, cada una desde su cuenta. Contad lo que veis sin enseñaros las pantallas.'));
+      solo.replaceChildren(element('strong',null,'Jugar en solitario'),element('span',null,'Alterna los dos papeles para comparar las pistas.'));
+      duo.replaceChildren(element('strong',null,'Jugar en pareja'),element('span',null,'Cada persona abre el caso desde su cuenta. Descubrid qué ve vuestra pareja sin mirar su pantalla.'));
     }
-    group.append(solo,duo);
+    if(options.series)group.append(duo,solo);
+    else group.append(solo,duo);
     entry.append(element('h2','gm-label',options.mansionStart?'¿Cómo quieres jugar?':'Cómo quieres jugar'),group);
     if(preview)preview.className+=' gm-preview';
     if(preview&&!options.mansionStart)entry.append(preview);
@@ -93,7 +94,7 @@
     }
     function setPolling() {
       window.clearInterval(timer);
-      if(partner||waiting)timer=window.setInterval(refresh,8000);
+      if(partner||waiting)timer=window.setInterval(refresh,options.series?3500:8000);
     }
     async function setMode(next) {
       if(pending||disposed)return;

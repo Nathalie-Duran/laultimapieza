@@ -57,6 +57,13 @@ export function createApp({api,authProxy=firebaseAuthProxy,env=process.env} = {}
     if (/^\/caso\/[a-z0-9-]+(?:\/(?:index\.html)?)?$/.test(route) || /^\/bellamar(?:\/|$)/.test(route) || /^\/evidence\/habitacion-309\.(?:html|svg)$/.test(route)) {
       res.setHeader('X-Robots-Tag', 'noindex');
     }
+    if(route==='/prologos/'||route==='/prologos'||route==='/prologos/index.html'){
+      const id=Number(new URL(req.url,'http://localhost').searchParams.get('caso'));
+      if(Number.isInteger(id)&&id>=1&&id<=48){
+        res.writeHead(308,{Location:'/pareja/?caso='+id});
+        return res.end();
+      }
+    }
     if (route === '/health') return reply(200, 'ok');
     if (route === '/aviso-legal.html') {
       try {
@@ -103,3 +110,4 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   reconcileOffers();
   createApp({api}).listen(Number(process.env.PORT || 3000), '0.0.0.0', () => console.log('La última pieza: servidor listo'));
 }
+

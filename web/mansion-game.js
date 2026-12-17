@@ -1298,7 +1298,7 @@
     }
     function missions(){
       const list=el('section','mansion-missions'),intro=el('header','inventory-mission-heading');
-      intro.append(el('h3',null,'Misiones opcionales'),el('p',null,'Completa estas historias para conseguir llaves de Código Valdemar.'));
+      intro.append(el('h3',null,'Misiones opcionales'),el('p',null,'Completa estas historias para conseguir llaves de Los que cobraron mi muerte.'));
       list.append(intro);
       for(const mission of state.missions||[]){
         const section=el('article','mansion-card');
@@ -1465,7 +1465,7 @@
       if(source){picture.src=source;picture.alt='';picture.decoding='async';cover.append(picture);}
       intro.append(el('p','mansion-hint-location','Pistas · Prueba '+stage.number+' de '+(state.total||15)),
         el('h3',null,stage.title));
-      if(fundsKnown)intro.append(el('p','mansion-hint-balance','Código Valdemar · '+keys(state.balance)));
+      if(fundsKnown)intro.append(el('p','mansion-hint-balance','Los que cobraron mi muerte · '+keys(state.balance)));
       intro.append(button('Volver a la prueba',inventoryMechanism,'mansion-secondary mansion-hint-return'));
       cover.append(intro);desk.append(cover);
       const guide={
@@ -1490,7 +1490,7 @@
           content.append(el('p','mansion-hint-purpose',info.detail));
           if(need)content.append(el('span','mansion-hint-price','Requiere '+amount));
           else if(pendingHint===tier.op){
-            const sentence=tier.cost===1?'Se descontará 1 llave de Código Valdemar.':'Se descontarán '+amount+' de Código Valdemar.';
+            const sentence=tier.cost===1?'Se descontará 1 llave de Los que cobraron mi muerte.':'Se descontarán '+amount+' de Los que cobraron mi muerte.';
             const confirm=button('Confirmar · '+amount,()=>act({op:'hint',stage:stage.number,tier:tier.op,quotedCost:tier.cost},
               ()=>{pendingHint=null;},()=>focusTarget('.mansion-hint-read-'+tier.op)),'mansion-primary mansion-hint-confirm');
             const cancel=button('Cancelar',()=>{pendingHint=null;draw();focusTarget('.mansion-hint-buy-'+tier.op);},'mansion-secondary');
@@ -1510,7 +1510,7 @@
         const vault=el('aside','mansion-hint-keys');
         const door=el('a','mansion-secondary','Visitar la Sala de Ada');
         door.href='/#desafios?seccion=sala&mundo=mapa';door.dataset.visitRoom='mapa';door.setAttribute('aria-haspopup','dialog');
-        vault.append(el('p',null,'Reúne los seis hallazgos de la Sala de Ada y resuelve la deducción final. La primera vez que la resuelvas recibirás una llave de Código Valdemar.'),door);
+        vault.append(el('p',null,'Reúne los seis hallazgos de la Sala de Ada y resuelve la deducción final. La primera vez que la resuelvas recibirás una llave de Los que cobraron mi muerte.'),door);
         desk.append(vault);
       }
       panel.append(desk);

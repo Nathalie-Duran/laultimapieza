@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {test} from 'node:test';
 import {runInNewContext} from 'node:vm';
+import {catalog as stories,getStages} from '../series.mjs';
 
 const script=await readFile(new URL('../web/valdemar-catalog.js',import.meta.url),'utf8');
 const ids=[1,2,3,4];
@@ -15,53 +16,51 @@ function page(bridge) {
 }
 const header=html=>html.match(/<header class="vd-file-hero">([\s\S]*?)<\/header>/)[1];
 
-test('las doce fichas comparten la portada, los modos y los accesos sin mezclar sus fotos o prólogos',async()=>{
+test('las doce fichas presentan las mismas historias, portadas y papeles que el prólogo y el pase',async()=>{
   const {catalog}=page(),photos=new Set();
+  assert.equal(catalog.items.length,12);
   for(const item of catalog.items){
     const {id,month}=item,html=catalog.detail(id),hero=header(html),code=String(id).padStart(2,'0');
-    const shelf=catalog.list({month});
+    const shelf=catalog.list({month}),story=stories[id-1];
     assert.equal(catalog.path(id),'/valdemar/'+code+'/');
-    assert.ok(hero.includes(id===1?'Código Valdemar · Caso 01':'Código Valdemar · Bloque '+month+' · Juego '+code));
-    assert.equal(hero.match(/<h1 tabindex="-1">([\s\S]*?)<\/h1>/)[1].replace(/<\/?em>/g,''),item.title);
-    assert.ok(hero.includes(item.question)&&hero.includes(item.coverAlt));
-    assert.equal(item.duration,id===1?'75–90 min':'60 min');
-    assert.ok(hero.includes(item.duration+' estimados')&&hero.includes('A solas o en pareja'));
+    assert.equal(story.id,id);
+    assert.deepEqual([item.title,item.question,item.open,item.image,item.roleA,item.roleB,month],
+      [story.title,story.hook,story.open,story.art,...story.roles,Math.ceil(id/4)]);
+    assert.ok(hero.includes('Los que cobraron mi muerte · Mes '+month+' · Caso '+code));
+    assert.equal(hero.match(/<h1 tabindex="-1">([\s\S]*?)<\/h1>/)[1],item.title);
+    assert.ok(hero.includes(item.question)&&hero.includes('src="'+item.image+'" alt="'+item.coverAlt+'"'));
+    assert.equal(item.duration,'8 escenas');
+    assert.equal(getStages(id,true).length,2);
+    assert.equal(getStages(id,false).length,6);
+    assert.ok(hero.includes('Prólogo y seis escenas')&&hero.includes('En pareja o a solas con el pase'));
     assert.ok(hero.includes('class="vd-cta" href="/suscripcion/">Ver la suscripción</a>'));
-    assert.ok(hero.includes('/cinta-87.html?caso='+code));
-    assert.ok(html.includes('href="/#casos?mes='+month+'">Volver al bloque '+month+'</a>'));
-    assert.ok(html.includes('href="/#mapa?mes='+month+'&amp;lugar='+id+'"'));
+    assert.ok(hero.includes('Caso completo incluido en el mes '+month+'.'));
+    assert.deepEqual(Array.from(html.matchAll(/href="\/pareja\/\?caso=(\d+)"/g),m=>Number(m[1])),[id]);
+    assert.ok(hero.includes('Jugar el prólogo gratis'));
+    assert.ok(html.includes('href="/#casos?mes='+month+'">Todos los casos</a>'));
     assert.ok(html.includes('href="/#como-se-juega"')&&html.includes('href="/#perfil"'));
-    if(id!==1)assert.ok(html.includes(item.roleA)&&html.includes(item.roleB));
-    assert.ok(!html.includes('data-vd-play=')&&!hero.includes('Atender la llamada')&&!hero.includes('Abrir la carta'));
+    assert.ok(html.includes(item.open)&&html.includes('A · '+item.roleA)&&html.includes('B · '+item.roleB));
+    assert.ok(html.includes('cada persona necesita su pase')&&html.includes('comparte el enlace'));
+    assert.ok(!html.includes('data-vd-play='));
+    const nextLinks=Array.from(html.matchAll(/href="(\/valdemar\/\d+\/)"/g),m=>m[1]);
+    assert.deepEqual(nextLinks,[id-1,id+1].filter(n=>n>0&&n<=12).map(catalog.path));
+    for(const ending of story.endings)assert.ok(!html.includes(ending));
     assert.ok(shelf.includes(item.image)&&shelf.includes(catalog.path(id)));
     assert.ok(shelf.includes(item.duration)&&shelf.includes(item.coverAlt)&&shelf.includes('class="vd-block-shelf"'));
+    assert.ok(shelf.includes('href="/#mapa?mes='+month+'"'));
+    assert.equal((shelf.match(/<article class="vd-card">/g)||[]).length,4);
     const bytes=await readFile(new URL('../web'+item.image,import.meta.url));
     assert.equal(bytes.toString('ascii',0,4),'RIFF');
     assert.equal(bytes.toString('ascii',8,12),'WEBP');
     photos.add(item.image);
+    assert.doesNotMatch(html,/data-mansion-world|mansion-guide-row|mansion-threshold|carta-de-ada|data-vd-offhook|vd-club-sample|vd-office-slip|La novia de Valdemar|Hotel Medianoche/);
   }
   assert.equal(photos.size,12);
-  assert.equal((catalog.detail(2).match(/Atender la llamada/g)||[]).length,1);
-  assert.equal((catalog.detail(1).match(/Leer la llamada/g)||[]).length,1);
-  assert.ok(catalog.detail(1).indexOf('id="carta-de-ada"')<catalog.detail(1).indexOf('id="vd-file-roles-title"'));
-  assert.ok(catalog.detail(1).includes('id="carta-de-ada"'));
-  assert.ok(catalog.mansionCover().includes('/valdemar/01/?carta=1'));
+  assert.match(catalog.mansionCover(),/href="\/valdemar\/01\/">Mi más sentido pésame/);
   const first=catalog.detail(1);
-  assert.ok(first.includes('Incluido en el primer mes de la suscripción.'));
-  assert.ok(first.includes('12 de junio de 1999')&&first.includes('27 años')&&first.includes('último ferry'));
-  assert.ok(first.includes('«Soy Vera. Si emitís esa cinta, demostraréis que estoy viva. Y mi marido sabrá dónde encontrarme».'));
-  assert.ok(first.includes('Tomás, el pianista')&&first.includes('finca abandonada')&&first.includes('plató'));
-  assert.doesNotMatch(first+catalog.mansionCover(),/La carta de Ada|mansion-ada-letter|mansion-photo\.webp|dos épocas|dos mundos/);
-  assert.match(first,/<details class="mansion-guide-row"><summary>Plano y actividades opcionales<\/summary>[\s\S]*?Situar la finca en el plano<\/a>/);
-  assert.doesNotMatch(first,/data-mansion-world|mansion-threshold|Las dos versiones de la mansión|mansion-ruin-1\.webp/);
-  assert.ok(!catalog.detail(2).includes('mansion-guide-row'));
-  for(const item of catalog.items){
-    const html=catalog.detail(item.id);
-    assert.equal(html.includes('class="vd-club-sample"'),item.id===11);
-    assert.equal(html.includes('class="vd-office-slip"'),item.id===12);
-    assert.equal(html.includes('id="carta-de-ada"'),item.id===1);
-    assert.equal(html.includes('data-vd-offhook'),item.id===2);
-  }
+  assert.ok(first.includes('Inés Vidal')&&first.includes('14 de octubre de 2026')&&first.includes('hotel San Telmo'));
+  assert.ok(first.includes('Inés nunca ha tenido hijos')&&first.includes('Archivo del puerto'));
+  assert.doesNotMatch(first+catalog.mansionCover(),/Soy Vera|carta de Ada|mansion-ada-letter|mansion-photo\.webp|dos mundos|último ferry/);
 });
 
 test('las doce portadas distinguen el acceso bloqueado y las partidas nuevas, en curso, terminadas y heredadas',()=>{
@@ -103,15 +102,15 @@ test('ficha y tarjeta respetan acceso por episodio, partidas nuevas, pausadas y 
   assert.ok(header(catalog.detail(3,{admin:true})).includes('data-vd-play="3"'));
 });
 
-test('el sello de una edición anterior no da por resuelto el caso de Vera',()=>{
+test('el sello de una edición anterior no da por resuelto el caso de Inés',()=>{
   const {catalog}=page(),seasonAccess={availableCases:[1],completed:[1]};
   for(const games of [undefined,[],[{id:1,edition:'legacy',finished:true}]]){
     const shelf=catalog.list({seasonAccess,games});
-    assert.ok(shelf.includes('aria-label="Jugar · La novia de Valdemar"'));
+    assert.ok(shelf.includes('aria-label="Jugar · Mi más sentido pésame"'));
     assert.doesNotMatch(shelf,/Pieza recuperada|Ver mi desenlace/);
   }
   const shelf=catalog.list({seasonAccess,games:[{id:1,edition:'mansion',finished:true}]});
-  assert.ok(shelf.includes('aria-label="Ver mi desenlace · La novia de Valdemar"'));
+  assert.ok(shelf.includes('aria-label="Ver mi desenlace · Mi más sentido pésame"'));
   assert.match(shelf,/Pieza recuperada/);
 });
 

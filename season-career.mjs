@@ -61,7 +61,7 @@ function extraVictories(data,scope) {
 
 function heldCount(items) {return new Set(Array.isArray(items)?items.filter(value=>typeof value==='string'&&value):[]).size;}
 
-export function seasonCareer(data, scope) {
+export function seasonCareer(data, scope, firstTitle='Mi más sentido pésame') {
   const records = data.valdemarCaseProgress?.[scope] || {};
   const wins = new Set(data.valdemarSeasonOne?.[scope]?.won || []);
   const pieces = [0, 0, 0, 0];
@@ -87,8 +87,10 @@ export function seasonCareer(data, scope) {
     inventory[board]+=heldCount(record.hotelInventory?.objects);
     const count = Number.isInteger(record.hourStep) ? Math.max(0, Math.min(5, record.hourStep)) : 0;
     stages += count;
-    const mansion=id===1?record.mansion:null;
-    const mansionCount=mansion?.completed?15:Number.isInteger(mansion?.current)?Math.max(0,Math.min(14,mansion.current-1)):0;
+    const episode=record.mansion?.version===4 && record.mansion.id===id;
+    const mansion=episode||id===1?record.mansion:null;
+    const total=episode?6:15;
+    const mansionCount=mansion?.completed?total:Number.isInteger(mansion?.current)?Math.max(0,Math.min(total-1,mansion.current-1)):0;
     const quests=new Set(mansion?.missions||[]);
     const priorShared=shared;
     if(mansion){
@@ -121,14 +123,15 @@ export function seasonCareer(data, scope) {
       const missionCount=quests.size+ordinaryMission+(extra?.secret||0);
       const stageCount=count+mansionCount;
       const complexCount=complex-oldComplex;
-      const won=wins.has(id), awake=mansion?.completed===true;
+      const won=wins.has(id), awake=id===1 && mansion?.completed===true;
+      const resolved=episode && id!==1 && mansion.completed;
       const points={
-        'Valentía':Number(record.choice!=='mansion-sealed')+(awake?25:0)+(quests.has('puerta')?25:0),
+        'Valentía':Number(resolved||record.choice!=='mansion-sealed')+(awake?25:0)+(quests.has('puerta')?25:0),
         'Inteligencia':complexCount+(awake?35:0)+(quests.has('diario')?20:0),
         'Observación':stageCount+(awake?30:0)+(quests.has('jardin')?15:0),
-        'Habilidad':Number(won)+(extra?.room||0)+tool,'Intuición':Number(record.deduced===true)+(awake?20:0)+ordinaryMission,
+        'Habilidad':Number(won)+(extra?.room||0)+tool,'Intuición':Number(resolved||record.deduced===true)+(awake?20:0)+ordinaryMission,
         'Cooperación':shared-priorShared+(extra?.cooperative||0),
-        'Perseverancia':Number(count===5||awake)+(extra?.advanced||0),'Empatía':testimony-oldTestimony+(quests.has('nox')?20:0)
+        'Perseverancia':Number(count===5||awake||resolved)+(extra?.advanced||0),'Empatía':testimony-oldTestimony+(quests.has('nox')?20:0)
       };
       points.Inteligencia+=extra?.editions||0;
       points['Observación']+=tool;
@@ -159,14 +162,14 @@ export function seasonCareer(data, scope) {
   ];
   const xp = rewards.reduce((total, reward) => total + reward.count * reward.unit, 0);
   const skills = [
-    ['Valentía', ordinaryEndings+(awakened?25:0)+(missions.has('puerta')?25:0), 'Elegir un desenlace y descubrir la habitación secreta'],
+    ['Valentía', ordinaryEndings+(awakened?25:0)+(missions.has('puerta')?25:0), 'Decidir cómo cerrar los casos'],
     ['Inteligencia', complex+editions+(awakened?35:0)+(missions.has('diario')?20:0), 'Resolver pruebas de lógica, ediciones del calendario y retos publicados'],
     ['Observación', stages+tools+(awakened?30:0)+(missions.has('jardin')?15:0), 'Investigar las etapas y recuperar documentos con instrumentos'],
     ['Habilidad', side+roomWins+tools, 'Resolver un reto de aventura, un minijuego o un instrumento'],
     ['Intuición', ordinaryDeductions+missionFinds+(awakened?20:0), 'Relacionar las evidencias de una misión o acertar la deducción final'],
     ['Cooperación', shared+extras.cooperative, 'Resolver etapas o minijuegos en una partida compartida'],
     ['Perseverancia', allStages+advancedExtra, 'Completar todas las etapas de una aventura o superar una prueba extra avanzada'],
-    ['Empatía', testimony+(missions.has('nox')?20:0), 'Escuchar testimonios y ayudar a Nox']
+    ['Empatía', testimony+(missions.has('nox')?20:0), 'Escuchar testimonios y prestar ayuda']
   ].map(([name, points, criterion]) => ({name, points, criterion}));
   const level=1+Math.floor(xp/500);
   const rank=ranks.filter(item=>level>=item.level).at(-1).name;
@@ -175,7 +178,7 @@ export function seasonCareer(data, scope) {
   return {xp, level, nextLevelXp:level*500,rank,nextRank,specializations,modes,roomStats:{completed:roomWins,cooperative:extras.cooperative},inventory,inventoryCases,
     skills, rewards, pieces, caseResults, achievements: [
       {name: 'Primera deducción', goal: 1, progress: deductions, unit: 'deducciones'},
-      {name: 'El despertar de Valdemar', goal:1, progress:awakened?1:0, unit:'episodios'},
+      {name: firstTitle, goal:1, progress:awakened?1:0, unit:'episodios'},
       {name: 'Investigación en equipo', goal: 1, progress: shared+extras.cooperative, unit: 'pruebas compartidas'},
       {name: 'Especialista en retos', goal: 4, progress: side, unit: 'retos paralelos'},
       {name: 'Colección completa', goal: 4, progress: boards, unit: 'reliquias'},

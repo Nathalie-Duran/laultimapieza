@@ -1,434 +1,470 @@
 window.MundosCatalogo = Object.freeze([
   {
     "id": 13,
-    "title": "Las tres bocas del estuario",
-    "place": "Embarcadero de Nácar",
-    "question": "¿Dónde dejó la barquera la valija que nunca llegó al faro?",
+    "title": "Pan para un barrio hundido",
+    "place": "Pan para un barrio hundido",
+    "question": "Cada mañana, una barca sin tripulación devuelve el cambio de cuarenta y tres barras de pan. Hoy trae también un diente de leche envuelto en papel de estraza.",
     "roles": [
-      "Lees los calcos y orientas la carta de los canales.",
-      "Reconoces señales de servicio y reconstruyes la hora de paso."
+      "En los tejados",
+      "A ras de agua"
     ],
     "world": "expedicion",
-    "month": 4
+    "month": 4,
+    "duration": "8 escenas"
   },
   {
     "id": 14,
-    "title": "El observatorio que perdió el norte",
-    "place": "Cúpula de Cobre",
-    "question": "¿Por qué el catálogo situó una estrella al otro lado del cielo?",
+    "title": "La constelación de los tendederos",
+    "place": "La constelación de los tendederos",
+    "question": "En la cúpula del monte hay una astrónoma castigada por dibujar calzoncillos en una carta del cielo. Quiere que le traigáis unos de rayas.",
     "roles": [
-      "Orientas placas y mirillas.",
-      "Reconstruyes la sesión con la cinta horaria y los diarios."
+      "En los tejados",
+      "A ras de agua"
     ],
     "world": "expedicion",
-    "month": 4
+    "month": 4,
+    "duration": "8 escenas"
   },
   {
     "id": 15,
-    "title": "El jardín de las lluvias prestadas",
-    "place": "Terrazas de Musgo",
-    "question": "¿Quién regó las terrazas cuando el aljibe y el cielo estaban secos?",
+    "title": "Un pez en el vaso de agua",
+    "place": "Un pez en el vaso de agua",
+    "question": "En los jardines de la colina, la fuente de los deseos está devolviendo todas las monedas. Los que pidieron amor aún esperan respuesta.",
     "roles": [
-      "Sigues hojas, manchas y testigos de humedad.",
-      "Recompones turnos y lecturas de la acequia."
+      "En los tejados",
+      "A ras de agua"
     ],
     "world": "expedicion",
-    "month": 4
+    "month": 4,
+    "duration": "8 escenas"
   },
   {
     "id": 16,
-    "title": "El tren bajo la montaña",
-    "place": "Estación de Pizarra",
-    "question": "¿Qué transportó en realidad el último convoy del túnel de pizarra?",
+    "title": "El tren que entró por la ventana",
+    "place": "El tren que entró por la ventana",
+    "question": "Para sacar a todo un barrio de la inundación hay que conseguir que un tren de mercancías pare en el segundo piso de una escuela.",
     "roles": [
-      "Cotejas vagones, apartaderos y rastros de ruedas.",
-      "Recompones el manifiesto y las llamadas del personal."
+      "En los tejados",
+      "A ras de agua"
     ],
     "world": "expedicion",
-    "month": 4
+    "month": 4,
+    "duration": "8 escenas"
   },
   {
     "id": 17,
-    "title": "La puerta de las cien sombras",
-    "place": "Cantera del Mediodía",
-    "question": "¿Qué abría el arco de la cantera si delante de él nunca hubo un muro?",
+    "title": "Se vende calle, poco uso",
+    "place": "Se vende calle, poco uso",
+    "question": "Las familias del Dedal vuelven del refugio y encuentran un anuncio en la cantera. Alguien vende sus casas al peso. Con las sábanas tendidas.",
     "roles": [
-      "Proyectas calcos, perfiles y sombras.",
-      "Lees los contratos de cantera y las notas de los aprendices."
+      "En los tejados",
+      "A ras de agua"
     ],
     "world": "expedicion",
-    "month": 5
+    "month": 5,
+    "duration": "8 escenas"
   },
   {
     "id": 18,
-    "title": "El mercado de los pesos huecos",
-    "place": "Zoco de las Balanzas",
-    "question": "¿Por qué una caja de ámbar pesa menos al venderse y más cuando vuelve al puesto?",
+    "title": "La puja del señor Sardina",
+    "place": "La puja del señor Sardina",
+    "question": "Os hacen falta cuarenta y tres matrículas de barco y solo tenéis dinero para una. Por suerte, la subasta admite reclamaciones de propietarios. Incluso si el propietario es un gato.",
     "roles": [
-      "Reconstruyes las pesadas y las taras.",
-      "Sigues las marcas de custodia y los recibos del zoco."
+      "En los tejados",
+      "A ras de agua"
     ],
     "world": "expedicion",
-    "month": 5
+    "month": 5,
+    "duration": "8 escenas"
   },
   {
     "id": 19,
-    "title": "Las voces del puente colgante",
-    "place": "Garganta del Eco",
-    "question": "¿Cómo cruzó el aviso de cierre cuando nadie podía pisar el puente?",
+    "title": "El hombre que pesaba un río",
+    "place": "El hombre que pesaba un río",
+    "question": "Un topógrafo lleva tres noches viviendo en mitad de un puente. Ha cobrado por medir el río y ahora lo acusa de haber adelgazado.",
     "roles": [
-      "Comparas los calcos del puente y los trazados del barranco.",
-      "Escuchas las llamadas y ordenas las respuestas de las dos laderas."
+      "En los tejados",
+      "A ras de agua"
     ],
     "world": "expedicion",
-    "month": 5
+    "month": 5,
+    "duration": "8 escenas"
   },
   {
     "id": 20,
-    "title": "La cámara de la marea quieta",
-    "place": "Gruta de las Tres Lunas",
-    "question": "¿Cómo registró la gruta agua inmóvil mientras el mar exterior subía?",
+    "title": "El cuarto de baño del océano",
+    "place": "El cuarto de baño del océano",
+    "question": "En la gruta donde confluyen las aguas hay tres pozos de luz, una bañera con patas y un tapón que pesa más que el Ayuntamiento.",
     "roles": [
-      "Levantas cortes de galerías y niveles de la pared.",
-      "Comparas mareógrafos e inventarios de los guardianes."
+      "En los tejados",
+      "A ras de agua"
     ],
     "world": "expedicion",
-    "month": 5
+    "month": 5,
+    "duration": "8 escenas"
   },
   {
     "id": 21,
-    "title": "La biblioteca de las semillas",
-    "place": "Jardín del Umbral",
-    "question": "¿Qué sobre conserva la variedad que una jardinera prometió a dos aldeas?",
+    "title": "El niño que heredó un charco",
+    "place": "El niño que heredó un charco",
+    "question": "Teo acaba de heredar una finca en la que solo se puede entrar con los pies mojados. Según el inventario, incluye doce patos. Falta uno.",
     "roles": [
-      "Observas cápsulas, dibujos de flores y marcas de injerto.",
-      "Lees préstamos, cultivos sucesivos y devoluciones."
+      "En los tejados",
+      "A ras de agua"
     ],
     "world": "expedicion",
-    "month": 6
+    "month": 6,
+    "duration": "8 escenas"
   },
   {
     "id": 22,
-    "title": "El espejismo de las dos caravanas",
-    "place": "Salinas del Espejo",
-    "question": "¿Llegaron dos caravanas al islote de sal o se duplicó una sola?",
+    "title": "Los camellos no saben leer mapas",
+    "place": "Los camellos no saben leer mapas",
+    "question": "Dos caravanas se acercan por la sal. Una trae el sueldo de todo un pueblo. La otra es un espejismo. Los dos guías insisten en cobrar.",
     "roles": [
-      "Reconstruyes perfiles y posiciones sobre una cuadrícula.",
-      "Conviertes horarios y comparas inventarios de viaje."
+      "En los tejados",
+      "A ras de agua"
     ],
     "world": "expedicion",
-    "month": 6
+    "month": 6,
+    "duration": "8 escenas"
   },
   {
     "id": 23,
-    "title": "El teatro de los vientos",
-    "place": "Anfiteatro del Collado",
-    "question": "¿Qué músico pudo tocar el último acorde cuando el escenario estaba vacío?",
+    "title": "Derecho a voz y a trombón",
+    "place": "Derecho a voz y a trombón",
+    "question": "El consejo votará al anochecer. Han reservado el mejor palco para los vecinos del Dedal. Todos los asientos están bajo el agua.",
     "roles": [
-      "Interpretas las acotaciones y las posiciones de los tubos.",
-      "Reconoces los timbres y contrastas los partes del collado."
+      "En los tejados",
+      "A ras de agua"
     ],
     "world": "expedicion",
-    "month": 6
+    "month": 6,
+    "duration": "8 escenas"
   },
   {
     "id": 24,
-    "title": "La última casilla de ámbar",
-    "place": "Patio de las Doce Manos",
-    "question": "¿Para qué se talló la casilla central que no admite ninguna ficha?",
+    "title": "Una calle para volver andando",
+    "place": "Una calle para volver andando",
+    "question": "La suerte de Sirga depende de un juego infantil tallado en una plaza. Para ganar hay que dejar que el mar se lleve la pieza más cara.",
     "roles": [
-      "Comparas improntas y ensamblas los bordes del tablero.",
-      "Cruzas actas de talleres y marcas de quienes usaron las piezas."
+      "En los tejados",
+      "A ras de agua"
     ],
     "world": "expedicion",
-    "month": 6
+    "month": 6,
+    "duration": "8 escenas"
   },
   {
     "id": 25,
-    "title": "El huésped del azogue",
-    "place": "Pensión del Espejo",
-    "question": "Si en el cuarto seis no hay nadie, ¿de quién es la mano que sigue quitándose un anillo en el espejo?",
+    "title": "La mitad de la cama",
+    "place": "La mitad de la cama",
+    "question": "A las tres, alguien se sienta entre vosotros. Al encender la luz queda la marca en el colchón. En el sueño, esa misma mujer está llamando a la policía para que os saquen de su casa.",
     "roles": [
-      "Examina el dormitorio y los reflejos desde la puerta.",
-      "Reconstruye los cambios de habitación en los libros de la patrona."
+      "En vela",
+      "Al otro lado"
     ],
     "world": "umbravia",
-    "month": 7
+    "month": 7,
+    "duration": "8 escenas"
   },
   {
     "id": 26,
-    "title": "La última risa de la feria",
-    "place": "Carrusel de las Zarzas",
-    "question": "¿Por qué Boca de Tiza ríe a oscuras justo cuando la taquillera cuenta un asiento vacío?",
+    "title": "El premio de consolación",
+    "place": "El premio de consolación",
+    "question": "En la feria podéis ganar una réplica exacta de vuestro dormitorio. Hay alguien dentro, intentando abrir la ventana con los dientes.",
     "roles": [
-      "Escucha al autómata y compara el sentido de marcha.",
-      "Verifica los antiguos billetes de la barraca y el montaje de cada figura."
+      "En vela",
+      "Al otro lado"
     ],
     "world": "umbravia",
-    "month": 7
+    "month": 7,
+    "duration": "8 escenas"
   },
   {
     "id": 27,
-    "title": "La función de los ausentes",
-    "place": "Cine Niebla",
-    "question": "¿Quién proyecta cada noche la silueta de una mujer sobre una pantalla desconectada?",
+    "title": "Salís en los anuncios",
+    "place": "Salís en los anuncios",
+    "question": "El cine proyecta un anuncio de seguros en el que salís corriendo calle abajo en pijama. La taquillera jura que mañana pondrán el final.",
     "roles": [
-      "Reconstruye los fotogramas y su posición en la sala.",
-      "Comprueba las reformas y escucha lo que oyó la acomodadora."
+      "En vela",
+      "Al otro lado"
     ],
     "world": "umbravia",
-    "month": 7
+    "month": 7,
+    "duration": "8 escenas"
   },
   {
     "id": 28,
-    "title": "Las cartas bajo la lengua",
-    "place": "Estafeta de los Olmos",
-    "question": "¿Por qué llegan cartas con la letra de personas vivas contando cosas que aún no recuerdan haber escrito?",
+    "title": "Queridos difuntos",
+    "place": "Queridos difuntos",
+    "question": "Tenéis treinta cartas pendientes de recoger. Todas felicitan vuestro aniversario de boda. La primera venía acompañada de una corona de flores.",
     "roles": [
-      "Sigue los matasellos y las marcas de los rodillos.",
-      "Escucha a los destinatarios y contrasta las entregas con las rutas del cartero."
+      "En vela",
+      "Al otro lado"
     ],
     "world": "umbravia",
-    "month": 7
+    "month": 7,
+    "duration": "8 escenas"
   },
   {
     "id": 29,
-    "title": "El turno de las sombras",
-    "place": "Lavadero de la Acequia",
-    "question": "¿De quién es la quinta sombra si solo cuatro lavanderas entraron al turno de noche?",
+    "title": "Ropa de domingo",
+    "place": "Ropa de domingo",
+    "question": "Tu pareja sale seca del lavadero. Su reflejo se queda debajo del agua, quitándose los zapatos con toda la calma del mundo.",
     "roles": [
-      "Sigue la luz, las siluetas y el caudal de las pilas.",
-      "Contrasta el turno oral con los recibos de ropa y la libreta de llaves."
+      "En vela",
+      "Al otro lado"
     ],
     "world": "umbravia",
-    "month": 8
+    "month": 8,
+    "duration": "8 escenas"
   },
   {
     "id": 30,
-    "title": "La frecuencia de los jueves",
-    "place": "Emisora de la Loma",
-    "question": "¿Por qué una locutora que lleva treinta años en silencio pregunta por teléfono qué tiempo hizo mañana?",
+    "title": "Una canción a medias",
+    "place": "Una canción a medias",
+    "question": "Pedís por radio una canción que aún nadie ha compuesto. La locutora rompe a llorar. Es la canción que le cantaba su mujer.",
     "roles": [
-      "Escucha las cortinillas, las pausas y los saltos de la cinta.",
-      "Comprueba las parrillas, los partes meteorológicos y los registros de llamada."
+      "En vela",
+      "Al otro lado"
     ],
     "world": "umbravia",
-    "month": 8
+    "month": 8,
+    "duration": "8 escenas"
   },
   {
     "id": 31,
-    "title": "La casa que cabe en un cajón",
-    "place": "Taller de Maquetas",
-    "question": "¿Por qué se enciende una ventana en la maqueta minutos antes de que alguien abandone su casa?",
+    "title": "Se alquila la planta baja",
+    "place": "Se alquila la planta baja",
+    "question": "Al carpintero le han encargado una maqueta de la casa. Cada mañana encuentra la mesa puesta para trece en una habitación que nunca ha construido.",
     "roles": [
-      "Mide las habitaciones, las sombras y la posición de sus ventanas.",
-      "Reconstruye por qué la maquetista movió las viviendas del barrio."
+      "En vela",
+      "Al otro lado"
     ],
     "world": "umbravia",
-    "month": 8
+    "month": 8,
+    "duration": "8 escenas"
   },
   {
     "id": 32,
-    "title": "Los pasajeros de la niebla",
-    "place": "Apeadero del Tejo",
-    "question": "¿Por qué las maletas de un tren que nunca paró regresan cada noviembre a un andén sin vías?",
+    "title": "La niña que llegaba tarde",
+    "place": "La niña que llegaba tarde",
+    "question": "Una mujer os pide que impidáis subir al tren a una niña. Antes de que podáis preguntar por qué, la niña os pide exactamente lo mismo de ella.",
     "roles": [
-      "Escucha las señales y sitúa las maletas en los andenes.",
-      "Corrige los horarios y sigue la numeración de las etiquetas de equipaje."
+      "En vela",
+      "Al otro lado"
     ],
     "world": "umbravia",
-    "month": 8
+    "month": 8,
+    "duration": "8 escenas"
   },
   {
     "id": 33,
-    "title": "El jardín de los nombres prestados",
-    "place": "Invernadero de las Viudas",
-    "question": "¿Por qué una flor blanca abre cada vez que alguien pronuncia un apellido que no le pertenece?",
+    "title": "Una docena larga",
+    "place": "Una docena larga",
+    "question": "Una florista prepara vuestro entierro por encargo. Le preguntáis el precio. «Si volvéis andando, os devuelvo la señal».",
     "roles": [
-      "Reconstruye el banco de macetas con fotografías y marcas de riego.",
-      "Comprueba los cambios de apellido en las tarjetas de visita del jardín."
+      "En vela",
+      "Al otro lado"
     ],
     "world": "umbravia",
-    "month": 9
+    "month": 9,
+    "duration": "8 escenas"
   },
   {
     "id": 34,
-    "title": "El último toque de vísperas",
-    "place": "Campanario de Santa Bruma",
-    "question": "¿Quién toca la campana pequeña si su badajo lleva décadas expuesto en el museo?",
+    "title": "Dos por la casa de la Cuesta",
+    "place": "Dos por la casa de la Cuesta",
+    "question": "La campana avisa de cuántas personas quedan dentro. Hacéis un ensayo con la casa vacía. Desde el tejado responden dos voces.",
     "roles": [
-      "Escucha las resonancias desde la torre y la plaza.",
-      "Rastrea por separado campana, badajo, reloj y martillo de horas."
+      "En vela",
+      "Al otro lado"
     ],
     "world": "umbravia",
-    "month": 9
+    "month": 9,
+    "duration": "8 escenas"
   },
   {
     "id": 35,
-    "title": "La voz del fondo",
-    "place": "Aljibe de las Hilanderas",
-    "question": "¿Cómo puede una voz en un pozo cerrado pronunciar el mote que solo conocía la hermana de la guardesa?",
+    "title": "Los que bajaron a buscarnos",
+    "place": "Los que bajaron a buscarnos",
+    "question": "Hay dos nombres en el fondo del depósito. Para leerlos tendréis que levantar una página que lleva treinta años pegada al agua.",
     "roles": [
-      "Compara las tomas del brocal, los ecos y el nivel del agua.",
-      "Reconstruye las antiguas conducciones del aljibe y quién tenía acceso a cada galería."
+      "En vela",
+      "Al otro lado"
     ],
     "world": "umbravia",
-    "month": 9
+    "month": 9,
+    "duration": "8 escenas"
   },
   {
     "id": 36,
-    "title": "Quien cierra el padrón",
-    "place": "Casa Consistorial",
-    "question": "¿Qué hay que escribir en el último renglón si el pueblo sigue llamando a alguien que nunca fue una persona?",
+    "title": "Mañana hacemos café",
+    "place": "Mañana hacemos café",
+    "question": "El agua bajará a las tres y doce. Es también la hora exacta en que Elia dejará de oíros. Le habéis prometido una prueba de que seguís vivos.",
     "roles": [
-      "Examina las marcas, los planos y las voces que quedaron en el salón de plenos.",
-      "Contrasta los tres libros de evacuación y reconstruye qué contaba realmente cada casilla."
+      "En vela",
+      "Al otro lado"
     ],
     "world": "umbravia",
-    "month": 9
+    "month": 9,
+    "duration": "8 escenas"
   },
   {
     "id": 37,
-    "title": "La barca que remontó la noche",
-    "place": "Muelle de las Dos Orillas",
-    "question": "¿Cómo llegó la barca funeraria de Neryt al muelle de arriba cuando el agua corría hacia abajo?",
+    "title": "El pasajero de barro",
+    "place": "El pasajero de barro",
+    "question": "Dentro de una barca funeraria hay un muñeco de barro con tu cara. Cuando le limpias la boca, alguien al otro lado te muerde el dedo.",
     "roles": [
-      "Sigues los rastros que dejó el casco en las dos orillas.",
-      "Cruzas los relevos, las tablillas de carga y las voces del muelle."
+      "Nara · La noche del entierro",
+      "Leo · La excavación"
     ],
     "world": "necropolis",
-    "month": 10
+    "month": 10,
+    "duration": "8 escenas"
   },
   {
     "id": 38,
-    "title": "La hora robada al sol",
-    "place": "Cámara de las Clepsidras",
-    "question": "¿Por qué dos guardianes juraron horas diferentes para la misma entrada de Neryt?",
+    "title": "Cómo robar una hora",
+    "place": "Cómo robar una hora",
+    "question": "El agua de un reloj cae hacia arriba. Cada gota le compra tiempo a una ladrona y se lo descuenta al hombre que la ayuda.",
     "roles": [
-      "Lees las escalas, sus ceros y la posición del poste de sombra.",
-      "Sincronizas las voces de guardia con los ensayos del taller."
+      "Nara · La noche del entierro",
+      "Leo · La excavación"
     ],
     "world": "necropolis",
-    "month": 10
+    "month": 10,
+    "duration": "8 escenas"
   },
   {
     "id": 39,
-    "title": "El nombre bajo la cal",
-    "place": "Patio de los Cartuchos",
-    "question": "¿Quién cubrió el nombre de Neryt y qué dejó legible a propósito?",
+    "title": "Cinco mujeres en la piedra",
+    "place": "Cinco mujeres en la piedra",
+    "question": "El constructor de la barca más famosa del Nilo tenía cinco caligrafías. Una es la de tu madre.",
     "roles": [
-      "Sigues las capas, el borde de las placas y los trazos del cartucho.",
-      "Lees los turnos de trabajo y distingues los testimonios de épocas distintas."
+      "Nara · La noche del entierro",
+      "Leo · La excavación"
     ],
     "world": "necropolis",
-    "month": 10
+    "month": 10,
+    "duration": "8 escenas"
   },
   {
     "id": 40,
-    "title": "El sello de las vendas azules",
-    "place": "Taller del Lino",
-    "question": "¿Cómo pudo sonar hueco un rollo sellado al que el inventario atribuye un fragmento del disco?",
+    "title": "Un vestido para la fuga",
+    "place": "Un vestido para la fuga",
+    "question": "Os han pedido que envolváis una barca de dieciséis metros en un vestido de fiesta. Por suerte, la novia del jefe del puerto acaba de dejarlo.",
     "roles": [
-      "Lees el tejido, los bordes y la secuencia del envoltorio.",
-      "Reconstruyes las cargas y los traslados a partir de recibos y sonidos."
+      "Nara · La noche del entierro",
+      "Leo · La excavación"
     ],
     "world": "necropolis",
-    "month": 10
+    "month": 10,
+    "duration": "8 escenas"
   },
   {
     "id": 41,
-    "title": "Las siete puertas del oeste",
-    "place": "Capilla de las Siete Puertas",
-    "question": "¿Por qué el relieve de Yaru representa siete puertas cuando la capilla solo permite atravesar cuatro?",
+    "title": "El ladrón que entró dos veces",
+    "place": "El ladrón que entró dos veces",
+    "question": "Una hilera de huellas mojadas atraviesa la sala azul. Al otro lado de tres mil años, Leo se quita una zapatilla y comprueba la suela.",
     "roles": [
-      "Orientas el relieve y trabajas con las siluetas de las hojas y las hornacinas.",
-      "Lees el itinerario de las guardianas y sincronizas los puntos de vista."
+      "Nara · La noche del entierro",
+      "Leo · La excavación"
     ],
     "world": "necropolis",
-    "month": 11
+    "month": 11,
+    "duration": "8 escenas"
   },
   {
     "id": 42,
-    "title": "La noche de las estrellas inmóviles",
-    "place": "Estanque de las Estrellas",
-    "question": "¿Qué eran los tres puntos de luz que parecían estrellas inmóviles la noche en que Yaru selló el patio?",
+    "title": "Una cita a mitad del río",
+    "place": "Una cita a mitad del río",
+    "question": "Leo ha dibujado dos sillas a orillas del estanque. Nara llega puntual a la primera cita de su vida. Alguien ocupa ya su silla.",
     "roles": [
-      "Mides los reflejos y orientas las placas desde el puesto de observación.",
-      "Sigues el nivel del agua y los turnos de las guardianas de la luz."
+      "Nara · La noche del entierro",
+      "Leo · La excavación"
     ],
     "world": "necropolis",
-    "month": 11
+    "month": 11,
+    "duration": "8 escenas"
   },
   {
     "id": 43,
-    "title": "El perfume que volvió con la crecida",
-    "place": "Casa del Loto",
-    "question": "¿Cómo llegó a la Casa del Loto una vasija que el almacén del río aún daba por perdida?",
+    "title": "El perfume del oro falso",
+    "place": "El perfume del oro falso",
+    "question": "En la ficha del museo hay una advertencia manuscrita. «Si el oro huele a flores, deja que te lo roben».",
     "roles": [
-      "Entra en el patio de la perfumista y compara cierres, residuos y huellas.",
-      "Sigue a la barquera entre las dos orillas con las cuentas del embarcadero."
+      "Nara · La noche del entierro",
+      "Leo · La excavación"
     ],
     "world": "necropolis",
-    "month": 11
+    "month": 11,
+    "duration": "8 escenas"
   },
   {
     "id": 44,
-    "title": "El juicio de los fragmentos",
-    "place": "Archivo de los Óstraca",
-    "question": "¿Quién vio realmente el fragmento del disco que el tribunal de Yaru dio por entregado?",
+    "title": "El juicio del pájaro cojo",
+    "place": "El juicio del pájaro cojo",
+    "question": "Necesitáis un testigo de hace tres mil años. El único que acepta declarar es una garza dibujada en un trozo de vajilla.",
     "roles": [
-      "Ocupa el banco de las partes y escucha cada pregunta antes de asignarle una respuesta.",
-      "Extiende los fragmentos de cerámica y recompón las caras del acta."
+      "Nara · La noche del entierro",
+      "Leo · La excavación"
     ],
     "world": "necropolis",
-    "month": 11
+    "month": 11,
+    "duration": "8 escenas"
   },
   {
     "id": 45,
-    "title": "La galería que contesta",
-    "place": "Galería de las Voces",
-    "question": "¿Por qué una galería sellada devuelve una palabra que nadie ha pronunciado?",
+    "title": "El minuto de los cómplices",
+    "place": "El minuto de los cómplices",
+    "question": "En un corredor vacío suenan dos golpes de bronce. Tu pareja jura que aún no ha tocado el disco. El tercero lo sientes en los dientes.",
     "roles": [
-      "Entra hasta el umbral de la galería y registra el ritmo de los retornos.",
-      "Recorre los patios de servicio y distingue quién podía hablar a través de la pared."
+      "Nara · La noche del entierro",
+      "Leo · La excavación"
     ],
     "world": "necropolis",
-    "month": 12
+    "month": 12,
+    "duration": "8 escenas"
   },
   {
     "id": 46,
-    "title": "La barca del sol partido",
-    "place": "Astillero Solar",
-    "question": "¿Podéis devolver a flote la barca de Neryt sin convertir una mitad del sol en la imagen equivocada?",
+    "title": "Treinta y una razones para flotar",
+    "place": "Treinta y una razones para flotar",
+    "question": "La barca ha llegado al muelle en paquetes de ropa sucia. Abres el último y descubres una carta de amor donde debería estar el fondo.",
     "roles": [
-      "Sube al andamio de proa y gira los calcos de las tablas.",
-      "Revisa las entregas del astillero desde tierra y comprueba el equilibrio de la carga."
+      "Nara · La noche del entierro",
+      "Leo · La excavación"
     ],
     "world": "necropolis",
-    "month": 12
+    "month": 12,
+    "duration": "8 escenas"
   },
   {
     "id": 47,
-    "title": "La sombra que dejó la reina",
-    "place": "Cámara de la Reina Neryt",
-    "question": "¿Qué orden daba Neryt con dos dedos y quién añadió otros dos a su sombra?",
+    "title": "La mujer que sabía tu nombre",
+    "place": "La mujer que sabía tu nombre",
+    "question": "La sombra de un busto de oro cambia de perfil cuando Leo se acerca. Es su abuela a los nueve años. Se ha dejado las trenzas largas.",
     "roles": [
-      "Acompaña a la portadora de la lámpara y dibuja cada sombra desde su altura.",
-      "Desde el banco del escultor, distingue la piedra original, los añadidos y sus autores."
+      "Nara · La noche del entierro",
+      "Leo · La excavación"
     ],
     "world": "necropolis",
-    "month": 12
+    "month": 12,
+    "duration": "8 escenas"
   },
   {
     "id": 48,
-    "title": "Cuando despierte el disco",
-    "place": "Santuario del Sol Velado",
-    "question": "¿Qué debía revelar el disco de Yaru la mañana en que tres custodios volvieran a reunirse?",
+    "title": "El beso de los ladrones",
+    "place": "El beso de los ladrones",
+    "question": "Habéis robado un barco, un sol y una hora. Os falta robar un beso. En cuanto amanezca, la única puerta entre vosotros se convertirá en piedra.",
     "roles": [
-      "Entra en el santuario, coteja las tres piezas y coloca sus reproducciones sobre la mesa de luz.",
-      "Acompaña a las tres mesas de Yaru y reconstruye qué aceptó compartir cada una."
+      "Nara · La noche del entierro",
+      "Leo · La excavación"
     ],
     "world": "necropolis",
-    "month": 12
+    "month": 12,
+    "duration": "8 escenas"
   }
 ]);

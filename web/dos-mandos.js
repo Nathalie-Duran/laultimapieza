@@ -1,4 +1,4 @@
-// Instrumentos de las dos casas. Las soluciones solo se evalúan en el servidor.
+// Las soluciones y la otra perspectiva permanecen en el servidor.
 (() => {
   'use strict';
   const pictures = {
@@ -29,7 +29,7 @@
   }
   const patterns={
     4:[[22,20],[76,12],[23,68],[79,62]],
-    5:[[17,19],[78,12],[49,45],[18,76],[82,73]],
+    5:[[17,15],[78,12],[49,43],[18,70],[82,68]],
     6:[[16,24],[48,11],[82,31],[17,65],[50,76],[81,65]]
   };
   const playMotion=()=>!document.documentElement.matches('[data-fx-motion=off],.lup-still')&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -43,12 +43,16 @@
   }
   const natural=[0,2,4,5,7,9,11];
   const noteIndex=['do','re','mi','fa','sol','la','si'];
-  window.DosMandos=function(host,device,onChange){
+  window.DosMandos=function(host,device,onChange,draft){
     const {type,options=[],size=5,start=0,weights=[],labels=[]}=device;
     const wheels=type==='diales'||type==='discos', route=type==='ruta', repeat=type==='piano'||type==='pulso';
     const count=(wheels&&labels.length)||device.count||options.length;
     const name=i=>route?String.fromCharCode(65+i%size)+(Math.floor(i/size)+1):String(options[i]??'—');
-    let active=true,vals=[],ac=null,history=[];
+    let active=true,vals=[],ac=null,history=[],timers=[];
+    function stopPlayback(){
+      for(const timer of timers)clearTimeout(timer);
+      timers=[];
+    }
     const root=add(host,'div','gear');
     root.dataset.device=type;
     const hints={
@@ -94,6 +98,7 @@
       }catch{/* La secuencia y el orden siempre tienen representación visual. */}
     }
     function change(next){
+      stopPlayback();
       history.push(vals);
       if(history.length>80)history.shift();
       vals=next;
@@ -190,8 +195,19 @@
     const text=add(root,'div','read');
     text.setAttribute('role','status');
     const tools=add(root,'div','tools');
-    const undo=button(tools,'tool','Deshacer',()=>{if(history.length){vals=history.pop();announce='';paint();}},'undo');
+    const undo=button(tools,'tool','Deshacer',()=>{if(history.length){stopPlayback();vals=history.pop();announce='';paint();}},'undo');
     const clear=button(tools,'tool','Borrar',()=>reset(),'clear');
+    const replay=repeat?button(tools,'tool','Repetir',()=>{
+      stopPlayback();
+      let delay=0;
+      for(const i of vals){
+        timers.push(setTimeout(()=>{
+          if(!active||document.hidden)return;
+          tone(i);pulse(keys[i]);
+        },delay));
+        delay+=type==='piano'?470:i===0?265:510;
+      }
+    }):null;
     function paint(initial=false){
       if(!active)return;
       const done=vals.filter(i=>i>=0).length;
@@ -226,18 +242,21 @@
         }
       }
       undo.disabled=!history.length;
+      if(replay)replay.disabled=!done;
       clear.disabled=done<=(route?1:0);
       text.classList.toggle('dm-full',full);
       text.textContent=announce||done+' / '+count+'   '+(done?arranged.map(name).join(' · '):'');
       onChange(initial?[]:arranged,initial?false:full);
     }
     function reset(){
+      stopPlayback();
       vals=wheels?Array(count).fill(-1):route?[start]:[];
       announce='';history=[];paint(true);
     }
-    reset();
-    return {reset,destroy(){
-      active=false;root.remove();
+    if(draft?.vals){vals=draft.vals;history=draft.history;paint();}
+    else reset();
+    return {reset,snapshot(){return {vals:vals.slice(),history:history.slice()};},destroy(){
+      active=false;stopPlayback();root.remove();
       if(ac&&ac.state!=='closed')ac.close().catch(()=>{});
     }};
   };

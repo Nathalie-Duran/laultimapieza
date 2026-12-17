@@ -4,7 +4,7 @@ import { ApiError, isConfigured } from './auth-provider.mjs';
 import { readJourney, solveJourney } from './season-journey.mjs';
 import { checkPuzzle } from './progression.mjs';
 import { adminMembership, canManageSite } from './admin-access.mjs';
-import { worldSeasonAccess } from './valdemar-wallet.mjs';
+import { worldSeasonAccess,campaignAccess } from './valdemar-wallet.mjs';
 import { cancellationSummary } from './subscription-cancellation.mjs';
 import {withdrawalInput,acceptWithdrawal,newWithdrawalLimiter} from './withdrawals.mjs';
 import { mailKey } from './mail-service.mjs';
@@ -259,6 +259,9 @@ export function createGameApi({config,storageReady=true,verify,withStore,engine,
             ? {...adminMembership(),hasCustomer:Boolean(editorialData.customer),renewal:cancellationSummary(editorialData),seasonAccess:worldSeasonAccess(editorialData,{editorial:true}),
               ...(billing?.partnerOffer?{partnerOffer:await billing.partnerOffer(store,uid,null,true)}:{})}
             : billing?await billing.membership(store,uid,{includeRenewalDate:true}):{canPlay:await authorizePlay({store,uid})===true,checkoutAvailable:false};
+          if(!loadValdemarRelease && membership.seasonAccess?.completed?.length){
+            membership.seasonAccess=campaignAccess(membership.seasonAccess,editorialData || await store.getMemberData(uid,{readOnly:true}),editorialData?'editorial':'paid');
+          }
           membership.canManage=canManageSite(user);membership.ownAccess=membership.canPlay;membership.guestOwners=[];
           return {profile,sessions,journey:await readJourney(store,stories,uid,sessions),activeSessionId:profile.activeSessionId||null,membership};
         }

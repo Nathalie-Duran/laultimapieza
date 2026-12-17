@@ -25,16 +25,19 @@ test('el plano opcional conserva el lugar y la temporada sin repetir la cabecera
   }
 });
 
-test('la ficha 12 ofrece la copia al carbón al visitante y permite a un jugador retomar su expediente',async()=>{
+test('la ficha 12 abre su prólogo para visitantes y permite retomar la historia «Firmen los difuntos»',async()=>{
   const {ValdemarCatalog}=await publicSite();
   const guest=ValdemarCatalog.detail(12);
   const resumed=ValdemarCatalog.detail(12,{availableCases:[12],games:[{id:12,current:2,mode:'duo'}]});
   for(const html of [guest,resumed]){
-    assert.match(html,/<details class="vd-office-slip"><summary>[\s\S]*?Levantar la copia al carbón[\s\S]*?<\/summary><blockquote>/);
+    assert.match(html,/<h1[^>]*>Firmen los difuntos<\/h1>/);
+    assert.match(html,/<a class="abre-prologo" href="\/pareja\/\?caso=12">Jugar el prólogo gratis<\/a>/);
+    assert.match(html,/<details class="vd-modes-help"><summary>Preparar la partida en pareja<\/summary>[\s\S]*?href="\/#perfil"/);
+    assert.doesNotMatch(html,/vd-office-slip|Levantar la copia al carbón/);
   }
   assert.match(guest,/class="vd-cta" href="\/suscripcion\/"/);
   assert.match(resumed,/href="\/#valdemar-jugar\?id=12&amp;retomar=1"[^>]*>Continuar<\/a>/);
-  assert.doesNotMatch(ValdemarCatalog.detail(11),/vd-office-slip/);
+  assert.doesNotMatch(ValdemarCatalog.detail(11),/abre-prologo" href="\/pareja\/\?caso=12"/);
 });
 
 test('las 48 fichas llevan a su propia reliquia y solo anuncian el bloque cuya cuota está programada',async()=>{
@@ -81,7 +84,7 @@ test('la miga de los cuatro mapas vuelve al territorio activo y su nombre se con
 
 test('cada nombre editorial coincide en el catálogo, el mapa, el pase y la invitación al primer caso de su tablero',async()=>{
   const page=await publicSite();
-  const names=['Código Valdemar','La ruta prohibida','El tercer jugador','La ira de Ra'];
+  const names=['Los que cobraron mi muerte','El mar de los tejados','Cuando te duermas','El beso de los ladrones'];
   assert.deepEqual(SEASON_NAMES,names);
   for(const [index,season] of page.Colecciones.seasons.entries()){
     const name=names[index];
@@ -107,7 +110,7 @@ test('los doce bloques presentan exactamente los 48 destinos, con sus ilustracio
       assert.ok(html.includes('data-catalog-world="'+season.board+'"'));
       assert.equal((html.match(/class="vd-card"/g)||[]).length,4);
       assert.equal((html.match(/class="vd-card-action"/g)||[]).length,4);
-      assert.equal((html.match(/a solas o en pareja/g)||[]).length,1);
+      assert.equal((html.match(/Los 48 prólogos se juegan gratis en dos pantallas/g)||[]).length,1);
       assert.ok(html.includes('Mes '+(index*3+block)+' de la suscripción'));
       const chooser=html.match(/<details class="catalog-picker">([\s\S]*?)<\/details>/)[1];
       assert.equal((chooser.match(/<a href=/g)||[]).length,12);
@@ -156,8 +159,11 @@ test('los expedientes, el plano y el catálogo de Valdemar respetan cada bloque 
     const map=page.ValdemarPlano.view(options),detail=page.ValdemarCatalog.detail(id,options);
     assert.ok(map.includes(page.ValdemarCatalog.get(id).title));
     assert.ok(map.includes('data-access="'+(id===5?'done':id>=6&&id<=8?'open':'preview')+'"'));
-    if(id===2)assert.ok(detail.includes('data-vd-offhook'));
-    if(id===1)assert.ok(detail.includes('id="carta-de-ada"'));
+    const item=page.ValdemarCatalog.get(id);
+    assert.ok(detail.includes(item.title)&&detail.includes(item.question)&&detail.includes(item.open),item.title);
+    assert.ok(detail.includes('A · '+item.roleA)&&detail.includes('B · '+item.roleB),item.title);
+    assert.ok(detail.includes('class="abre-prologo" href="/pareja/?caso='+id+'"'),item.title);
+    assert.doesNotMatch(detail,/data-vd-offhook|id="carta-de-ada"/);
     if(id>=5&&id<=8)assert.ok(detail.includes('/#valdemar-jugar?id='+id));
     else assert.ok(!detail.includes('href="/#valdemar-jugar?id='+id+'"'));
   }

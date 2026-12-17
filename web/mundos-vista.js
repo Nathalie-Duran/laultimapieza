@@ -1,37 +1,39 @@
 (() => {
   'use strict';
 
+  const storyTitle=i=>window.Cartelera?.[(i-1)*12]?.world||window.Colecciones?.seasons?.[i-1]?.name||'Mundo '+i;
+  const previous=(i,href)=>({from:'de «'+storyTitle(i)+'»',back:'Volver a «'+storyTitle(i)+'»',href});
   const editions = {
     expedicion: {
-      number:2, offset:12, title:'La ruta prohibida', short:'La ruta prohibida',
+      number:2, offset:12, title:storyTitle(2),short:storyTitle(2),
       genre:'Aventuras',station:'Casilla',count:'expediciones',progress:'expediciones completadas',done:'Expedición completada.',notebook:'Cuaderno de campo',
-      previous:{from:'de Código Valdemar',back:'Volver a Código Valdemar',href:'#casos'},
+      previous:previous(1,'#casos'),
       image:'/ambar-tallado.webp', imageAlt:'Tablero de madera abierto, con animales tallados, dados y caminos de losas que rodean una gema de ámbar.',
-      intro:'Coloca tu peón en una de las doce casillas. Toca el ámbar del centro para ver las piezas que has recuperado.',
+      intro:'Elegid una de las doce rutas. Uno de vosotros recorre los tejados mientras el otro busca una calle sumergida.',
       seal:'Medallón de Ámbar', sealCenter:[52,46.7],
       boardLabel:'Tablero de las doce expediciones', index:'Índice de expediciones',
       selectLabel:'Mover el peón a', launch:'Iniciar expedición', returnLabel:'Volver al tablero',
       positions:[[19.2,89],[49.8,89],[78,72.7],[80.9,37],[51.1,17.8],[24.7,37.5],[28.3,66],[44.4,75.5],[36.2,50.9],[50.6,31.1],[68.1,48.3],[53.9,61.5]]
     },
     umbravia: {
-      number:3, offset:24, title:'El tercer jugador', short:'El tercer jugador',
+      number:3, offset:24, title:storyTitle(3),short:storyTitle(3),
       genre:'Terror psicológico',station:'Lugar',count:'lugares',progress:'faroles encendidos',done:'Caso resuelto, farol encendido.',notebook:'Archivo del pueblo',
-      previous:{from:'de «La ruta prohibida»',back:'Volver a «La ruta prohibida»',href:'#expedicion'},
+      previous:previous(2,'#expedicion'),
       image:'/umbravia-farol.webp', imageAlt:'Un farol de vidrio verde ilumina el pueblo abandonado. Entre la niebla se distinguen el carrusel, el cine y el campanario.',
-      intro:'En el cine, una silueta cruza la pantalla desconectada. Elige una puerta para investigar o toca el farol verde para ver las piezas de tu sello.',
+      intro:'Elegid dónde pasar la noche. Uno de vosotros se queda en vela mientras el otro cruza al sueño.',
       seal:'Farol del pueblo',sealCenter:[52.3,78.7],
       boardLabel:'Calles del pueblo abandonado', index:'Directorio del pueblo',
       selectLabel:'Localizar', launch:'Entrar en el caso', returnLabel:'Volver al pueblo',
       positions:[[17,27],[36,28],[63,28],[80,30],[13,46],[36,44],[60,49],[84,45],[17,77],[36,70],[61,73],[87,76]]
     },
     necropolis: {
-      number:4,offset:36,title:'La ira de Ra',short:'La ira de Ra',
+      number:4,offset:36,title:storyTitle(4),short:storyTitle(4),
       genre:'Aventuras en el antiguo Egipto',station:'Cámara',count:'cámaras',progress:'cámaras resueltas',done:'Cámara resuelta, pieza del disco recuperada.',notebook:'Cuaderno de excavación',
-      previous:{from:'de «El tercer jugador»',back:'Volver a «El tercer jugador»',href:'#umbravia'},
-      image:'/necropolis-descenso.webp',imageAlt:'Corte de la necrópolis de Neryt. Bajo el disco solar, las escaleras comunican tres niveles de cámaras pintadas.',
-      intro:'Del embarcadero a la tumba de Neryt, doce cámaras descienden bajo la arena. Elige un cartucho para explorar su cámara.',
+      previous:previous(3,'#umbravia'),
+      image:'/necropolis-descenso.webp',imageAlt:'Corte de la necrópolis. Bajo el disco solar, las escaleras comunican tres niveles de cámaras pintadas.',
+      intro:'Un mismo objeto, dos épocas. ¿Qué dejaríais en la tumba para que alguien lo encontrara tres mil años después?',
       seal:'Disco del Sol Velado',sealCenter:[50,0],
-      boardLabel:'Las doce cámaras de «La ira de Ra»',index:'Directorio de las cámaras',
+      boardLabel:'Las doce cámaras de «'+storyTitle(4)+'»',index:'Directorio de las cámaras',
       selectLabel:'Explorar',launch:'Entrar en la cámara',returnLabel:'Volver a la necrópolis',
       positions:[[14,38.8],[37.5,38.8],[62,38.8],[87.6,38.8],[13.5,63.5],[37.8,63.5],[63.9,63.5],[87.3,63.5],[12.5,93.5],[37.5,93.5],[61.8,93.5],[86.7,93.5]]
     }
@@ -108,19 +110,21 @@
     const allowed=new Set(editorial?candidates.map(item=>item.id):access?.availableCases||[]);
     const done=new Set(access?.completed||[]), status=access?.seasons?.find(season=>season.number===edition.number);
     const egypt=world==='necropolis', level=Math.floor((local-1)/4);
+    const storySheet=window.Cartelera?.find(x=>x.id===item.id);
     const figureCaption=(egypt?'Nivel '+levels[level]+' · ':'')+edition.station+' '+number(local);
     const focused=new URLSearchParams(location.hash.split('?')[1]||'').get('seccion')==='ficha';
     const heading=focused?'h1':'h2';
     const placeLink=entry=>focused?fileRoute(world,entry.id):route(world,entry.id);
     const catalogLink='/#casos?mundo='+world+'&amp;mes='+(level+1);
-    const card=`<article class="md-file" id="md-file" aria-labelledby="md-case-title"><figure><img src="/mundo-${item.id}.webp" width="768" height="512" alt="" decoding="async"><figcaption>${esc(figureCaption)}</figcaption></figure><div class="md-file-copy">
-        <p class="md-caption">${esc(item.place)}</p><${heading} id="md-case-title" tabindex="-1">${esc(item.title)}</${heading}><p class="md-question">${esc(item.question)}</p>
-        <p class="md-facts"><span>≈ 60 min</span><span>1–2 personas</span><span>Bloque ${level+1} de 3</span></p>
+    const card=`<article class="md-file" id="md-file" aria-labelledby="md-case-title"><figure><img src="${esc(storySheet?.art||'/mundo-'+item.id+'.webp')}" width="768" height="512" alt="" decoding="async"><figcaption>${esc(figureCaption)}</figcaption></figure><div class="md-file-copy">
+        <p class="md-caption">${esc(storySheet?.world||item.place)}</p><${heading} id="md-case-title" tabindex="-1">${esc(item.title)}</${heading}><p class="md-question">${esc(storySheet?.hook||item.question)}</p>
+        <p class="md-facts"><span>2 pantallas</span><span>Prólogo sin cuenta</span><span>Bloque ${level+1} de 3</span></p>
+        ${storySheet?'<div class="ser-profiles">'+storySheet.roles.map((role,i)=>'<span><b>'+('AB'[i])+'</b>'+esc(role)+'</span>').join('')+'</div>':''}
         <a class="abre-prologo" href="/pareja/?caso=${item.id}">Jugar el prólogo gratis</a>
         <div class="md-access">${accessMarkup(edition,item,allowed.has(item.id),done.has(item.id),status)}</div>
         ${focused?(window.RetosTemporada?.salaDeAventura(item.id)||'')+(window.Colecciones?.reliquiaDeJuego?.(item.id,access)||''):''}
-        ${focused&&!allowed.has(item.id)?'<a class="md-demo-link" href="/cinta-87.html?caso='+number(item.id)+'">Probar gratis la demo de La cinta 87</a>':''}
-        <details class="md-file-roles"><summary>Los dos papeles de esta aventura</summary><ol>${item.roles.map((role,i)=>'<li><strong>Papel '+(i+1)+'</strong> '+esc(role)+'</li>').join('')}</ol></details>
+        ${!storySheet&&focused&&!allowed.has(item.id)?'<a class="md-demo-link" href="/cinta-87.html?caso='+number(item.id)+'">Probar gratis la demo de La cinta 87</a>':''}
+        ${storySheet?'<details class="md-file-roles"><summary>Antes de empezar</summary><p>'+esc(storySheet.logline)+'</p><p>Cread una sala y compartid el enlace. Cada persona abre el prólogo en su dispositivo y comunica lo que ve en voz alta. Para continuar en pareja, cada persona necesita acceso al caso completo.</p></details>':`<details class="md-file-roles"><summary>Los dos papeles de esta aventura</summary><ol>${item.roles.map((role,i)=>'<li><strong>Papel '+(i+1)+'</strong> '+esc(role)+'</li>').join('')}</ol></details>`}
         ${focused?'':'<button type="button" class="md-back-pin">'+esc(edition.returnLabel)+'</button>'}</div>
         <nav class="md-stepper" aria-label="Recorrer los doce casos"><a href="${placeLink(previous)}" data-md-way="step" data-md-id="${previous.id}" aria-label="Anterior. ${esc(previous.place)}">Anterior</a><span>${number(local)} / 12</span><a href="${placeLink(next)}" data-md-way="step" data-md-id="${next.id}" aria-label="Siguiente. ${esc(next.place)}">Siguiente</a></nav></article>`;
     if(focused){
@@ -251,4 +255,3 @@
   }
   window.Mundos={view,mount,story,route,nameOf,edition:world=>editions[world]};
 })();
-

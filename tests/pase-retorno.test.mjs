@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createContext, runInContext} from 'node:vm';
+import {shop as editions} from '../series.mjs';
 
 const scripts=await Promise.all(['membership-flow','experience-actions'].map(file=>
   readFile(new URL('../web/'+file+'.js',import.meta.url),'utf8')));
@@ -180,12 +181,13 @@ test('La cuota muestra cuatro juegos enlazados y tres bloques en la temporada',a
   const guest=shop.page.ClubAccess.plans();
   assert.deepEqual([...guest.matchAll(/class="pase-bloque-juegos">Juegos<\/span><strong>([\d–]+)<\/strong>/g)].map(match=>match[1]),['1–4','5–8','9–12']);
   assert.match(guest,/Suscripción mensual<\/p><h1>Esta vez, <em>tú investigas/);
-  assert.match(guest,/Cuatro juegos de misterio al mes/);
+  assert.match(guest,/Cuatro casos por cuota\.<\/strong> Investigad desde dos pantallas/);
   assert.match(guest,/<picture class="pase-escenario">/);
   assert.equal((guest.match(/class="pase-cartela"/g)||[]).length,4);
   assert.match(guest,/href="\/#tableros">Ver las temporadas/);
   for(const id of ['01','02','03','04'])assert.ok(guest.includes('href="/valdemar/'+id+'/"'));
-  assert.match(guest,/Hotel Medianoche/);
+  assert.match(guest,/Los que cobraron mi muerte/);
+  assert.match(guest,/Servicio de cunas/);
   assert.match(guest,/<h2 id="pase-juegos">Tu primer mes<\/h2>/);
   assert.match(guest,/automáticamente al abonar los 48 juegos/);
   assert.match(guest,/Ya tengo cuenta · Entrar/);
@@ -199,6 +201,28 @@ test('La cuota muestra cuatro juegos enlazados y tres bloques en la temporada',a
     shop.login(index+2);
     const page=shop.page.ClubAccess.plans();
     for(let id=1;id<=4;id++)assert.ok(page.includes('href="/#'+world+'?lugar='+id+'&amp;seccion=ficha"'));
+  }
+});
+
+test('las 12 cuotas muestran las 48 historias con su portada, ficha y ocho escenas',async()=>{
+  const shop=await storefront();
+  shop.login(1);
+  assert.equal(editions.length,48);
+  for(let month=1;month<=12;month++){
+    const number=Math.ceil(month/3), block=(month-1)%3+1;
+    shop.page.ClubAccess.set({seasonAccess:{seasons:[],nextPurchase:{number,blocks:[block]}}});
+    const page=shop.page.ClubAccess.plans();
+    const cards=[...page.matchAll(/<li><a href="([^"]+)"><img src="([^"]+)"[^>]*><div class="pase-cartela"><small>Juego (\d+) · 8 escenas<\/small><strong>([^<]+)<\/strong><p>([^<]+)<\/p>/g)];
+    assert.equal(cards.length,4,'mes '+month);
+    for (const [index,[,url,image,id,title,premise]] of cards.entries()){
+      const item=editions[(month-1)*4+index];
+      assert.equal(Number(id),item.id);
+      assert.equal(title,item.title);
+      assert.equal(image,item.art);
+      assert.equal(premise,item.hook);
+      assert.ok(page.includes(item.world));
+      assert.equal(url,number===1?'/valdemar/'+id+'/':'/#'+item.slug+'?lugar='+(item.id-(number-1)*12)+'&amp;seccion=ficha');
+    }
   }
 });
 
@@ -262,11 +286,11 @@ test('La vuelta de Stripe abre el siguiente juego disponible solo cuando el pago
   assert.match(shop.page.ClubAccess.plans(),/Tu pase está activo/);
   assert.match(shop.page.ClubAccess.plans(),/href="\/#casos">Ver mis juegos/);
   shop.page.ClubAccess.set({ownAccess:true,seasonAccess:{availableCases:[1,2,3,4],completed:[]}});
-  assert.match(shop.page.ClubAccess.plans(),/href="\/#valdemar-jugar\?id=1">Empezar La novia de Valdemar/);
+  assert.match(shop.page.ClubAccess.plans(),/href="\/#valdemar-jugar\?id=1">Empezar Mi más sentido pésame/);
   shop.page.ClubAccess.set({ownAccess:true,seasonAccess:{availableCases:[1,2,3,4,5],completed:[1,2,3,4]}});
-  assert.match(shop.page.ClubAccess.plans(),/href="\/#valdemar-jugar\?id=5">Abrir El Consejo de la Isla/);
+  assert.match(shop.page.ClubAccess.plans(),/href="\/#valdemar-jugar\?id=5">Abrir El barco de los domingos/);
   shop.page.ClubAccess.set({ownAccess:true,seasonAccess:{availableCases:[12,13],completed:[12]}});
-  assert.match(shop.page.ClubAccess.plans(),/href="\/#mundos-jugar\?id=13"/);
+  assert.match(shop.page.ClubAccess.plans(),/href="\/#mundos-jugar\?id=13">Abrir Pan para un barrio hundido/);
   shop.page.ClubAccess.set({ownAccess:true,seasonAccess:{availableCases:[1,2],completed:[1,2]}});
   assert.match(shop.page.ClubAccess.plans(),/href="\/#casos">Ver mis juegos/);
   assert.deepEqual(shop.requests,[]);
@@ -281,7 +305,7 @@ test('La renovación muestra títulos confirmados del próximo bloque en Mi susc
   const current=nextUnlock=>{shop.page.ClubAccess.set({...member,nextUnlock});return shop.page.ClubAccess.plans();};
   assert.match(current({at,caseIds:[5,6,7,8]}),/11 de enero de 2090/);
   for(const id of [5,6,7,8])assert.ok(current({at,caseIds:[5,6,7,8]}).includes(shop.page.ValdemarCatalog.get(id).title));
-  assert.match(current({at,caseIds:[13,14,15,16]}),/Las tres bocas del estuario/);
+  assert.match(current({at,caseIds:[13,14,15,16]}),/Pan para un barrio hundido/);
   for(const unlock of [null,{at,caseIds:[101]},{at:at+1,caseIds:[5,6,7,8]}])assert.doesNotMatch(current(unlock),/Juegos de la próxima cuota/);
   shop.page.ClubAccess.set({...member,renewal:{status:'scheduled'},nextUnlock:{at,caseIds:[5,6,7,8]}});
   assert.doesNotMatch(shop.page.ClubAccess.plans(),/Juegos de la próxima cuota/);
@@ -295,6 +319,7 @@ test('La ayuda separa la elección mutua del papel y de la renovación',async()=
   assert.ok(html.includes('href="/pareja/?caso=87">Jugar en pareja'));
   assert.match(html,/crea la sala y la otra entra con el código/);
   assert.match(html,/En las aventuras del pase, cada persona entra con su propia cuenta/);
+  assert.match(html,/Cada caso tiene dos escenas de prólogo y seis de continuación/);
   assert.match(html,/<summary>¿Cómo se reparten los papeles en las aventuras del pase\?/);
   assert.match(html,/un solo compañero a la vez/);
   assert.match(html,/primero que pulsa «En pareja» en ese caso lleva el papel 1/);

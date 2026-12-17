@@ -79,7 +79,7 @@ const valdemarPaths = [];
 for (const item of ctx.ValdemarCatalog.items) {
   const path = ctx.ValdemarCatalog.path(item.id);
   const directory = new URL('.'+path, publicDir);
-  const title = item.title+' · Ficha · Código Valdemar · La Última Pieza';
+  const title = item.title+' · Ficha · Los que cobraron mi muerte · La Última Pieza';
   const metadata = head(title, item.question, base+path, base+item.image)
     .replace(/<meta property="og:image:(?:width|height)"[^>]*>/g, '');
   const html = publicShell
@@ -132,3 +132,4 @@ const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n'
 await writeFile(new URL('sitemap.xml', publicDir), sitemap);
 await writeFile(new URL('robots.txt', publicDir), 'User-agent: *\nDisallow: /api/\nDisallow: /__/\nSitemap: '+base+'/sitemap.xml\n');
 if(stories.length<12)throw Error('Faltan invitaciones para la temporada');console.log('Invitaciones generadas: '+stories.length);}
+

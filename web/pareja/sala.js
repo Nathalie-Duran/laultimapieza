@@ -3,8 +3,9 @@
 const room=document.getElementById('room'),net=document.getElementById('net');
 const params=new URLSearchParams(location.search);
 const requested=Number(params.get('caso')),id=requested===87||Number.isInteger(requested)&&requested>0&&requested<=48?requested:1;
-const cases=[["La novia de Valdemar","/novia-valdemar.jpg"],["Hotel Medianoche","/valdemar-art-02.webp"],["Cita en otra vida","/valdemar-art-03.webp"],["Frecuencia 23:17","/valdemar-art-04.webp"],["El Consejo de la Isla","/valdemar-art-05.webp"],["La subasta de los objetos perdidos","/valdemar-subasta-lotes.webp"],["El negativo número 13","/valdemar-art-07.webp"],["El jardín de las promesas","/valdemar-jardin-camelia.webp"],["La casa de las dos herencias","/valdemar-art-09.webp"],["El banquete de las sillas vacías","/valdemar-art-10.webp"],["La partida que nadie ganó","/valdemar-art-11.webp"],["La oficina de los finales pendientes","/valdemar-art-12.webp"],["Las tres bocas del estuario","/mundo-13.webp"],["El observatorio que perdió el norte","/mundo-14.webp"],["El jardín de las lluvias prestadas","/mundo-15.webp"],["El tren bajo la montaña","/mundo-16.webp"],["La puerta de las cien sombras","/mundo-17.webp"],["El mercado de los pesos huecos","/mundo-18.webp"],["Las voces del puente colgante","/mundo-19.webp"],["La cámara de la marea quieta","/mundo-20.webp"],["La biblioteca de las semillas","/mundo-21.webp"],["El espejismo de las dos caravanas","/mundo-22.webp"],["El teatro de los vientos","/mundo-23.webp"],["La última casilla de ámbar","/mundo-24.webp"],["El huésped del azogue","/mundo-25.webp"],["La última risa de la feria","/mundo-26.webp"],["La función de los ausentes","/mundo-27.webp"],["Las cartas bajo la lengua","/mundo-28.webp"],["El turno de las sombras","/mundo-29.webp"],["La frecuencia de los jueves","/mundo-30.webp"],["La casa que cabe en un cajón","/mundo-31.webp"],["Los pasajeros de la niebla","/mundo-32.webp"],["El jardín de los nombres prestados","/mundo-33.webp"],["El último toque de vísperas","/mundo-34.webp"],["La voz del fondo","/mundo-35.webp"],["Quien cierra el padrón","/mundo-36.webp"],["La barca que remontó la noche","/mundo-37.webp"],["La hora robada al sol","/mundo-38.webp"],["El nombre bajo la cal","/mundo-39.webp"],["El sello de las vendas azules","/mundo-40.webp"],["Las siete puertas del oeste","/mundo-41.webp"],["La noche de las estrellas inmóviles","/mundo-42.webp"],["El perfume que volvió con la crecida","/mundo-43.webp"],["El juicio de los fragmentos","/mundo-44.webp"],["La galería que contesta","/mundo-45.webp"],["La barca del sol partido","/mundo-46.webp"],["La sombra que dejó la reina","/mundo-47.webp"],["Cuando despierte el disco","/mundo-48.webp"]];
-const title=id===87?'La cinta 87':cases[id-1][0], art=id===87?'/cinta87-mesa.webp':cases[id-1][1];
+const entry=id===87?{title:'La cinta 87',art:'/cinta87-mesa.webp',world:'Radio Valdemar'}:window.Cartelera?.find(c=>c.id===id);
+const {title='Un misterio en pareja',art=''}=entry||{};
+document.title=title+' · Prólogo en pareja · La Última Pieza';
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const button=(act,txt,cls='',n='')=>'<button type="button" class="'+cls+'" data-do="'+act+'" data-n="'+n+'">'+esc(txt)+'</button>';
 const strip=code=>code.toUpperCase().replace(/[-\s]/g,'');
@@ -15,27 +16,38 @@ let key=read('player');
 if(!key){key=Array.from(crypto.getRandomValues(new Uint8Array(24)),n=>n.toString(16).padStart(2,'0')).join('');save('player',key);}
 let state,busy=false,timer,selection=[],held='',queued=null,quiet=0;
 let dos=null,flight;
-if(id===1&&read('edition-1')!=='3'){
- try{for(const name of ['recent-1','done-1','until-1'])localStorage.removeItem('lup:duo:'+name);}catch{}
+let ambient;
+function stopPoster(){ambient?.destroy();ambient=null;}
+function poster(record){
+ const art=record.art||entry?.art;
+ if(!art)return '';
+ const people=record.roles||entry?.roles;
+ return '<figure class="duo-cover"><img fetchpriority="high" src="'+esc(art)+'" alt="">'+(people?'<figcaption><span>'+esc(people[0])+'</span><span>'+esc(people[1])+'</span></figcaption>':'')+'</figure>';
+}
+function animatePoster(){
+ stopPoster();
+ const scene=room.querySelector('.duo-cover');
+ if(scene&&window.DosCine)ambient=window.DosCine(scene,{art,fx:['lluvia','puerto','insomnio','desierto'][Number(room.dataset.world)-1]});
 }
 let invite=strip(location.hash.slice(1));
-const solo=id===87?'/cinta-87.html':'/prologos/?caso='+id+'&solo=1';
+
 function lobby(){
  room.dataset.world=String(id===87?1:Math.ceil(id/12));
- const last=read('recent-'+id),inviteOnly=invite.length===10;
+ const last=(id===87||read('edition-'+id)==='4')&&read('recent-'+id),inviteOnly=invite.length===10;
  const secondary=inviteOnly?'<a class="price-link" href="/pareja/?caso='+id+'">Crear una sala nueva</a>':
-  id===1?'':'<a class="price-link" href="'+solo+'">Prefiero jugar a solas</a>';
- room.innerHTML='<div class="lobby"><img src="'+art+'" alt=""><section><p class="eyebrow">En pareja · Dos pantallas</p><h1>'+esc(title)+'</h1>'+
- (id===1?'<p>Hace 27 años, Vera desapareció durante su boda. Hoy vais a reconstruir la última noche en directo. Una pantalla sigue el rodaje. La otra recibe una llamada de la novia.</p>':'')+
- '<p>Cada uno verá una parte de la historia. Hablad en voz alta o por teléfono. No os enseñéis las pantallas.</p>'+
- (inviteOnly?'<p>Ya tienes una invitación. Únete desde tu propio dispositivo.</p>':'<div class="row">'+button('create','Crear sala para dos','primary')+(last&&Number(read('until-'+id))>Date.now()?button('resume','Retomar mi sala'):'')+'</div>')+
+  id===87?'<a class="price-link" href="/cinta-87.html">Prefiero jugar a solas</a>':'';
+ room.innerHTML='<div class="lobby">'+poster(entry||{})+'<section><p class="eyebrow">'+esc(entry?.world||'Dos pantallas')+' · Prólogo</p><h1>'+esc(title)+'</h1>'+
+ (entry?.hook?'<p class="duo-hook">'+esc(entry.hook)+'</p>':'')+
+ '<p class="duo-directions">Dos personas, dos pantallas. Contad lo que veis sin enseñaros las pistas.</p>'+
+ (inviteOnly?'<p>Ya tienes una invitación. Únete desde tu dispositivo.</p>':'<div class="row">'+button('create','Crear sala para dos','primary')+(last&&Number(read('until-'+id))>Date.now()&&read('done-'+id)!==last?button('resume','Retomar mi sala'):'')+'</div>')+
  '<form id="enter"><label for="code">'+(inviteOnly?'Vuestro código':'¿Tienes un código?')+'</label><div class="row"><input id="code" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXXX XXXXX" value="'+esc(inviteOnly?fmt(invite):'')+'" required><button type="submit" class="'+(inviteOnly?'primary':'')+'">Unirme</button></div></form>'+
  '<p class="note">Gratis · Sin cuenta · La sala dura 6 horas.</p>'+secondary+'</section></div>';
+ animatePoster();
  room.querySelector('form').onsubmit=e=>{e.preventDefault();const code=strip(document.getElementById('code').value);if(!/^[A-Z2-9]{10}$/.test(code)){net.textContent='Introduce las diez letras o números del código.';return;}send('join',{code});};
 }
 function invitation(){
  const url=location.origin+'/pareja/?caso='+state.id+'#'+state.code;
- return '<div class="lobby"><img alt="" src="'+state.art+'"><section><p class="eyebrow">Sala abierta · Esperando a tu pareja</p><h1>'+esc(state.title)+'</h1>'+(state.id===1?'<p>'+esc(state.intro)+'</p>':'')+'<p>En el otro dispositivo, abre el enlace que vas a compartir o escribe este código en «Unirme».</p><strong class="code">'+fmt(state.code)+'</strong><div class="row">'+button('copy','Copiar enlace de la sala','primary')+'</div><input id="link" readonly aria-label="Enlace de invitación" value="'+esc(url)+'"><p class="note">Deja abierta esta pantalla. La partida empezará al entrar la segunda persona.</p></section></div>';
+ return '<div class="lobby">'+poster(state)+'<section><p class="eyebrow">Esperando a tu pareja</p><h1>'+esc(state.title)+'</h1>'+(state.intro?'<p class="duo-hook">'+esc(state.intro)+'</p>':'')+'<p>En el otro dispositivo, abre el enlace que vas a compartir o escribe este código en «Unirme».</p><strong class="code">'+fmt(state.code)+'</strong><div class="row">'+button('copy','Copiar enlace de la sala','primary')+'</div><input id="link" readonly aria-label="Enlace de invitación" value="'+esc(url)+'"><p class="note">Deja abierta esta pantalla. La partida empezará al entrar la segunda persona.</p></section></div>';
 }
 const fragments=a=>a.map((text,i)=>button('mark',text,'fragment',i)).join('');
 function map(g){
@@ -71,11 +83,13 @@ async function act(input){
 function paint(){
  const s=state;
  room.dataset.world=String(s.id===87?1:Math.ceil(s.id/12));
- if(s.phase==='wait'){room.innerHTML=invitation();return;}
+ if(s.phase==='wait'){room.innerHTML=invitation();animatePoster();return;}
+ stopPoster();
  if(s.mansion){
-  if(s.mansion.ending)save('done-1',s.code);
+  if(s.role==='a'&&!s.mansion.ending)window.MedicionComercial?.demo?.();
+  if(s.mansion.ending)save('done-'+s.id,s.code);
   if(dos){dos.update(s.mansion);return;}
-  room.innerHTML='<div class="top"><span class="eyebrow">Prólogo · Dos pantallas</span><span>Sala '+fmt(s.code)+'</span></div><section id="dos-game"></section>';
+  room.innerHTML='<div class="top"><span class="eyebrow">'+esc(s.title)+'</span><span>Sala '+fmt(s.code)+'</span></div><section id="dos-game"></section>';
   dos=window.DosMundos.mount(document.getElementById('dos-game'),{state:s.mansion,role:s.role.toUpperCase(),act,preview:true});
   window.scrollTo?.(0,0);
   return;
@@ -118,7 +132,7 @@ async function transmit(op,extra){
   if(state&&s.revision===state.revision&&s.code===state.code&&(!s.mansion||dos)){quiet++;if(op==='solve'||net.textContent.startsWith('Reconectando'))net.textContent='';return s;}
   net.textContent='';
   if(!state){
-   if(s.id===1)save('edition-1','3');
+   if(s.id!==87)save('edition-'+s.id,'4');
    save('recent-'+s.id,s.code);save('until-'+s.id,String(s.expires));
    history.replaceState(null,'','/pareja/?caso='+s.id+'#'+s.code);
   }
@@ -139,7 +153,7 @@ async function transmit(op,extra){
   busy=false;
   const saved=queued;queued=null;
   if(saved&&state&&state.level===saved.level&&state.phase===saved.phase&&state.chosen==null){void send(saved.op,saved.extra);return;}
-  if(retry&&state&&state.phase!=='end')timer=setTimeout(()=>send('sync'),document.hidden?18000:quiet>28?6000:2400);
+  if(retry&&state&&state.phase!=='end'&&!state.mansion?.ending)timer=setTimeout(()=>send('sync'),document.hidden?18000:quiet>28?6000:2400);
  }
 }
 room.addEventListener('click',async e=>{
@@ -171,5 +185,5 @@ room.addEventListener('click',async e=>{
 });
 lobby();
 if(invite.length===10&&read('recent-'+id)===invite)send('sync',{code:invite});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state&&state.phase!=='end')send('sync');});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state&&state.phase!=='end'&&!state.mansion?.ending)send('sync');});
 })();

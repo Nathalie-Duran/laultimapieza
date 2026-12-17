@@ -46,7 +46,7 @@ if(typeof document!=='undefined')document.addEventListener('submit',async event=
    const next=document.querySelector('.waiting-interest h3');if(next){next.tabIndex=-1;next.focus();}
  }catch(error){status.textContent=error.message||'No hay conexión. Vuelve a intentarlo.';button.disabled=false;}
 });
-const seasonNames=['Código Valdemar','La ruta prohibida','El tercer jugador','La ira de Ra'];
+const seasonNames=['Los que cobraron mi muerte','El mar de los tejados','Cuando te duermas','El beso de los ladrones'];
 const seasonRoutes=['casos','expedicion','umbravia','necropolis'];
 function passMap(number,held){
  const paid=new Set(held?.paidBlocks||[]);
@@ -60,13 +60,12 @@ function blockGames(number,block){
  const games=(catalog||[]).filter(game=>game.id>=first&&game.id<first+4);
  if(!games.length)return '';
  const month=(number-1)*3+block;
- const clues=['La novia desaparecida acaba de llamar al plató.','Tres llaves distintas abren la misma suite.','Una carta guarda el secreto de una cita de hace 25 años.','Dos llamadas llegan a la emisora desde años distintos.'];
  return `<section class="pase-seleccion" aria-labelledby="pase-juegos"><header class="pase-seccion"><p class="pase-supra">${seasonNames[number-1]}</p><h2 id="pase-juegos">${month===1?'Tu primer mes':'Tus juegos del mes '+month}</h2></header>
   <ol class="pase-caratulas">${games.map(game=>{
    const id=String(game.id).padStart(2,'0');
    const link=number===1?'/valdemar/'+id+'/':'/#'+seasonRoutes[number-1]+'?lugar='+(game.id-offset)+'&amp;seccion=ficha';
    const image=number===1?game.image:'/mundo-'+game.id+'.webp';
-   const clue=clues[game.id-1]||game.place;
+   const clue=game.question||game.place;
    return `<li><a href="${link}"><img src="${esc(image)}" alt="" width="400" height="248" loading="lazy" decoding="async"><div class="pase-cartela"><small>Juego ${id}${game.duration?' · '+esc(game.duration):''}</small><strong>${esc(game.title)}</strong>${clue?'<p>'+esc(clue)+'</p>':''}</div></a></li>`;
   }).join('')}</ol></section>`;
 }
@@ -115,9 +114,9 @@ function questions(){
    <details><summary>¿Cómo se reparten los papeles en las aventuras del pase? ¿Puedo jugar a solas?</summary><p>El primero que pulsa «En pareja» en ese caso lleva el papel 1. Cuando su compañero pulsa «En pareja», recibe el papel 2. Cada uno ve las pistas de su carpeta y las pruebas comunes. Comparad lo que habéis encontrado para decidir juntos. En solitario puedes ver ambos expedientes. Si cambias de modalidad, conservas el avance.</p></details>
    <details><summary>¿Cuándo empieza y cuándo termina el descuento de pareja?</summary><p>Al contratar o retomar un pase, la primera cuota personal es de ${monthlyPrice()} con IVA. Cuando los dos os habéis elegido en el perfil y ambos tenéis una suscripción personal activa, cada uno obtiene un 50 % de descuento en su próxima renovación y en las siguientes. Si cambiáis de compañero o uno deja de tener la suscripción activa, las próximas cuotas vuelven a la tarifa general. Las facturas ya emitidas conservan su importe. <a href="/#perfil?seccion=pareja">Gestionar mi compañero</a></p></details>
    <h2>Desbloqueos y llaves</h2>
-   <details><summary>¿Cuántos juegos se abren y cuánto dura cada uno?</summary><p>Cada cuota mensual abona cuatro juegos. Si empiezas desde el principio, la primera abre los juegos 01 a 04. La segunda suma los casos 05 a 08 y la tercera completa los doce con los casos 09 a 12. Calcula 75–90 minutos para el primer misterio y unos 60 para los siguientes de Código Valdemar. Puedes volver al punto guardado desde <a href="/#archivo">Mis partidas</a>.</p></details>
-   <details><summary>¿Para qué sirven las llaves?</summary><p>El nuevo pase incluye una llave al contratar y otra en cada renovación confirmada. Los retos de los dos primeros bloques de cada temporada dan una llave. Los del tercer bloque dan dos. Cada temporada tiene también una sala con seis minijuegos que se abre con su primera aventura. En la Sala de Ada, reúne los seis hallazgos y resuelve la deducción final para ganar una llave de Código Valdemar. En las otras tres salas puedes ganar hasta ocho llaves por sala al resolver sus estaciones. También ganas una llave con tu primer desenlace en cada aventura. En pareja, cada participante recibe la suya. Repetir una prueba o la aventura conserva el primer premio. Una pista orientativa cuesta una llave, una pista detallada dos y la solución explicada tres. En pareja, paga quien pide la pista y ambos pueden leerla. <a href="/#desafios">Explorar Retos extra</a></p></details>
-   <details><summary>¿Qué ocurre si me salto un desafío diario o una misión semanal?</summary><p>Tu partida y tus llaves se conservan. Desde el primer caso de Código Valdemar puedes jugar una prueba diaria por una llave y una misión de tres etapas por dos llaves cada semana. Cada edición indica cuándo cierra, en horario de Madrid. <a href="/#desafios?seccion=calendario">Abrir el calendario compartido</a></p></details>
+   <details><summary>¿Cuántos juegos se abren y cuánto dura cada uno?</summary><p>Cada cuota mensual abona cuatro juegos. Si empiezas desde el principio, la primera abre los juegos 01 a 04. La segunda suma los casos 05 a 08 y la tercera completa los doce con los casos 09 a 12. Cada caso tiene dos escenas de prólogo y seis de continuación. El tiempo depende de lo que tardéis en descubrir las pistas. Puedes volver al punto guardado desde <a href="/#archivo">Mis partidas</a>.</p></details>
+   <details><summary>¿Para qué sirven las llaves?</summary><p>El nuevo pase incluye una llave al contratar y otra en cada renovación confirmada. Los retos de los dos primeros bloques de cada temporada dan una llave. Los del tercer bloque dan dos. Cada temporada tiene también una sala con seis minijuegos que se abre con su primera aventura. En la Sala de Ada, reúne los seis hallazgos y resuelve la deducción final para ganar una llave de Los que cobraron mi muerte. En las otras tres salas puedes ganar hasta ocho llaves por sala al resolver sus estaciones. También ganas una llave con tu primer desenlace en cada aventura. En pareja, cada participante recibe la suya. Repetir una prueba o la aventura conserva el primer premio. Una pista orientativa cuesta una llave, una pista detallada dos y la solución explicada tres. En pareja, paga quien pide la pista y ambos pueden leerla. <a href="/#desafios">Explorar Retos extra</a></p></details>
+   <details><summary>¿Qué ocurre si me salto un desafío diario o una misión semanal?</summary><p>Tu partida y tus llaves se conservan. Desde el primer caso de Los que cobraron mi muerte puedes jugar una prueba diaria por una llave y una misión de tres etapas por dos llaves cada semana. Cada edición indica cuándo cierra, en horario de Madrid. <a href="/#desafios?seccion=calendario">Abrir el calendario compartido</a></p></details>
    <details><summary>¿Cómo paso a la siguiente temporada?</summary><p>Al guardar los doce desenlaces de una temporada puedes jugar los bloques ya abonados de la siguiente. Cada cuota nueva se acumula aunque avances más despacio. <a href="/#tableros">Ver las cuatro temporadas en orden</a></p></details>
    <h2>Cobros, privacidad y avisos</h2>
    <details><summary>¿Cómo gestiono o cancelo mi suscripción?</summary><p>Abre la gestión de la baja. Si tienes una renovación pendiente, verás la fecha hasta la que puedes jugar. Para detener los próximos cobros, pulsa «Confirmar la baja». Conservas el periodo abonado y puedes terminar las temporadas pagadas por completo, en orden.</p><p>${renewalLink()}</p></details>
@@ -260,7 +259,7 @@ function presentOffer(number,held,offer,reviewing,focused,signed,returnToPass){
     <picture class="pase-escenario"><source media="(max-width: 700px)" srcset="/pase-mesa-movil.jpg"><img src="/pase-mesa.jpg" width="1536" height="1024" alt="" fetchpriority="high"></picture>
     <div class="pase-oferta">
     <p class="pase-supra">Suscripción mensual</p><h1>${title}</h1>
-    <p class="pase-premisa">${returning?status:'<strong>Cuatro juegos de misterio al mes.</strong> Examina fotos, escucha grabaciones y une las pistas. Juega online, a solas o en pareja.'}</p>
+    <p class="pase-premisa">${returning?status:'<strong>Cuatro casos por cuota.</strong> Investigad desde dos pantallas y decidid juntos qué hacer al final. Con tu pase también puedes explorar las dos perspectivas a solas.'}</p>
     <div class="pase-precio-accion">${price}
     ${!returning&&status?'<p class="pase-disponibilidad" role="status">'+status+'</p>':''}
     <div class="pase-acciones">${action}${signed?'<a class="pase-muestra" href="/#archivo">Volver a mis partidas</a>':'<a class="pase-muestra pase-demo" href="/cinta-87.html">Probar la demo gratis</a>'}</div></div></div></header>

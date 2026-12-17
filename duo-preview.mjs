@@ -1,12 +1,7 @@
 // Public two-screen investigations. Only the current private view crosses the wire.
 import {randomBytes,randomInt,createHash} from 'node:crypto';
-import {readFileSync} from 'node:fs';
-import {runInNewContext} from 'node:vm';
-import {inicio,vista,jugar,prologo} from './dos-mundos.mjs';
+import {inicio,vista,jugar,shop} from './series.mjs';
 import {ApiError} from './auth-provider.mjs';
-const storyContext={};
-for(const file of ['historias','reglas'])runInNewContext(readFileSync(new URL('./web/prologos/'+file+'.js', import.meta.url),'utf8'),storyContext);
-const games=storyContext.Prologos, rules=storyContext.Pruebas;
 const radio={
  id:87,name:'La cinta 87',art:'/cinta87-mesa.webp',
  intro:'Faltan minutos para la última emisión. Identificad la bobina original antes de que el tren abandone la estación.',
@@ -26,11 +21,8 @@ const radio={
  ],
  end:'Al rebobinar descubrís un billete dentro de la funda. Tiene un destino escrito a lápiz. Valdemar.'
 };
-const mansion={
- id:1,name:'La novia de Valdemar',art:'/novia-valdemar.jpg',steps:prologo,
- intro:'Hace 27 años, Vera desapareció durante su boda. Hoy vais a reconstruir la última noche en directo. Una pantalla sigue el rodaje. La otra recibe una llamada de la novia.'
-};
-const gameOf=id=>id===1?mansion:id===87?radio:games.find(g=>g.id===id);
+const games=new Map(shop.map(g=>[g.id,{id:g.id,name:g.title,intro:g.open,art:g.art,steps:[{},{}]}]));
+const gameOf=id=>id===87?radio:games.get(id);
 const digest=s=>createHash('sha256').update(s).digest('hex');
 const problem=(status,message)=>{throw Object.assign(new Error(message),{duoStatus:status})};
 const invalid=()=>problem(400,'Revisa el código o la acción.');
@@ -44,7 +36,7 @@ function view(room,role){
  const game=gameOf(room.id), level=room.level, step=game.steps[level];
  const shared={code:room.code,id:game.id,title:game.name,role,revision:room.revision,expires:room.expires,level,total:game.steps.length};
  if(!room.b)return {...shared,phase:'wait',intro:game.intro,art:game.art};
- if(game===mansion){
+ if(game.id!==87){
   const personal=vista(room.mansion,role.toUpperCase());
   return {...shared,phase:personal.ending?'end':'mansion',level:personal.ending?shared.total:personal.current-1,mansion:personal};
  }
@@ -55,14 +47,6 @@ function view(room,role){
   const [desk,fragment,task,options,,art]=step[role];
   return {...state,desk,fragment,task,options,art,audio:level===0&&role==='a'};
  }
- const archive=(level%2===0)===(role==='a');
- if(room.phase==='puzzle'){
-  const p=step.puzzle;
-  if(archive)return {...state,desk:'Cuaderno de pistas',task:'Explica la regla a tu pareja. Solo su pantalla tiene los mandos.',rule:p.q,grid:p.grid,hint:step.hint,fragments:room.order.map(i=>game.spots[i][3])};
-  return {...state,desk:'Mesa de trabajo',task:step.verb,type:p.type,options:p.options,labels:p.labels,weights:p.weights,width:p.grid?.length,start:p.grid?.join('').indexOf('S')};
- }
- if(archive)return {...state,...(state.chosen==null?{}:{annotation:game.spots[room.order[state.chosen]][0]}),desk:'Archivo',task:'Pregunta qué acción tiene tu pareja. Busca el fragmento que la explica y descríbele el lugar.',fragments:room.order.map(i=>game.spots[i][3]),hint:step.hint};
- return {...state,desk:'Escenario',task:step.verb,art:game.art,spots:game.spots.map(s=>s.slice(0,3)),items:rules.bag(game,level),intro:game.intro};
 }
 function solveMansion(room,input,role){
  if(!room.b)return;
@@ -91,45 +75,14 @@ function act(room,input,role){
  const game=gameOf(room.id),step=game.steps[room.level];
  const simultaneous=input.op==='mark'&&input.revision===room.revision-1&&room.picks[role]==null&&room.picks[role==='a'?'b':'a']!=null;
  if(!step||!room.b||(!simultaneous&&input.revision!==room.revision))return;
- const archive=(room.level%2===0)===(role==='a');
- const advance=()=>{room.level++;next(room,game)};
- if(room.phase==='puzzle'){
-  if(archive||input.op!=='solve')invalid();
-  const p=step.puzzle, a=input.answer;
-  if(!Array.isArray(a)||a.length>80||!a.every(x=>Number.isSafeInteger(x)&&x>=0))invalid();
-  let ok;
-  if(p.type==='route'){
-   let route=rules.empty(p);
-   ok=a[0]===route[0] && a.slice(1).every(i=>{
-    if(i>=p.grid.length**2)return false;
-    const after=rules.move(p,route,i);if(after.length!==route.length+1)return false;
-    route=after;return true;
-   })&&rules.solved(p,route);
-  }else{
-   if(a.some(i=>i>=p.options.length)||p.type!=='dial'&&new Set(a).size!==a.length)invalid();
-   ok=rules.solved(p,a);
-  }
-  if(ok)advance();else room.errors++;
- }else{
-  if(input.op!=='mark'||!Number.isInteger(input.index))invalid();
-  let choice=input.index;
-  if(game.id===87){
-   if(choice<0||choice>=step[role][3].length)invalid();
-  }else{
-   if(choice<0||choice>=game.spots.length)invalid();
-   if(!archive&&((step.use||'')!==(input.item||''))){problem(422,step.use?'Selecciona el objeto que necesitas en el inventario.':'Prueba sin objeto esta vez.');}
-  }
-  if(room.picks[role]!=null)return;
-  room.picks[role]=choice;
-  const {a,b}=room.picks;
-  if(a!=null&&b!=null){
-   const ok=game.id===87?a===step.a[4]&&b===step.b[4]:
-      room.order[room.level%2?b:a]===step.at&&(room.level%2?a:b)===step.at;
-   room.picks={};
-   if(!ok)room.errors++;
-   else if(step.puzzle){room.phase='puzzle';room.errors=0;}
-   else advance();
-  }
+ if(input.op!=='mark'||!Number.isInteger(input.index)||input.index<0||input.index>=step[role][3].length)invalid();
+ if(room.picks[role]!=null)return;
+ room.picks[role]=input.index;
+ const {a,b}=room.picks;
+ if(a!=null&&b!=null){
+  room.picks={};
+  if(a===step.a[4]&&b===step.b[4]){room.level++;next(room,game);}
+  else room.errors++;
  }
  room.revision++;
 }
@@ -174,21 +127,21 @@ export function makeDuo(withStore){
    const alphabet='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
    const code=Array.from(randomBytes(10),b=>alphabet[b%32]).join('');
    const room={code,id:input.id,a:hash,b:null,revision:0,expires:now+21600000,level:0};
-   if(room.id===1){room.mansion=inicio(true);room.last={a:0,b:0};}
+   if(room.id!==87){room.mansion=inicio(true,room.id);room.last={a:0,b:0};}
    else next(room,gameOf(room.id));
    await withStore(store=>store.writeDuo(room,true));return view(room,'a');
   }
   if(typeof input.code!=='string'||!/^[A-Z2-9]{10}$/.test(input.code)||!['join','sync','mark','solve'].includes(input.op))invalid();
   return withStore(async store=>{
    const room=await store.readDuo(input.code,input.op!=='sync');
-   if(!room||now>=room.expires||room.id===1&&room.mansion?.version!==3)missing();
+   if(!room||now>=room.expires||room.id!==87&&(room.mansion?.version!==4||room.mansion?.id!==room.id))missing();
    const before=room.revision;
    if(input.op==='join'&&!room.b&&room.a!==hash){room.b=hash;room.revision++;}
    const role=room.a===hash?'a':room.b===hash?'b':null;
    if(!role){if(input.op==='join')problem(409,'Ya hay dos personas en esta sala.');missing();}
    let outcome;
    if(input.op==='mark'||input.op==='solve'){
-    if(room.id===1)outcome=solveMansion(room,input,role);
+    if(room.id!==87)outcome=solveMansion(room,input,role);
     else act(room,input,role);
    }
    if(room.revision!==before)await store.writeDuo(room,false);
