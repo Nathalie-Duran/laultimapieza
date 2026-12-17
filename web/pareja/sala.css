@@ -23,6 +23,8 @@ main{max-width:76rem}h1{font-size:clamp(2.1rem,4.4vw,3.8rem)}.lobby{display:grid
 #room :is(.duo-entry,.duo-wait){display:grid;grid-template-columns:minmax(0,1.03fr) minmax(0,.97fr);align-items:center;gap:clamp(1.7rem,4.2vw,4.1rem);padding:0}
 #room .duo-cover{position:relative;overflow:hidden;isolation:isolate;border-radius:15px;margin:0;width:100%;height:100%;min-height:clamp(25rem,37vw,33rem);background:var(--panel);box-shadow:0 20px 60px -16px #020508ad}
 #room .duo-cover>img{display:block;position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:cover;object-position:50% 42%}
+/* Keep Inés and the hotel gate together on tall crops. Match the light coordinates in dos-cine. */
+#room[data-edition="4"] .duo-cover>img,#room[data-edition="4"] .nv-encore .nv-shot>img{object-position:90% 50%}
 #room .duo-cover:after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;box-shadow:inset 0 0 0 1px var(--line);border-radius:inherit;background:linear-gradient(180deg,#04091140,transparent 28%,transparent 55%,#040c13d1 93%,#040c13ed)}
 #room .duo-stamp{position:absolute;z-index:3;top:1.15rem;left:1.15rem;padding:.4rem .8rem;border-radius:6px;border:1px solid #fff4d73b;color:#fff4d8;background:#080e14bf;letter-spacing:.13em;text-transform:uppercase;font:700 .74rem/1.35 system-ui,sans-serif}
 #room .duo-cover figcaption{position:absolute;inset:auto 0 0;z-index:3;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.1rem;padding:clamp(.95rem,2vw,1.65rem);color:var(--paper);text-shadow:0 1px 5px #000}
@@ -188,4 +190,34 @@ main{max-width:76rem}h1{font-size:clamp(2.1rem,4.4vw,3.8rem)}.lobby{display:grid
  #room .nv-game .nv-line{gap:.25rem .75rem}
  #room .nv-game .nv-title{gap:.4rem;padding-bottom:.7rem}
  #room .nv-game .nv-location{font-size:.9rem}
+}
+/* Cooperative signals stay outside the instrument so playback and focus are undisturbed. */
+#room .duo-team{gap:.65rem 1rem}
+#room .duo-team .eyebrow{flex:1 1 15rem;margin:0}
+#room .duo-team [hidden]{display:none}
+#room .duo-signals{display:flex;align-items:stretch;gap:.45rem;min-width:0}
+#room .duo-signals button{display:inline-flex;align-items:center;justify-content:center;gap:.45rem;font:560 .9rem/1.26 system-ui,sans-serif;color:var(--paper);background:#192730;border:1px solid var(--line);border-radius:8px;min-height:44px;padding:.55rem .78rem}
+#room .duo-signals svg{color:#abdcd9;flex:none;width:1.15rem;height:1.15rem}
+#room .duo-signals button:is(:hover,:focus-visible){background:#223841;border-color:#98d6cd}
+#room .duo-signals button:active{background:#365862}
+#room #duo-sent{min-width:9.55rem;font-size:.88rem}
+#room .duo-wire{position:sticky;z-index:5;top:max(.5rem,env(safe-area-inset-top));pointer-events:none;display:flex;justify-content:center;height:0;align-items:flex-start}
+#room #duo-received:not(:empty){display:flex;align-items:center;gap:.6rem;max-width:100%;padding:.55rem 1rem;border-radius:20px;border:1px solid #91d6cc97;background:#103035;color:#dcfffa;box-shadow:0 6px 20px #0007;font:620 .95rem/1.3 system-ui,sans-serif;text-align:center}
+#room #duo-received:not(:empty):before{content:'';flex:none;width:.55rem;height:.55rem;border-radius:50%;background:#aaf3e3;box-shadow:0 0 10px #9ffae4ae}
+#room .duo-radio-step{display:flex;align-items:center;gap:.6rem;color:var(--gold);letter-spacing:.085em;text-transform:uppercase;font:700 .83rem/1.25 system-ui,sans-serif;margin:0 0 .85rem}
+#room .duo-radio-step svg{width:1.65rem;height:1.65rem;flex:none}
+@media(max-width:1110px){
+ #room .duo-signals{order:3;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+ #room .duo-team .eyebrow{flex:1 1 10rem}
+ #room #duo-sent{min-width:0}
+}
+@media(max-width:560px){
+ #room .duo-team{gap:.45rem .65rem}
+ #room .duo-signals{gap:.35rem}
+ #room .duo-signals button{font-size:.88rem;padding:.38rem .25rem;overflow-wrap:anywhere}
+ #room .duo-signals svg{display:none}
+ #room #duo-sent{font-size:.83rem}
+}
+@media(prefers-reduced-motion:no-preference){
+ html:not([data-fx-motion=off]):not(.lup-still) #room #duo-received:not(:empty){animation:nv-arrive .25s ease-out}
 }

@@ -97,10 +97,221 @@
     return '<label>'+safe(label)+'<select name="'+name+'"><option value="">Elige una opción</option>'+
       Object.entries(choices).map(([key,text])=>option(key,text,selected)).join('')+'</select></label>';
   }
+  function createRadioSound(host) {
+    const doc=host.ownerDocument, win=doc?.defaultView;
+    if(!win)return {render(){},destroy(){},cue(){}};
+    const Audio=win.AudioContext||win.webkitAudioContext;
+    let button,pilot,panel,frame,ctx,bus,bed,rain,hum,noise,generic;
+    let mode='off',playing=false,disposed=false;
+    function reflect(){
+      if(!button)return;
+      button.hidden=!Audio||mode==='off'||Boolean(doc.querySelector('#lup-fx'));
+      button.setAttribute('aria-pressed',String(!!ctx));
+      const label=button.querySelector('span');
+      if(label)label.textContent=ctx?'Silenciar':'Activar sonido';
+    }
+    function stop(){
+      const old=ctx;
+      ctx=bus=bed=rain=hum=noise=null;
+      old?.close().catch(()=>{});
+      reflect();
+    }
+    function mix(){
+      if(!bed)return;
+      const at=ctx.currentTime;
+      bed.gain.setTargetAtTime(playing ? .055 : 1,at,playing ? .025 : .32);
+      rain.frequency.setTargetAtTime(mode==='deposito'?570:mode==='ending'?900:1550,at,.28);
+      hum.gain.setTargetAtTime(mode==='cabina' ? .018 : mode==='ending' ? .003 : .009,at,.3);
+    }
+    function level(output,value){
+      const gain=ctx.createGain();
+      gain.gain.value=value;gain.connect(output);
+      return gain;
+    }
+    function filter(output,type,hz){
+      const node=ctx.createBiquadFilter();
+      node.type=type;node.frequency.value=hz;node.connect(output);
+      return node;
+    }
+    function build(){
+      bus=win.GamePreferences?.audioOutput?.(ctx)||ctx.destination;
+      bed=level(bus,0);
+      // Stereo rain on glass. Short resonances sit behind a softer, filtered tape hiss.
+      const rate=ctx.sampleRate;
+      noise=ctx.createBuffer(2,Math.floor(rate*6.7),rate);
+      for(let channel=0;channel<2;channel++){
+        const samples=noise.getChannelData(channel);
+        for(let i=0;i<samples.length;i++)samples[i]=(Math.random()-.5)*.8;
+        for(let i=0;i<125;i++){
+          const start=Math.floor(Math.random()*samples.length),pitch=750+Math.random()*1800;
+          const strength=.12+Math.random()*.38;
+          for(let k=0;k<rate*.036&&start+k<samples.length;k++){
+            const t=k/rate;
+            samples[start+k]+=strength*Math.exp(-135*t)*Math.sin(2*Math.PI*t*(pitch+4900*t));
+          }
+        }
+      }
+      const loop=ctx.createBufferSource();
+      loop.buffer=noise;loop.loop=true;
+      rain=filter(level(bed,.13),'lowpass',800);
+      loop.connect(filter(rain,'highpass',125));
+      loop.connect(filter(level(bed,.012),'bandpass',3800));
+      loop.start();
+      // A low motor drone drifts with the slight speed variation of the tape.
+      hum=level(bed,0);
+      const motor=ctx.createOscillator(),flutter=ctx.createOscillator();
+      motor.frequency.value=98;flutter.frequency.value=.21;
+      flutter.connect(level(motor.frequency,.45));
+      motor.connect(hum);motor.start();flutter.start();
+      mix();
+    }
+    function cue(name){
+      if(!ctx||playing||ctx.state!=='running')return;
+      const now=ctx.currentTime;
+      function note(delay,hz,end,seconds,volume,texture=false){
+        const at=now+delay,env=level(bus,0);
+        const source=texture?ctx.createBufferSource():ctx.createOscillator();
+        const tone=texture?filter(env,'bandpass',hz):source;
+        if(texture){source.buffer=noise;source.connect(tone);}
+        else source.connect(env);
+        tone.frequency.setValueAtTime(hz,at);
+        tone.frequency.exponentialRampToValueAtTime(end,at+seconds);
+        env.gain.setValueAtTime(0,at);
+        env.gain.linearRampToValueAtTime(volume,at+Math.min(.01,seconds/6));
+        env.gain.exponentialRampToValueAtTime(.0001,at+seconds);
+        source.start(at);source.stop(at+seconds+.01);
+      }
+      try{
+        if(name==='take'){
+          note(0,850,4400,.24,.31,true);note(.08,3200,940,.2,.17,true);
+        }else if(name==='place'){
+          note(0,1350,570,.06,.36,true);note(.01,220,95,.12,.08);
+        }else if(name==='tune'){
+          note(0,680,5100,.39,.27,true);note(.065,1550,390,.17,.018);
+        }else if(name==='error'){
+          note(0,238,140,.19,.044);note(.095,175,124,.2,.036);
+        }else if(name==='solve'||name==='ending'){
+          const notes=name==='ending'?[196,293.66,392,493.88]:[392,587.33,783.99];
+          notes.forEach((hz,i)=>note(i*.145,hz,hz,1.3,.047));
+        }
+      }catch{stop();}
+    }
+    // The global sound control in “Cómo se juega” owns its own audio context.
+    function otherSound(){
+      if(ctx)stop();
+      Promise.resolve().then(()=>{
+        if(!disposed)generic=doc.querySelector('.game-atmosphere[aria-pressed="true"]');
+      });
+    }
+    async function toggle(){
+      if(ctx){stop();return;}
+      if(!Audio||disposed||mode==='off')return;
+      let fresh;
+      try{
+        (doc.querySelector('.game-atmosphere[aria-pressed="true"]')||generic)?.click();
+        generic=null;
+        fresh=ctx=new Audio();
+        reflect();
+        await fresh.resume();
+        if(ctx!==fresh)return;
+        build();cue('tune');
+        if(button)button.title='Ambiente y efectos de Radio Valdemar';
+      }catch{
+        if(ctx===fresh||!ctx){
+          stop();
+          if(button)button.title='Sonido no disponible. Pulsa para reintentarlo.';
+        }
+      }
+    }
+    function meter(){
+      if(!playing||!panel)return;
+      // Cinta piloto, 8.8 s. Follow the audio clock even after a seek or a pause.
+      const t=pilot.currentTime;
+      const pulse=(t>=1.45&&t<1.63)||(t>=1.85&&t<2.03)||(t>=2.25&&t<3.04);
+      const click=(t>=.2&&t<.25)||(t>=8.35&&t<8.41);
+      const value=pulse ? .97 : click ? .54 : t<.2||t>8.45 ? 0 : .11+.045*Math.sin(t*35);
+      panel.style.setProperty('--signal',value.toFixed(3));
+      frame=win.requestAnimationFrame(meter);
+    }
+    function sync(event){
+      if(frame)win.cancelAnimationFrame(frame);
+      frame=null;
+      playing=event?.type==='playing'&&!pilot.paused;
+      panel?.classList.toggle('is-playing',playing);
+      if(playing)meter();else panel?.style.removeProperty('--signal');
+      mix();
+    }
+    const events=['playing','pause','waiting','ended','error','emptied'];
+    function detach(){
+      button?.removeEventListener('click',toggle);
+      for(const type of events)pilot?.removeEventListener(type,sync);
+      sync();button=pilot=panel=null;
+    }
+    function render(scene){
+      if(disposed)return;
+      detach();mode=scene;
+      if(mode==='off')stop();
+      button=host.querySelector('[data-radio-sound]');
+      button?.addEventListener('click',toggle);
+      reflect();
+      pilot=host.querySelector('[data-c87-pilot]');
+      panel=pilot?.closest('.c87-inspection');
+      for(const type of events)pilot?.addEventListener(type,sync);
+      mix();
+    }
+    function hide(){pilot?.pause();stop();}
+    function visibility(){if(doc.hidden)hide();}
+    doc.addEventListener('game-atmosphere-change',otherSound);
+    doc.addEventListener('visibilitychange',visibility);
+    win.addEventListener('pagehide',hide);
+    function destroy(){
+      disposed=true;hide();detach();generic=null;
+      doc.removeEventListener('game-atmosphere-change',otherSound);
+      doc.removeEventListener('visibilitychange',visibility);
+      win.removeEventListener('pagehide',hide);
+    }
+    return {render,destroy,cue};
+  }
+
   function mount(host,options={}) {
     mounts.get(host)?.destroy();
     const exitLabel=options.exitLabel||'Volver al catálogo';
+const radio=createRadioSound(host);
+    const doc=host.ownerDocument,media=doc?.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)');
+    let still=Boolean(media?.matches || doc?.documentElement?.classList.contains('lup-still'));
+    try{if(window.localStorage.getItem('lup-movimiento-v1')==='off')still=true;}catch{}
+    const equalizer='<svg aria-hidden="true" width="21" height="18" viewBox="0 0 21 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 7v4M6 4v10M10 1v16M14 5v8M18 7v4"/></svg>';
+    function broadcast(){
+      const progress=!state?0:state.seen.length+state.items.filter(item=>item!=='piloto').length+Number(state.combined)+Number(state.solved);
+      const label=!state?'Radio Valdemar':state.ending?'Fin de emisión':state.solved?'Original recuperado':state.view==='explore'?roles[state.role].room:'Mesa de investigación';
+      return '<div class="rv-console" data-radio-console><div class="rv-id"><i aria-hidden="true"></i>'+safe(label)+'</div>'+
+        (state&&!state.ending?'<div class="rv-steps" aria-hidden="true">'+Array.from({length:6},(_,n)=>'<i'+(n<progress?' class="lit"':'')+'></i>').join('')+'</div>':'')+
+        '<div class="rv-controls"><button type="button" data-radio-sound aria-pressed="false">'+equalizer+'<span>Activar sonido</span></button>'+
+        '<button type="button" data-c87="motion" aria-pressed="'+!still+'">'+(still?'Activar efectos':'Pausar efectos')+'</button></div></div>';
+    }
+    function lens(event){
+      const photo=event.target.closest?.('[data-c87="zoom"]');
+      if(!photo||photo.getAttribute('aria-pressed')!=='true')return;
+      const rect=photo.getBoundingClientRect();
+      photo.style.setProperty('--x',100*(event.clientX-rect.left)/rect.width+'%');
+      photo.style.setProperty('--y',100*(event.clientY-rect.top)/rect.height+'%');
+    }
+    function switchMotion(){
+      const panel=host.querySelector('.c87'),btn=host.querySelector('[data-c87="motion"]');
+      if(!panel||!btn)return;
+      panel.dataset.still=String(still);
+      btn.setAttribute('aria-pressed',String(!still));
+      btn.textContent=still?'Activar efectos':'Pausar efectos';
+    }
+    function reduce(e){if(e.matches){still=true;switchMotion();}}
+    media?.addEventListener?.('change',reduce);
+    host.addEventListener('pointermove',lens);
+    function inspect(id){
+      const indicator=id==='magnetofono'?'<span class="rv-meter" aria-hidden="true"><i></i></span>':'';
+      return '<button type="button" class="c87-inspection-photo" data-c87="zoom" aria-pressed="false" aria-label="Ampliar foto de '+places[id].toLowerCase()+'"><img src="'+photos[id]+'" alt="" width="600" height="600">'+indicator+'<span class="rv-lens" aria-hidden="true">Ampliar</span></button>';
+    }
     let state=read(),curtain=state?.mode==='duo'&&!state.ending,resetting=false,alternate=false;
+
     let transcript=false,notice='',disposed=false,draft={},worktop=null,armed='';
     function event(name){try{options.onEvent?.(name)?.catch?.(()=>{});}catch{/* Analytics do not gate play. */}}
     function commit(){save(state);}
@@ -115,7 +326,9 @@
       else if(curtain)page=handoff();
       else if(state.ending)page=endingPage();
       else page=desk();
-      host.innerHTML='<div class="c87">'+page+(!state||curtain||resetting||state.ending?feedback():'')+'</div>';
+      const mode=curtain||resetting?'off':!state?'opening':state.ending?'ending':state.role;
+      host.innerHTML='<div class="c87" data-mode="'+mode+'" data-still="'+still+'">'+(mode==='off'?'':broadcast())+page+(!state||curtain||resetting||state.ending?feedback():'')+'</div>';
+      radio.render(mode);
       if(state&&!curtain&&!resetting&&!state.ending&&window.MesaDeJuego){
         const progress=state.seen.length+state.items.filter(id=>id!=='piloto').length+Number(state.combined)+Number(state.solved);
         const objective=state.solved?'Decide qué hacer con la grabación.':nextStep().label+'.';
@@ -131,13 +344,13 @@
     }
     function feedback(){return '<p class="c87-status" role="status" aria-live="polite" tabindex="-1" data-c87-status>'+safe(notice)+'</p>';}
     function prologue(){
-      return '<section class="c87-opening"><div class="c87-poster"><img src="/cinta87-mesa.webp" alt="Una cinta de casete y material del archivo de radio sobre una mesa."></div>'+
-        '<div class="c87-opening-copy"><p class="c87-kicker">Escape room online · Demo gratuita</p>'+
-        '<h1 tabindex="-1" data-c87-heading>La cinta 87</h1><p class="c87-lead">Tres cajas de Radio Valdemar. Solo una guarda la grabación original de la última emisión.</p>'+
-        '<p>Escucha la señal de la cabina y compárala con los precintos del archivo. ¿Qué caja abrirías?</p>'+
+      return '<section class="c87-opening"><div class="c87-poster"><img src="/cinta87-mesa.webp" alt="Casete 87 en el reproductor de Radio Valdemar." fetchpriority="high"><div aria-hidden="true" class="rv-dust"></div></div>'+
+        '<div class="c87-opening-copy"><p class="c87-kicker">Última emisión · Demo gratuita</p>'+
+        '<h1 tabindex="-1" data-c87-heading>La cinta 87</h1><p class="c87-lead">La emisora ha cerrado. En el archivo quedan tres cajas y una sola grabación original.</p>'+
+        '<p>Escucha la cinta piloto, examina los precintos y decide qué caja abrir.</p>'+
         '<p class="c87-meta">10–15 min · Sin cuenta · Audio con texto</p><div class="c87-actions">'+
-        control('start','Jugar en pareja','duo',true)+control('start','Jugar en solitario','solo')+'<gameplay-help context="demo"></gameplay-help></div>'+
-        '<p class="c87-small">En pareja usad dos dispositivos. Una persona crea la sala y la otra introduce el código. Contad lo que veis sin enseñar la pantalla. En solitario se abren las dos carpetas.</p>'+
+        control('start','Jugar en solitario','solo',true)+control('start','Jugar en pareja','duo')+'<gameplay-help context="demo"></gameplay-help></div>'+
+        '<p class="c87-small">En pareja necesitáis dos dispositivos. Una persona crea la sala y la otra introduce el código.</p>'+
         '<div class="c87-links">'+control('exit',exitLabel)+'</div></div></section>';
     }
     function handoff(){
@@ -177,7 +390,7 @@
       if(!id){
         const labels={magnetofono:'Escuchar el piloto',acetato:'Examinar el sobre',libro:'Leer el registro',hoja:'Examinar las fichas'};
         return '<section class="c87-room" data-c87-room="'+state.role+'"><header class="c87-room-intro"><p class="c87-kicker">'+role.name+'</p>'+heading(role.room)+'<p>'+role.task+'</p></header><div class="c87-evidence-grid">'+
-          role.places.map(key=>'<button type="button" class="c87-evidence-card" data-c87="place" data-value="'+key+'"><span class="c87-object-photo"><img src="'+photos[key]+'" alt="" width="600" height="600"></span><span class="c87-object-caption"><strong>'+places[key]+'</strong><span>'+(examined(key)?'Consultado · Volver a abrir':labels[key])+'</span></span></button>').join('')+
+          role.places.map(key=>'<button type="button" class="c87-evidence-card" data-examined="'+examined(key)+'" data-c87="place" data-value="'+key+'"><span class="c87-object-photo"><img src="'+photos[key]+'" alt="" width="600" height="600"></span><span class="c87-object-caption"><strong>'+places[key]+'</strong><span>'+(examined(key)?'Consultado · Volver a abrir':labels[key])+'</span></span></button>').join('')+
           '</div>'+feedback()+(role.places.every(examined)?nextButton():'')+'</section>';
       }
       let detail;
@@ -195,7 +408,7 @@
         detail='<p>Las fichas de dos turnos están impresas una encima de otra. Se distinguen tres cajas, A4, B6 y C2, pero los sellos y las señales se superponen.</p>'+
           '<blockquote>Una franja negra recorre el margen izquierdo de la hoja. En el derecho solo hay una perforación de archivador.</blockquote>'+objectButton('hoja');
       }
-      return '<section class="c87-paper c87-inspection"><div class="c87-inspection-photo"><img src="'+photos[id]+'" alt="" width="600" height="600"></div><div class="c87-inspection-copy"><p class="c87-kicker">'+role.room+'</p>'+heading(places[id])+detail+feedback()+(examined(id)?nextButton():'')+
+      return '<section class="c87-paper c87-inspection">'+inspect(id)+'<div class="c87-inspection-copy"><p class="c87-kicker">'+role.room+'</p>'+heading(places[id])+detail+feedback()+(examined(id)?nextButton():'')+
         '<div class="c87-links">'+control('back','Volver a '+role.room.toLowerCase())+'</div></div></section>';
     }
     function lightTable(){
@@ -236,10 +449,10 @@
     }
     function deduction(){
       if(state.solved){
-        return '<section class="c87-paper"><p class="c87-kicker">Caja C2 · Original recuperado</p>'+heading('La última voz del andén')+
+        return '<section class="c87-paper rv-solved"><p class="c87-kicker">Caja C2 · Original recuperado</p>'+heading('La última voz del andén')+
           '<blockquote>«Son las once y diecisiete. Hemos dejado la luz del vestíbulo encendida hasta la llegada del último tren».</blockquote>'+
           '<p>La jefa de andén grabó esa despedida antes de entregar las llaves. En la funda no dejó ninguna indicación sobre una segunda emisión.</p>'+
-          feedback()+'<fieldset><legend>¿Qué haréis con la grabación?</legend><p>Podéis devolver su voz a las ondas o reservar la escucha a quienes trabajaron en la estación.</p>'+
+          feedback()+'<fieldset><legend>¿Qué hacer con la grabación?</legend><p>¿Debe volver su voz a las ondas o quedarse entre quienes trabajaron en la estación?</p>'+
           '<div class="c87-actions">'+Object.entries(endings).map(([key,e])=>control('ending',e.label,key)).join('')+'</div></fieldset></section>';
       }
       const missing=[];
@@ -263,6 +476,7 @@
     function activeSection(){return state.view==='deduction'?'evidence':state.view;}
     function goTo(view){
       if(!validViews.has(view))return;
+      if(view==='explore'&&state.view==='explore')state.detail=null;
       state.view=view;notice='';commit();draw(true);
     }
     function desk(){
@@ -314,7 +528,7 @@
     }
     function endingPage(){
       const key=alternate?(state.ending==='emitir'?'custodiar':'emitir'):state.ending,ending=endings[key];
-      return '<section class="c87-ending"><figure class="c87-final-photo"><img src="/c87-caja-bobina.webp" width="640" height="640" alt="La bobina de la última emisión, recuperada en su caja de archivo."></figure><div class="c87-ending-copy"><p class="c87-kicker">'+(alternate?'Lectura alternativa':'Desenlace guardado')+'</p>'+heading(ending.title)+'<p class="c87-lead">'+ending.text+'</p>'+
+      return '<section class="c87-ending"><figure class="c87-final-photo"><img src="'+(key==='emitir'?'/valdemar-art-01.webp':'/c87-caja-bobina.webp')+'" width="640" height="640" alt="'+(key==='emitir'?'Una casete en el andén bajo la lluvia.':'La bobina recuperada en su caja de archivo.')+'"></figure><div class="c87-ending-copy"><p class="c87-kicker">'+(alternate?'Lectura alternativa':'Desenlace guardado')+'</p>'+heading(ending.title)+'<p class="c87-lead">'+ending.text+'</p>'+
         (alternate?'<p class="c87-small">Tu elección guardada sigue siendo «'+endings[state.ending].label+'».</p>':
           '<div class="c87-souvenir"><strong>Ficha de oyente · Cinta 87</strong><p>Recuerdo de la demo '+(storageBlocked?'disponible durante esta visita.':'guardado en este navegador.')+' No añade llaves al pase de temporada.</p></div>')+
         '</div>'+followup()+'<div class="c87-end-options"><div class="c87-actions">'+control('exit',exitLabel)+control('alternate',alternate?'Volver a mi desenlace':'Leer el otro desenlace')+'</div>'+
@@ -332,8 +546,18 @@
       const btn=e.target.closest?.('[data-c87]');
       if(!btn||!host.contains(btn))return;
       let action=btn.dataset.c87,value=btn.dataset.value;
+      if(action==='motion'){still=!still;switchMotion();return;}
+      if(action==='zoom'){
+        const zoom=btn.getAttribute('aria-pressed')!=='true';
+        btn.setAttribute('aria-pressed',String(zoom));
+        btn.querySelector('.rv-lens').textContent=zoom?'Reducir':'Ampliar';
+        btn.style.removeProperty('--x');btn.style.removeProperty('--y');
+        if(zoom&&e.detail)lens(e);
+        radio.cue('place');return;
+      }
       notice='';
       if(action==='exit'){
+        radio.render('off');
         stopAudio();
         if(options.onExit)options.onExit();else window.location.assign('/#casos');
         return;
@@ -346,7 +570,7 @@
         window.location.assign(roomPath);return;
       }
       if(action==='start'&&!state && value==='solo'){
-        state=fresh('solo');commit();event('start');draw(true);return;
+        radio.cue('tune');state=fresh('solo');commit();event('start');draw(true);return;
       }
       if(!state)return;
       if(action==='uncover' && curtain){curtain=false;draw(true);return;}
@@ -355,10 +579,15 @@
       if(state.view==='bag'&&!state.combined&&['arm','place-item','align'].includes(action)){
         if(action==='arm'&&state.items.includes(value))armed=value;
         else if(action==='place-item'&&['first','second'].includes(value)){
-          if(state.items.includes(armed))draft[value]=armed;
+          if(state.items.includes(armed)){
+            const other=value==='first'?'second':'first';
+            if(draft[other]===armed)draft[other]=draft[value]||'';
+            draft[value]=armed;armed='';
+          }
           else notice='Selecciona un objeto de la bandeja primero.';
         }else if(action==='align'&&['izquierda','derecha'].includes(value))draft.side=value;
         else return;
+        radio.cue(notice?'error':action==='align'?'tune':'place');
         draw(notice?'notice':false);
         if(!notice)host.querySelector('[data-c87="'+action+'"][data-value="'+value+'"]')?.focus();
         return;
@@ -368,7 +597,7 @@
         action=step.type;value=step.place||step.view;
       }
       if(action==='view'){goTo(value);return;}
-      else if(action==='role'){state.role=otherRole(state.role);state.view='explore';state.detail=null;curtain=state.mode==='duo';transcript=false;draft={};}
+      else if(action==='role'){state.role=otherRole(state.role);state.view='explore';state.detail=null;curtain=state.mode==='duo';transcript=false;armed='';draft={};}
       else if(action==='place' && roles[state.role].places.includes(value)){
         state.view='explore';state.detail=value;transcript=false;
         if(value==='libro'&&!state.seen.includes('register'))state.seen.push('register');
@@ -380,6 +609,7 @@
       else if(action==='ending' && state.solved && Object.hasOwn(endings,value)){state.ending=value;event('complete');}
       else return;
       commit();
+      radio.cue(action==='take'||action==='transcript'?'take':action==='ending'?'ending':action==='role'?'tune':'place');
       const focus=action==='hint'?'hint':action==='transcript'?'transcript':notice?'notice':true;
       draw(focus);
     }
@@ -390,7 +620,13 @@
         return;
       }
       if(form?.dataset.c87Form!=='combine'||!['first','second','side'].includes(field.name))return;
+      if(field.name!=='side'&&field.value){
+        const other=field.name==='first'?'second':'first';
+        if(draft[other]===field.value){draft[other]=draft[field.name]||'';form.elements.namedItem(other).value=draft[other];}
+      }
       draft[field.name]=field.value;
+      armed='';form.querySelectorAll('.c87-tray button').forEach(node=>node.setAttribute('aria-pressed','false'));
+      radio.cue('place');
       const template=form.ownerDocument.createElement('template');
       template.innerHTML=lightTable();
       for(const selector of ['.c87-supports','.c87-registration'])form.querySelector(selector).replaceWith(template.content.querySelector(selector));
@@ -411,6 +647,7 @@
         if(window.MotorAventuras.evaluarPrueba(manifestRule,[draft.box,draft.mark])){state.solved=true;notice='Has localizado el original.';event('solved');}
         else notice='Esa combinación no coincide con las dos pruebas. Coteja la señal y el precinto en la misma fila.';
       }else return;
+      radio.cue((form.dataset.c87Form==='combine'?state.combined:state.solved)?'solve':'error');
       commit();draw(state.solved?true:'notice');
     }
     function pilotText(){
@@ -431,7 +668,7 @@
     }
     function storage(e){
       if(e.key!==storageKey && e.key!==null)return;
-      state=read();curtain=state?.mode==='duo'&&!state.ending;transcript=false;alternate=false;resetting=false;draft={};
+      state=read();armed='';curtain=state?.mode==='duo'&&!state.ending;transcript=false;alternate=false;resetting=false;draft={};
       notice='El progreso se ha actualizado en otra pestaña.';draw();
     }
     host.addEventListener('click',click);host.addEventListener('change',previewSlot);host.addEventListener('submit',submit);host.addEventListener('ended',audioEnded,true);
@@ -451,6 +688,7 @@
     host.ownerDocument?.addEventListener('game-preferences-change',updatePilotText);
     const handle={destroy(){
       if(disposed)return;
+      radio.destroy();media?.removeEventListener?.('change',reduce);host.removeEventListener('pointermove',lens);
       disposed=true;host.ownerDocument?.removeEventListener('game-preferences-change',updatePilotText);worktop?.destroy();stopAudio();host.removeEventListener('click',click);host.removeEventListener('change',previewSlot);host.removeEventListener('submit',submit);
       host.removeEventListener('ended',audioEnded,true);window.removeEventListener('storage',storage);window.removeEventListener('club-offer-ready',offerReady);host.replaceChildren();mounts.delete(host);
     }};

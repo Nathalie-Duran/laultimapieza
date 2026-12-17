@@ -28,3 +28,53 @@ dialog{background:var(--glass);border:1px solid var(--line);border-radius:12px;p
 @media(max-width:370px){.rail nav{display:none}.copy h1{font-size:11vw}.sub span{display:block;margin:4px 0 0;padding:0;border:0}.fx{right:auto;left:var(--x)}}
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*,*::after,*::before{transition:none!important;animation:none!important}.beam{display:none}}
 .rail .brand-icon{position:relative;display:block;width:40px;height:44px;overflow:hidden}.rail .brand-icon img{position:absolute;width:78px;height:78px;top:-2px;left:-19px;max-width:none;filter:brightness(0) invert(89%) sepia(25%) saturate(643%) hue-rotate(339deg)}.finder button:disabled{opacity:.52;cursor:default}@media(max-width:720px){.rail .brand-icon{width:29px;height:32px}.rail .brand-icon img{width:57px;height:57px;left:-14px;top:-1px}}
+/* El faro permanece en el 40 % del fotograma. */
+.index-home .backdrop{width:max(100%,1325px);height:100%;aspect-ratio:auto}
+.index-home .still{object-position:72% 54%}
+.index-home .beam{right:60%;top:41.5%;opacity:.4}
+.index-home .feature{min-height:clamp(38rem,45vw,58rem);padding-bottom:clamp(3.2rem,4vw,6rem)}
+.index-home .fx{bottom:4.7%}
+.index-home .fx button{font-size:.875rem;min-height:44px}
+.index-home .listen-alone{display:inline-flex;align-items:center;gap:.6rem;font-weight:600;color:#ffdaaa;min-height:44px;font-size:.94rem;margin-top:.3rem}
+.index-home .listen-alone:hover{text-decoration:underline;text-underline-offset:.32rem;color:white}
+.index-home .how-photo img{object-position:90% 50%}
+.index-home .how-photo:after{background:linear-gradient(0deg,#060d11 1%,#060d11d9 35%,transparent 84%),linear-gradient(90deg,#020b0f66,transparent)}
+.index-home #demo{padding:clamp(1.7rem,4vw,4rem);background:linear-gradient(90deg,#081019fa 12%,#081019cd 48%,#080e1355 90%),url(/cinta87-mesa.webp) center 48% / cover;border:1px solid #ffffff30;border-radius:12px;min-height:16rem}
+.index-home #demo .more{background:#0b141aeb}
+.index-home .world-genre,.index-home .photo span{font-size:.77rem}
+#carta{background:#111c22;border-color:#a4825f;color:#fff4df;box-shadow:0 2rem 6rem #0009}
+#carta::backdrop{backdrop-filter:blur(7px)}
+#carta .paper{background:linear-gradient(105deg,#ffedc8ef,#fceacae8),url(/ines-san-telmo.jpg) 80% 60% / cover;color:#261a15}
+#carta .mark{border:3px double;letter-spacing:.045em}
+#carta[data-result=acierto] [data-option="1"]{color:#bbf6d5;border-color:#85daac}
+#carta #feedback:empty{margin:0}
+#carta #feedback:not(:empty){border-left:2px solid #e8bd78;padding-left:1rem}
+@keyframes telmoArrival{0%{opacity:0;transform:translateY(.65rem) rotate(-1.5deg)}100%{opacity:1;transform:none}}
+@keyframes telmoInk{0%{opacity:.2;transform:rotate(15deg) scale(1.4)}90%{opacity:1;transform:rotate(10deg) scale(.93)}}
+@keyframes telmoGlow{0%,100%{opacity:.28}55%{opacity:.8}58%{opacity:.59}60%{opacity:.77}}
+@media(prefers-reduced-motion:no-preference){
+  html:not(.calm) #carta[open] .paper{animation:telmoArrival .48s ease both}
+  html:not(.calm) #carta[data-result=acierto] .mark{animation:telmoInk .28s ease both}
+  html:not(.calm) .backdrop:after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 74% 44%,#ffa75238,transparent 23%);mix-blend-mode:screen;animation:telmoGlow 9s ease infinite}
+}
+@media(min-width:721px) and (max-width:1150px){
+  .index-home .feature .backdrop{right:-120px;width:1250px}
+  .index-home .feature .beam{display:none}
+}
+@media(min-width:721px) and (max-width:930px){
+ .index-home .feature .backdrop{right:-138px;width:1100px}
+ .index-home .fx{bottom:3.3%}
+}
+@media(max-width:720px){
+  .index-home .feature{padding:clamp(280px,65vw,400px) var(--x) 1rem;min-height:0}
+  .index-home .feature .backdrop{right:0;width:100%;height:clamp(340px,83vw,510px);min-height:0}
+  .index-home .feature .still{object-position:78% 50%}
+  .index-home .feature:after{background:linear-gradient(0deg,var(--bg) 0%,var(--bg) 46%,transparent 70%),linear-gradient(180deg,#061017a3,transparent 26%)}
+  .index-home .feature .fx{top:69px;bottom:auto}
+  .index-home .fx button{font-size:.8rem;min-height:41px;padding:.5rem .68rem}
+  .index-home .overline{font-size:.77rem}
+  .index-home #demo{background-position:66% 52%}
+  .index-home .how-photo img{object-position:86% 54%}
+}
+@media(max-width:535px){.index-home .listen-alone{display:flex;justify-content:center}.index-home .sub{font-size:.86rem}}
+

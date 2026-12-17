@@ -32,6 +32,17 @@ function client(withStore){
 }
 
 function assertPrivate(data){
+  if(Object.hasOwn(data,'sent')){
+    assert.deepEqual(Object.keys(data).sort(),['role','sent']);
+    assert.equal(typeof data.sent,'boolean');return;
+  }
+  if(data.signal){
+    assert.equal(data.phase,'mansion');
+    assert.deepEqual(Object.keys(data.signal).sort(),['kind','remaining','until']);
+    assert.ok(['clue','repeat','ready'].includes(data.signal.kind));
+    assert.ok(Number.isSafeInteger(data.signal.until)&&data.signal.until<=data.expires);
+    assert.ok(data.signal.remaining>0&&data.signal.remaining<=24000);
+  }
   const common='code id title role revision expires level total phase';
   const active='history errors chosen partnerReady desk task';
   const archive=(data.level%2===0)===(data.role==='a');
@@ -42,7 +53,7 @@ function assertPrivate(data){
     puzzle:active+(archive?' rule grid hint fragments':' type options labels weights width start')
   }[data.phase];
   assert.ok(extra,'Fase desconocida');
-  const allowed=new Set((common+' '+extra).split(' '));
+  const allowed=new Set((common+' '+extra+(data.phase==='mansion'?' signal':'')).split(' '));
   for(const field of Object.keys(data))assert.ok(allowed.has(field),'Campo fuera de la vista privada: '+field);
   const wire=JSON.stringify(data);
   assert.doesNotMatch(wire,/"(?:answer|picks|order|steps|key|replies|target|partnerChoice)"\s*:/);
@@ -127,6 +138,61 @@ test('Los 48 episodios exigen dos vistas privadas por escena y permiten reconect
  }
 });
 
+test('Las señales llegan solo al otro puesto de los 48 prólogos, sin versionar la partida ni filtrar datos',async()=>{
+ for(const {id} of shop){
+  const store=localDuoStore(),{call,both,code}=await pair(id,store);
+  const before=await both(),frozen=await store(db=>db.readDuo(code));
+  assert.deepEqual(await call('a','signal',{kind:'clue',stage:1}),{role:'a',sent:true});
+  const [a,b]=await both();
+  assert.deepEqual(a,before[0]);assert.equal(b.signal.kind,'clue');
+  delete b.signal;assert.deepEqual(b,before[1]);
+  await Promise.all([call('b','signal',{kind:'repeat',stage:1}),call('a','signal',{kind:'ready',stage:1})]);
+  const [aa,bb]=await both();
+  assert.equal(aa.signal.kind,'repeat');assert.equal(bb.signal.kind,'ready');
+  const current=await store(db=>db.readDuo(code));
+  delete current.signals;assert.deepEqual(current,frozen);
+ }
+});
+
+test('Las señales caducan entre clientes y no alteran las respuestas simultáneas ni pasan a la escena siguiente',async t=>{
+ const initial=Date.now(),clock=t.mock.method(Date,'now',()=>initial);
+ const store=localDuoStore(),{call,both,code}=await pair(1,store);
+ const second=client(store);
+ await call('a','signal',{kind:'clue',stage:1});
+ assert.equal((await second('b',{op:'sync',code})).signal.remaining,24000);
+ clock.mock.mockImplementation(()=>initial+24000);
+ assert.equal((await second('b',{op:'sync',code})).signal,undefined);
+ for(const [index,scene] of prologo.entries()){
+  const stage=index+1;
+  const [a]=await both();
+  const solve=world=>call(world.toLowerCase(),'solve',{stage,world,revision:a.revision,answers:{tray:scene[world].answer}});
+  await Promise.all([solve('A'),call('b','signal',{kind:'ready',stage})]);
+  const waiting=await call('a','sync');
+  assert.equal(waiting.signal.kind,'ready');
+  assert.equal(waiting.revision,a.revision+1);
+  await solve('B');
+  assert.deepEqual(await call('a','signal',{kind:'repeat',stage}),{role:'a',sent:false});
+  for(const view of await both()){
+    assert.equal(view.signal,undefined);assert.equal(view.revision,a.revision+2);assert.equal(view.level,stage);
+  }
+  assert.equal((await store(db=>db.readDuo(code))).signals,undefined);
+ }
+});
+
+test('No se puede usar una señal para enviar texto, suplantar otro asiento ni contactar fuera del prólogo',async()=>{
+ const params={stage:1,kind:'clue'};
+ const send=client(localDuoStore()),waiting=await send('a',{op:'create',id:1});
+ await send('a',{op:'signal',code:waiting.code,...params},400);
+ const {call,both}=await pair(2);
+ for(const extra of [{kind:'libre'},{kind:['ready']},{stage:'1'},{stage:0},{text:'texto libre'},{role:'b'},{answers:{}}]){
+  await call('a','signal',{...params,...extra},400);
+ }
+ await call('c','signal',params,404);
+ assert.equal((await call('a','signal',{stage:2,kind:'clue'})).sent,false);
+ for(const view of await both())assert.equal(view.signal,undefined);
+ await (await pair(87)).call('a','signal',params,400);
+});
+
 test('Las antiguas salas de la mansión ya no se pueden retomar, aunque tengan tiempo disponible',async()=>{
   const store=localDuoStore(),{call,code}=await pair(1,store);
   await store(async db=>{
@@ -164,15 +230,16 @@ test('una sala antigua solo admite reconexión si pertenece al piloto y al pról
 test('La sala conserva la escena al sincronizar y confirma una acción enviada durante el sondeo',async()=>{
   const store=localDuoStore(),{code,call}=await pair(1,store);
   const player=client(store),mounted=Promise.withResolvers(),hold=Promise.withResolvers();
-  const room={dataset:{},innerHTML:'',addEventListener(){},querySelector:()=>({}),querySelectorAll:()=>[]};
+  const sent={},received={},group={},timers=new Map();
+  const room={dataset:{},innerHTML:'',addEventListener(k,f){this[k]=f;},querySelector:s=>s==='.duo-signals'?group:{},querySelectorAll:()=>[]};
   const host={},net={textContent:''};
   const cache=new Map([['player',keys.a],['edition-1','4'],['recent-1',code]]);
   let poll,mounts=0,updates=0,last,delay=false,offline=false;
   const env={
     location:{search:'?caso=1',hash:'#'+code,pathname:'/pareja/'},history:{replaceState(){}},
     localStorage:{getItem:k=>cache.get(k.slice(8)),setItem:(k,v)=>cache.set(k.slice(8),v)},
-    document:{getElementById:id=>({room,net,'dos-game':host})[id],addEventListener(){}},
-    window:{Cartelera:shop,DosMundos:{mount(el,config){
+    document:{getElementById:id=>({room,net,'dos-game':host,'duo-sent':sent,'duo-received':received})[id],addEventListener(){}},
+    window:{setTimeout(fn,delay){timers.set(delay,fn);return delay;},clearTimeout(delay){timers.delete(delay);},Cartelera:shop,DosMundos:{mount(el,config){
       assert.equal(el,host);mounts++;mounted.resolve(config);
       return {update(state){updates++;last=state;}};
     }}},
@@ -192,6 +259,17 @@ test('La sala conserva la escena al sincronizar y confirma una acción enviada d
   assert.equal(config.role,'A');assert.equal(config.preview,true);
   assert.equal(config.state.current,1);
   assert.ok(room.innerHTML.includes('dos-game'));
+  await room.click({target:{closest:()=>({dataset:{do:'signal',kind:'clue'}})}});
+  assert.equal(sent.textContent,'Señal enviada');
+  assert.equal((await call('b','sync')).signal.kind,'clue');
+  await call('b','signal',{kind:'repeat',stage:1});
+  await poll();
+  assert.equal(received.textContent,'Tu pareja · Repite, por favor');
+  timers.get(6000)();await poll();
+  assert.equal(received.textContent,'','No se repite el aviso al sincronizar');
+  await call('b','signal',{kind:'ready',stage:1});await poll();
+  assert.equal(received.textContent,'Tu pareja · Ya lo tengo');
+  assert.equal(updates,0,'Las señales no reinician los mandos ni la escena');
   const input={op:'solve',stage:1,world:'A',answers:{tray:prologo[0].A.answer}};
   offline=true;
   await assert.rejects(config.act(input),/Reconectando/);
@@ -205,6 +283,8 @@ test('La sala conserva la escena al sincronizar y confirma una acción enviada d
   await call('b','solve',{stage:1,revision:1,world:'B',answers:{tray:prologo[0].B.answer}});
   await poll();
   assert.equal(last.current,2);
+  assert.equal(sent.textContent,'Sala para dos');
+  assert.equal(received.textContent,'');
   assert.equal(mounts,1);
   const seen=updates;
   await poll();

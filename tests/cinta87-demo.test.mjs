@@ -405,3 +405,22 @@ test('la mesa gráfica coloca dos objetos y alinea la muesca antes de validar la
   assert.equal((await readFile(file('c87-caja-bobina.webp'))).toString('ascii',8,12),'WEBP');
   h.submit('deduce',original);h.click('ending','emitir');assert.ok(h.demo.isComplete());
 });
+
+test('la radio permite mover la lámina entre soportes sin duplicar la misma pieza',()=>{
+  const h=browser();gather(h,'solo',true);
+  h.click('arm','hoja');h.click('place-item','first');
+  h.click('arm','hoja');h.click('place-item','second');
+  assert.doesNotMatch(h.html,/class="c87-layer-first"/);
+  assert.match(h.html,/class="c87-layer-second" src="\/c87-fichero.webp"/);
+  h.click('arm','acetato');h.click('place-item','first');
+  h.click('align','izquierda');h.submit('combine',{first:'acetato',second:'hoja',side:'izquierda'});
+  assert.equal(h.saved.combined,true);
+  h.remount();assert.match(h.html,/Hoja de traslados/);
+});
+test('el estudio ofrece sonido opcional y conserva la transcripción sin depender del audio',()=>{
+  const h=browser();assert.match(h.html,/data-radio-sound aria-pressed="false"/);
+  h.click('start','solo');h.click('place','magnetofono');
+  assert.match(h.html,/rv-meter/);assert.match(h.html,/data-c87="zoom"/);
+  h.click('transcript');assert.equal(h.saved.seen[0],'signal');
+});
+

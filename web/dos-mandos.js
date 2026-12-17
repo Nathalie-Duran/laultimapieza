@@ -199,6 +199,8 @@
         };
       }
     }
+    const tape=add(root,'div','strip');
+    tape.setAttribute('aria-hidden','true');
     const text=add(root,'div','read');
     text.setAttribute('role','status');
     const tools=add(root,'div','tools');
@@ -247,6 +249,17 @@
           if(balance)balance.style.setProperty('--dm-tilt',(done/count*10-5)+'deg');
           total.textContent=(device.quantity?'Suma · ':'Peso total · ')+weight;
         }
+      }
+      // Render the live attempt, never the expected solution.
+      tape.replaceChildren();
+      const phrase=arranged.map(n=>n<0?'':name(n));
+      for(let pos=0;pos<count;pos++){
+        const value=phrase[pos];
+        const slot=add(tape,'span','slot',value||'');
+        slot.dataset.filled=String(Boolean(value));
+        if(value&&type==='pulso'){slot.dataset.duration=String(arranged[pos]);slot.textContent='';}
+        if(value&&type==='piano')slot.style.setProperty('--pitch',(arranged[pos]+1)/7*100+'%');
+        if(value&&type==='discos')slot.style.setProperty('--angle',arranged[pos]*45+'deg');
       }
       undo.disabled=!history.length;
       if(replay)replay.disabled=!done;

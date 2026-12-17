@@ -172,3 +172,18 @@ html:is([data-fx-motion=off],.lup-still) .dm-gear *{transition:none!important;an
 @container (max-width:290px){
   .nv-game[data-edition="5"] .dm-gear:is([data-device=orden],[data-device=seleccion]) .dm-board{grid-template-columns:1fr}
 }
+/* Lectura de la combinación propia, sin información de la otra mesa. */
+.dm-gear .dm-strip{display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;gap:.32rem;margin-top:.9rem;min-width:0}
+.dm-gear .dm-strip .dm-slot{display:flex;align-items:center;justify-content:center;min-height:2.2rem;min-width:1.75rem;max-width:100%;flex:1 1 auto;padding:.28rem .4rem;border-radius:.26rem;border:1px dashed #dcc99d61;background:#061016a8;color:#f4cd94;font:600 .91rem/1.2 system-ui;overflow-wrap:anywhere}
+.dm-gear .dm-strip .dm-slot[data-filled=true]{border:1px solid #ecc27b77;background:#3e3426;color:#ffdaa4}
+.dm-gear[data-device=pulso] .dm-slot[data-filled=true]:before{content:'';width:.55rem;height:.55rem;border-radius:3px;background:#ffce85;box-shadow:0 0 .6rem #ffa33399}
+.dm-gear[data-device=pulso] .dm-slot[data-duration="1"]:before{width:1.4rem}
+.dm-gear[data-device=piano] .dm-slot[data-filled=true]{background:linear-gradient(to top,#397f70 var(--pitch),#112633 var(--pitch));color:#fff9ee;text-shadow:0 1px 3px #000}
+.dm-gear[data-device=discos] .dm-slot[data-filled=true]:before{content:'↑';transform:rotate(var(--angle));display:block;margin-right:.45rem;font-size:1.3rem}
+.dm-gear[data-device=ruta] .dm-slot{font-family:monospace}
+.dm-gear .dm-read{margin-top:.42rem}
+@media(prefers-reduced-motion:no-preference){
+  html:not([data-fx-motion=off]):not(.lup-still) .dm-strip .dm-slot[data-filled=true]:last-child{animation:dm-marked .32s ease-out}
+}
+@keyframes dm-marked{from{transform:translateY(-3px);filter:brightness(1.6)}}
+

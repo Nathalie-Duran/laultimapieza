@@ -46,8 +46,9 @@
    return;
  }
  const dialog=el('carta');
- el('peek').onclick=()=>dialog.showModal();
+ el('peek').onclick=()=>{if(dialog.dataset)delete dialog.dataset.result;el('feedback').textContent='';dialog.showModal();};
  for(const button of dialog.querySelectorAll('[data-option]'))button.onclick=()=>{
+  if(dialog.dataset)dialog.dataset.result=button.dataset.option==='1'?'acierto':'revisa';
   el('feedback').textContent=button.dataset.option==='1'?'Sí. El sello es de hoy. Al levantar una esquina asoma el ala de una gaviota. El archivo del puerto tiene la otra mitad de la pista.':'El hotel sigue abierto hasta el viernes. Recuerda el día en que Inés recibe correo cada año.';
  };
  const c=el('rain'),g=c.getContext('2d'),query=matchMedia('(prefers-reduced-motion: reduce)');
@@ -61,7 +62,17 @@
   const dt=Math.min(.09,(now-last)/1000);last=now;
   const w=c.width,h=c.height;
   g.clearRect(0,0,w,h);
-  for(const d of drops){
+   // Two depths of rain and a thin veil of sea spray along the headland.
+   const mist=g.createRadialGradient(w*(.43+.06*Math.sin(now/10900)),h*.63,0,w*.45,h*.63,w*.25);
+   mist.addColorStop(0,'rgba(151,211,219,.09)');mist.addColorStop(1,'rgba(151,211,219,0)');
+   g.fillStyle=mist;g.fillRect(0,0,w,h);
+   for(let i=0;i<drops.length;i++){
+     const d=drops[i];
+     if(i%3){
+       const y=(d[1]+now*.00037*(1+d[3]))%1.1*h,x=d[0]*(w+60)-y*.09;
+       g.strokeStyle='rgba(200,225,230,'+(.055+.12*d[3])+')';g.lineWidth=.6+d[2];
+       g.beginPath();g.moveTo(x,y);g.lineTo(x-1.6,y+9+d[3]*13);g.stroke();continue;
+     }
     d[1]+=dt*d[2]*(.7+.3*Math.sin(d[1]*18));
     if(d[1]>1.14){d[0]=Math.random();d[1]=-.05;}
     const x=d[0]*w+Math.sin(d[1]*8)*2,y=d[1]*h;

@@ -96,7 +96,15 @@ test('Los mandos de las dos perspectivas aceptan las soluciones de todas las esc
         click(host,'spot-0');click(host,'read');
         const own=state.stage.desks[role];
         assert.ok(host.querySelector('.nv-evidence').innerHTML.includes(escapeHtml(own.clue)));
-        if(role==='A')click(host,'spot-1');
+        const cue=host.querySelector('.nv-evidence');
+        assert.ok(cue.innerHTML.includes('nv-facsimile'));
+        assert.ok(cue.innerHTML.includes('nv-ink'));
+        click(host,'tick-0');
+        const first=host.nodes().find(n=>n.dataset.nv==='tick-0');
+        assert.equal(first.attributes['aria-pressed'],'true');
+        click(host,'tick-0');assert.equal(first.attributes['aria-pressed'],'false');
+        if(role==='A')click(host,'to-work');
+        assert.ok(host.querySelector('.dm-strip'));
         if(!preview&&s.current===1&&role==='A')click(host,'confide');
       }else{
         assert.equal(state.version,4);
