@@ -231,3 +231,32 @@
   .calendar-entry [data-reto-progreso] {grid-column:2;grid-row:3}
   .calendar-entry>summary::after {grid-column:3;grid-row:1/4}
 }
+
+/* Sala de extras, fichas y selector de temporada. */
+.colecciones-atlas.extras-hall {
+  --extra-paper:#fff8eb; --extra-text:#c5c6c6; --extra-line:#ffffff29; --extra-panel:#121d24;
+  --extra-accent:#e7c186; --hub-ink:#fff8eb; font-family:system-ui,sans-serif;
+  color:#fff8eb; background:#090f14; overflow-wrap:anywhere;
+}
+.colecciones-atlas.extras-hall :is(h1,h2,h3) {font-family:Georgia,serif;color:#fff8eb}
+.colecciones-atlas.extras-hall :is(.hub-adventures,.hub-feature,.extras-tile,.extras-detail) {
+  border:1px solid #ffffff29; border-radius:12px; background:#121d24; overflow:hidden;
+}
+.colecciones-atlas.extras-hall .hub-feature::before {background:linear-gradient(90deg,#090f14f7,#090f14c4 48%,transparent 100%)}
+.colecciones-atlas.extras-hall .hub-picker a {background:#121d24;color:#fff8eb;border-color:#ffffff29;border-radius:8px}
+.colecciones-atlas.extras-hall .hub-picker a[aria-current] {background:#31201e;color:#fff8eb;border-color:#ff684d;box-shadow:none}
+.colecciones-atlas.extras-hall .hub-picker a:hover,.colecciones-atlas.extras-hall a.extras-tile:hover {border-color:#e7c186}
+.colecciones-atlas.extras-hall .hub-adventures a,.colecciones-atlas.extras-hall .hub-label,
+.colecciones-atlas.extras-hall .hub-reward {color:#e7c186}
+.colecciones-atlas.extras-hall :is(.hub-adventures p,.hub-access p,.extras-intro,.extras-tile .extras-origin) {color:#c5c6c6}
+.colecciones-atlas.extras-hall .hub-story .hub-play,.colecciones-atlas.extras-hall .extras-actions .extras-primary {
+  background:#ff684d; color:#130f0d; min-height:46px; border-radius:8px; border:0; text-decoration:none;
+  font:750 1rem/1.35 system-ui,sans-serif; text-align:center; padding:.7rem 1.15rem; box-sizing:border-box;
+}
+.colecciones-atlas.extras-hall .hub-story .hub-play:hover,.colecciones-atlas.extras-hall .extras-actions .extras-primary:hover {background:#ff826c}
+.colecciones-atlas.extras-hall .extras-detail>div {padding:clamp(1rem,2.4vw,2.3rem)}
+.colecciones-atlas.extras-hall .extras-detail img.extras-photo {height:100%;object-fit:cover}
+@media(max-width:720px) {
+  .colecciones-atlas.extras-hall .hub-feature::before {background:linear-gradient(0deg,#121d24 5%,#090f14e6 50%,transparent)}
+  .colecciones-atlas.extras-hall .extras-detail img.extras-photo {height:auto;aspect-ratio:1.9}
+}

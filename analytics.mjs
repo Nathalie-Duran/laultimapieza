@@ -100,10 +100,12 @@ async function activationCohort(query, start, end, paymentsAvailable) {
     accounts.set(row.account_key, {registered, boundary, played: false, unknownGame: registered === null});
     const cycles = jsonValue(row.verified_cycles, []);
     const unsettled = cycles.some(c => !c.id || !timestamp(c.paidAt) || !Number.isSafeInteger(c.amountPaid));
-    const confirmed = cycles.filter(c => c.id && Number.isSafeInteger(c.amountPaid) && c.amountPaid > 0)
-      .map(c => timestamp(c.paidAt)).filter(time => time !== null);
-    const firstPayment = confirmed.length ? Math.min(...confirmed) : null;
-    if (registered !== null && firstPayment !== null && firstPayment >= registered && firstPayment < boundary) {
+    // Keep the first invoice in chronological order even if revoked. A later
+    // renewal cannot stand in for the account's first payment.
+    const firstInvoice = cycles.filter(c => c.id && Number.isSafeInteger(c.amountPaid) && c.amountPaid > 0 && timestamp(c.paidAt))
+      .sort((a,b)=>timestamp(a.paidAt)-timestamp(b.paidAt)||String(a.id).localeCompare(String(b.id)))[0];
+    const firstPayment = timestamp(firstInvoice?.paidAt);
+    if (registered !== null && firstPayment !== null && firstPayment >= registered && firstPayment < boundary && !firstInvoice.revoked && !firstInvoice.renewal) {
       paid++;
     } else if (registered === null || unsettled || (String(row.paid_active) === 'true' && !cycles.length)) {
       coveragePaid = false;
@@ -374,11 +376,19 @@ export async function readAnalytics(query, {days, billingEnabled, stories}) {
       OR JSON_LENGTH(JSON_EXTRACT(m.data_json,'$.cycles')) > 0)
       AND NOT EXISTS (SELECT 1 FROM lup_editorial_users e WHERE e.user_id=m.user_id)`);
   const standards=seasonCareer({},'paid');
-  const acquisition=acquisitionReport(metrics.filter(row=>selectedDays.has(row.day_key)),seasonRows.map(row=>({
+  const windowMetrics=metrics.filter(row=>selectedDays.has(row.day_key));
+  const acquisition=acquisitionReport(windowMetrics,seasonRows.map(row=>({
     cycles:jsonValue(row.cycles,[]),sources:jsonValue(row.acquisition_sources,{}),
     progress:jsonValue(row.progress,{}),resetAt:timestamp(row.reset_at)
   })),{first,now,since:timestamp(seasonCoverage?.started_at)});
   acquisition.since=timestamp(acquisitionCoverage?.started_at);
+  // Channel and route are two views of the same counters. Never add both.
+  const groupRows=Object.values(acquisition.byChannel);
+  acquisition.totals=Object.fromEntries(Object.keys(groupRows[0]).map(key=>
+    [key,groupRows.reduce((total,row)=>total+row[key],0)]));
+  acquisition.firstDuoDay=windowMetrics
+    .filter(row=>/^mkt\.(?:duo_inicio|duo_avance|duo_resuelto|clic_prologo|sala_espera|pase_tras_duo)\./.test(row.event_key) && Number(row.total)>0)
+    .map(row=>row.day_key).sort()[0]||null;
   const skills=Object.fromEntries(standards.skills.map(s=>[s.name,0]));
   const medals=Object.fromEntries(standards.achievements.map(a=>[a.name,0]));
   const extraWins=new Map();

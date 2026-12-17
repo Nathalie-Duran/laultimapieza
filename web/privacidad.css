@@ -80,3 +80,52 @@ html.lup-still { scroll-behavior: auto; }
   .mast nav { gap: .65rem; }
   .mast-inner, .end .wrap { gap: .5rem; }
 }
+
+/* El texto contractual se conserva también sin cargar la navegación compartida. */
+:root {--night:#090f14;--ink:#fff8eb;--line:rgb(255 255 255 / 16%);--muted:#c5c6c6;--gold:#e7c186;--panel:#121d24;--accent:#ff684d;
+  color-scheme:dark;color:var(--ink);background:var(--night);font-family:system-ui,sans-serif}
+html {scroll-padding-top:6rem}
+body {overflow-wrap:anywhere}
+body>#site-menu~.mast {display:none}
+.skip {z-index:90;color:var(--night);background:var(--ink)}
+.intro {
+  background:radial-gradient(ellipse at 82% 0%,#283744 0%,transparent 60%),var(--panel);
+  border-bottom:1px solid var(--line);padding-block:clamp(2rem,4.5vw,4.25rem);color:var(--ink)
+}
+.intro h1 {font-size:clamp(2.4rem,5.6vw,4.8rem);line-height:1.06;max-width:22ch;overflow-wrap:normal;hyphens:auto}
+.intro h1::before {content:"";display:block;width:2.6rem;border-top:2px solid var(--gold);margin-bottom:1.4rem}
+.intro p,.sections p,.help-links span,.sections li {color:var(--muted)}
+.sections a,.sections .contact,.contents a:hover,.contents h2,.sections .text-link,.end nav a,.help-shortcuts a {color:var(--gold)}
+.sections :is(strong,b) {color:var(--ink)}
+.contents {top:6.25rem}
+.sections section:target h2 {text-decoration:underline;text-underline-offset:.22em;text-decoration-color:var(--gold);text-decoration-thickness:2px}
+.sections .action, .help-contact {border:1px solid #ffffff60;color:var(--ink);background:var(--panel);border-radius:8px;max-width:100%;padding:.75rem 1rem}
+.sections .action:hover, .help-contact:hover {background:#22313a}
+#contenido .withdrawal :is(form,section) {background:var(--panel);border-radius:8px;border-color:var(--line)}
+#contenido .withdrawal :is(input,pre),#contenido .withdrawal button.secondary {background:var(--night);color:var(--ink);border:1px solid #ffffff75;border-radius:8px}
+#contenido .withdrawal #contract-hint {color:var(--muted)}
+#contenido .withdrawal button:not(.secondary),.help-shortcuts a:first-child {font:700 1rem/1.35 system-ui,sans-serif;color:var(--night);background:var(--accent);border:1px solid transparent;border-radius:8px;padding:.7rem 1rem;text-decoration:none}
+#contenido .withdrawal button:not(.secondary):enabled:hover,.help-shortcuts a:first-child:hover {background:#ff846e}
+body #contenido :is(a,button,input,summary):focus-visible {outline:3px solid var(--gold);outline-offset:3px}
+.end {border-top:1px solid var(--line)}
+.help-start {margin-bottom:clamp(2rem,5vw,4rem);padding:clamp(1.25rem,3vw,2.4rem);border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.help-start h2 {font:400 clamp(1.8rem,3.8vw,2.8rem)/1.1 Georgia,serif;letter-spacing:-.03em;margin:0}
+.help-start ol {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.4rem;margin:1.6rem 0;padding:0;list-style-type:decimal-leading-zero;list-style-position:inside}
+.help-start li {line-height:1.55;color:var(--muted)}
+.help-start li::marker {color:var(--gold);font:600 .85rem system-ui,sans-serif}
+.help-start li strong {display:block;margin:.35rem 0;color:var(--ink)}
+.help-shortcuts {display:flex;gap:.45rem 1.4rem;flex-wrap:wrap}
+.help-shortcuts a {display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:79rem){html{scroll-padding-top:.75rem}.contents{top:1.25rem}}
+@media(max-width:45rem){
+  .help-start ol {grid-template-columns:1fr;gap:1.15rem}
+  .help-start li strong {display:inline;margin-right:.22rem}
+  .help-contact {font-size:.94rem}
+}
+@media print {
+  :root {--night:white;--ink:black;--muted:black;--panel:white;--gold:black;--line:#bbbbbb;color-scheme:light}
+  .contents,.end,.mast,.help-shortcuts,.skip {display:none}
+  .layout {display:block}
+  .intro {background:white;padding-block:1.2rem}
+  .sections section {break-inside:avoid}
+}

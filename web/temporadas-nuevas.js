@@ -1,9 +1,48 @@
 (()=>{
  'use strict';
  const el=id=>document.getElementById(id);
+ const offer=el('offer');
+ if(offer&&typeof fetch==='function'){
+   fetch('/api/billing/config',{cache:'no-store'}).then(resp=>resp.ok?resp.json():null).then(cfg=>{
+     if(cfg?.checkoutAvailable!==false)return;
+     // Keep the offer page as the single source of prices and opening notices.
+     offer.textContent='Ver el pase y pedir aviso →';
+     el('access-copy').textContent='Altas en espera. Pedir el aviso es gratis.';
+   }).catch(()=>{});
+ }
  if(!el('rain')){
    const id=Number(new URLSearchParams(location.search).get('caso'));
    if(Number.isInteger(id)&&id>=1&&id<=48)location.replace('/pareja/?caso='+id+location.hash);
+   const finder=el('find'), picker=el('pick'),result=el('count');
+   if(!finder)return;
+   const lower=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+   const groups=Array.from(document.querySelectorAll('section[id^="serie-"]')).map(group=>({
+     root:group,copy:lower(group.querySelector('.show h2').textContent+' '+group.querySelector('.show .overline').textContent),cards:[...group.querySelectorAll('.card')]
+   }));
+   function filter(){
+     const q=lower(finder.value).trim().split(/\s+/);
+     const exact=groups.some(g=>g.cards.some(c=>lower(c.querySelector('h3').textContent)===q.join(' ')));
+     let n=0;
+     for(const g of groups){
+       let visible=0;
+       for(const card of g.cards){
+         const text=g.copy+' '+lower(card.querySelector('h3').textContent+' '+card.querySelector('p').textContent+' '+card.querySelector('.photo span').textContent);
+         card.hidden=exact?lower(card.querySelector('h3').textContent)!==q.join(' '):!q.every(term=>text.includes(term));
+         if(!card.hidden){n++;visible++}
+       }
+       g.root.hidden=!visible;
+     }
+     result.textContent=n===0?'Sin resultados. Prueba otra pista.':n===1?'1 prólogo':n+' prólogos';
+     picker.disabled=n===0;
+   }
+   finder.addEventListener('input',filter);
+   for(const a of document.querySelectorAll('.selector a'))a.addEventListener('click',()=>{finder.value='';filter()});
+   picker.onclick=()=>{
+     const links=groups.flatMap(g=>g.cards.filter(c=>!c.hidden).map(c=>c.querySelector('a')));
+     if(links.length)links[Math.floor(Math.random()*links.length)].click();
+   };
+   finder.closest('.finder').hidden=false;
+   filter();
    return;
  }
  const dialog=el('carta');
@@ -34,6 +73,7 @@
  }
  function play(){
   cancelAnimationFrame(frame);g.clearRect(0,0,c.width,c.height);
+  document.documentElement?.classList.toggle('calm',!active);
   el('motion').textContent=active?'Pausar lluvia':'Activar lluvia';
   if(active&&visible&&!document.hidden)frame=requestAnimationFrame(animate);
  }

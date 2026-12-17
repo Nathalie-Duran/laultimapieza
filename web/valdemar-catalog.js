@@ -229,9 +229,9 @@
       const available=listing.allowed.has(item.id),recovered=item.id===1
         ?listing.progress?.some(game=>game.id===1&&game.edition!=='legacy'&&game.finished)
         :listing.done.has(item.id);
-      const extra=available?`<a class="vd-card-info" href="${href}" aria-label="Ver ficha de ${esc(item.title)}">Ficha</a>`:'';
-      const state=recovered?'Pieza recuperada':listing.member&&!available?'Pendiente de desbloqueo':'';
-      const mainAction=available?playLink(item,recovered,listing.progress,'vd-card-action'):`<a class="vd-card-action" href="${href}" aria-label="Descubrir el caso · ${esc(item.title)}">Descubrir el caso</a>`;
+      const extra=`<a class="${available?'vd-card-info':'vd-card-brief'}" href="${href}" aria-label="Ver ficha de ${esc(item.title)}">Ver ficha</a>`;
+      const state=recovered?'Pieza recuperada':listing.member&&!available?'Prólogo disponible':'';
+      const mainAction=available?playLink(item,recovered,listing.progress,'vd-card-action'):`<a class="vd-card-action" href="/pareja/?caso=${item.id}" aria-label="Probar gratis · ${esc(item.title)}">Probar gratis</a>`;
       const meta=`<small class="catalog-case-meta">Caso ${number(local)} <span>·</span> ${esc(item.duration||'8 escenas')}</small>`;
       return `<article class="vd-card"><div class="vd-card-layout">${photo}<div class="vd-card-copy">${meta}${summary}${state?'<small class="vd-card-state">'+state+'</small>':''}<div class="vd-card-foot">${mainAction}${extra}</div></div></div></article>`;
     }).join('')+'</div>';
@@ -272,13 +272,13 @@
     const offerLine=`<div class="catalog-pass"><p class="catalog-offer"><strong>Suscripción mensual</strong><span>4 juegos${price?' · '+esc(price)+' por persona al mes':''}</span></p><a class="catalog-offer-link" href="${esc(offerHref)}">${esc(offer.label)}</a></div>`;
     return `<section class="vd-section vd-list" data-catalog-world="${world}">
       <header class="catalog-intro"><div class="catalog-intro-copy"><h1>Juegos de misterio</h1>
-        <p>${guest?'Cread una sala y repartíos las pistas. Los 48 prólogos se juegan gratis en dos pantallas.':'Elige un caso disponible o retoma el que dejaste a medias.'}</p>
+        <p>${guest?'Los 48 prólogos se juegan gratis en dos pantallas. Elegid uno, compartid el enlace y contad en voz alta lo que veis.':'Elige un caso disponible o retoma el que dejaste a medias.'}</p>
         ${guest?offerLine:'<a class="catalog-offer-link" href="/#archivo">Mis partidas</a>'}</div>${guest?demo:''}</header>
-      <div class="catalog-selection"><div class="catalog-current"><p>Mes ${selectedMonth} de la suscripción</p>
+      <div class="catalog-selection"><div class="catalog-current"><p>${esc(season.genre)} · Mes ${selectedMonth} de la suscripción</p>
         <h2 tabindex="-1" id="catalog-season-title">${esc(season.name)}</h2></div>
         <details class="catalog-picker"><summary>Cambiar mes o temporada</summary><div class="catalog-options">${picker}</div></details>
       </div>
-      ${collections?.proximoBloque?.(games[0]?.id)||''}${cards(month,{games,done,allowed,progress:opts.games,member:!guest})}
+      ${world==='mapa'&&month===1?'<p class="vd-first-note">El primer caso se juega por separado. La investigación de Mara y Teo empieza en el segundo.</p>':''}${collections?.proximoBloque?.(games[0]?.id)||''}${cards(month,{games,done,allowed,progress:opts.games,member:!guest})}
       <nav class="catalog-more" aria-label="Más sobre estos juegos"><a href="/#${map}">Ver el mapa de ${esc(season.name)}</a><a href="/#como-se-juega">Cómo se juega</a></nav></section>`;
   }
   function mansionCover(){
@@ -290,6 +290,7 @@
     if(!item)return '<section class="vd-section"><h1>Historia no encontrada</h1><a class="vd-textlink" href="/#casos">Volver a los juegos</a></section>';
     const unlocked=access(item,opts);
     const finished=(opts.seasonAccess?.completed??opts.completed??[]).includes(item.id);
+    const sample=`<a class="abre-prologo" href="/pareja/?caso=${item.id}">Jugar el prólogo gratis</a>`;
     const mainAction=unlocked?playLink(item,finished,opts.games,'vd-cta'):`<a class="vd-cta" href="${opts.canPlay?'/#suscripcion':'/suscripcion/'}">${opts.canPlay?'Ver mi suscripción':'Ver la suscripción'}</a>`;
     return `<article class="vd-detail vd-case-file">
       <header class="vd-file-hero">
@@ -297,15 +298,16 @@
         <div class="vd-file-intro"><p class="vd-label">${item.id===1?'Los que cobraron mi muerte':'El club de las coartadas'} · Mes ${item.month} · Caso ${number(item.id)}</p>
           <h1 tabindex="-1">${esc(item.title)}</h1><p class="vd-hook">${esc(item.question)}</p>
           <ul class="vd-file-facts" aria-label="Datos del juego"><li>Prólogo y seis escenas</li><li>En pareja o a solas con el pase</li></ul>
-          <a class="abre-prologo" href="/pareja/?caso=${item.id}">Jugar el prólogo gratis</a>
-          <vd-block-progress${opts.games?' data-progress-known':''}><div class="vd-actions">${mainAction}</div></vd-block-progress>
+          <div class="vd-choice" data-unlocked="${unlocked}">
+            ${unlocked?'':sample}<vd-block-progress${opts.games?' data-progress-known':''}><div class="vd-actions">${mainAction}</div></vd-block-progress>${unlocked?sample:''}
+          </div>
           ${window.Colecciones?.proximoBloque?.(item.id)||''}
-          ${unlocked?'':'<p class="vd-availability">Caso completo incluido en el mes '+item.month+'. Probad el inicio sin cuenta en dos dispositivos.</p>'}
+          ${unlocked?'':'<p class="vd-availability">Caso completo incluido en el mes '+item.month+'. Dos escenas gratis, sin cuenta. Necesitáis dos dispositivos.</p>'}
         </div></header>
       <section class="vd-brief vd-file-roles" aria-labelledby="vd-file-roles-title">
       <div><h2 id="vd-file-roles-title">Dos versiones de la misma noche</h2><p>${esc(item.open)}</p>
       <a class="vd-textlink" href="/#como-se-juega">Cómo se juega</a>
-      <details class="vd-modes-help"><summary>Preparar la partida en pareja</summary><p>Para el prólogo, una persona crea la sala y comparte el enlace. Para la historia completa, cada persona necesita su pase. Elegíos en vuestros perfiles y seleccionad «En pareja» al entrar.</p><a href="/#perfil">Ver mi compañero de juego</a></details></div>
+      <details class="vd-modes-help"><summary>Preparar la partida en pareja</summary><p>Para el prólogo, una persona crea la sala y comparte el enlace. Para la historia completa, cada persona necesita su pase. Vinculad vuestros perfiles y seleccionad «En pareja» al entrar.</p><a href="/#perfil">Ver mi compañero de juego</a></details></div>
       <ol><li><strong>A · ${esc(item.roleA)}</strong>${item.id===1?'Examina las huellas en el balneario. Lo que encuentres ayuda a interpretar los documentos del puerto.':'Inspecciona la sala y los negativos. Explica a Teo qué detalles de la función aparecen donde menos lo esperabas.'}</li><li><strong>B · ${esc(item.roleB)}</strong>${item.id===1?'Busca el registro que corresponde a la pista del hotel. Describe sus detalles sin enseñar tu pantalla.':'Reconstruye los movimientos entre bastidores. Solo tú puedes contarle a Mara qué pasaba fuera del encuadre.'}</li></ol></section>
       <nav class="vd-actions" aria-label="Otros casos">${item.id>1?`<a class="vd-textlink" href="${path(item.id-1)}">← ${esc(get(item.id-1).title)}</a>`:''}<a class="vd-textlink" href="/#casos?mes=${item.month}">Todos los casos</a>${item.id<12?`<a class="vd-textlink" href="${path(item.id+1)}">${esc(get(item.id+1).title)} →</a>`:''}</nav>
       ${window.RetosTemporada?.acceso?.(item.id,unlocked)||''}${window.Colecciones?.reliquiaDeJuego?.(item.id,opts.seasonAccess)||''}

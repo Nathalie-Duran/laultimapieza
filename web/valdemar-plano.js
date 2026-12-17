@@ -1,11 +1,11 @@
 (() => {
   'use strict';
 
-  // Landmarks are measured on the full chart and stay aligned when the map is enlarged.
+  // Serpentine route in image percentages. Leave space for the seal at the bottom right.
   const positions = [
-    [14.2, 24.4], [62.5, 27.4], [32.9, 52.8], [80.3, 12.0],
-    [91.3, 36.8], [39.0, 18.2], [77.9, 66.4], [13.6, 80.4],
-    [14.6, 46.3], [58.1, 74.9], [37.9, 79.6], [61.1, 51.4]
+    [12, 21], [36, 27], [62, 18], [87, 22],
+    [86, 51], [61, 43], [37, 57], [13, 49],
+    [11, 77], [32, 83], [53, 74], [72, 81]
   ];
   const num = n => String(n).padStart(2, '0');
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c =>
@@ -50,10 +50,10 @@
   }
   function pin(item,current,month,status) {
     const [x,y]=positions[item.id-1];
-    return `<a href="${route(month,item.id)}" class="vdp-pin" style="--x:${x}%;--y:${y}%" data-edge="${x<25?'oeste':x>75?'este':'centro'}" data-top="${y<22}" data-vdp-focus="pin-${item.id}" data-vdp-id="${item.id}" data-access="${status.key}"${status.key==='done'?' data-recovered':''} aria-label="${esc(item.place+'. '+item.title+'. '+status.name+'. Ver lugar')}" aria-controls="vdp-place"${current===item.id?' aria-current="location"':''}><span class="vdp-pin-number" aria-hidden="true">${num(item.id)}</span><span class="vdp-pin-label" aria-hidden="true">${esc(item.place)}</span></a>`;
+    return `<a href="${route(month,item.id)}" class="vdp-pin" style="--x:${x}%;--y:${y}%" data-edge="${x<25?'oeste':x>75?'este':'centro'}" data-top="${y<22}" data-vdp-focus="pin-${item.id}" data-vdp-id="${item.id}" data-access="${status.key}"${status.key==='done'?' data-recovered':''} aria-label="${esc(item.title+'. '+status.name+'. Ver lugar')}" aria-controls="vdp-place"${current===item.id?' aria-current="location"':''}><span class="vdp-pin-number" aria-hidden="true">${num(item.id)}</span><span class="vdp-pin-label" aria-hidden="true">${esc(item.place)}</span></a>`;
   }
   function indexRow(item,current,month,status) {
-    return `<li><a class="vdp-index-link" href="${route(month,item.id)}" data-vdp-focus="idx-${item.id}" data-vdp-id="${item.id}" aria-controls="vdp-place"${current===item.id?' aria-current="location"':''}><span class="vdp-index-number" aria-hidden="true">${num(item.id)}</span><span class="vdp-index-name">${esc(item.place)}</span><small class="vdp-index-title">${esc(item.title)} · ${status.name}</small></a></li>`;
+    return `<li><a class="vdp-index-link" href="${route(month,item.id)}" data-vdp-focus="idx-${item.id}" data-vdp-id="${item.id}" aria-controls="vdp-place"${current===item.id?' aria-current="location"':''}><span class="vdp-index-number" aria-hidden="true">${num(item.id)}</span><span class="vdp-index-name">${esc(item.place)}</span><small class="vdp-index-title">${status.name}</small></a></li>`;
   }
   function nearby(places, item, month, step) {
     const pos = places.indexOf(item);
@@ -69,13 +69,13 @@
     const path=catalog.path(item.id);
     const primary=allowed
       ? `<vd-block-progress><a class="vdp-primary" href="/#valdemar-jugar?id=${item.id}" data-vd-play="${item.id}">${recovered?'Ver mi desenlace':'Jugar'}</a></vd-block-progress><a class="vdp-secondary" href="${path}">Ficha</a>`
-      : `<a class="vdp-primary" href="${path}">Ver la ficha</a>`;
+      : `<a class="vdp-primary" href="/pareja/?caso=${item.id}">Jugar el prólogo gratis</a><a class="vdp-secondary" href="${path}">Ver la ficha</a>`;
     return `<aside class="vdp-place" id="vdp-place" aria-labelledby="vdp-title">
       <header class="vdp-still"><img class="vdp-cover" src="${esc(item.image)}" alt="${esc(item.coverAlt)}" width="764" height="508" decoding="async">
         <div class="vdp-still-top"><span class="vdp-plate">Caso ${num(item.id)}${recovered?' · Pieza recuperada':''}</span><nav class="vdp-neighbors" aria-label="Recorrer los lugares del plano">${nearby(places,item,month,-1)}${nearby(places,item,month,1)}</nav></div>
-        <div class="vdp-caption"><p class="vdp-location">${esc(item.place)}</p><h2 class="vdp-title" id="vdp-title" data-vdp-focus="detail" tabindex="-1">${esc(item.title)}</h2></div>
+        <div class="vdp-caption"><p class="vdp-location">${item.id===1?'Especial independiente':'El club de las coartadas'}</p><h2 class="vdp-title" id="vdp-title" data-vdp-focus="detail" tabindex="-1">${esc(item.title)}</h2></div>
       </header>
-      <div class="vdp-place-copy"><p class="vdp-question">${esc(item.question)}</p><ul class="vdp-format" aria-label="Formato del caso"><li>${esc(blockLabel)}</li><li>8 escenas</li><li>1–2 personas</li></ul><div class="vdp-actions">${primary}</div>${allowed?'':window.Colecciones?.proximoBloque?.(item.id)||''}${item.id===1?'':(window.RetosTemporada?.acceso(item.id,allowed)||'')}<button type="button" class="vdp-back-map" data-vdp-focus="return">Volver al plano</button></div></aside>`;
+      <div class="vdp-place-copy"><p class="vdp-question">${esc(item.question)}</p><ul class="vdp-format" aria-label="Formato del caso"><li>${esc(blockLabel)}</li><li>8 escenas</li><li>${allowed?'A solas o en pareja':'Prólogo para dos sin cuenta'}</li></ul><div class="vdp-actions">${primary}</div>${allowed?'':window.Colecciones?.proximoBloque?.(item.id)||''}${item.id===1?'':(window.RetosTemporada?.acceso(item.id,allowed)||'')}<button type="button" class="vdp-back-map" data-vdp-focus="return">Volver al plano</button></div></aside>`;
   }
 
   function remember() {
@@ -104,7 +104,7 @@
     return `<section class="vdp" ${embedded?'aria-label="Lugares de «El club de las coartadas»"':'aria-labelledby="vdp-heading"'} data-place="${selected.id}">
       ${embedded?'':`<header class="vdp-head"><div class="vdp-mast-copy"><p class="vdp-eyebrow">Temporada 01 · Misterio</p><h1 id="vdp-heading">Plano secreto de <em>El club de las coartadas</em></h1></div><div><p class="vdp-intro">La primera parada es una historia independiente. Desde la segunda, seguid las pistas de una fotografía tomada un día antes de la cena que retrata.</p><a class="extra-mapa-link" href="/#desafios?mundo=mapa">Ver los retos de aventura</a>${window.RetosTemporada?.puertaSala('mapa')||''}</div></header>`}
       <div class="vdp-layout"><div class="vdp-map-column"><nav class="vdp-toolbar" aria-label="Filtrar lugares por mes"><div class="vdp-filter">${[0,1,2,3].map(n=>filterLink(n,month,selected)).join('')}</div><span class="vdp-count">${places.length} lugares</span></nav>
-        <div class="vdp-inset"><div class="vdp-viewport" id="vdp-viewport" tabindex="0" data-vdp-focus="viewport" data-enlarged="${enlarged}" role="region" aria-label="Plano ilustrado de «El club de las coartadas»"><div class="vdp-map" role="group" aria-label="Elegir un lugar"><img class="vdp-base" src="/escena-1.jpg" alt="La marquesina del Orfeo en el Paral·lel de Barcelona." width="1536" height="1024" fetchpriority="high" decoding="async">${places.map(item=>pin(item,selected.id,month,stopStatus(item,options,recovered))).join('')}<a class="vdp-chart-rose" href="${sealRoute(month,selected.id)}" aria-label="Abrir el sello de la Rosa de los Doce Rumbos"><span aria-hidden="true">Ver mi sello</span></a></div></div></div>
+        <div class="vdp-inset"><div class="vdp-viewport" id="vdp-viewport" tabindex="0" data-vdp-focus="viewport" data-enlarged="${enlarged}" role="region" aria-label="Plano ilustrado de «El club de las coartadas»"><div class="vdp-map" role="group" aria-label="Elegir un lugar"><img class="vdp-base" src="/escena-1.jpg" alt="La marquesina del Orfeo en el Paral·lel de Barcelona." width="1536" height="1024" fetchpriority="high" decoding="async"><svg class="vdp-path" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${places.map(item=>positions[item.id-1].join(',')).join(' ')}"/></svg>${places.map(item=>pin(item,selected.id,month,stopStatus(item,options,recovered))).join('')}<a class="vdp-chart-rose" href="${sealRoute(month,selected.id)}" aria-label="Abrir el sello de la Rosa de los Doce Rumbos"><span aria-hidden="true">Ver mi sello</span></a></div></div></div>
         <div class="vdp-map-foot"><a class="vdp-seal-link" href="${sealRoute(month,selected.id)}"><i aria-hidden="true"></i>Ver la Rosa de los Doce Rumbos</a><span class="vdp-drag-hint">Arrastra para explorar</span><button type="button" class="vdp-zoom" data-vdp-focus="zoom" aria-controls="vdp-viewport" aria-pressed="${enlarged}"><i aria-hidden="true"></i><span>${enlarged ? 'Ver plano completo' : 'Ampliar plano'}</span></button></div></div>
         ${detail(selected,options,catalog,places,month,recovered.has(selected.id))}</div>
       <div class="vdp-references"><details class="vdp-index"${previous?.index?' open':''}><summary data-vdp-focus="index"><span class="vdp-index-glyph" aria-hidden="true"></span>Índice de lugares</summary><ol class="vdp-index-list">${places.map(item=>indexRow(item,selected.id,month,stopStatus(item,options,recovered))).join('')}</ol></details>${embedded?'':`<footer class="vdp-footer"><a href="/#casos?mes=${selected.month}">Catálogo de «El club de las coartadas»</a><a href="/#tableros?mundo=mapa">Ver todas las temporadas</a></footer>`}</div></section>`;

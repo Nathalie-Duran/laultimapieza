@@ -94,27 +94,42 @@
       return (s.ending.received?'<div class="nv-inbox"><span class="nv-kicker">'+(solo?'Vuestras confidencias':firstName(other())+' te ha contado algo')+'</span><p>'+(solo?esc(s.ending.received):'«'+messageFromPartner(s.ending.received)+'»')+'</p></div>':'')+
         (s.ending.bond?'<p class="nv-trust">'+esc(s.ending.bond)+'</p>':'');
     }
+    function prologueEnd(){
+      const last=s.history.at(-1)?.result;
+      return '<section class="nv-finale nv-encore"><div class="nv-shot"><img src="'+esc(episode.art)+'" alt="">'+
+        '<span class="nv-finish-label">Prólogo resuelto</span></div><article>'+
+        '<p class="nv-kicker">'+esc(s.title)+' · Vuestro hallazgo</p>'+
+        (last?'<p class="nv-find">'+esc(last)+'</p>':'')+
+        '<p class="nv-kicker">La siguiente escena</p><h2 tabindex="-1">'+esc(s.ending.title)+'</h2>'+
+        '<p class="nv-next">'+esc(s.ending.text)+'</p>'+
+        '<div class="nv-continue"><p>Os quedan seis escenas. Este caso forma parte del mes '+esc(episode.month||Math.ceil(id/4))+' de la suscripción.</p>'+
+          '<div class="nv-list"><a class="nv-btn nv-go" href="'+file(id)+'">Ver el caso completo <span aria-hidden="true">→</span></a>'+
+          '<a class="nv-btn" href="/suscripcion/">Ver la suscripción</a></div></div>'+
+        '<div class="nv-options"><a href="/prologos/">Probar otro prólogo gratis</a><a href="/pareja/?caso='+id+'">Crear otra sala</a></div>'+
+        '</article></section>'+journal();
+    }
     function render(){
       clear();turn++;selected=[];full=false;vote=null;
       host.innerHTML='<div class="nv-game" data-series="'+worldNumber+'" data-role="'+who+'" data-edition="'+(serial?5:4)+'"></div>';root=host.firstElementChild;
       if(s.ending){
         const next=following?'<a class="nv-btn nv-go" href="'+file(following.id)+'">'+(id%12?'Siguiente caso':'Siguiente mundo')+' · '+esc(following.title)+'</a>':'<a class="nv-btn nv-go" href="/#tableros">Ver mis cuatro mundos</a>';
         const last=s.history.at(-1)?.result;
-        root.innerHTML='<section class="nv-finale"><div class="nv-shot"><img src="'+esc(episode.art)+'" alt=""></div><article><span class="nv-kicker">'+
-        (preview?'Fin del prólogo':'Desenlace')+' · '+esc(s.title)+'</span><h2 tabindex="-1">'+esc(s.ending.title)+'</h2>'+
+        root.innerHTML=preview?prologueEnd():'<section class="nv-finale"><div class="nv-shot"><img src="'+esc(episode.art)+'" alt=""></div><article><span class="nv-kicker">'+
+        'Desenlace · '+esc(s.title)+'</span><h2 tabindex="-1">'+esc(s.ending.title)+'</h2>'+
         [last,s.ending.text,s.ending.last].map((p,i,parts)=>p&&parts.indexOf(p)===i?'<p'+(i===2?' class="nv-quote"':'')+'>'+esc(p)+'</p>':'').join('')+
-        afterword()+'<div class="nv-list">'+(preview?'<a class="nv-btn nv-go" href="'+file(id)+'">Descubrir el caso completo</a><a class="nv-btn" href="/pareja/?caso='+id+'">Otra sala</a>':next+'<a class="nv-btn" href="/#archivo">Mis partidas</a>')+'</div></article></section>'+journal();
+        afterword()+'<div class="nv-list">'+next+'<a class="nv-btn" href="/#archivo">Mis partidas</a></div></article></section>'+journal();
         cinema=window.DosCine(q('.nv-shot'),{art:episode.art,role:who,fx:worldEffect});
         q('h2').focus({preventScroll:true});return;
       }
       stage=s.stage;desk=stage.desks[who];const last=s.history.at(-1);
       mark=here()?(serial?3:2):local[myKey()]??0;
-      const chapter=preview?'Prólogo':'Escena';
+      const chapter=preview?'Prólogo · Escena':'Escena';
       root.innerHTML='<div class="nv-line"><span class="nv-kicker">'+esc(chapter)+' &nbsp; '+pad(s.current)+' / '+pad(s.total)+'</span><span class="nv-state" role="status"></span>'+
         (solo?btn('swap','Cambiar a '+names[other()]):'')+'</div>'+
         '<div class="nv-progress"><i style="width:'+100*(s.current/s.total)+'%"></i></div>'+
         '<div class="nv-title"><h2 tabindex="-1">'+esc(stage.title)+'</h2><span class="nv-location">'+who+' · '+esc(names[who])+'</span></div>'+
         (last||s.open?'<section class="nv-cut"><span class="nv-kicker">'+(last?'Vuestro hallazgo · '+esc(last.title):'El punto de partida')+'</span><p>'+esc(last?.result||s.open)+'</p></section>':'')+
+        (preview&&s.current===1?'<p class="nv-coach">Tu pista sirve para resolver la prueba de '+(serial?firstName(other()):'tu pareja')+'. Dísela en voz alta y pídele la suya. Para avanzar tenéis que acertar los dos.</p>':'')+
         '<div class="nv-grid"><div class="nv-left"><div class="nv-shot"><img draggable="false" src="'+esc(desk.art)+'" alt="'+esc(names[who]+'. '+desk.from[0]+' y '+desk.to[0])+ '">'+
           [desk.from,desk.to].map(namesOf).join('')+'<span class="nv-rec" aria-hidden="true">● &nbsp; Papel '+who+'</span></div>'+
           '<div class="nv-list nv-tools">'+[desk.from,desk.to].map((p,i)=>btn('spot-'+i,(serial?(i?'Manipular · ':'Examinar · '):'')+p[0])).join('')+
@@ -250,11 +265,14 @@
       if(s.ending)return;
       confidences();
       const partner=stage.ready.includes(other());
-      q('.nv-state').textContent=here()?'Tu parte está lista':partner?'La otra parte está lista':solo?'Alterna los dos papeles':'Jugáis en pareja';
+      const partnerName=names[other()].split('·')[0].trim();
+      q('.nv-state').textContent=preview?
+        (here()?'Tu parte está lista. Falta la de '+(serial?partnerName:'tu pareja'):partner?(serial?partnerName:'Tu pareja')+' ya ha acertado. Te toca.':'Buscad las dos respuestas'):
+        here()?'Tu parte está lista':partner?'La otra parte está lista':solo?'Alterna los dos papeles':'Jugáis en pareja';
       const box=q('.nv-pending');box.hidden=!here();
       if(here()){
         q('.nv-work').hidden=true;
-        box.innerHTML='<b>Señal recibida</b><p>'+(solo?'Completa la escena desde la otra mesa.':'Tu parte encaja. Comparte la pista de tu pantalla mientras tu pareja completa la suya.')+'</p>'+(serial?btn('spot-0','Ver mi pista'):'')+(solo?btn('swap','Ir a '+names[other()],'nv-go'):'');
+        box.innerHTML='<b>'+(preview?'Has acertado':'Señal recibida')+'</b><p>'+(solo?'Completa la escena desde la otra mesa.':preview?'Ayuda a '+(serial?firstName(other()):'tu pareja')+' con tu pista. La escena avanzará sola cuando llegue la segunda respuesta correcta.':'Tu parte encaja. Comparte la pista de tu pantalla mientras tu pareja completa la suya.')+'</p>'+(serial?btn('spot-0','Ver mi pista'):'')+(solo?btn('swap','Ir a '+names[other()],'nv-go'):'');
       }
       syncSubmit();
     }

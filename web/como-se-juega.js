@@ -3,8 +3,8 @@
 
   const guidePath='/#como-se-juega';
   const objects=[
-    {name:'Magnetófono',role:'Restauración',photo:'/c87-magnetofono.webp',detail:'Escucha cómo empieza la grabación. Anota el patrón que oyes o lee su transcripción.'},
-    {name:'Libro de salidas',role:'Archivo',photo:'/c87-registro.webp',detail:'Busca qué marca identificaba cada tipo de cinta. Anota el precinto que corresponde al original.'}
+    {name:'Magnetófono',role:'Restauración',photo:'/c87-magnetofono.webp',detail:'En la transcripción del ejemplo hay dos chasquidos y una pausa. Pregunta qué precinto corresponde a esa señal.'},
+    {name:'Libro de salidas',role:'Archivo',photo:'/c87-registro.webp',detail:'El libro del ejemplo asocia un chasquido al precinto azul y dos al precinto rojo. ¿Cuántos oye tu pareja?'}
   ];
   const modes={
     reto:'Los retos son opcionales. Cada reto indica su objetivo y ofrece su premio al resolverlo por primera vez.',
@@ -24,28 +24,38 @@
     const price=window.ClubAccess?.price;
     const offer=member?'':`<p>Cada cuota abre cuatro juegos. En tres bloques completas los doce de una temporada.${price?' La cuota es de '+price+' por persona al mes.':''}</p>`;
     return `<article class="how-guide" aria-labelledby="how-title">
-      <header class="how-heading"><h1 id="how-title">Cómo se juega</h1><p>En cada aventura hay algo que averiguar. Explora la escena, recoge pruebas y cruza lo que encuentres antes de tomar una decisión.</p></header>
-      <section class="how-practice" aria-labelledby="how-practice-title"><div><h2 id="how-practice-title">Prueba con dos objetos</h2><p>Estas piezas aparecen en <em>La cinta 87</em>. Toca cada una para descubrir qué puede aportar a la investigación.</p></div>
+      <header class="how-heading">
+        <a class="how-home" href="/">← Volver al inicio</a>
+        <h1 id="how-title">Cómo se juega</h1>
+        <p>En tu pantalla hay un mensaje. En la de tu pareja, la clave para entenderlo. Hablad sin enseñaros las pantallas y resolved el caso entre los dos.</p>
+        <nav class="how-start" aria-label="Probar sin cuenta"><a href="/prologos/">Elegir un prólogo gratis</a><a href="/pareja/?caso=87">Jugar a La cinta 87 en pareja</a></nav>
+      </header>
+      <ol class="how-steps" aria-label="Empezar en dos pantallas">
+        <li><strong>Abrid el mismo prólogo</strong>Usad dos dispositivos. Si estáis lejos, haced una llamada.</li>
+        <li><strong>Compartid el código</strong>Una persona crea la sala y la otra entra con el código. No hace falta registrarse.</li>
+        <li><strong>Contad lo que veis</strong>Cada papel tiene información distinta. Los dos tenéis que resolver vuestra parte para avanzar.</li>
+      </ol>
+      <section class="how-practice" aria-labelledby="how-practice-title"><div><h2 id="how-practice-title">¿De qué color es el precinto?</h2><p>Practica aquí con dos objetos de <em>La cinta 87</em>. Toca uno, piensa qué dato te falta y abre el otro. En pareja, cada pista aparecería en una pantalla.</p></div>
         <guide-comparison><div class="how-objects" role="group" aria-label="Objetos que puedes inspeccionar">${objects.map((item,index)=>`<button type="button" data-inspect="${index}" aria-pressed="false"><img src="${item.photo}" alt="" width="512" height="320" decoding="async"><span><small>${item.role}</small><strong>${item.name}</strong></span></button>`).join('')}</div>
         <p class="how-finding" data-insight role="status" aria-live="polite" aria-atomic="true">Elige un objeto para inspeccionarlo.</p></guide-comparison>
       </section>
-      <section class="how-roles" aria-labelledby="how-role-title"><h2 id="how-role-title">Elige cómo investigar</h2><dl><div><dt>En solitario</dt><dd>Una persona lleva los dos papeles. Mira qué sabe cada uno antes de responder.</dd></div><div><dt>En pareja</dt><dd>Para <a href="/pareja/?caso=87">jugar a La cinta 87 en pareja</a>, usad dos dispositivos. Una persona crea la sala y la otra entra con el código. Cada pantalla muestra pistas distintas. Podéis jugar sin cuenta.</dd><dd>En una temporada, cada persona entra en su propia cuenta con acceso al juego. Vinculad la pareja en <a href="/#perfil?seccion=pareja">Mi cuenta</a> y elegid «En pareja» en el mismo juego.</dd></div></dl></section>
+      <section class="how-roles" aria-labelledby="how-role-title"><h2 id="how-role-title">Elige cómo investigar</h2><dl><div><dt>En pareja</dt><dd>Las dos primeras escenas de cada caso se pueden probar gratis. Para continuar con el juego completo, cada persona necesita su propia cuenta y una suscripción con acceso al mismo caso. Vinculaos en <a href="/#perfil?seccion=pareja">Mi cuenta</a>.</dd></div><div><dt>En solitario</dt><dd>Llevas ambos papeles. Cambia de carpeta para contrastar las pistas. Puedes empezar sin cuenta con <a href="/cinta-87.html">La cinta 87</a>.</dd></div></dl></section>
       <section class="how-actions" aria-labelledby="how-actions-title"><h2 id="how-actions-title">Durante la partida</h2><ol>
         <li><strong>Explora la escena.</strong> Lee tu objetivo y abre un lugar marcado. Examina los objetos y guarda en el inventario los que puedas recoger.</li>
         <li><strong>Compara las pruebas.</strong> Lee las dos fichas y busca un detalle común. Cuando el juego permita combinarlas, selecciona ambas y comprueba qué explica su relación.</li>
         <li><strong>Contrasta tu respuesta.</strong> Vuelve a la pregunta y busca una prueba que respalde tu decisión. Si necesitas una pista, mira cuántas llaves cuesta antes de abrirla. En la demo puedes pedir ayuda gratis.</li>
       </ol><details><summary>¿Qué es el hallazgo de la aventura?</summary><p>En cada juego de temporada puedes identificar una muestra, por ejemplo una roca o un objeto del escenario. Lee las observaciones, elige qué has encontrado y señala el detalle que te permitió reconocerlo. El primer acierto suma 10 puntos de observación y guarda la ficha en <a href="/#perfil?seccion=coleccion&ver=hallazgos">Mi cuenta · Colección · Mis hallazgos</a>. Puedes continuar con la historia si prefieres dejarlo para después.</p></details></section>
       <section class="how-reference" aria-labelledby="how-return-title"><h2 id="how-return-title">Seguir otro día</h2>
-      <p>La demo en solitario guarda el avance en este navegador. Las partidas antiguas por turnos también se pueden continuar aquí. Para retomar un juego de temporada, entra en la misma cuenta y abre <a href="/#archivo">Mis partidas</a>. Espera a que el juego confirme tu última acción antes de salir.</p>
+      <p>Si juegas a La cinta 87 a solas, vuelve desde el mismo navegador. Para retomar un juego de temporada, entra en la misma cuenta y abre <a href="/#archivo">Mis partidas</a>. Espera a que el juego confirme tu última acción antes de salir.</p>
       <details><summary>¿Para qué sirven los retos extra?</summary><p>En <a href="/#desafios">Retos extra</a> encontrarás las salas de seis minijuegos, el reto propio de cada aventura y el calendario común. Las llaves que consigas sirven para pedir pistas en tus juegos de temporada. La cinta 87 tiene pistas gratuitas. Al completarla en solitario, guardas un recuerdo en este navegador.</p><p>Si abres una sala desde una aventura, pulsa «Volver a mi aventura» para recuperar la mesa que estabas usando. En pareja, abrid la misma estación y elegid «Jugar en pareja». Cada uno confirma su observación antes de comprobar juntos la solución.</p></details>
       </section>
-      <section class="how-reference" aria-labelledby="how-start-title"><h2 id="how-start-title">${member?'Tu próxima investigación':'Tu primera noche en Valdemar'}</h2>${offer}<nav class="how-start" aria-label="Elegir una partida"><a href="${action.href}">${action.label}</a><a href="/cinta-87.html" data-action="preview-open">Probar La cinta 87 sin cuenta</a></nav></section>
+      <section class="how-reference" aria-labelledby="how-start-title"><h2 id="how-start-title">${member?'Tu próxima investigación':'Las historias completas'}</h2>${offer}<nav class="how-start" aria-label="Elegir una partida"><a href="${action.href}">${action.label}</a><a href="/prologos/">Ver todos los prólogos</a><a href="/ayuda.html">Ayuda y contacto</a></nav></section>
     </article>`;
   }
 
   function comparisonState(control) {
     const chosen=[...control.querySelectorAll('[data-inspect][aria-pressed="true"]')].map(button=>Number(button.dataset.inspect));
-    if(chosen.length===2)return 'La grabación te da un patrón de sonido y el registro te da un precinto. Para reconocer la cinta original, la misma caja debe encajar con ambos indicios.';
+    if(chosen.length===2)return 'El precinto es rojo. Los dos chasquidos solo tienen sentido con el registro del archivo. Habéis combinado ambos indicios.';
     return chosen.length?objects[chosen[0]].detail:'Elige un objeto para inspeccionarlo.';
   }
 

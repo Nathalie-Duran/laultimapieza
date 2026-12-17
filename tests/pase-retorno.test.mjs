@@ -180,7 +180,7 @@ test('La cuota muestra cuatro juegos enlazados y tres bloques en la temporada',a
   const shop=await storefront(false);
   const guest=shop.page.ClubAccess.plans();
   assert.deepEqual([...guest.matchAll(/class="pase-bloque-juegos">Juegos<\/span><strong>([\d–]+)<\/strong>/g)].map(match=>match[1]),['1–4','5–8','9–12']);
-  assert.match(guest,/Suscripción mensual<\/p><h1>Esta vez, <em>tú investigas/);
+  assert.match(guest,/Suscripción mensual<\/p><h1>Cuatro noches, <em>dos miradas/);
   assert.match(guest,/Cuatro casos por cuota\.<\/strong> Investigad desde dos pantallas/);
   assert.match(guest,/<picture class="pase-escenario">/);
   assert.equal((guest.match(/class="pase-cartela"/g)||[]).length,4);
@@ -447,4 +447,44 @@ test('La FAQ lleva a la baja de cualquier cuenta y conserva la gestión tras ini
   shop.page.ClubAccess.set({role:'admin'});
   assert.match(shop.page.ClubAccess.plans(),/No hemos podido comprobar/);
   assert.deepEqual(shop.requests,[]);
+});
+
+test('La espera pide consentimiento, distingue el aviso del pase y deja probar un prólogo',async()=>{
+  const shop=await storefront(false);
+  shop.location.hash='#alta-club';
+  const page=shop.page.ClubAccess.plans();
+  assert.match(page,/El aviso es gratuito y no requiere tarjeta/);
+  assert.match(page,/Apuntarte no activa una suscripción/);
+  assert.match(page,/name="consent" required/);
+  assert.match(page,/href="\/pareja\/\?caso=1"/);
+  assert.ok(page.indexOf('data-notice="join"')<page.indexOf('class="pase-resumen"'));
+  assert.doesNotMatch(page,/billing-checkout|auth-login/);
+  assert.deepEqual(shop.requests,[]);
+});
+
+test('El pase distingue dos cuotas de alta y solo anuncia descuentos confirmados',async()=>{
+  for (const policy of [offerPolicy,null]){
+    const shop=await storefront(true,policy);
+    shop.login(1);
+    const page=shop.page.ClubAccess.plans();
+    assert.match(page,/href="\/#planes\?revisar=1"/);
+    assert.doesNotMatch(page,/billing-checkout/);
+    shop.location.hash='#planes?revisar=1';
+    const review=shop.page.ClubAccess.plans();
+    assert.match(review,/Continuar al pago seguro/);
+    assert.match(review,/29,95 €<\/strong> <span>por persona al mes/);
+    assert.match(review,/Mi más sentido pésame/);
+    assert.match(review,/Puedes cancelar antes del siguiente cobro/);
+    shop.location.hash='#planes?seccion=preguntas';
+    const help=shop.page.ClubAccess.plans();
+    if(policy){
+      assert.match(review,/59,90 € entre ambos/);
+      assert.match(review,/descuento empieza en la próxima renovación/);
+      assert.match(help,/50 %/);
+    }else{
+      assert.doesNotMatch(page+review+help,/50 %/);
+      assert.match(review,/Cada persona necesita su propia cuenta y su propio pase/);
+    }
+    assert.deepEqual(shop.requests,[]);
+  }
 });

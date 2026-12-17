@@ -59,11 +59,11 @@
     const local=item.id-edition.offset;
     const [x,y]=edition.positions[local-1];
     const status=done?'Pieza recuperada':allowed?'Disponible para jugar':'Vista previa';
-    return `<a class="md-pin" href="${route(world,item.id)}" style="--x:${x}%;--y:${y}%" data-md-edge="${x<24?'left':x>76?'right':'center'}" data-md-id="${item.id}" data-md-way="pin" data-md-access="${allowed}"${done?' data-md-complete="true"':''} data-md-label="${esc(edition.selectLabel+' '+item.place+'. '+item.title)}" aria-label="${esc(edition.selectLabel+' '+item.place+'. '+item.title+'. '+status)}" aria-controls="md-file"${item.id===current?' aria-current="location"':''}><span class="md-pin-face">${number(local)}</span><span class="md-pin-tooltip" aria-hidden="true">${esc(item.place)}</span></a>`;
+    return `<a class="md-pin" href="${route(world,item.id)}" style="--x:${x}%;--y:${y}%" data-md-edge="${x<24?'left':x>76?'right':'center'}" data-md-id="${item.id}" data-md-way="pin" data-md-access="${allowed}"${done?' data-md-complete="true"':''} data-md-label="${esc(edition.selectLabel+' '+item.title)}" aria-label="${esc(edition.selectLabel+' '+item.title+'. '+status)}" aria-controls="md-file"${item.id===current?' aria-current="location"':''}><span class="md-pin-face">${number(local)}</span><span class="md-pin-tooltip" aria-hidden="true">${esc(item.place)}</span></a>`;
   }
   function indexEntry(edition,world,item,current,allowed,completed) {
     const local=item.id-edition.offset;
-    return `<li><a href="${route(world,item.id)}" data-md-id="${item.id}" data-md-way="index" aria-controls="md-file"${item.id===current?' aria-current="location"':''}><span>${number(local)}</span><strong>${esc(item.place)}</strong><small>${esc(item.title)} · <span class="md-stop-status">${completed?'Pieza recuperada':allowed?'Disponible para jugar':'Vista previa'}</span></small></a></li>`;
+    return `<li><a href="${route(world,item.id)}" data-md-id="${item.id}" data-md-way="index" aria-controls="md-file"${item.id===current?' aria-current="location"':''}><span>${number(local)}</span><strong>${esc(item.place)}</strong><small><span class="md-stop-status">${completed?'Pieza recuperada':allowed?'Disponible para jugar':'Vista previa'}</span></small></a></li>`;
   }
   function sealLink(edition,world,local,onBoard=false) {
     if(!edition.seal)return '';
@@ -82,12 +82,14 @@
   }
   function accessMarkup(edition,item,allowed,completed,status) {
     const extra=window.RetosTemporada?.acceso(item.id,allowed)||'';
-    if(allowed)return `<vd-block-progress><a class="md-cta" data-vd-play="${item.id}" href="#mundos-jugar?id=${item.id}">${completed?'Ver mi desenlace':'Jugar'}</a></vd-block-progress>`+extra;
-    const previous=status?.previousReady===false || !status;
+    const sample=`<a class="abre-prologo" href="/pareja/?caso=${item.id}">Jugar el prólogo gratis</a>`;
+    if(allowed)return `<vd-block-progress><a class="md-cta" data-vd-play="${item.id}" href="#mundos-jugar?id=${item.id}">${completed?'Ver mi desenlace':'Jugar'}</a></vd-block-progress>`+sample+extra;
+    if(!status)return sample+`<p class="md-locked-note">Dos escenas para jugar en pareja sin registro. La historia completa forma parte del mes ${item.month} y requiere haber terminado los doce casos ${edition.previous.from}.</p><a class="md-cta md-cta-secondary" href="/suscripcion/">Ver la suscripción</a>`+extra;
+    const previous=status.previousReady===false;
     const info=previous
       ? 'Completa los doce casos '+edition.previous.from+'.'+(status?' Tu avance: '+status.previousCompleted+'/12.':'')
       : 'Este bloque todavía no está disponible en tu pase.';
-    return `<p class="md-locked-note">${esc(info)}</p>${window.Colecciones?.proximoBloque?.(item.id)||''}<a class="md-cta md-cta-secondary" href="${previous?edition.previous.href:'#planes'}">${previous?edition.previous.back:'Consultar mi pase'}</a>`+extra;
+    return sample+`<p class="md-locked-note">${esc(info)}</p>${window.Colecciones?.proximoBloque?.(item.id)||''}<a class="md-cta md-cta-secondary" href="${previous?edition.previous.href:'#planes'}">${previous?edition.previous.back:'Consultar mi pase'}</a>`+extra;
   }
   function refreshAccess(node,edition,item,available,done,status) {
     const box=node.querySelector('.md-access');
@@ -118,13 +120,12 @@
     const catalogLink='/#casos?mundo='+world+'&amp;mes='+(level+1);
     const card=`<article class="md-file" id="md-file" aria-labelledby="md-case-title"><figure><img src="${esc(storySheet?.art||'/escena-'+item.id+'.jpg')}" width="768" height="512" alt="" decoding="async"><figcaption>${esc(figureCaption)}</figcaption></figure><div class="md-file-copy">
         <p class="md-caption">${esc(storySheet?.world||edition.title)}</p><${heading} id="md-case-title" tabindex="-1">${esc(item.title)}</${heading}><p class="md-question">${esc(storySheet?.hook||item.question)}</p>
-        <p class="md-facts"><span>2 pantallas</span><span>Prólogo sin cuenta</span><span>Bloque ${level+1} de 3</span></p>
-        ${storySheet?'<div class="ser-profiles">'+storySheet.roles.map((role,i)=>'<span><b>'+('AB'[i])+'</b>'+esc(role)+'</span>').join('')+'</div>':''}
-        <a class="abre-prologo" href="/pareja/?caso=${item.id}">Jugar el prólogo gratis</a>
+        <p class="md-facts"><span>2 pantallas</span><span>8 escenas</span><span>Mes ${item.month}</span></p>
+        ${'<div class="ser-profiles">'+(storySheet?.roles||item.roles).map((role,i)=>'<span><b>'+('AB'[i])+'</b>'+esc(role)+'</span>').join('')+'</div>'}
         <div class="md-access">${accessMarkup(edition,item,allowed.has(item.id),done.has(item.id),status)}</div>
         ${focused?(window.RetosTemporada?.salaDeAventura(item.id)||'')+(window.Colecciones?.reliquiaDeJuego?.(item.id,access)||''):''}
-        ${!storySheet&&focused&&!allowed.has(item.id)?'<a class="md-demo-link" href="/cinta-87.html?caso='+number(item.id)+'">Probar gratis la demo de La cinta 87</a>':''}
-        ${storySheet?'<details class="md-file-roles"><summary>Antes de empezar</summary><p>'+esc(storySheet.logline)+'</p><p>Cread una sala y compartid el enlace. Cada persona abre el prólogo en su dispositivo y comunica lo que ve en voz alta. Para continuar en pareja, cada persona necesita acceso al caso completo.</p></details>':`<details class="md-file-roles"><summary>Los dos papeles de esta aventura</summary><ol>${item.roles.map((role,i)=>'<li><strong>Papel '+(i+1)+'</strong> '+esc(role)+'</li>').join('')}</ol></details>`}
+        
+        <details class="md-file-roles"><summary>Antes de empezar</summary>${storySheet?.logline?'<p>'+esc(storySheet.logline)+'</p>':''}<p>Cread una sala y compartid el enlace. Jugad desde dos dispositivos y describid las pistas sin enseñaros las pantallas. Para continuar en pareja, cada persona necesita acceso al caso completo.</p>${!storySheet&&focused&&!allowed.has(item.id)?'<a class="md-demo-link" href="/cinta-87.html?caso='+number(item.id)+'">Probar la demo de La cinta 87 a solas</a>':''}</details>
         ${focused?'':'<button type="button" class="md-back-pin">'+esc(edition.returnLabel)+'</button>'}</div>
         <nav class="md-stepper" aria-label="Recorrer los doce casos"><a href="${placeLink(previous)}" data-md-way="step" data-md-id="${previous.id}" aria-label="Anterior. ${esc(previous.place)}">Anterior</a><span>${number(local)} / 12</span><a href="${placeLink(next)}" data-md-way="step" data-md-id="${next.id}" aria-label="Siguiente. ${esc(next.place)}">Siguiente</a></nav></article>`;
     if(focused){
@@ -136,7 +137,7 @@
       <div class="md-atlas"><div class="md-board">
         <div class="md-map-window" data-zoom="${!!enlarged}" role="region" tabindex="0" aria-label="${esc(edition.boardLabel)}"><div class="md-surface">
           <img class="md-map-art" src="${edition.image}" width="1536" height="1024" alt="${esc(edition.imageAlt)}" fetchpriority="high">
-          <div class="md-pins">${candidates.map(v=>pin(edition,world,v,item.id,allowed.has(v.id),done.has(v.id))).join('')}${edition.sealCenter?sealLink(edition,world,local,true):''}</div></div></div>
+          <div class="md-pins"><svg class="md-path" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${edition.positions.map(p=>p.join(',')).join(' ')}"/></svg>${candidates.map(v=>pin(edition,world,v,item.id,allowed.has(v.id),done.has(v.id))).join('')}${edition.sealCenter?sealLink(edition,world,local,true):''}</div></div></div>
         ${egypt?chamberLevels(edition,world,level):''}<div class="md-board-tools"><span class="md-board-status" data-md-progress>${access?candidates.filter(v=>done.has(v.id)).length+' de 12 '+esc(edition.progress):'12 '+esc(edition.count)}</span>${world==='expedicion'?'<button type="button" class="md-roll" aria-describedby="md-roll-note" disabled>Mover el peón</button>':''}<button type="button" class="md-zoom" aria-pressed="${!!enlarged}">${enlarged?'Ver completo':'Ampliar'}</button></div>${world==='expedicion'?'<p id="md-roll-note" class="md-board-note" aria-live="polite"></p>':''}</div>
         ${card}</div>
       ${embedded?'':`<nav class="md-catalog-links" aria-label="Explorar el territorio"><a href="/#casos?mundo=${world}&amp;mes=${level+1}">Ver los juegos de este bloque</a><a href="/#tableros?mundo=${world}">Ver todas las temporadas</a></nav>`}<details class="md-directory"${open?' open':''}><summary>${esc(edition.index)} <span>12</span></summary><ol>${candidates.map(v=>indexEntry(edition,world,v,item.id,allowed.has(v.id),done.has(v.id))).join('')}</ol></details></section>`;

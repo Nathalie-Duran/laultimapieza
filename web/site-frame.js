@@ -5,6 +5,13 @@
   const toggle=menu.querySelector('.site-menu-toggle');
   toggle.hidden=false;
   const setOpen=open=>toggle.setAttribute('aria-expanded',String(open));
+  // Las páginas fuera de la aplicación conservan una navegación funcional sin JavaScript.
+  const currentPath=location.pathname;
+  if(currentPath==='/suscripcion/')menu.querySelector('[data-nav="planes"]')?.setAttribute('aria-current','page');
+  if(currentPath==='/prologos/')menu.querySelector('.site-trial')?.setAttribute('aria-current','page');
+  document.addEventListener('click',event=>{if(!menu.contains(event.target))setOpen(false);});
+  menu.addEventListener('focusout',event=>{if(event.relatedTarget&&!menu.contains(event.relatedTarget))setOpen(false);});
+  window.addEventListener('hashchange',()=>setOpen(false));
   toggle.addEventListener('click',()=>setOpen(toggle.getAttribute('aria-expanded')!=='true'));
   menu.addEventListener('click',event=>{if(event.target.closest('a,[data-action]'))setOpen(false);});
   document.addEventListener('keydown',event=>{
