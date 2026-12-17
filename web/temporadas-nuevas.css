@@ -7,3 +7,5 @@ dialog{background:#122122;border:1px solid var(--line);border-radius:8px;padding
 @media(max-width:560px){.shelf{grid-template-columns:1fr}.world a{min-height:280px}.shelf b{padding-top:13px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .renovar{padding-top:24px;color:var(--m)}.renovar summary{cursor:pointer;color:var(--g)}.renovar p{max-width:70ch;margin-top:12px;line-height:1.55}
+
+.series-note{font-size:15px;line-height:1.55;color:var(--g);margin:-8px 0 2.2rem}.wrap[id^=serie-]{scroll-margin-top:20px}.wrap[id^=serie-] .lead{max-width:62ch}.wrap[id^=serie-] .shelf{row-gap:50px}

@@ -1,4 +1,5 @@
 import {adaFindings,adaWorkedTogether} from './ada-progress.mjs';
+import {editionFor} from './series.mjs';
 
 // Each flag describes an action that the server has already validated. Keeping
 // flags by stage makes replays and merges from a shared game idempotent.
@@ -87,7 +88,7 @@ export function seasonCareer(data, scope, firstTitle='Mi más sentido pésame') 
     inventory[board]+=heldCount(record.hotelInventory?.objects);
     const count = Number.isInteger(record.hourStep) ? Math.max(0, Math.min(5, record.hourStep)) : 0;
     stages += count;
-    const episode=record.mansion?.version===4 && record.mansion.id===id;
+    const episode=record.mansion?.version===editionFor(id) && record.mansion.id===id && record.mansion.preview===false;
     const mansion=episode||id===1?record.mansion:null;
     const total=episode?6:15;
     const mansionCount=mansion?.completed?total:Number.isInteger(mansion?.current)?Math.max(0,Math.min(total-1,mansion.current-1)):0;

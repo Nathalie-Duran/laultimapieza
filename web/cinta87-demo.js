@@ -296,7 +296,7 @@
     }
     function followup(){
       const offer=nextAction(),member=offer.kind==='play',price=window.ClubAccess?.price;
-      return '<section class="c87-followup"><p class="c87-kicker">Los que cobraron mi muerte · Primer mes</p><h3>¿Quién cobra por la muerte de Inés?</h3>'+
+      return '<section class="c87-followup"><p class="c87-kicker">Misterios para dos · Primer mes</p><h3>¿Quién cobra por la muerte de Inés?</h3>'+
         '<p>Cada octubre llega una postal de pésame por la muerte de Inés. Esta vez firma su hijo. Inés sigue viva y nunca ha tenido hijos.</p>'+firstMonth()+
         '<div class="c87-next-step"><div class="c87-next-offer"'+(member?' hidden':'')+'><strong>Cuatro juegos al mes'+
           '<span data-c87-offer-price>'+safe(price?' · '+price+' por persona, IVA incluido':'')+'</span></strong>'+

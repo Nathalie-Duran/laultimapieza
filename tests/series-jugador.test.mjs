@@ -90,7 +90,18 @@ test('Los mandos de las dos perspectivas aceptan las soluciones de todas las esc
       },preview});
       const previous=state.history.at(-1)?.result;
       if(previous)assert.ok(host.firstElementChild.innerHTML.includes(escapeHtml(previous)));
-      click(host,'spot-0');click(host,'spot-1');
+      if(id>1){
+        assert.equal(state.version,5);
+        if(role==='B')click(host,'spot-1');
+        click(host,'spot-0');click(host,'read');
+        const own=state.stage.desks[role];
+        assert.ok(host.querySelector('.nv-evidence').innerHTML.includes(escapeHtml(own.clue)));
+        if(role==='A')click(host,'spot-1');
+        if(!preview&&s.current===1&&role==='A')click(host,'confide');
+      }else{
+        assert.equal(state.version,4);
+        click(host,'spot-0');click(host,'spot-1');
+      }
       play(host,step[role]);
       if(state.stage.vote){
         assert.equal(host.querySelector('.nv-commit').disabled,true);
@@ -98,6 +109,8 @@ test('Los mandos de las dos perspectivas aceptan las soluciones de todas las esc
       }
       click(host,'send');
       assert.deepEqual([...answers.tray],step[role].answer);
+      if(id>1&&!preview&&state.current===1)assert.equal(answers.share,role==='A');
+      if(id===1||preview)assert.ok(!('share' in answers));
       if(state.stage.vote)assert.equal(answers.air,role==='A');
       assert.equal(s.panels.length,role==='A'?1:0);
       types.add(step[role].device.type);total++;ui.destroy();
@@ -112,11 +125,140 @@ test('Los mandos de las dos perspectivas aceptan las soluciones de todas las esc
     ui.destroy();
   }
   assert.equal(total,768);
-  assert.equal(types.size,8);
+  assert.equal(types.size,9);
 });
 function escapeHtml(text){
   return text.replace(/[<>"'&]/g,c=>({'<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','&':'&amp;'}[c]));
 }
+test('La selección acepta cualquier orden, permite quitar, sustituir y deshacer antes de confirmar',()=>{
+  const {window}=client(),host=new Element();
+  let tray,complete;
+  for(const count of [2,1]){
+    const gear=window.DosMandos(host,{type:'seleccion',options:['Postal','Foto','Carta','Recibo'],count},
+      (v,ok)=>{tray=[...v];complete=ok;});
+    const buttons=host.querySelectorAll('.dm-pick');
+    buttons[3].onclick();
+    assert.deepEqual(tray,[3]);assert.equal(complete,count===1);
+    buttons[1].onclick();
+    assert.deepEqual(tray,count===2?[1,3]:[1]);assert.equal(complete,true);
+    assert.equal(buttons[1].attributes['aria-pressed'],'true');
+    assert.equal(buttons[1].querySelector('.dm-badge').textContent,'✓');
+    assert.match(host.querySelector('.dm-read').textContent,new RegExp(count+' / '+count));
+    buttons[1].onclick();
+    assert.equal(complete,false);assert.equal(buttons[1].attributes['aria-pressed'],'false');
+    host.querySelectorAll('.dm-tool')[0].onclick();
+    assert.deepEqual(tray,count===2?[1,3]:[1]);assert.equal(complete,true);
+    gear.destroy();
+  }
+});
+function freshState(role='A'){
+  const desk={art:'/escena-2.jpg',item:'Visor & cable',from:['Placa',75,20],to:['Cámara',20,74],negative:true,medium:'seleccion',
+    clue:'Lee <solo> el anverso',task:'Recoge las placas',device:{type:'seleccion',options:['Fría','Templada','Caliente'],count:2},
+    secret:'He perdido el <reloj>',sharedAt:0,received:''};
+  return {version:5,id:2,title:'Prueba',current:1,total:6,role,revision:0,history:[],roles:['Ana · A','Luis · B'],
+    stage:{title:'La placa',brief:'Preparad el cuarto oscuro.',ready:[],bond:'Cautela',desks:{A:desk,...(role==='solo'?{B:{...desk,secret:'Otro secreto'}}:{})},
+      relic:{item:'Pase',origin:'Primer día',use:'Lee su número a contraluz.'}}};
+}
+test('Las sumas de cantidades sin unidad no se presentan como pesas',()=>{
+  const {window}=client(),host=new Element();
+  const gear=window.DosMandos(host,{type:'peso',options:['2','8','15','31'],weights:[2,8,15,31],quantity:true,count:2},()=>{});
+  const keys=host.querySelectorAll('.dm-pick');
+  keys[3].onclick();keys[1].onclick();
+  assert.equal(host.querySelector('.dm-sum').textContent,'Suma · 39');
+  assert.ok(!host.querySelector('.dm-grams'));
+  assert.ok(!host.querySelector('.dm-board').querySelector('.dm-icon'));
+  assert.ok(!host.querySelector('.dm-scale').querySelector('svg'));
+  gear.destroy();
+});
+test('Las ondas y los calcos permiten lectura manual o directa con el teclado',()=>{
+  for(const medium of ['pulso','piano','ruta','cielo','discos']){
+    const {window}=client(),host=new Element(),state=freshState();
+    Object.assign(state.stage.desks.A,{negative:false,medium});
+    const ui=window.DosMundos.mount(host,{state,role:'A'});
+    click(host,'spot-0');
+    const slider=host.querySelector('input');
+    assert.ok(slider);assert.equal(host.querySelector('.nv-evidence').hidden,true);
+    for(let i=0;i<100&&host.querySelector('.nv-evidence').hidden;i+=5)slider.oninput({target:{value:String(i)}});
+    assert.equal(host.querySelector('.nv-evidence').hidden,false);
+    assert.ok(host.querySelector('.nv-evidence').innerHTML.includes(escapeHtml(state.stage.desks.A.clue)));
+    ui.destroy();
+  }
+});
+test('Los cuatro escenarios dibujan para ambos papeles, se pausan y desechan sus animaciones',()=>{
+  for(const fx of ['orfeo','martes','curva','monzon'])for(const role of ['A','B']){
+    const callbacks=new Map(),drawing=[];
+    let next=0,pause,observers=0;
+    const record=name=>(...args)=>{
+      for(const value of args)if(typeof value==='number')assert.ok(Number.isFinite(value));
+      drawing.push(name);
+      if(name.includes('Gradient'))return {addColorStop(){}};
+    };
+    const ctx=new Proxy({},{get:(target,key)=>target[key]||record(key)});
+    const area=Object.assign(new Element(),{clientWidth:570,clientHeight:343});
+    const window={matchMedia:()=>({matches:false,addEventListener(key,fn){pause=fn;}})};
+    const document=Object.assign(new Element('document'),{documentElement:new Element(),createElement:()=>Object.assign(new Element(),{getContext:()=>ctx})});
+    const observer=class {observe(){observers++}disconnect(){observers--}};
+    runInNewContext(source('dos-cine.js'),{document,window,ResizeObserver:observer,MutationObserver:observer,
+      requestAnimationFrame:fn=>{callbacks.set(++next,fn);return next;},cancelAnimationFrame:id=>callbacks.delete(id)});
+    const cinema=window.DosCine(area,{art:'/escena-2.jpg',fx,role});
+    assert.equal(callbacks.size,1);
+    const tick=t=>{const [key,fn]=callbacks.entries().next().value;callbacks.delete(key);fn(t);};
+    tick(0);assert.ok(drawing.includes('fillRect'));assert.ok(drawing.includes('createRadialGradient'));
+    cinema.hit(30,65);cinema.resolve();tick(100);
+    assert.ok(drawing.includes('stroke'));
+    document.documentElement.dataset.fxMotion='off';pause();assert.equal(callbacks.size,0);
+    document.documentElement.dataset.fxMotion='on';pause();assert.equal(callbacks.size,1);
+    cinema.destroy();assert.equal(observers,0);assert.equal(callbacks.size,0);assert.equal(area.children.length,0);
+  }
+});
+test('La confidencia llega durante una escena, conserva la mesa y distingue el envío de la espera',async()=>{
+  const {window}=client(),host=new Element(),state=freshState();
+  let sent;
+  const ui=window.DosMundos.mount(host,{state,role:'A',act:async data=>{
+    sent=data;
+    const next=freshState();next.stage.desks.A.sharedAt=1;next.stage.ready=['A'];next.revision=2;
+    return {mansion:next,correct:true};
+  }});
+  assert.ok(host.firstElementChild.innerHTML.includes('Lee su número a contraluz.'));
+  assert.match(host.querySelector('.nv-write').innerHTML,/&lt;reloj&gt;/);
+  click(host,'spot-1');host.querySelectorAll('.dm-pick')[1].onclick();
+  click(host,'confide');click(host,'confide');
+  assert.equal(host.querySelector('.nv-share').attributes['aria-pressed'],'false');
+  click(host,'spot-0');
+  const slider=host.querySelector('input');slider.oninput({target:{value:'100'}});
+  assert.match(host.querySelector('.nv-evidence').innerHTML,/&lt;solo&gt;/);
+  const input=host.querySelector('textarea');input.value='No se envía';input.oninput();
+  click(host,'confide');
+  const next=freshState();next.revision=1;next.stage.desks.A.received='Otra <pista>';next.stage.bond='Confianza';
+  ui.update(next);
+  assert.equal(host.querySelector('.nv-share').attributes['aria-pressed'],'true');
+  assert.match(host.querySelector('.nv-inbox').innerHTML,/Otra &lt;pista&gt;/);
+  assert.equal(host.querySelector('.nv-trust').textContent,'Confianza');
+  assert.equal(host.querySelector('textarea').value,'No se envía');
+  host.querySelectorAll('.dm-pick')[0].onclick();click(host,'send');
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(sent.answers.share,true);
+  assert.deepEqual([...sent.answers.tray],[0,1]);
+  assert.ok(!JSON.stringify(sent).includes('No se envía'));
+  assert.match(host.querySelector('.nv-write').innerHTML,/Compartido en la escena 1/);
+  assert.equal(host.querySelector('.nv-pending').hidden,false);
+  assert.ok(!host.querySelector('.nv-share'));
+  ui.destroy();
+});
+test('Una nota y una decisión en borrador se quedan en su papel al alternar en solitario',()=>{
+  const {window}=client(),host=new Element(),state=freshState('solo');
+  const ui=window.DosMundos.mount(host,{state,role:'solo'});
+  click(host,'spot-0');click(host,'read');click(host,'confide');
+  const input=host.querySelector('textarea');input.value='Solo para Ana';input.oninput();
+  click(host,'swap');
+  assert.equal(host.querySelector('.nv-share').attributes['aria-pressed'],'false');
+  assert.match(host.querySelector('.nv-write').innerHTML,/Otro secreto/);
+  click(host,'spot-0');click(host,'read');assert.equal(host.querySelector('textarea').value,'');
+  click(host,'swap');
+  assert.equal(host.querySelector('.nv-share').attributes['aria-pressed'],'true');
+  assert.equal(host.querySelector('textarea').value,'Solo para Ana');
+  ui.destroy();
+});
 
 test('El selector y las dos modalidades se montan por la ruta de pago de cada caso',async()=>{
   const {window,document}=client();

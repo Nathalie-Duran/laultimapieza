@@ -31,7 +31,7 @@
     const info=id<=12?root.ValdemarCatalog?.get(id):root.Mundos?.story(id);
     if(!info)return null;
     return {id,title:game?.title||info.title,question:game?.checkpoint?.task||info.question,
-      image:game?.edition==='legacy'?'/valdemar-art-01.webp':id<=12?info.image:'/mundo-'+id+'.webp',
+      image:game?.edition==='legacy'?'/valdemar-art-01.webp':id<=12?info.image:'/escena-'+id+'.jpg',
       route:(id<=12?'valdemar-jugar':'mundos-jugar')+'?id='+id};
   }
 

@@ -26,7 +26,7 @@ test('las doce fichas presentan las mismas historias, portadas y papeles que el 
     assert.equal(story.id,id);
     assert.deepEqual([item.title,item.question,item.open,item.image,item.roleA,item.roleB,month],
       [story.title,story.hook,story.open,story.art,...story.roles,Math.ceil(id/4)]);
-    assert.ok(hero.includes('Los que cobraron mi muerte · Mes '+month+' · Caso '+code));
+    assert.ok(hero.includes(story.world+' · Mes '+month+' · Caso '+code));
     assert.equal(hero.match(/<h1 tabindex="-1">([\s\S]*?)<\/h1>/)[1],item.title);
     assert.ok(hero.includes(item.question)&&hero.includes('src="'+item.image+'" alt="'+item.coverAlt+'"'));
     assert.equal(item.duration,'8 escenas');
@@ -50,8 +50,13 @@ test('las doce fichas presentan las mismas historias, portadas y papeles que el 
     assert.ok(shelf.includes('href="/#mapa?mes='+month+'"'));
     assert.equal((shelf.match(/<article class="vd-card">/g)||[]).length,4);
     const bytes=await readFile(new URL('../web'+item.image,import.meta.url));
+    if(id===1){
     assert.equal(bytes.toString('ascii',0,4),'RIFF');
     assert.equal(bytes.toString('ascii',8,12),'WEBP');
+    }else{
+      assert.equal(bytes.readUInt16BE(0),0xffd8);
+      assert.equal(bytes.readUInt16BE(bytes.length-2),0xffd9);
+    }
     photos.add(item.image);
     assert.doesNotMatch(html,/data-mansion-world|mansion-guide-row|mansion-threshold|carta-de-ada|data-vd-offhook|vd-club-sample|vd-office-slip|La novia de Valdemar|Hotel Medianoche/);
   }

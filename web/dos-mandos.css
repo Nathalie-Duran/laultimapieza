@@ -159,3 +159,16 @@ html:is([data-fx-motion=off],.lup-still) .dm-gear *{transition:none!important;an
 .dm-gear .dm-read,.dm-gear .dm-pick .dm-label{overflow-wrap:anywhere;white-space:normal}
 .dm-gear[data-device=orden] .dm-board .dm-pick .dm-label{text-wrap:pretty;line-height:1.27}
 .dm-gear:is([data-device=piano],[data-device=pulso]) .dm-read.dm-full{color:var(--brass,#ffda88)}
+.dm-gear[data-device=seleccion] .dm-board{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8.6rem),1fr));gap:.5rem}
+.dm-gear[data-device=seleccion] .dm-board .dm-pick{justify-content:flex-start;min-height:3.3rem;padding:.7rem;text-align:left;line-height:1.35}
+.dm-gear[data-device=seleccion] .dm-pick .dm-badge{display:grid;place-items:center;order:-1;flex:0 0 1.35rem}
+.dm-gear[data-device=seleccion] .dm-pick .dm-badge:empty{border:1px solid currentColor;aspect-ratio:1;border-radius:50%;opacity:.6}
+.dm-gear[data-device=seleccion] button.dm-pick[aria-pressed=true]{background:var(--brass,#ffda88)}
+.nv-game[data-edition="5"] .dm-gear .dm-pick .dm-label{min-width:0}
+.nv-game[data-edition="5"] .dm-gear .dm-badge{flex-shrink:0}
+.nv-game[data-edition="5"] .dm-gear[data-device=cielo] .dm-board{min-height:clamp(325px,96cqi,380px)}
+.nv-game[data-edition="5"] .dm-gear[data-device=orden] .dm-pick{flex-direction:column;justify-content:center;align-items:center}
+.nv-game[data-edition="5"] .dm-gear[data-device=orden] .dm-badge{order:-1}
+@container (max-width:290px){
+  .nv-game[data-edition="5"] .dm-gear:is([data-device=orden],[data-device=seleccion]) .dm-board{grid-template-columns:1fr}
+}

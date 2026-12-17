@@ -1,15 +1,15 @@
 (() => {
   'use strict';
 
-  const storyTitle=i=>window.Cartelera?.[(i-1)*12]?.world||window.Colecciones?.seasons?.[i-1]?.name||'Mundo '+i;
+  const storyTitle=i=>window.Cartelera?.[i===1?1:(i-1)*12]?.world||window.Colecciones?.seasons?.[i-1]?.name||'Mundo '+i;
   const previous=(i,href)=>({from:'de «'+storyTitle(i)+'»',back:'Volver a «'+storyTitle(i)+'»',href});
   const editions = {
     expedicion: {
       number:2, offset:12, title:storyTitle(2),short:storyTitle(2),
-      genre:'Aventuras',station:'Casilla',count:'expediciones',progress:'expediciones completadas',done:'Expedición completada.',notebook:'Cuaderno de campo',
+      genre:'Comedia de ciencia ficción',station:'Casilla',count:'expediciones',progress:'expediciones completadas',done:'Expedición completada.',notebook:'Libro de reclamaciones',
       previous:previous(1,'#casos'),
-      image:'/ambar-tallado.webp', imageAlt:'Tablero de madera abierto, con animales tallados, dados y caminos de losas que rodean una gema de ámbar.',
-      intro:'Elegid una de las doce rutas. Uno de vosotros recorre los tejados mientras el otro busca una calle sumergida.',
+      image:'/escena-13.jpg', imageAlt:'El tranvía postal junto a la torre del reloj de Villacero.',
+      intro:'Villacero se detiene los martes. Julia recibe las reclamaciones y Dani repara la red que reparte los minutos. ¿Quién se queda con los que faltan?',
       seal:'Medallón de Ámbar', sealCenter:[52,46.7],
       boardLabel:'Tablero de las doce expediciones', index:'Índice de expediciones',
       selectLabel:'Mover el peón a', launch:'Iniciar expedición', returnLabel:'Volver al tablero',
@@ -17,24 +17,24 @@
     },
     umbravia: {
       number:3, offset:24, title:storyTitle(3),short:storyTitle(3),
-      genre:'Terror psicológico',station:'Lugar',count:'lugares',progress:'faroles encendidos',done:'Caso resuelto, farol encendido.',notebook:'Archivo del pueblo',
+      genre:'Terror de carretera',station:'Lugar',count:'lugares',progress:'faroles encendidos',done:'Caso resuelto, farol encendido.',notebook:'Libro de llamadas',
       previous:previous(2,'#expedicion'),
-      image:'/umbravia-farol.webp', imageAlt:'Un farol de vidrio verde ilumina el pueblo abandonado. Entre la niebla se distinguen el carrusel, el cine y el campanario.',
-      intro:'Elegid dónde pasar la noche. Uno de vosotros se queda en vela mientras el otro cruza al sueño.',
+      image:'/escena-25.jpg', imageAlt:'El autocar aparece entre los abetos del puerto del Cárabo.',
+      intro:'En la central entra una petición de auxilio desde una curva del Pirineo. Al llegar, la grúa encuentra un autocar sepultado en 1968.',
       seal:'Farol del pueblo',sealCenter:[52.3,78.7],
-      boardLabel:'Calles del pueblo abandonado', index:'Directorio del pueblo',
-      selectLabel:'Localizar', launch:'Entrar en el caso', returnLabel:'Volver al pueblo',
+      boardLabel:'Las doce noches del Cárabo', index:'Registro de guardias',
+      selectLabel:'Localizar', launch:'Entrar en el caso', returnLabel:'Volver a la carretera',
       positions:[[17,27],[36,28],[63,28],[80,30],[13,46],[36,44],[60,49],[84,45],[17,77],[36,70],[61,73],[87,76]]
     },
     necropolis: {
       number:4,offset:36,title:storyTitle(4),short:storyTitle(4),
-      genre:'Aventuras en el antiguo Egipto',station:'Cámara',count:'cámaras',progress:'cámaras resueltas',done:'Cámara resuelta, pieza del disco recuperada.',notebook:'Cuaderno de excavación',
+      genre:'Romance y aventura',station:'Escala',count:'escalas',progress:'escalas resueltas',done:'Escala resuelta, pieza del disco recuperada.',notebook:'Diario de navegación',
       previous:previous(3,'#umbravia'),
-      image:'/necropolis-descenso.webp',imageAlt:'Corte de la necrópolis. Bajo el disco solar, las escaleras comunican tres niveles de cámaras pintadas.',
-      intro:'Un mismo objeto, dos épocas. ¿Qué dejaríais en la tumba para que alguien lo encontrara tres mil años después?',
+      image:'/escena-37.jpg',imageAlt:'Un bergantín bordea los arrecifes de Las Calandrias.',
+      intro:'Índico, 1817. Leonor sabe llegar al pecio. Tomás sabe bajar hasta el arca. Hace años que ninguno de los dos sabe cómo hablarle al otro.',
       seal:'Disco del Sol Velado',sealCenter:[50,0],
-      boardLabel:'Las doce cámaras de «'+storyTitle(4)+'»',index:'Directorio de las cámaras',
-      selectLabel:'Explorar',launch:'Entrar en la cámara',returnLabel:'Volver a la necrópolis',
+      boardLabel:'Las doce escalas de «'+storyTitle(4)+'»',index:'Directorio de las escalas',
+      selectLabel:'Explorar',launch:'Entrar en la escala',returnLabel:'Volver a la ruta',
       positions:[[14,38.8],[37.5,38.8],[62,38.8],[87.6,38.8],[13.5,63.5],[37.8,63.5],[63.9,63.5],[87.3,63.5],[12.5,93.5],[37.5,93.5],[61.8,93.5],[86.7,93.5]]
     }
   };
@@ -75,9 +75,9 @@
   }
   const levels=['I','II','III'];
   function chamberLevels(edition,world,level) {
-    return '<nav class="md-strata" aria-label="Niveles de la necrópolis">'+levels.map((numeral,index)=>{
+    return '<nav class="md-strata" aria-label="Etapas de la travesía">'+levels.map((numeral,index)=>{
       const start=1+index*4, id=edition.offset+start;
-      return `<a href="${route(world,id)}" data-md-way="level" data-md-id="${id}" aria-label="Nivel ${numeral}, cámaras ${start} a ${start+3}"${index===level?' aria-current="true"':''}><span>Nivel ${numeral}</span><small>${number(start)}–${number(start+3)}</small></a>`;
+      return `<a href="${route(world,id)}" data-md-way="level" data-md-id="${id}" aria-label="Etapa ${numeral}, escalas ${start} a ${start+3}"${index===level?' aria-current="true"':''}><span>Etapa ${numeral}</span><small>${number(start)}–${number(start+3)}</small></a>`;
     }).join('')+'</nav>';
   }
   function accessMarkup(edition,item,allowed,completed,status) {
@@ -111,13 +111,13 @@
     const done=new Set(access?.completed||[]), status=access?.seasons?.find(season=>season.number===edition.number);
     const egypt=world==='necropolis', level=Math.floor((local-1)/4);
     const storySheet=window.Cartelera?.find(x=>x.id===item.id);
-    const figureCaption=(egypt?'Nivel '+levels[level]+' · ':'')+edition.station+' '+number(local);
+    const figureCaption=(egypt?'Etapa '+levels[level]+' · ':'')+edition.station+' '+number(local);
     const focused=new URLSearchParams(location.hash.split('?')[1]||'').get('seccion')==='ficha';
     const heading=focused?'h1':'h2';
     const placeLink=entry=>focused?fileRoute(world,entry.id):route(world,entry.id);
     const catalogLink='/#casos?mundo='+world+'&amp;mes='+(level+1);
-    const card=`<article class="md-file" id="md-file" aria-labelledby="md-case-title"><figure><img src="${esc(storySheet?.art||'/mundo-'+item.id+'.webp')}" width="768" height="512" alt="" decoding="async"><figcaption>${esc(figureCaption)}</figcaption></figure><div class="md-file-copy">
-        <p class="md-caption">${esc(storySheet?.world||item.place)}</p><${heading} id="md-case-title" tabindex="-1">${esc(item.title)}</${heading}><p class="md-question">${esc(storySheet?.hook||item.question)}</p>
+    const card=`<article class="md-file" id="md-file" aria-labelledby="md-case-title"><figure><img src="${esc(storySheet?.art||'/escena-'+item.id+'.jpg')}" width="768" height="512" alt="" decoding="async"><figcaption>${esc(figureCaption)}</figcaption></figure><div class="md-file-copy">
+        <p class="md-caption">${esc(storySheet?.world||edition.title)}</p><${heading} id="md-case-title" tabindex="-1">${esc(item.title)}</${heading}><p class="md-question">${esc(storySheet?.hook||item.question)}</p>
         <p class="md-facts"><span>2 pantallas</span><span>Prólogo sin cuenta</span><span>Bloque ${level+1} de 3</span></p>
         ${storySheet?'<div class="ser-profiles">'+storySheet.roles.map((role,i)=>'<span><b>'+('AB'[i])+'</b>'+esc(role)+'</span>').join('')+'</div>':''}
         <a class="abre-prologo" href="/pareja/?caso=${item.id}">Jugar el prólogo gratis</a>

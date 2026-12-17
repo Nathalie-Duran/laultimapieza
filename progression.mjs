@@ -1,4 +1,5 @@
 import {ApiError} from './auth-provider.mjs';
+import {worlds} from './series.mjs';
 export const normalise=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[−–]/g,'-').replace(/\s*([|:-])\s*/g,'$1').replace(/\s+/g,' ').trim();
 export function checkPuzzle(session,story,input,uid){
   if(!session.members.some(m=>m.userId===uid))throw new ApiError(404,'Partida no disponible.');
@@ -37,7 +38,7 @@ export function checkPuzzle(session,story,input,uid){
   return {correct,hints:p.hints.slice(0,progress.hints),message:correct?p.explanation:'Todavía hay una contradicción. Revisa las pruebas o abre una ayuda; puedes volver a intentarlo.'};
 }
 export const CASE_ORDER=['cartas-medianoche','ultima-funcion','archivo-ausencias','marea-quieta','frecuencia-17','jardin-invierno','retrato-prestado','mesa-13','tren-detenido','ciudad-invisible','ultimo-coro','ultima-invitacion'];
-export const SEASON_NAMES=Object.freeze(['Los que cobraron mi muerte','El mar de los tejados','Cuando te duermas','El beso de los ladrones']);
+export const SEASON_NAMES=Object.freeze(worlds.map(world=>world.title));
 // Each verified payment assigns the next fixed block immediately. Revocations keep
 // their ordinal so refunding month one never renumbers month two's cases.
 export function orderedCycles(cycles){

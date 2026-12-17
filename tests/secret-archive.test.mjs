@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {secretArchive} from '../secret-archive.mjs';
+import {getCase, inicio} from '../series.mjs';
 
 test('El archivo indexa hallazgos acreditados sin contenido privado ni adelantos de casos bloqueados', () => {
   const privateText = 'Texto exclusivo del papel B';
@@ -20,13 +21,26 @@ test('El archivo indexa hallazgos acreditados sin contenido privado ni adelantos
   assert.deepEqual(entries, [
     {caseId: 1, titles:['Documento recuperado con el instrumento', 'Sobre de ayuda abierto']},
     {caseId: 2, titles:['Ficha de la misión secreta','Segunda pista abierta']},
-    {caseId: 3, titles:['Segunda declaración del hotel']}
+    {caseId: 3, titles:['Testimonio de una edición anterior']}
   ]);
   assert.deepEqual(secretArchive({}, 'paid', {availableCases:[1]}), []);
   assert.deepEqual(secretArchive(data, 'paid', {availableCases:[]}), []);
   assert.deepEqual(secretArchive(data, 'editorial', {availableCases:[1]}), [
     {caseId: 1, titles:['Ficha de la misión secreta']}
   ]);
+});
+
+test('el recuerdo del episodio exige el cierre de su edición y no revela su propósito futuro', () => {
+  const paid={
+    2:{mansion:{...inicio(false,2),completed:true}},
+    3:{mansion:inicio(false,3)},
+    4:{mansion:{...inicio(false,4),completed:true,version:4}},
+    5:{mansion:{...inicio(true,5),completed:true}},
+    6:{mansion:{...inicio(false,6),completed:true}}
+  };
+  const data={valdemarCaseProgress:{paid}};
+  const entries=secretArchive(data,'paid',{availableCases:[2,3,4,5]});
+  assert.deepEqual(entries,[{caseId:2,titles:['Objeto recuperado · '+getCase(2).keepsake[0]]}]);
 });
 
 test('La sección muestra el caso ganado y descarta una respuesta que llegue tras cerrar sesión', async () => {

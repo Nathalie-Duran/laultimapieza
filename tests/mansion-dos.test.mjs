@@ -80,8 +80,8 @@ test('las 576 soluciones de pago se pueden introducir con sus mandos y las rutas
     const max=type==='ruta'?size**2:options.length;
     assert.ok(answer.every(choice=>Number.isSafeInteger(choice) && choice>=0 && choice<max),label);
     if(['discos','diales'].includes(type))assert.equal(count,labels.length,label);
-    if(['ruta','cielo','peso','orden'].includes(type))assert.equal(new Set(answer).size,count,label);
-    if(type==='peso')assert.deepEqual(answer,[...answer].sort((a,b)=>a-b),label);
+    if(['ruta','cielo','peso','orden','seleccion'].includes(type))assert.equal(new Set(answer).size,count,label);
+    if(['peso','seleccion'].includes(type))assert.deepEqual(answer,[...answer].sort((a,b)=>a-b),label);
   }
 });
 
@@ -275,7 +275,7 @@ test('las dos cuentas recorren los 48 casos y cierran cada mundo sin ver el otro
     const seal='/api/valdemar/seals/'+season;
     const game=(uid,post)=>h.ask(uid,path+'/mansion',post?{...post,partnerId:pair.id}:undefined);
     assert.equal(chapter.id,id);
-    assert.equal(chapter.world,SEASON_NAMES[season-1]);
+    assert.equal(chapter.world,id===1?'Los que cobraron mi muerte':SEASON_NAMES[season-1]);
     assert.equal(getStages(id).length,6);
     await assert.rejects(h.ask('uno',seal),{code:'SEAL_INCOMPLETE'});
     if(id%12===1 && id<37)await assert.rejects(h.ask('dos','/api/valdemar/cases/'+(id+12)),{code:'PREVIOUS_SEASON_REQUIRED'});
@@ -284,6 +284,7 @@ test('las dos cuentas recorren los 48 casos y cierran cada mundo sin ver el otro
     const entry=await h.ask('uno',path);
     assert.equal(entry.title,chapter.title);
     assert.equal(entry.mansion.id,id);
+    assert.equal(entry.mansion.version,id===1?4:5);
     assert.equal(entry.mansion.total,6);
     assert.equal(entry.mansion.current,1);
     assert.equal(entry.mansion.preview,false);
@@ -334,7 +335,7 @@ test('las dos cuentas recorren los 48 casos y cierran cada mundo sin ver el otro
       const receipts=h.members[uid].valdemarSeasonOne.paid.entries.filter(x=>x.caseId===id);
       assert.equal(receipts.filter(x=>x.amount===1).length,1);
       assert.equal(receipts.filter(x=>x.amount===-1).length,uid==='uno'?1:0);
-      assert.equal(h.members[uid].trialScores.paid[id]['series4/6'].awarded,10);
+      assert.equal(h.members[uid].trialScores.paid[id][id===1?'series4/6':'series5/6'].awarded,10);
     }
     if(id%12===0){
       assert.deepEqual(await h.ask('uno',seal),{number:season,title:chapter.world,epilogue:chapter.epilogue});
@@ -352,7 +353,7 @@ test('las dos cuentas recorren los 48 casos y cierran cada mundo sin ver el otro
   }
 });
 
-test('la versión 4 ignora los cierres retirados sin retirar el acceso adquirido ni revelar el nuevo epílogo',async()=>{
+test('la campaña ignora los cierres retirados sin retirar el acceso adquirido ni revelar el nuevo epílogo',async()=>{
   const h=play();
   const data=h.members.uno;
   paidThrough(data,4);
@@ -374,4 +375,129 @@ test('la versión 4 ignora los cierres retirados sin retirar el acceso adquirido
   assert.deepEqual(Object.keys(active.mansion.stage.desks),['A','B']);
   await assert.rejects(h.ask('uno','/api/valdemar/cases/13/ending',{choice:'anterior'}),{code:'EDITION_UNAVAILABLE'});
   await assert.rejects(h.ask('uno','/api/valdemar/cases/17'),{code:'CASE_NOT_RELEASED'});
+});
+
+test('la edición nueva conserva el piloto, pases, ayudas y llaves sin arrastrar cierres ni errores',async()=>{
+  const h=play();
+  const user=h.members.uno;
+  paidThrough(user,4);
+  const records=user.valdemarCaseProgress.paid;
+  for(let id=1;id<=12;id++)records[id]={
+    mode:'solo',choice:'mansion-sealed',mansionSoloStages:[1,2,3,4,5,6],
+    mansion:{...inicio(false,id),version:4,current:6,completed:true,revision:12,votes:{A:true,B:true}}
+  };
+  const pilot=structuredClone(records[1]);
+  user.valdemarSeasonOne={paid:{mansionHints:['2/1/open']}};
+  user.trialScores={paid:{2:{'series4/1':{skill:'Inteligencia',errors:3,awarded:4}}}};
+  const index=await h.ask('uno','/api/valdemar/partidas');
+  assert.deepEqual(index.games.map(g=>g.id),[1]);
+  assert.deepEqual(index.access.completed,[1]);
+  assert.ok(index.access.availableCases.includes(13));
+  assert.deepEqual(index.access.seasons[0].seal.earned,[1]);
+  await assert.rejects(h.ask('uno','/api/valdemar/seals/1'),{code:'SEAL_INCOMPLETE'});
+  const next='/api/valdemar/cases/2';
+  await h.ask('uno',next+'/mode',{mode:'solo'});
+  const fresh=(await h.ask('uno',next)).mansion;
+  assert.equal(fresh.version,5);
+  assert.equal(fresh.current,1);
+  assert.equal(fresh.revision,0);
+  assert.equal(fresh.ending,null);
+  assert.ok(fresh.stage.hintOptions[0].text);
+  assert.equal(fresh.stage.score.key,'series5/1');
+  assert.equal(fresh.stage.score.errors,0);
+  assert.equal(fresh.stage.score.solved,false);
+  for(let stage=1;stage<=6;stage++)for(const role of ['A','B']){
+    await h.ask('uno',next+'/mansion',solve(stage,role,false,2));
+  }
+  const final=await h.ask('uno',next);
+  assert.ok(final.mansion.completed||final.mansion.ending);
+  assert.equal(final.mansion.balance,fresh.balance);
+  const saved=h.members.uno;
+  assert.deepEqual(saved.valdemarCaseProgress.paid[1],pilot);
+  assert.equal(saved.valdemarSeasonOne.paid.entries.filter(r=>r.caseId===2 && r.amount===1).length,1);
+  assert.equal(saved.trialScores.paid[2]['series5/1'].awarded,10);
+  assert.equal(saved.trialScores.paid[2]['series4/1'].awarded,4);
+  assert.deepEqual((await h.ask('uno','/api/valdemar/seasons')).completed,[1,2]);
+});
+
+test('las nuevas parejas no heredan secretos, votos ni medias respuestas de una partida previa',async()=>{
+  for(const mixed of [true,false]){
+    const h=play();
+    for(const [uid,current] of [['uno',3],['dos',4]]){
+      h.members[uid].valdemarCaseProgress.paid[2]={mode:'solo',mansion:{
+        ...inicio(false,2),version:mixed && uid==='uno'?4:5,current,revision:7,panels:['A'],
+        votes:{A:true},disclosed:{A:1},privateNote:'partida ajena'
+      }};
+    }
+    const team=await h.together(2);
+    if(!mixed)assert.deepEqual(team.progress.mansion,{...inicio(false,2),current:3});
+    for(const uid of ['uno','dos']){
+      const {mansion}=await h.ask(uid,'/api/valdemar/cases/2');
+      assert.equal(mansion.version,5);
+      assert.equal(mansion.current,mixed?1:3);
+      assert.deepEqual(mansion.stage.ready,[]);
+      assert.doesNotMatch(JSON.stringify(mansion),/partida ajena/);
+    }
+  }
+});
+
+test('una pareja que ya estaba vinculada sigue junta y reinicia el nuevo caso por las dos mesas',async()=>{
+  const h=play();
+  const team=await h.together(2);
+  const old={...inicio(false,2),version:4,current:5,revision:9,panels:['B'],items:['pieza retirada']};
+  team.progress.mansion=structuredClone(old);
+  team.progress.mansionSharedHints=['2/1/open'];
+  const path='/api/valdemar/cases/2';
+  for(const uid of ['uno','dos']){
+    h.members[uid].valdemarCaseProgress.paid[2]={mode:'duo',mansion:structuredClone(old),mansionPairStages:[1,2,3,4]};
+    const poll=await h.ask(uid,path+'/pair-state');
+    assert.equal(poll.partner.id,team.id);
+    assert.equal(poll.mansionRevision,0);
+    const {mansion}=await h.ask(uid,path);
+    assert.equal(mansion.current,1);
+    assert.equal(mansion.version,5);
+    assert.deepEqual(mansion.stage.ready,[]);
+    assert.ok(mansion.stage.hintOptions[0].text);
+    assert.doesNotMatch(JSON.stringify(mansion),/pieza retirada/);
+  }
+  const solveFor=(uid,side)=>h.ask(uid,path+'/mansion',{...solve(1,side,false,2),partnerId:team.id});
+  assert.equal((await solveFor('uno','A')).mansion.current,1);
+  assert.equal((await solveFor('dos','B')).mansion.current,2);
+  for(const uid of ['uno','dos']){
+    const saved=h.members[uid].valdemarCaseProgress.paid[2];
+    assert.deepEqual(saved.mansionPairStages,[1]);
+    assert.equal(saved.mansion.version,5);
+    assert.ok(!saved.mansion.items.includes('pieza retirada'));
+  }
+});
+
+test('una confidencia solo llega a la otra pantalla al compartirla en un acierto propio',async()=>{
+  const h=play();
+  const pair=await h.together(2);
+  const game=(uid,input)=>h.ask(uid,'/api/valdemar/cases/2/mansion',input?{...input,partnerId:pair.id}:undefined);
+  const [a,b]=getCase(2).secret;
+  const readB=()=>game('dos');
+  assert.ok(!JSON.stringify(await readB()).includes(a));
+  const request=solve(1,'A',false,2);
+  request.answers.share=true;
+  await assert.rejects(game('dos',request),{status:403});
+  const miss=structuredClone(request);
+  miss.answers.tray.pop();
+  assert.equal((await game('uno',miss)).correct,false);
+  assert.ok(!JSON.stringify(await readB()).includes(a));
+  assert.equal((await game('uno',request)).correct,true);
+  assert.ok((await readB()).mansion.stage.desks.B.received.includes(a));
+  for(const uid of ['uno','dos']){
+    const mode=await h.ask(uid,'/api/valdemar/cases/2/mode',{mode:'duo',partnerId:pair.id});
+    const poll=await h.ask(uid,'/api/valdemar/cases/2/pair-state');
+    const index=await h.ask(uid,'/api/valdemar/partidas');
+    const wire=JSON.stringify([mode,poll,index]);
+    assert.ok(!wire.includes(a)&&!wire.includes(b));
+    assert.doesNotMatch(wire,/"(?:disclosed|received|votes|desks)"\s*:/);
+  }
+  const reply=solve(1,'B',false,2);
+  reply.answers.share=false;
+  assert.equal((await game('dos',reply)).stageCompleted,1);
+  assert.ok(!JSON.stringify(await game('uno')).includes(b));
+  assert.ok((await readB()).mansion.stage.desks.B.received.includes(a));
 });

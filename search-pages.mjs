@@ -10,7 +10,7 @@ const origin='https://www.laultimapieza.es';
 const page=Object.freeze({
   path:'/escape-room-online-en-pareja/',
   title:'Escape room online en pareja · La Última Pieza',
-  description:'Descubrid cómo jugar un escape room en pareja. Empezad con La cinta 87, una demo gratis en dos pantallas, y explorad los casos de Los que cobraron mi muerte.',
+  description:'Descubrid cómo jugar un escape room en pareja. Empezad con La cinta 87, una demo gratis en dos pantallas, y explorad los casos de «El club de las coartadas».',
   image:'/valdemar-art-01.webp'
 });
 
@@ -66,7 +66,7 @@ ${siteHeader()}
     <p>En la última emisión de Radio Valdemar ha quedado una señal. Una persona la escucha en la cabina y la otra examina las fichas del archivo. La demo dura de 10 a 15 minutos. ¿Qué caja guarda la grabación original?</p>
     <div class="acciones"><a class="primaria" href="/cinta-87.html">Jugar gratis a La cinta 87</a><a href="/suscripcion/">Ver el precio por persona</a></div>
   </div>
-  <figure class="portafoto"><img src="${page.image}" alt="El balneario de San Telmo." width="762" height="506" fetchpriority="high"><figcaption><span>Los que cobraron mi muerte</span><a href="/valdemar/01/">Mi más sentido pésame <span aria-hidden="true">↗</span></a></figcaption></figure></section>
+  <figure class="portafoto"><img src="${page.image}" alt="El balneario de San Telmo." width="762" height="506" fetchpriority="high"><figcaption><span>El club de las coartadas</span><a href="/valdemar/01/">Mi más sentido pésame <span aria-hidden="true">↗</span></a></figcaption></figure></section>
   <section class="lectura" aria-labelledby="como"><h2 id="como">¿Cómo se juega en pareja?</h2><div><p>Abrid la misma aventura y elegid <strong>En pareja</strong>. Cada persona recibe un papel y consulta sus evidencias. Al volver a la escena, contadle a vuestro compañero el detalle que habéis encontrado y decidid qué comprobar después.</p>
   <p>En <em>Mi más sentido pésame</em>, una persona levanta el sello de la postal. La otra comprueba su dibujo en el registro del puerto. Hablad sin enseñaros las pantallas.</p></div></section>
   <section class="coleccion" aria-labelledby="casos"><h2 id="casos">Dos misterios incluidos en la primera cuota</h2><div class="rejilla">${stories.map(storyCard).join('\n')}</div></section>
@@ -76,7 +76,7 @@ ${siteHeader()}
     <details><summary>¿Necesitamos dos cuentas?</summary><p>Para la demo basta con dos pantallas. Una persona crea la sala y la otra se une con el código. No necesitáis cuenta. En los juegos del pase, cada persona tiene su propia suscripción. Añadíos mutuamente en el perfil y elegid «En pareja» al entrar en el mismo caso.</p></details>
     <details><summary>¿Por dónde empezamos si queremos probar un juego?</summary><p>Podéis abrir la <a href="/cinta-87.html">demo de La cinta 87</a> desde el navegador. En el catálogo, cada ficha presenta el misterio y los papeles de la aventura.</p></details>
   </div></section>
-  <section class="lectura oferta"><h2>Vuestra primera noche de misterio</h2><div><p>La primera cuota abre cuatro juegos de Los que cobraron mi muerte. Si ambos tenéis suscripción activa y os añadís mutuamente, podéis ahorrar un 50 % desde la siguiente cuota. Consultad el precio por persona y las condiciones.</p><div class="acciones"><a class="primaria" href="/suscripcion/">Ver precio y suscripción</a></div></div></section>
+  <section class="lectura oferta"><h2>Vuestra primera noche de misterio</h2><div><p>La primera cuota abre un especial y tres capítulos de «El club de las coartadas». Si ambos tenéis suscripción activa y os añadís mutuamente, podéis ahorrar un 50 % desde la siguiente cuota. Consultad el precio por persona y las condiciones.</p><div class="acciones"><a class="primaria" href="/suscripcion/">Ver precio y suscripción</a></div></div></section>
 </main>${siteFooter(items)}</body></html>`);
 }
 

@@ -46,8 +46,11 @@
   window.DosMandos=function(host,device,onChange,draft){
     const {type,options=[],size=5,start=0,weights=[],labels=[]}=device;
     const wheels=type==='diales'||type==='discos', route=type==='ruta', repeat=type==='piano'||type==='pulso';
+    const pick=type==='seleccion';
     const count=(wheels&&labels.length)||device.count||options.length;
     const name=i=>route?String.fromCharCode(65+i%size)+(Math.floor(i/size)+1):String(options[i]??'—');
+    const pilotWeight=type==='peso'&&!device.quantity&&!host.closest?.('.nv-game[data-edition="5"]');
+    const showWeight=i=>type==='peso'&&(pilotWeight||!name(i).includes(String(weights[i])));
     let active=true,vals=[],ac=null,history=[],timers=[];
     function stopPlayback(){
       for(const timer of timers)clearTimeout(timer);
@@ -59,8 +62,9 @@
       diales:'Gira cada rueda con las flechas.',discos:'Orienta cada aguja con las flechas.',
       piano:'Toca la melodía. Puedes repetir notas.',pulso:'Transmite los signos en orden. Puedes repetirlos.',
       ruta:'Avanza por un lado. Toca una casilla anterior para volver.',
-      cielo:'Toca las estrellas en orden para unirlas.',peso:'Coloca las pesas en la balanza. Tócalas para retirarlas.',
-      orden:'Pulsa las piezas en orden.'
+      cielo:'Toca las estrellas en orden para unirlas.',peso:device.quantity?'Elige las cantidades que completan el total. Toca otra vez para retirarlas.':'Coloca las pesas en la balanza. Tócalas para retirarlas.',
+      orden:'Pulsa las piezas en orden.',
+      seleccion:count===1?'Elige una pieza. Puedes cambiar de idea antes de confirmar.':'Elige '+count+' piezas en cualquier orden. Toca otra vez para desmarcar.'
     };
     add(root,'div','tip',hints[type]);
     const board=add(root,'div','board'),keys=[],meters=[];
@@ -126,8 +130,9 @@
       }else if(!repeat&&index!==-1){
         change(vals.filter(x=>x!==i));return;
       }
+      if(pick&&count===1){change([i]);pulse(keys[i]);return;}
       if(vals.length>=count){
-        announce='Secuencia completa. Deshaz el último paso para cambiarla.';
+        announce=pick?'Ya has elegido '+count+' piezas. Desmarca una para sustituirla.':'Secuencia completa. Deshaz el último paso para cambiarla.';
         paint();return;
       }
       if(repeat)tone(i);
@@ -169,20 +174,22 @@
       }
       if(type==='peso'){
         const scale=add(board,'div','scale');
-        scale.innerHTML='<svg aria-hidden="true" viewBox="0 0 244 84" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M92 80h60m-46-4h32l-7-6h-18zm10-6 4-50h4l4 50M122 4l4 6-4 5-4-5z"/><g class="dm-beam"><path d="M36 21Q84 7 122 19q39-12 86 2M42 20q-8 7-13 0m173 0q8 7 13 0"/><circle cx="122" cy="19" r="5" fill="#192d31"/><g class="dm-left"><path d="M7 56L36 22l29 34zm0 0q29 23 58 0" fill="#caa47622"/></g><g class="dm-right"><path d="M179 56l29-34 29 34zm0 0q29 23 58 0" fill="#caa47622"/></g></g></svg>';
-        balance=scale.querySelector('svg');
+        if(!device.quantity){
+          scale.innerHTML='<svg aria-hidden="true" viewBox="0 0 244 84" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M92 80h60m-46-4h32l-7-6h-18zm10-6 4-50h4l4 50M122 4l4 6-4 5-4-5z"/><g class="dm-beam"><path d="M36 21Q84 7 122 19q39-12 86 2M42 20q-8 7-13 0m173 0q8 7 13 0"/><circle cx="122" cy="19" r="5" fill="#192d31"/><g class="dm-left"><path d="M7 56L36 22l29 34zm0 0q29 23 58 0" fill="#caa47622"/></g><g class="dm-right"><path d="M179 56l29-34 29 34zm0 0q29 23 58 0" fill="#caa47622"/></g></g></svg>';
+          balance=scale.querySelector('svg');
+        }
         total=add(scale,'span','sum');
         tray=add(board,'div','mass');
       }
       const limit=route?size*size:options.length;
       for(let i=0;i<limit;i++){
-        const symbol=({cielo:'star',peso:'weight',pulso:'key'})[type];
+        const symbol=({cielo:'star',peso:device.quantity?'':'weight',pulso:'key'})[type];
         const b=button(tray,'pick',route?'':name(i),()=>select(i),symbol);
         keys.push(b);
         if(type==='cielo'){
           b.style.left=points[i][0]+'%';b.style.top=points[i][1]+'%';
         }
-        if(type==='peso')add(b,'span','grams',weights[i]);
+        if(showWeight(i))add(b,'span','grams',weights[i]);
         if(type==='piano'&&i<limit-1&&![2,6].includes(i%7))b.classList.add('dm-accidental');
         if(!repeat)add(b,'span','badge');
         b.onkeydown=e=>{
@@ -212,7 +219,7 @@
       if(!active)return;
       const done=vals.filter(i=>i>=0).length;
       const full=done===count;
-      const arranged=type==='peso'?vals.slice().sort((a,b)=>a-b):vals.slice();
+      const arranged=type==='peso'||pick?vals.slice().sort((a,b)=>a-b):vals.slice();
       if(wheels){
         meters.forEach((meter,i)=>{
           const label=name(vals[i]),a=360*vals[i]/options.length;
@@ -228,17 +235,17 @@
           if(repeat)return;
           const ix=vals.indexOf(i),isStart=route&&start===i;
           b.setAttribute('aria-pressed',String(ix>=0));
-          b.setAttribute('aria-label',name(i)+(type==='peso'?' · '+weights[i]:isStart?' · Inicio':ix>=0?' · Paso '+(ix+1):''));
-          b.querySelector('.dm-badge').textContent=ix<0?'':isStart?'◆':type==='peso'?'✓':ix+1;
+          b.setAttribute('aria-label',name(i)+(type==='peso'?(showWeight(i)?' · '+weights[i]:''):isStart?' · Inicio':!pick&&ix>=0?' · Paso '+(ix+1):''));
+          b.querySelector('.dm-badge').textContent=ix<0?'':isStart?'◆':type==='peso'||pick?'✓':ix+1;
         });
         if(path){
           path.setAttribute('points',vals.map(i=>points[i].join(',')).join(' '));
           if(playMotion())path.animate?.([{strokeDasharray:'100',strokeDashoffset:100/Math.max(1,vals.length-1)},{strokeDasharray:'100',strokeDashoffset:0}],{duration:300,easing:'ease-out'});
         }
-        if(balance){
+        if(total){
           const weight=arranged.reduce((n,i)=>n+weights[i],0);
-          balance.style.setProperty('--dm-tilt',(done/count*10-5)+'deg');
-          total.textContent='Peso total · '+weight;
+          if(balance)balance.style.setProperty('--dm-tilt',(done/count*10-5)+'deg');
+          total.textContent=(device.quantity?'Suma · ':'Peso total · ')+weight;
         }
       }
       undo.disabled=!history.length;

@@ -75,7 +75,7 @@ function firstCaseFiles(){
  const cards=catalog.items.slice(0,4).map(item=>
    `<li><a href="${esc(catalog.path(item.id))}"><img src="${esc(item.image)}" width="764" height="508" alt="" loading="lazy"><div><h3>${esc(item.title)}</h3><p>${esc(item.id===1?item.open:item.question)}</p><small>${esc(item.duration)}</small></div></a></li>`
  ).join('');
- return `<section class="front-cases" aria-labelledby="front-cases-title"><header><h2 id="front-cases-title">Los cuatro misterios de tu primera cuota</h2><a href="/#tableros?mundo=mapa">Ver los 12 juegos de Los que cobraron mi muerte</a></header><ul>${cards}</ul></section>`;
+ return `<section class="front-cases" aria-labelledby="front-cases-title"><header><h2 id="front-cases-title">Los cuatro misterios de tu primera cuota</h2><a href="/#tableros?mundo=mapa">Ver los 12 juegos de la primera temporada</a></header><ul>${cards}</ul></section>`;
 }
 
 
@@ -106,7 +106,7 @@ function officialCase(id){
  const first=id<=12;
  const story=first?root.ValdemarCatalog?.get(id):root.Mundos?.story(id);
  if(!story)return null;
- return {title:story.title,seasonNumber:Math.ceil(id/12),image:first?story.image:'/mundo-'+id+'.webp',
+ return {title:story.title,seasonNumber:Math.ceil(id/12),image:first?story.image:'/escena-'+id+'.jpg',
    href:'#'+(first?'valdemar-jugar':'mundos-jugar')+'?id='+id};
 }
 function seasonReturn(games){

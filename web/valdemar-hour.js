@@ -664,7 +664,7 @@
     const wrap=el('section',null,'vhour-hotel');
     wrap.append(el('h3','Explorar el hotel'));
     const scene=el('div',null,'vhour-lobby');
-    const img=el('img');img.src='/valdemar-hotel-lobby.webp';img.alt='Recepción nocturna del Servicio de cunas. Los lugares visitables se indican en el plano.';scene.append(img);
+    const img=el('img');img.src='/valdemar-hotel-lobby.webp';img.alt='Recepción de la sala de prácticas. Los lugares visitables se indican en el plano.';scene.append(img);
     const spots=el('div',null,'vhour-spots');
     spots.setAttribute('aria-label','Lugares del hotel');
     const pane=el('div',null,'vhour-location');

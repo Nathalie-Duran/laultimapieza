@@ -2,7 +2,8 @@
 (() => {
   'use strict';
   const worldKeys=['mapa','expedicion','umbravia','necropolis'];
-  const effects=['lluvia','puerto','insomnio','desierto'];
+  const effects=['orfeo','martes','curva','monzon'];
+  const edition=id=>id===1?4:5;
   const poster=id=>window.Cartelera?.find(item=>item.id===id);
   const local=id=>(id-1)%12+1;
   const number=id=>String(id).padStart(2,'0');
@@ -69,7 +70,7 @@
     copy.append(el('p','ser-world',item.world+' · '+number(local(c.id))+' / 12'),el('h1','',item.title),
       el('p','ser-hook',item.hook),control,link('Volver a la ficha',file(c.id),'ser-back'));
     intro.append(art,copy);frame.replaceChildren(intro);
-    c.cinema=window.DosCine?.(art,{art:item.art,fx:effects[Math.floor((c.id-1)/12)]});
+    c.cinema=window.DosCine?.(art,{art:item.art,fx:c.id===1?'lluvia':effects[Math.floor((c.id-1)/12)]});
   }
   async function request(c,endpoint,input){
     if(!live(c)||!c.identity||c.blocked)throw Error('Esta partida ya no está abierta.');
@@ -104,7 +105,7 @@
         reopen(c);return false;
       }
       const state=next.mansion;
-      if(!state||state.id!==c.id||state.role!==paper||state.version!==4)return false;
+      if(!state||state.id!==c.id||state.role!==paper||state.version!==edition(c.id))return false;
       if(next.mansionRevision<data.mansionRevision)return false;
       data.mansion=state;data.mansionRevision=next.mansionRevision;
       return true;
@@ -122,7 +123,7 @@
       return result;
     }
     function mount(state){
-      if(!state||state.id!==c.id||state.version!==4||state.role!==paper)throw Error('No se pudo cargar tu papel. Abre otra vez el caso.');
+      if(!state||state.id!==c.id||state.version!==edition(c.id)||state.role!==paper)throw Error('No se pudo cargar tu papel. Abre otra vez el caso.');
       c.game?.destroy();
       c.game=window.DosMundos.mount(host,{state,role:paper,act});
       section(c);
@@ -181,7 +182,7 @@
     if(!item||!Number.isInteger(id)||id<1||id>48){
       host.replaceChildren(el('p','','No se encontró esta historia.'),link('Ver los juegos','/#casos'));return;
     }
-    const frame=el('div','vd-player ser-player');frame.dataset.series=String(Math.ceil(id/12));
+    const frame=el('div','vd-player ser-player');frame.dataset.series=String(Math.ceil(id/12));frame.dataset.caseId=String(id);
     const c=active={id,identity,bridge,frame,item,container};
     host.replaceChildren(frame);
     if(!identity){error(c,{status:401});return;}

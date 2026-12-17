@@ -27,7 +27,7 @@
     const item = element('li', null, featured?'sa-card sa-featured':'sa-card');
     item.dataset.seasonCase = game.id;
     const cover = element('img');
-    cover.src = first ? story.image : '/mundo-'+game.id+'.webp';
+    cover.src = first ? story.image : '/escena-'+game.id+'.jpg';
     cover.alt = ''; cover.loading = featured?'eager':'lazy'; cover.decoding = 'async';
     const info = element('div', null, 'sa-card-info');
     info.append(element('small',season.name),element(featured?'h2':'h3',story.title));

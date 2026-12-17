@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {valdemarRequest} from '../valdemar-api.mjs';
-import {releaseCalendar} from '../progression.mjs';
+import {releaseCalendar,SEASON_NAMES} from '../progression.mjs';
 import {worldSeasonAccess,resetValdemarProgress} from '../valdemar-wallet.mjs';
 import {createBilling} from '../billing.mjs';
 import {createHmac,randomBytes} from 'node:crypto';
@@ -398,7 +398,7 @@ test('separate opt-in checkout uses only the chosen season, reuses an open check
   await billing.checkout(store,user,{season:4});
   assert.equal(order.get('subscription_data[metadata][lup_blocks]'),'10,11,12');
   assert.equal(order.get('subscription_data[metadata][lup_season]'),'4');
-  assert.match(order.get('custom_text[submit][message]'),/El beso de los ladrones/);
+  assert.ok(order.get('custom_text[submit][message]').includes(SEASON_NAMES[3]));
 });
 
 test('el pase continuo conserva los meses abonados mientras el jugador termina el tablero anterior',async()=>{

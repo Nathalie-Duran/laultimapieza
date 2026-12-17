@@ -361,7 +361,7 @@
     if(!data||!data[1][index]||!Array.isArray(stage.options)||!stage.options.length)return false;
     const mats=(stage.materials||[]).filter(m=>visible(m,role));
     const box=node('div',null,'tj-desk'),hero=node('header',null,'tj-hero'),head=node('div',null,'tj-head');
-    const art=node('img');art.alt='';art.src='/tercer-objeto-'+caseId+'.webp';art.addEventListener('error',()=>{if(!art.src.endsWith('/mundo-'+caseId+'.webp'))art.src='/mundo-'+caseId+'.webp';},{once:true});
+    const art=node('img');art.alt='';art.src='/tercer-objeto-'+caseId+'.webp';art.addEventListener('error',()=>{if(!art.src.endsWith('/escena-'+caseId+'.jpg'))art.src='/escena-'+caseId+'.jpg';},{once:true});
     head.append(node('span',data[0]),node('h4',data[1][index]));hero.append(art,head);box.append(hero);
     const kind=data[2][index],tool=tools[kind];
     let panel;

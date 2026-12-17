@@ -8,7 +8,7 @@
   const details = id => id <= 12 ? window.ValdemarCatalog?.get(id) : window.Mundos?.story(id);
   const title = id => details(id)?.title || 'Caso ' + id;
   const season = id => window.Colecciones?.seasons[Math.ceil(id / 12) - 1]?.name || 'Temporada ' + Math.ceil(id / 12);
-  const picture = id => id <= 12 ? details(id)?.image : '/mundo-' + id + '.webp';
+  const picture = id => id <= 12 ? details(id)?.image : '/escena-'+id+'.jpg';
   const gameUrl = (id, resume = false) => '/#' + (id <= 12 ? 'valdemar-jugar' : 'mundos-jugar') + '?id=' + id + (resume ? '&retomar=1' : '');
   const linkToPass = '<a class="button" href="/#planes">Ver mi pase</a>';
   const euros = new Intl.NumberFormat('es-ES', {style:'currency', currency:'EUR'});
