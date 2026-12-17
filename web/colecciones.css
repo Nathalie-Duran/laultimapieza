@@ -345,3 +345,46 @@ display-preferences label { display: flex; align-items: center; gap: .55rem; min
   .atlas-inline-map {scroll-margin-top:1rem}
   .atlas-inline-map :is(.md-atlas,.vdp-layout) {display:grid;grid-template-columns:minmax(0,1fr)}
 }
+
+/* Mapa de temporadas. Las miniaturas corresponden a las cubiertas del catálogo. */
+season-atlas.atlas-universe {background:#090f14;color:#fff8eb; font-family:system-ui,sans-serif;overflow-wrap:anywhere}
+season-atlas.atlas-universe > header h1 {font-family:Georgia,serif;color:#fff8eb}
+season-atlas.atlas-universe > header p {color:#c5c6c6}
+season-atlas.atlas-universe > header a {color:#e7c186}
+season-atlas.atlas-universe :is(.atlas-territory,.atlas-block,.atlas-extras,.atlas-panel-head) {
+  background:#121d24; color:#fff8eb; border:1px solid #ffffff29; border-radius:10px;
+}
+season-atlas.atlas-universe .atlas-territory::before {background-position:center;background-size:cover;border-radius:6px}
+season-atlas.atlas-universe [data-atlas-board=mapa]::before {background-image:url('/escena-1.jpg')}
+season-atlas.atlas-universe [data-atlas-board=expedicion]::before {background-image:url('/escena-13.jpg')}
+season-atlas.atlas-universe [data-atlas-board=umbravia]::before {background-image:url('/escena-25.jpg')}
+season-atlas.atlas-universe [data-atlas-board=necropolis]::before {background-image:url('/escena-37.jpg')}
+season-atlas.atlas-universe .atlas-territory[aria-selected=true] {border-color:#ff684d;background:#31201e;color:#fff8eb}
+season-atlas.atlas-universe .atlas-territory[aria-selected=true] small {color:#ff9a87}
+season-atlas.atlas-universe .atlas-territory small,season-atlas.atlas-universe .atlas-period {color:#e7c186}
+season-atlas.atlas-universe .atlas-panel-head::before {background:linear-gradient(90deg,#121d24 18%,#121d24ed 34%,#121d2480 56%,transparent 84%)}
+season-atlas.atlas-universe .atlas-panel-head h2 {color:#fff8eb;font-family:Georgia,serif}
+season-atlas.atlas-universe .atlas-story {font:400 clamp(1rem,1.25vw,1.14rem)/1.52 system-ui,sans-serif;color:#f1eee8}
+season-atlas.atlas-universe .atlas-choices {display:flex;flex-wrap:wrap;gap:.25rem 1rem;align-items:center}
+season-atlas.atlas-universe .atlas-choices a {
+  display:inline-flex;align-items:center; justify-content:center; min-height:46px; max-width:100%; box-sizing:border-box; text-align:center;
+  background:#ff684d; color:#130f0d; padding:.7rem 1.1rem; border:0; border-radius:8px; font:750 1rem/1.35 system-ui,sans-serif;text-decoration:none;
+}
+season-atlas.atlas-universe .atlas-choices a:hover {background:#ff826c}
+season-atlas.atlas-universe .atlas-trial + a.atlas-play {
+  color:#fff8eb; padding-inline:0; background:none; font-size:.94rem; font-weight:600;
+  text-decoration:underline;text-underline-offset:.25em;text-decoration-color:#e7c186;
+}
+season-atlas.atlas-universe .atlas-block[open] {border-color:#e7c18680}
+season-atlas.atlas-universe .atlas-block[open] summary {background:#1b2931;color:#fff8eb; border-radius:10px 10px 0 0}
+season-atlas.atlas-universe .atlas-block [data-atlas-state=playing] small {color:#ff9a87}
+@media(max-width:760px) {
+  season-atlas.atlas-universe .atlas-panel-head::before {background:linear-gradient(0deg,#121d24 7%,#090f14ec 40%,#090f1480 77%,transparent)}
+  season-atlas.atlas-universe .atlas-selected-copy {width:100%;padding:6rem 1rem 1rem;box-sizing:border-box}
+  season-atlas.atlas-universe .atlas-territory small {font-size:.68rem}
+}
+@media(max-width:430px) {
+  season-atlas.atlas-universe .atlas-territory {grid-template-columns:minmax(0,1fr);padding:.55rem}
+  season-atlas.atlas-universe .atlas-territory::before {display:none}
+  season-atlas.atlas-universe .atlas-choices a {width:100%}
+}

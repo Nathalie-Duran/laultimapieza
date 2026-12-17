@@ -104,15 +104,15 @@
       if(previous)return {line:'Completa los doce juegos de la temporada anterior',label:'Volver a '+previous.name,href:'/#tableros?mundo='+previous.board};
     }
     if(pass && allowed.size)return {line:'Has terminado los juegos disponibles',label:'Ver mi suscripción',href:'/#suscripcion'};
-    if(items[0])return {item:items[0],label:'Descubrir el juego',href:fileHref(season,items[0].id)};
+    if(items[0])return {item:items[0],sample:true,label:'Descubrir el juego',href:fileHref(season,items[0].id)};
     return {line:season.name,label:'Explorar la temporada',href:catalogRoute(season.board)};
   }
   function feature(season,action) {
     const item=action.item;
     return {
       image:item ? item.image||'/escena-'+item.id+'.jpg' : '/'+season.art,
-      place:item?.place||'',
-      context:item ? season.name+' · Juego '+two((item.id-1)%12+1) : season.genre,
+      place:item&&item.place!==item.title?item.place:'',
+      context:item?.id===1?'Especial independiente · Juego 01':item ? season.name+' · Juego '+two((item.id-1)%12+1) : season.genre,
       title:item?.title||season.name,
       story:item?.question||action.line,
       href:action.href,label:action.label
@@ -122,7 +122,7 @@
     const f=feature(season,action);
     return `<img class="atlas-cover" src="${esc(f.image)}" alt="" width="900" height="600" ${priority?'fetchpriority="high"':'loading="lazy"'} decoding="async">
       <div class="atlas-selected-copy"><p class="atlas-period">${esc(f.context)}</p><h2>${esc(f.title)}</h2>
-      <p class="atlas-story">${esc(f.story)}</p><a class="atlas-play" href="${esc(f.href)}">${esc(f.label)}</a></div>
+      <p class="atlas-story">${esc(f.story)}</p><div class="atlas-choices">${action.sample?`<a class="atlas-trial" href="/pareja/?caso=${action.item.id}">Jugar el prólogo gratis</a>`:'' }<a class="atlas-play" href="${esc(f.href)}">${esc(f.label)}</a></div></div>
       <span class="atlas-location" aria-hidden="true">${esc(f.place)}</span>`;
   }
   function sideStop(data) {
@@ -172,7 +172,7 @@
       const active=first.number===number;
       return `<button type="button" class="atlas-territory" id="atlas-territory-${number}" data-atlas-board="${season.board}" role="tab" aria-controls="atlas-panel-${number}" aria-selected="${active}" tabindex="${active?0:-1}"><span><small>${esc(season.genre)}</small><strong>${esc(season.name)}</strong></span></button>`;
     }).join('');
-    return `<season-atlas class="colecciones-atlas atlas-universe"><header><h1 id="universe-heading">Mapa de temporadas</h1><p>Elige qué misterio explorar. <a href="/suscripcion/">La suscripción</a> incluye cuatro juegos al mes.</p></header><div class="atlas-rail"><p id="atlas-choose">Elige una temporada</p><div class="atlas-territories" role="tablist" aria-labelledby="atlas-choose">${tabs}</div></div>${territories.map(data=>territoryPanel(data,data===first)).join('')}</season-atlas>`;
+    return `<season-atlas class="colecciones-atlas atlas-universe"><header><h1 id="universe-heading">Mapa de temporadas</h1><p>Explorad las cuatro temporadas y probad los prólogos gratis en dos pantallas. <a href="/suscripcion/">La suscripción</a> incluye cuatro juegos al mes.</p></header><div class="atlas-rail"><p id="atlas-choose">Elige una temporada</p><div class="atlas-territories" role="tablist" aria-labelledby="atlas-choose">${tabs}</div></div>${territories.map(data=>territoryPanel(data,data===first)).join('')}</season-atlas>`;
   }
   if(window.customElements && !window.customElements.get('season-atlas')) {
     window.customElements.define('season-atlas',class extends HTMLElement {
@@ -254,6 +254,7 @@
             box.querySelector('h2').textContent=f.title;
             box.querySelector('.atlas-story').textContent=f.story;
             box.querySelector('.atlas-location').textContent=f.place;
+            box.querySelector('.atlas-trial')?.remove?.();
             const link=box.querySelector('a');
             link.href=f.href;link.textContent=f.label;
           }
@@ -289,8 +290,8 @@
       '<div class="hub-story"><p class="hub-label">Sala de minijuegos</p><h2>'+esc(room.title)+'</h2><p class="hub-intro">'+esc(room.intro)+'</p>'+
       '<p class="hub-reward">'+roomReward(room)+'</p><a class="hub-play" href="'+esc(room.href)+'">'+(available.has(room.caseId)?'Jugar en la sala':'Explorar la sala')+' <span aria-hidden="true">→</span></a></div></article>'+
       '<article class="hub-adventures"><img src="'+esc(first.photo)+'" width="600" height="280" alt=""><div><h2>Retos de aventura</h2>'+
-      '<p>Investiga una pista más. Cada reto se abre con el juego al que pertenece.</p><a href="/#desafios?mundo='+season.board+'">Ver los '+adventures.length+' retos <span aria-hidden="true">→</span></a></div></article></div>'+
-      '<div class="hub-footer">'+calendarLink(null,season)+'<div class="hub-access"><p>Las salas se abren con el primer juego de cada temporada.</p><div class="reto-acciones">'+
+      '<p>Vuelve a una escena y sigue una pista que quedó pendiente. Cada reto se abre con su juego.</p><a href="/#desafios?mundo='+season.board+'">Ver los '+adventures.length+' retos <span aria-hidden="true">→</span></a></div></article></div>'+
+      '<div class="hub-footer">'+calendarLink(null,season)+'<div class="hub-access"><p>Al tener acceso al primer juego de una temporada, también se abre su sala.</p><div class="reto-acciones">'+
       (signed?'<a href="/#archivo">Volver a mis partidas</a>':'<a href="/suscripcion/">Ver la suscripción</a><button type="button" data-action="auth-login">Entrar</button>')+
       '</div></div></div><challenge-keyring></challenge-keyring></section>';
   }
@@ -317,7 +318,7 @@
       '<article class="extras-detail"><img class="extras-photo" src="'+esc(ficha.photo)+'" width="800" height="540" alt="">'+
       '<div><p class="extras-origin">Reto de aventura · '+esc(season.name)+'</p><h1>'+esc(ficha.title)+'</h1><p class="extras-intro">'+esc(ficha.action)+'</p>'+
       '<p class="extras-prize"'+(open?' data-reto-premio="'+game.id+'"':'')+'>'+prize+'</p>'+
-      '<p class="extras-unlock">'+(open?'Tienes acceso a la aventura «'+esc(game.title)+'».':'Este reto se puede jugar cuando tengas acceso a «'+esc(game.title)+'».')+'</p>'+
+      '<p class="extras-unlock">'+(open?'Tienes acceso a la aventura «'+esc(game.title)+'».':'Podrás jugar al reto cuando tengas acceso a «'+esc(game.title)+'».')+'</p>'+
       '<nav class="extras-actions" aria-label="Opciones del reto">'+(open?'<a class="extras-primary" href="'+esc(play.href)+'">Jugar al reto</a>':'<a class="extras-primary" href="/#planes">Ver la suscripción</a>')+'<a href="'+story+'">Ver la aventura</a></nav></div></article>'+balance+'</section>';
   }
   function calendarLink(season,hubSeason) {

@@ -17,9 +17,15 @@ test('la gestión abre directamente el área solicitada sin repetir herramientas
   assert.match(edit,/<div id="mg-area-cuentas"[^>]+hidden[^>]*><section[^>]*><h2>Consultar una cuenta/);
   window.location.hash='#gestion?seccion=partidas';
   assert.match(tab(window.ManagementUI.view(),'partidas'),/aria-selected="true"/);
+  window.location.hash='#gestion?seccion=captacion';
+  const capture=window.ManagementUI.view();
+  assert.match(tab(capture,'captacion'),/aria-selected="true"/);
+  assert.match(capture,/<div id="mg-area-captacion"[^>]+><div data-mg-acquisition><\/div>/);
+  assert.doesNotMatch(capture,/data-mg-analysis hidden/);
   window.location.hash='#gestion?seccion=extranjera';
   assert.match(tab(window.ManagementUI.view(),'resumen'),/aria-selected="true"/);
   window.ClubAccess.state.canManage=false;
+  window.location.hash='#gestion?seccion=captacion';
   assert.equal(window.ManagementUI.view(),'');
 });
 

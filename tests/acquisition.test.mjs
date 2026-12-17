@@ -3,6 +3,109 @@ import {readFile} from 'node:fs/promises';
 import test from 'node:test';
 import {runInNewContext} from 'node:vm';
 import {acquisitionReport,attribution,metricKey,withdrawSource} from '../acquisition.mjs';
+import {createGameApi} from '../game-api.mjs';
+import {readAnalytics} from '../analytics.mjs';
+
+test('el prólogo solo registra etapas con permiso expreso y sin identificar la sala ni enviar cookies',async()=>{
+  const script=await readFile(new URL('../web/marketing-medicion.js',import.meta.url),'utf8');
+  const listeners={},stored=new Map(),calls=[];
+  const ctx={URL,URLSearchParams,location:new URL('https://local.test/?via=invitacion&code=PRIVADO'),
+    document:{referrer:'',querySelector:()=>null,querySelectorAll:()=>[],addEventListener:(k,v)=>{listeners[k]=v;}},
+    sessionStorage:{getItem:k=>stored.get(k)||null,setItem:(k,v)=>stored.set(k,v),removeItem:k=>stored.delete(k)},
+    fetch:async(path,options)=>{calls.push({path,options});return {ok:true};},
+    addEventListener:(k,v)=>{listeners[k]=v;}};
+  ctx.window=ctx;runInNewContext(script,ctx);
+  const click=(medicion,href)=>listeners.click({target:{closest:()=>({dataset:{medicion},href,hasAttribute:()=>false})}});
+  const advance=phase=>ctx.MedicionComercial.pareja(phase);
+  ctx.MedicionComercial.consent('true');click('prologo');advance('inicio');
+  assert.equal(stored.size,0);assert.equal(calls.length,0);
+  ctx.MedicionComercial.consent(true);
+  click('prologo','https://outside.test/');assert.equal(calls.length,1);
+  click('prologo');click('prologo');advance('PRIVADO');advance('constructor');
+  advance('sala');advance('sala');
+  ctx.location=new URL('https://local.test/pareja/#PRIVADO');
+  runInNewContext(script,ctx);
+  for(const phase of ['inicio','avance','resuelto']){advance(phase);advance(phase);}
+  ctx.location.hash='#suscripcion';listeners.hashchange();listeners.hashchange();
+  click('oferta');click('aviso');
+  const bodies=calls.map(c=>JSON.parse(c.options.body));
+  assert.deepEqual(bodies.map(b=>b.event),['llegada','clic_prologo','sala_espera','inicia_demo','duo_inicio','duo_avance','duo_resuelto','planes','pase_tras_duo','oferta','aviso']);
+  assert.ok(calls.every(({path,options})=>path==='/api/metrics'&&options.credentials==='omit'&&options.referrerPolicy==='no-referrer'));
+  assert.ok(bodies.every(b=>b.consent===true&&b.channel==='invitacion'&&Object.keys(b).sort().join(',')==='channel,consent,event,route'));
+  assert.ok(!JSON.stringify([calls,[...stored.values()]]).includes('PRIVADO'));
+  ctx.MedicionComercial.consent(false);advance('inicio');click('prologo');
+  assert.equal(calls.length,bodies.length);assert.equal(stored.size,0);
+  ctx.location.hash='';
+  ctx.MedicionComercial.consent(true);advance('resuelto');
+  assert.equal(JSON.parse(calls.at(-1).options.body).event,'duo_resuelto');
+  assert.equal(calls.length,bodies.length+2);
+});
+
+test('el servidor descarta identificadores, rechaza cobros simulados y protege el informe',async()=>{
+  const origin='https://local.test',counts=[];
+  const api=createGameApi({origins:[origin],verify:async()=>({userId:'lector',emailVerified:true}),
+    withStore:fn=>fn({metric:event=>counts.push(event)})});
+  const send=(event,consent)=>api(new Request(origin+'/api/metrics',{method:'POST',headers:{origin,'content-type':'application/json'},
+    body:JSON.stringify({event,consent,channel:'dato privado',route:'demo',code:'sala privada'})}));
+  for(const consent of [false,'true',null])assert.deepEqual(await (await send('duo_inicio',consent)).json(),{recorded:false});
+  for(const step of ['checkout','firstPaid','renewals'])assert.equal((await send(step,true)).status,400);
+  assert.equal((await send('duo_inicio',true)).status,200);
+  assert.deepEqual(counts,['mkt.duo_inicio.desconocido.demo']);
+  assert.equal((await api(new Request(origin+'/api/admin/analytics',{headers:{origin}}))).status,403);
+});
+
+test('captación separa cuentas y pagos, no suma por duplicado los recorridos ni convierte renovaciones o revocaciones en altas',async()=>{
+  const day=86400000,today=Math.floor(Date.now()/day)*day;
+  const dates=n=>new Date(today-n*day).toISOString().slice(0,10);
+  const invoice=(id,n,extra={})=>({id,amountPaid:100,paidAt:today-n*day,subscription:'s',...extra});
+  const query=async sql=>{
+    if(sql.startsWith('SELECT COUNT('))return [{total:0}];
+    if(sql.includes('FROM lup_reporting_since'))return [{started_at:today-100*day}];
+    if(sql.includes('LEFT(p.created_at,10) AS day_key'))return [{day_key:dates(1),total:6}];
+    if(sql.includes('FROM lup_metrics'))return [
+      {day_key:dates(8),event_key:'mkt.duo_inicio.instagram.demo',total:11},
+      {day_key:dates(5),event_key:'mkt.duo_inicio.instagram.demo',total:3},
+      {day_key:dates(2),event_key:'mkt.duo_inicio.youtube.demo',total:2},
+      {day_key:dates(1),event_key:'mkt.duo_resuelto.youtube.demo',total:1},
+      {day_key:dates(0),event_key:'mkt.checkout.instagram.demo',total:4}];
+    if(sql.includes('AS acquisition_sources'))return [
+      {cycles:[invoice('a',2),invoice('b',1,{renewal:true})],acquisition_sources:{s:{consent:true,channel:'instagram',route:'demo'}}},
+      {cycles:[invoice('c',1,{revoked:true})]},
+      {cycles:[invoice('d',10)],progress:{1:{startedAt:today-9*day}}}];
+    if(sql.includes('AS verified_cycles'))return [
+      [invoice('e',31)],[invoice('f',31,{renewal:true})],[invoice('g',31,{revoked:true})],[]]
+      .map((verified_cycles,account_key)=>({account_key,registered_at:today-34*day,verified_cycles}));
+    return [];
+  };
+  const report=await readAnalytics(query,{days:7,billingEnabled:true,stories:[]});
+  assert.equal(report.totals.accounts,6);
+  const {totals,firstDuoDay,activation}=report.acquisition;
+  assert.equal(totals.duo_inicio,5);assert.equal(firstDuoDay,dates(5));
+  assert.equal(totals.duo_resuelto,1);assert.equal(totals.checkout,4);
+  assert.equal(totals.firstPaid,1);assert.equal(totals.renewals,1);
+  assert.deepEqual(activation,{eligible:1,played:1,unknown:0});
+  assert.equal(report.activation.accounts,4);assert.equal(report.activation.paid,1);
+  const source=await readFile(new URL('../management.js',import.meta.url),'utf8');
+  const nodes=new Map();
+  function querySelector(selector){
+    if(selector==='form')return null;
+    if(!nodes.has(selector))nodes.set(selector,{dataset:{},addEventListener(){},setAttribute(){},querySelector,querySelectorAll:()=>[]});
+    return nodes.get(selector);
+  }
+  const window={ClubAccess:{state:{canManage:true}},location:{hash:'#gestion?seccion=captacion'},
+    GameAccountBridge:{request:async()=>report}};
+  runInNewContext(source,{window,URLSearchParams,document:{getElementById:querySelector}});
+  window.ManagementUI.view();window.ManagementUI.mount();
+  await new Promise(resolve=>setImmediate(resolve));
+  const html=querySelector('[data-mg-acquisition]').innerHTML;
+  assert.match(html,/Cuentas creadas<\/dt><dd>6<\/dd>/);
+  assert.match(html,/Primeras cuotas cobradas<\/dt><dd>1<\/dd>/);
+  assert.match(html,/1 de 4 cuentas/);
+  assert.match(html,/max="4" value="1"/);
+  assert.doesNotMatch(html,/undefined|NaN|Infinity/);
+  assert.match(querySelector('[data-mg-overview]').innerHTML,/data-mg-capture/);
+  assert.match(querySelector('.mg-status').textContent,/Actualizado el/);
+});
 
 test('el embudo distingue pagos, renovaciones, reintentos y cohortes maduras sin inventar el canal',()=>{
   const day=86400000, now=40*day, first=now-15*day;

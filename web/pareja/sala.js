@@ -10,7 +10,28 @@ document.title=title+' · Prólogo en pareja · La Última Pieza';
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const button=(act,txt,cls='',n='')=>'<button type="button" class="'+cls+'" data-do="'+act+'" data-n="'+n+'">'+esc(txt)+'</button>';
 const strip=code=>code.toUpperCase().replace(/[-\s]/g,'');
+const valid=code=>/^[A-Z2-9]{10}$/.test(code);
+const inviteCode=value=>{
+ const code=strip(value);
+ if(valid(code))return code;
+ try{
+   const url=new URL(value.trim());
+   if(url.origin===location.origin&&/^\/pareja\/?$/.test(url.pathname))return strip(url.hash.slice(1));
+ }catch{}
+ return '';
+};
 const fmt=c=>c.slice(0,5)+' '+c.slice(5);
+const caseName=n=>n===87?'Especial de radio':'Caso '+String(n).padStart(2,'0');
+const glyphs={
+  pair:'M2 5h8v14H2zM14 5h8v14h-8zM5 16h2m10 0h2',
+  voice:'M3 9v6m4-10v14m5-16v18m5-16v14m4-10v6',
+  solve:'m9 12 3 3 7-8m3 5a10 10 0 1 1-5-8',
+  share:'M12 15V3m-4 4 4-4 4 4M6 10H3v11h18V10h-3',
+  copy:'M8 8h12v13H8zM4 16H3V3h12v1',
+  next:'M3 12h17m-7-7 7 7-7 7'
+};
+const icon=name=>'<svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+glyphs[name]+'"/></svg>';
+const action=(op,label,symbol='',style='')=>'<button class="duo-action '+style+'" type="button" data-do="'+op+'">'+esc(label)+(symbol?icon(symbol):'')+'</button>';
 const read=k=>{try{return localStorage.getItem('lup:duo:'+k)}catch{return null}};
 const save=(k,v)=>{try{localStorage.setItem('lup:duo:'+k,v);return true;}catch{return false}};
 let key=read('player');
@@ -22,8 +43,13 @@ function stopPoster(){ambient?.destroy();ambient=null;}
 function poster(record){
  const art=record.art||entry?.art;
  if(!art)return '';
- const people=record.roles||entry?.roles;
- return '<figure class="duo-cover"><img fetchpriority="high" src="'+esc(art)+'" alt="">'+(people?'<figcaption><span>'+esc(people[0])+'</span><span>'+esc(people[1])+'</span></figcaption>':'')+'</figure>';
+ const people=record.roles||window.Cartelera?.find(c=>c.id===record.id)?.roles||(record.id===id?entry?.roles:null);
+ const part=(name,i)=>{
+  const [person,...role]=name.split(' · ');
+  return '<span class="duo-part"><b>'+(i?'B':'A')+'</b><span><strong>'+esc(person)+'</strong>'+(role.length?'<small>'+esc(role.join(' · '))+'</small>':'')+'</span></span>';
+ };
+ return '<figure class="duo-cover"><img fetchpriority="high" src="'+esc(art)+'" alt=""><span class="duo-stamp">'+caseName(record.id||id)+'</span>'+
+   (people?'<figcaption>'+people.map(part).join('')+'</figcaption>':'')+'</figure>';
 }
 function animatePoster(){
  stopPoster();
@@ -32,24 +58,78 @@ function animatePoster(){
 }
 let invite=strip(location.hash.slice(1));
 
+function howTo(){
+ const steps=[
+   ['pair','Una pantalla cada uno','Cread una sola sala. La otra persona entra con el enlace o el código en su dispositivo.'],
+   ['voice','Hablad sin mirar','Veréis pistas distintas. Contadlas en voz alta o por llamada sin enseñaros las pantallas.'],
+   ['solve','Dos respuestas, un avance','Cada cual resuelve su parte con lo que le cuenta la otra persona. Al acertar los dos, avanzáis.']
+ ];
+ return '<ol class="duo-how" aria-label="Cómo se juega">'+steps.map(([symbol,label,text])=>'<li>'+icon(symbol)+'<div><strong>'+label+'</strong><p>'+text+'</p></div></li>').join('')+'</ol>';
+}
 function lobby(){
  room.dataset.world=String(id===87?1:Math.ceil(id/12));
  room.dataset.edition=id===87?'radio':edition(id);
- const last=(id===87||read('edition-'+id)===edition(id))&&read('recent-'+id),inviteOnly=invite.length===10;
+ const last=(id===87||read('edition-'+id)===edition(id))&&read('recent-'+id),inviteOnly=valid(invite);
+ const resume=last&&Number(read('until-'+id))>Date.now()&&read('done-'+id)!==last;
  const secondary=inviteOnly?'<a class="price-link" href="/pareja/?caso='+id+'">Crear una sala nueva</a>':
   id===87?'<a class="price-link" href="/cinta-87.html">Prefiero jugar a solas</a>':'';
- room.innerHTML='<div class="lobby">'+poster(entry||{})+'<section><p class="eyebrow">'+esc(entry?.world||'Dos pantallas')+' · Prólogo</p><h1>'+esc(title)+'</h1>'+
- (entry?.hook?'<p class="duo-hook">'+esc(entry.hook)+'</p>':'')+
- '<p class="duo-directions">Dos personas, dos pantallas. Contad lo que veis sin enseñaros las pistas.</p>'+
- (inviteOnly?'<p>Ya tienes una invitación. Únete desde tu dispositivo.</p>':'<div class="row">'+button('create','Crear sala para dos','primary')+(last&&Number(read('until-'+id))>Date.now()&&read('done-'+id)!==last?button('resume','Retomar mi sala'):'')+'</div>')+
- '<form id="enter"><label for="code">'+(inviteOnly?'Vuestro código':'¿Tienes un código?')+'</label><div class="row"><input id="code" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXXX XXXXX" value="'+esc(inviteOnly?fmt(invite):'')+'" required><button type="submit" class="'+(inviteOnly?'primary':'')+'">Unirme</button></div></form>'+
- '<p class="note">Gratis · Sin cuenta · La sala dura 6 horas.</p>'+secondary+'</section></div>';
+ room.innerHTML='<div class="lobby duo-entry'+(inviteOnly?' duo-join':'')+'">'+poster(entry||{})+'<section class="duo-copy"><p class="eyebrow">'+(inviteOnly?'Tienes una invitación':esc(entry?.world||'Dos pantallas'))+'</p><h1>'+esc(title)+'</h1>'+
+ '<p class="duo-hook">'+esc(entry?.hook||'Una grabación, dos versiones. Escuchad lo que se esconde entre las voces.')+'</p>'+
+ '<p class="duo-terms"><strong>Prólogo gratis</strong><span>Sin registro</span><span>2 personas</span></p>'+
+ (inviteOnly?'<p class="duo-directions">Ya tienes el código. Entra desde tu propia pantalla para que empiece la partida.</p>':
+ '<div class="duo-open">'+(resume?action('resume','Retomar mi sala','next','primary'):'')+action('create','Crear sala para dos','next',resume?'':'primary')+'</div>'+
+ '<p class="duo-directions">Al crearla recibirás un enlace para invitar a tu pareja. La sala dura 6 horas.</p>')+
+ '<form id="enter"><label for="code">'+(inviteOnly?'Vuestro código':'¿Tienes un código?')+'</label><div class="row"><input id="code" maxlength="256" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXXX XXXXX" value="'+esc(inviteOnly?fmt(invite):'')+'" required><button type="submit" class="duo-action '+(inviteOnly?'primary':'')+'">Unirme</button></div></form>'+
+ secondary+'</section></div>'+howTo();
  animatePoster();
- room.querySelector('form').onsubmit=e=>{e.preventDefault();const code=strip(document.getElementById('code').value);if(!/^[A-Z2-9]{10}$/.test(code)){net.textContent='Introduce las diez letras o números del código.';return;}send('join',{code});};
+ room.querySelector('form').onsubmit=e=>{
+   e.preventDefault();
+   const field=document.getElementById('code'),code=inviteCode(field.value);
+   if(!valid(code)){net.textContent='Introduce los diez caracteres del código o pega el enlace de invitación.';field.focus();return;}
+   field.value=fmt(code);send('join',{code});
+ };
 }
+const linkToRoom=s=>location.origin+'/pareja/?caso='+s.id+'#'+s.code;
 function invitation(){
- const url=location.origin+'/pareja/?caso='+state.id+'#'+state.code;
- return '<div class="lobby">'+poster(state)+'<section><p class="eyebrow">Esperando a tu pareja</p><h1>'+esc(state.title)+'</h1>'+(state.intro?'<p class="duo-hook">'+esc(state.intro)+'</p>':'')+'<p>En el otro dispositivo, abre el enlace que vas a compartir o escribe este código en «Unirme».</p><strong class="code">'+fmt(state.code)+'</strong><div class="row">'+button('copy','Copiar enlace de la sala','primary')+'</div><input id="link" readonly aria-label="Enlace de invitación" value="'+esc(url)+'"><p class="note">Deja abierta esta pantalla. La partida empezará al entrar la segunda persona.</p></section></div>';
+ const share=typeof navigator!=='undefined'&&typeof navigator.share==='function';
+ const expires=new Date(state.expires).toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'});
+ return '<div class="lobby duo-wait">'+poster(state)+'<section class="duo-copy"><p class="eyebrow duo-pulse" role="status">Esperando a tu pareja</p><h1 tabindex="-1">'+esc(state.title)+'</h1>'+
+   '<p class="duo-hook">Invita a la otra persona a abrir este enlace en su móvil y pulsar «Unirme».</p>'+
+   '<div class="duo-open">'+(share?action('share','Compartir invitación','share','primary'):'')+action('copy','Copiar enlace de la sala','copy',share?'':'primary')+'</div>'+
+   '<details class="duo-link"><summary>Ver enlace</summary><input id="link" readonly aria-label="Enlace de invitación" value="'+esc(linkToRoom(state))+'"></details>'+
+   '<section class="duo-ticket" aria-label="Código de la sala"><p>También puede entrar con este código</p><div><strong class="code">'+fmt(state.code)+'</strong>'+action('copy-code','Copiar código','copy')+'</div></section>'+
+   '<span id="duo-feedback" role="status"></span><p class="duo-directions">Deja esta pantalla abierta. La partida empezará cuando entre tu pareja. La sala caduca a las '+esc(expires)+'.</p></section></div>'+howTo();
+}
+async function invitePartner(op){
+ const current=state;
+ if(current?.phase!=='wait')return;
+ const feedback=document.getElementById('duo-feedback'),url=linkToRoom(current);
+ const set=text=>{if(feedback?.isConnected)feedback.textContent=text;};
+ if(op==='share'&&typeof navigator.share==='function'){
+   try{
+     await navigator.share({title:current.title,text:'¿Resolvemos «'+current.title+'» juntos? Abre el enlace en tu móvil y pulsa «Unirme».',url});
+     return;
+   }catch(error){if(error.name==='AbortError')return;}
+ }
+ const codeOnly=op==='copy-code';
+ try{
+   await navigator.clipboard.writeText(codeOnly?current.code:url);
+   set(codeOnly?'Código copiado.':'Enlace copiado. Envíalo a tu pareja.');
+ }catch{
+   if(current.code!==state?.code||state.phase!=='wait')return;
+   if(codeOnly){
+     const code=room.querySelector('.code');
+     if(code&&window.getSelection){
+       const selection=window.getSelection();
+       if(selection){selection.removeAllRanges();selection.selectAllChildren(code);}
+     }
+     set('Mantén pulsado el código o usa la opción Copiar.');
+   }else{
+     room.querySelector('.duo-link').open=true;
+     const input=document.getElementById('link');
+     input.focus();input.select();set('Enlace seleccionado. Usa la opción Copiar.');
+   }
+ }
 }
 const fragments=a=>a.map((text,i)=>button('mark',text,'fragment',i)).join('');
 function map(g){
@@ -84,15 +164,16 @@ async function act(input){
 }
 function paint(){
  const s=state;
+ window.MedicionComercial?.pareja?.(s.phase==='wait'?'sala':s.phase==='end'||s.mansion?.ending?'resuelto':(s.level>0||s.mansion?.current>1)?'avance':'inicio');
+ document.title=s.title+' · Prólogo en pareja · La Última Pieza';
  room.dataset.world=String(s.id===87?1:Math.ceil(s.id/12));
  room.dataset.edition=s.id===87?'radio':edition(s.id);
- if(s.phase==='wait'){room.innerHTML=invitation();animatePoster();return;}
+ if(s.phase==='wait'){room.innerHTML=invitation();animatePoster();room.querySelector('h1')?.focus?.({preventScroll:true});return;}
  stopPoster();
  if(s.mansion){
-  if(s.role==='a'&&!s.mansion.ending)window.MedicionComercial?.demo?.();
   if(s.mansion.ending)save('done-'+s.id,s.code);
   if(dos){dos.update(s.mansion);return;}
-  room.innerHTML='<div class="top"><span class="eyebrow">'+esc(s.title)+'</span><span>Sala '+fmt(s.code)+'</span></div><section id="dos-game"></section>';
+  room.innerHTML='<div class="top"><span class="eyebrow">'+caseName(s.id)+' · '+esc(s.title)+'</span><span class="duo-ready">Sala para dos</span></div><section id="dos-game"></section>';
   dos=window.DosMundos.mount(document.getElementById('dos-game'),{state:s.mansion,role:s.role.toUpperCase(),act,preview:true});
   window.scrollTo?.(0,0);
   return;
@@ -101,7 +182,7 @@ function paint(){
  if(s.phase==='end'){
   save('done-'+s.id,s.code);
   const dest=s.id===87?'/prologos/':s.id<=12?'/valdemar/'+String(s.id).padStart(2,'0')+'/':'/#'+['','expedicion','umbravia','necropolis'][Math.floor((s.id-1)/12)]+'?lugar='+((s.id-1)%12+1)+'&amp;seccion=ficha';
-  room.innerHTML=top+'<div class="lobby"><img alt="" src="'+s.art+'"><section><p class="eyebrow">Misterio resuelto entre los dos</p><h1>'+esc(s.title)+'</h1><p>'+esc(s.history.at(-1))+'</p><p class="letter">'+esc(s.end)+'</p><div class="row"><a class="primary" href="'+dest+'">'+(s.id===87?'Investigar otro caso':'Descubrir el caso completo')+'</a><a class="price-link" href="/suscripcion/">Ver el pase</a></div><a href="/pareja/?caso='+s.id+'">Crear otra sala</a></section></div>';return;
+  room.innerHTML=top+'<div class="lobby"><img alt="" src="'+s.art+'"><section><p class="eyebrow">Misterio resuelto entre los dos</p><h1>'+esc(s.title)+'</h1><p>'+esc(s.history.at(-1))+'</p><p class="letter">'+esc(s.end)+'</p><div class="row"><a class="duo-action primary" href="'+dest+'">'+(s.id===87?'Probar otro prólogo gratis':'Ver el caso completo')+'</a><a class="price-link" href="/suscripcion/">Ver la suscripción</a></div><a href="/pareja/?caso='+s.id+'">Crear otra sala</a></section></div>';return;
  }
  room.innerHTML=top+'<h1>'+esc(s.title)+'</h1><p class="intro">'+(s.level?'Hallazgo '+s.level+' · '+esc(s.history.at(-1)):esc(s.intro||'Contad en voz alta lo que veis. Las dos pantallas se necesitan para avanzar.'))+'</p>'+
  '<div class="bar" role="status"><span>Paso '+(s.level+1)+' de '+s.total+'</span><strong>'+(s.chosen!=null?'Pista marcada. Esperando a tu pareja.':s.partnerReady?'Tu pareja ya ha elegido. Te toca.':s.phase==='puzzle'?'Enigma compartido':'Cada uno debe elegir una pista')+'</strong></div>'+
@@ -123,6 +204,11 @@ function send(op,extra={}){
 }
 async function transmit(op,extra){
  busy=true;clearTimeout(timer);
+ const starting=!state;
+ if(starting){
+  room.setAttribute?.('aria-busy','true');
+  for(const control of room.querySelectorAll('.duo-action'))control.disabled=true;
+ }
  let retry=true;
  try{
   const response=await fetch('/api/duo',{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',body:JSON.stringify({op,key,id,code:state?.code,revision:state?.revision,...extra}),signal:AbortSignal.timeout(12000)});
@@ -154,6 +240,10 @@ async function transmit(op,extra){
  }catch{net.textContent=state?'Reconectando… Conservamos la última pista confirmada.':'No se ha podido conectar. Comprueba tu conexión y vuelve a intentarlo.';}
  finally{
   busy=false;
+  if(starting){
+   room.removeAttribute?.('aria-busy');
+   for(const control of room.querySelectorAll('.duo-action'))control.disabled=false;
+  }
   const saved=queued;queued=null;
   if(saved&&state&&state.level===saved.level&&state.phase===saved.phase&&state.chosen==null){void send(saved.op,saved.extra);return;}
   if(retry&&state&&state.phase!=='end'&&!state.mansion?.ending)timer=setTimeout(()=>send('sync'),document.hidden?18000:quiet>28?6000:2400);
@@ -165,10 +255,7 @@ room.addEventListener('click',async e=>{
  const op=b.dataset.do,n=Number(b.dataset.n),s=state;
  if(op==='create')return send('create');
  if(op==='resume')return send('sync',{code:read('recent-'+id)});
- if(op==='copy'){
-  const link=document.getElementById('link');
-  try{await navigator.clipboard.writeText(link.value);b.textContent='Enlace copiado';}catch{link.select();b.textContent='Seleccionado para copiar';}return;
- }
+ if(op==='copy'||op==='copy-code'||op==='share')return invitePartner(op);
  if(op==='hold'){held=held===s.items[n]?'':s.items[n];for(const x of room.querySelectorAll('[data-do="hold"]'))x.setAttribute('aria-pressed',String(held===s.items[x.dataset.n]));return;}
  if(op==='mark')return send('mark',{index:n,item:held});
  if(op==='solve'){if(!selection.length||selection.includes(-1)){net.textContent='Completa la selección antes de comprobar.';return;}return send('solve',{answer:selection});}
@@ -187,6 +274,6 @@ room.addEventListener('click',async e=>{
  controls();if(op==='choose')room.querySelector('[data-do="choose"][data-n="'+n+'"]')?.focus({preventScroll:true});
 });
 lobby();
-if(invite.length===10&&read('recent-'+id)===invite)send('sync',{code:invite});
+if(valid(invite)&&read('recent-'+id)===invite)send('sync',{code:invite});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&state&&state.phase!=='end'&&!state.mansion?.ending)send('sync');});
 })();

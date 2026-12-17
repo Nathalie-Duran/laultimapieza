@@ -201,3 +201,31 @@
   .vdp .vdp-pin-number,.vdp .vdp-pin-label,.vdp .vdp-plate {border:1px solid CanvasText;background:Canvas;color:CanvasText;}
   .vdp .vdp-pin[aria-current=location] .vdp-pin-number,.vdp .vdp-chip[aria-current=true] {outline:3px double Highlight;}
 }
+
+/* Ruta del mes. El trazo se amplía con los puntos y deja pasar gestos y pulsaciones. */
+.vdp[data-place] {
+  --chart-cream:#fff8eb; --chart-brass:#e7c186; --chart-navy:#121d24;
+  --chart-type:Georgia,serif; --chart-ui:system-ui,sans-serif; color:#fff8eb;
+}
+.vdp .vdp-path,.md-world .md-path {
+  position:absolute; inset:0; width:100%; height:100%; pointer-events:none; fill:none; stroke:#fff8eb;
+  stroke-width:1.8; stroke-linecap:round; stroke-dasharray:2 6; filter:drop-shadow(0 1px 2px #090f14);
+}
+.vdp .vdp-path polyline,.md-world .md-path polyline {vector-effect:non-scaling-stroke}
+.vdp[data-place] :is(.vdp-place,.vdp-still) {background:#121d24; color:#fff8eb}
+.vdp[data-place] :is(.vdp-map-column,.vdp-place,.vdp-index) {border:1px solid #ffffff29; border-radius:12px;background:#121d24}
+.vdp[data-place] .vdp-place .vdp-title {color:#fff8eb}
+.vdp[data-place] .vdp-place :is(.vdp-location,.vdp-secondary,.vdp-back-map) {color:#e7c186}
+.vdp[data-place] :is(.vdp-intro,.vdp-place .vdp-question,.vdp-place .vdp-format) {color:#c5c6c6; border-color:#ffffff29}
+.vdp[data-place] .vdp-place .vdp-actions {margin-top:.95rem;gap:.45rem 1rem}
+.vdp[data-place] .vdp-place .vdp-primary {background:#ff684d; color:#130f0d; padding:.7rem 1.1rem; min-height:46px; border-radius:8px; border:0;font:750 1rem/1.35 system-ui,sans-serif}
+.vdp[data-place] .vdp-place .vdp-primary:hover {background:#ff826c}
+.vdp[data-place] .vdp-chart-rose::before {
+  content:"✧"; display:grid;place-items:center; width:100%;height:100%; background:#090f14db;
+  border:1px solid #e7c186; border-radius:50%;font:400 clamp(1.3rem,4cqw,2.4rem)/1 Georgia,serif;color:#e7c186;
+}
+.vdp[data-place] .vdp-chip[aria-current=true],.vdp .vdp-pin[aria-current=location] .vdp-pin-number {
+  background:#ff684d;color:#130f0d;border-color:#fff8eb
+}
+.vdp[data-place] .vdp-plate {background:#090f14e6; border-color:#ffffff29;color:#fff8eb;border-radius:6px}
+@media(max-width:500px) { .vdp[data-place] .vdp-actions .vdp-primary {width:100%;justify-content:center;text-align:center} }

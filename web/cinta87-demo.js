@@ -132,12 +132,12 @@
     function feedback(){return '<p class="c87-status" role="status" aria-live="polite" tabindex="-1" data-c87-status>'+safe(notice)+'</p>';}
     function prologue(){
       return '<section class="c87-opening"><div class="c87-poster"><img src="/cinta87-mesa.webp" alt="Una cinta de casete y material del archivo de radio sobre una mesa."></div>'+
-        '<div class="c87-opening-copy"><p class="c87-kicker">Demo gratuita de escape room online</p>'+
-        '<h1 tabindex="-1" data-c87-heading>La cinta 87</h1><p class="c87-lead">Una casete conserva el arranque de la última emisión de la estación. La bobina original está en una de tres cajas del archivo.</p>'+
-        '<p>Escucha o lee la señal en la cabina, contrasta los precintos en el depósito y decide si la grabación vuelve a las ondas.</p>'+
-        '<p class="c87-meta">10–15 min · Sin cuenta · Pistas gratuitas</p><div class="c87-actions">'+
-        control('start','Jugar en solitario','solo',true)+control('start','Jugar en pareja','duo')+'<gameplay-help context="demo"></gameplay-help></div>'+
-        '<p class="c87-small">En solitario consultas ambas carpetas. En pareja, abrid la demo en dos dispositivos. Una persona crea la sala y la otra introduce el código. Cada pantalla muestra pistas distintas.</p>'+
+        '<div class="c87-opening-copy"><p class="c87-kicker">Escape room online · Demo gratuita</p>'+
+        '<h1 tabindex="-1" data-c87-heading>La cinta 87</h1><p class="c87-lead">Tres cajas de Radio Valdemar. Solo una guarda la grabación original de la última emisión.</p>'+
+        '<p>Escucha la señal de la cabina y compárala con los precintos del archivo. ¿Qué caja abrirías?</p>'+
+        '<p class="c87-meta">10–15 min · Sin cuenta · Audio con texto</p><div class="c87-actions">'+
+        control('start','Jugar en pareja','duo',true)+control('start','Jugar en solitario','solo')+'<gameplay-help context="demo"></gameplay-help></div>'+
+        '<p class="c87-small">En pareja usad dos dispositivos. Una persona crea la sala y la otra introduce el código. Contad lo que veis sin enseñar la pantalla. En solitario se abren las dos carpetas.</p>'+
         '<div class="c87-links">'+control('exit',exitLabel)+'</div></div></section>';
     }
     function handoff(){
@@ -283,8 +283,9 @@
         if(catalog?.access(catalog.get(1),club.state||{}))return {kind:'play',href:'/#valdemar-jugar?id=1&retomar=1',label:'Investigar la postal'};
         return {kind:'play',href:'/#casos',label:'Abrir mis juegos'};
       }
-      const offer=club?.offerAction||{href:'/#planes',label:'Ver la suscripción'};
-      return {...offer,kind:'subscription'};
+      const offer=club?.offerAction||{href:'/suscripcion/',label:'Ver la suscripción'};
+      if(club?.salesState==='waitlist'&&offer.label==='Ver la suscripción')return {kind:'subscription',href:'/#alta-club',label:'Pedir aviso de apertura'};
+      return {...offer,href:offer.href==='/#planes'?'/suscripcion/':offer.href,kind:'subscription'};
     }
     function firstMonth(){
       const catalog=window.ValdemarCatalog;
@@ -294,13 +295,20 @@
         '<li><a href="'+safe(catalog.path(item.id))+'"><img src="'+safe(item.image)+'" alt="" loading="lazy" decoding="async" width="160" height="96"><span>'+safe(item.title)+'</span></a></li>'
       ).join('')+'</ul>';
     }
+    function terms(){
+      const club=window.ClubAccess;
+      const pair=club?.partnerDiscountAvailable===true
+        ?' Si tenéis los dos pases activos y guardáis el correo verificado de la otra persona en vuestros perfiles, cada uno obtiene un 50 % de descuento desde su próxima renovación mientras sigáis cumpliendo ambas condiciones.'
+        :'';
+      return 'Para jugar en pareja necesitáis dos pases personales. La primera cuota y las reactivaciones se pagan a tarifa completa.'+pair;
+    }
     function followup(){
       const offer=nextAction(),member=offer.kind==='play',price=window.ClubAccess?.price;
       return '<section class="c87-followup"><p class="c87-kicker">Misterios para dos · Primer mes</p><h3>¿Quién cobra por la muerte de Inés?</h3>'+
-        '<p>Cada octubre llega una postal de pésame por la muerte de Inés. Esta vez firma su hijo. Inés sigue viva y nunca ha tenido hijos.</p>'+firstMonth()+
+        '<p>Cada octubre llega una postal de pésame por la muerte de Inés. Esta vez firma su hijo. Inés sigue viva y nunca ha tenido hijos.</p><a class="c87-try" href="/pareja/?caso=1">Investigar en pareja las dos primeras escenas gratis →</a>'+firstMonth()+
         '<div class="c87-next-step"><div class="c87-next-offer"'+(member?' hidden':'')+'><strong>Cuatro juegos al mes'+
           '<span data-c87-offer-price>'+safe(price?' · '+price+' por persona, IVA incluido':'')+'</span></strong>'+
-          '<span>Añade a tu pareja y ahorra un 50 % desde tu siguiente cuota. Ambos debéis elegiros en Mi cuenta y mantener vuestros pases activos.</span></div>'+
+          '<span data-c87-terms>'+safe(terms())+'</span><a class="c87-terms-link" href="/suscripcion/">Precio para dos y condiciones de baja</a></div>'+
           '<div class="c87-next-links"><a class="c87-offer-link" data-c87-offer data-offer-kind="'+offer.kind+'" href="'+safe(offer.href)+'">'+safe(offer.label)+'</a>'+
           '<a class="c87-member-link" href="/#archivo"'+(member?' hidden':'')+'>Ya tengo un pase</a></div></div></section>';
     }
@@ -308,7 +316,7 @@
       const key=alternate?(state.ending==='emitir'?'custodiar':'emitir'):state.ending,ending=endings[key];
       return '<section class="c87-ending"><figure class="c87-final-photo"><img src="/c87-caja-bobina.webp" width="640" height="640" alt="La bobina de la última emisión, recuperada en su caja de archivo."></figure><div class="c87-ending-copy"><p class="c87-kicker">'+(alternate?'Lectura alternativa':'Desenlace guardado')+'</p>'+heading(ending.title)+'<p class="c87-lead">'+ending.text+'</p>'+
         (alternate?'<p class="c87-small">Tu elección guardada sigue siendo «'+endings[state.ending].label+'».</p>':
-          '<div class="c87-souvenir"><strong>Ficha de oyente · Cinta 87</strong><p>Recuerdo de muestra '+(storageBlocked?'disponible durante esta visita.':'guardado en este navegador.')+' No añade llaves al pase de temporada.</p></div>')+
+          '<div class="c87-souvenir"><strong>Ficha de oyente · Cinta 87</strong><p>Recuerdo de la demo '+(storageBlocked?'disponible durante esta visita.':'guardado en este navegador.')+' No añade llaves al pase de temporada.</p></div>')+
         '</div>'+followup()+'<div class="c87-end-options"><div class="c87-actions">'+control('exit',exitLabel)+control('alternate',alternate?'Volver a mi desenlace':'Leer el otro desenlace')+'</div>'+
         '<div class="c87-links">'+control('reset','Volver a jugar desde el principio')+roomLink+'<a class="c87-control" href="https://www.instagram.com/ultimapiez/" rel="me">Seguir a La Última Pieza en Instagram</a></div></div></section>';
     }
@@ -435,6 +443,7 @@
       link.href=offer.href;link.textContent=offer.label;link.dataset.offerKind=offer.kind;
       host.querySelector('.c87-next-offer').hidden=member;
       host.querySelector('.c87-member-link').hidden=member;
+      host.querySelector('[data-c87-terms]').textContent=terms();
       const price=host.querySelector('[data-c87-offer-price]');
       price.textContent=window.ClubAccess?.price?' · '+window.ClubAccess.price+' por persona, IVA incluido':'';
     }

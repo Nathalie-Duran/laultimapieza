@@ -1,7 +1,10 @@
 const DAY = 86400000;
 export const channels = ['google_org', 'google_pago', 'google', 'instagram', 'youtube', 'invitacion', 'desconocido'];
 const routes = ['directa','demo','desconocida'];
-export const browserSteps = ['llegada','inicia_demo','oferta','aviso','planes'];
+// Only these counters may come from the browser. Billing and confirmed
+// payments remain exclusively server-side.
+export const browserSteps = ['llegada','inicia_demo','oferta','aviso','planes',
+  'clic_prologo','sala_espera','duo_inicio','duo_avance','duo_resuelto','pase_tras_duo'];
 
 export function attribution(input) {
   return {
@@ -20,7 +23,7 @@ export function withdrawSource(member, now) {
   }
 }
 export function acquisitionReport(metrics, members, {first, now, since}) {
-  const blank = () => ({llegada:0,inicia_demo:0,oferta:0,aviso:0,planes:0,checkout:0,firstPaid:0,renewals:0});
+  const blank = () => Object.fromEntries([...browserSteps,'checkout','firstPaid','renewals'].map(step=>[step,0]));
   const byChannel = Object.fromEntries(channels.map(channel=>[channel,blank()]));
   const byRoute = Object.fromEntries(routes.map(route=>[route,blank()]));
   for(const {event_key, total} of metrics){

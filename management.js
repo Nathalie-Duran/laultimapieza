@@ -23,7 +23,7 @@
   let report = null;
   let sessionGoalCents;
   let goalPersisted = false;
-  const sections=[['resumen','Resumen'],['partidas','Partidas'],['edicion','Edición'],['cuentas','Cuentas']];
+  const sections=[['resumen','Resumen'],['captacion','Captación'],['partidas','Partidas'],['edicion','Edición'],['cuentas','Cuentas']];
   let currentSection='resumen';
 
   function permitted() { return root.ClubAccess?.state?.canManage === true; }
@@ -75,12 +75,13 @@
       <p class="mg-status" role="status" aria-live="polite" ${isAnalysis()?'':'hidden'}></p><p class="mg-sr" data-mg-goal-announcement role="status" aria-live="polite" aria-atomic="true"></p>
       <div class="mg-content">
         ${area('resumen','<div data-mg-overview></div>')}
+        ${area('captacion','<div data-mg-acquisition></div>')}
         ${area('partidas','<div data-mg-games></div>'+(root.Colecciones?.seals(root.ClubAccess.state.seasonAccess,true)||''))}
         ${area('edicion','<author-workshop></author-workshop><div data-mg-reviews></div>'+(root.EditorialChallenges?.adminView()||'')+'<section class="mg-panel mg-block"><h2>Publicación de «El club de las coartadas»</h2><p><a class="mg-return" href="#edicion-valdemar">Abrir el editor de publicación</a></p></section>')}
         ${area('cuentas',accountLookupPanel()+'<section class="mg-panel mg-block"><h2>Desistimientos de contratos</h2><p>Comprueba el contrato, tramita las actuaciones que correspondan y responde al consumidor. Marca después la solicitud como tramitada.</p><button type="button" class="mg-refresh" data-withdraw-load>Consultar pendientes</button><div data-withdraw-queue aria-live="polite"></div></section>')}
       </div></section>`;
   }
-  function isAnalysis(){return currentSection==='resumen'||currentSection==='partidas';}
+  function isAnalysis(){return ['resumen','captacion','partidas'].includes(currentSection);}
   async function withdrawals(el,button){
     const output=el.querySelector('[data-withdraw-queue]');
     button.disabled=true;
@@ -543,23 +544,64 @@
     const mail=data.mail,pairs=data.pairs;
     return '<details class="mg-details mg-panel"><summary>Parejas, comunicaciones e historial de publicación</summary><h3>Parejas</h3><dl class="mg-rows">'+metricRow('Vínculos recíprocos registrados',format(pairs.linked))+metricRow('Ambos miembros con periodo abonado vigente',format(pairs.bothPaid))+'</dl><h3>Comunicaciones automáticas</h3><dl class="mg-rows">'+metricRow('Pendientes de entrega',format(mail.pending||0))+metricRow('Enviadas al proveedor',format(mail.sent||0))+metricRow('Requieren revisión',format(mail.review||0))+'</dl><h3>Últimas publicaciones de aventuras</h3>'+(data.releases.length?'<ol>'+data.releases.map(r=>'<li>'+escape(r.title)+' · edición '+format(r.revision)+' · '+dateText(r.at)+'</li>').join('')+'</ol>':'<p>Todavía no se han publicado aventuras desde el taller.</p>')+'</details>';
   }
-  function acquisitionPanel(data) {
-    if(!data)return '';
+  function acquisitionPanel(report) {
+    const data=report.acquisition;
+    if(!data?.totals)return '<p class="mg-note">La captación todavía no está disponible. Actualiza el informe para volver a intentarlo.</p>';
+    const t=data.totals, mature=report.activation, started=data.activation;
     const names={google_org:'Google · búsqueda orgánica',google_pago:'Google · anuncios',google:'Google · sin desglose',instagram:'Instagram',youtube:'YouTube',invitacion:'Invitación',desconocido:'Origen desconocido',
-      directa:'Sin demo observada',demo:'Con demo',desconocida:'Recorrido desconocido'};
-    const cols={llegada:'Llegadas observadas',inicia_demo:'Inicios de demo',oferta:'Clics en la oferta',aviso:'Clics en el aviso',planes:'Visitas al pase',
+      directa:'Sin demo observada',demo:'Con demo o prólogo',desconocida:'Recorrido desconocido'};
+    const cols={llegada:'Llegadas',clic_prologo:'Clics en el prólogo',sala_espera:'En espera',duo_inicio:'En pareja',duo_avance:'Con avance',duo_resuelto:'Resueltos',pase_tras_duo:'Pase tras resolver',
+      inicia_demo:'Inicios de demo o prólogo',oferta:'Clics en la oferta',aviso:'Clics en el aviso',planes:'Visitas al pase',
       checkout:'Pagos iniciados',firstPaid:'Primeros cobros',renewals:'Renovaciones cobradas'};
     function table(title,groups){
       const headings=Object.values(cols).map(label=>'<th scope="col">'+label+'</th>').join('');
-      const rows=Object.entries(groups).map(([id,values])=>'<tr><th scope="row">'+names[id]+'</th>'+
+      const rows=Object.entries(groups).map(([id,values])=>'<tr><th scope="row">'+escape(names[id])+'</th>'+
         Object.keys(cols).map(key=>'<td>'+format(values[key])+'</td>').join('')+'</tr>').join('');
       return '<div class="mg-table-wrap" tabindex="0" role="region" aria-label="'+title+'"><table><caption>'+title+'</caption><thead><tr><th scope="col">Grupo</th>'+headings+'</tr></thead><tbody>'+rows+'</tbody></table></div>';
     }
-    const a=data.activation;
-    return '<section class="mg-panel"><h2>Del primer contacto al primer cobro</h2><p>Las acciones de navegación son opcionales y se cuentan una vez por recorrido y pestaña. Un pago iniciado es una sesión de cobro creada. Los cobros proceden de facturas confirmadas y excluyen las revocadas. Los cobros anteriores a la medición aparecen con origen desconocido.</p>'+
-      '<p>Inicio de los nuevos contadores: '+(data.since?dateText(data.since):'pendiente de histórico')+'.</p>'+
-      table('Por canal de llegada',data.byChannel)+table('Por recorrido',data.byRoute)+
-      '<h3>Primer juego en los siete días siguientes al pago</h3><p>'+format(a.played)+' de '+format(a.eligible)+' cuentas con una primera cuota y siete días completos de seguimiento comenzaron un juego. '+format(a.unknown)+' cuentas con historial incompleto.</p></section>';
+    function conversion(title,part,total,note) {
+      const known=valid(part)&&valid(total)&&total>0;
+      return `<section class="mg-panel mg-conversion"><h3>${title}</h3>
+        <strong>${ratio(part,total)}</strong>
+        <span>${known?format(part)+' de '+format(total)+' cuentas':total===0?'Sin cuentas con seguimiento completo':'Faltan datos de facturación'}</span>
+        ${known?`<progress max="${total}" value="${part}" aria-label="${title}"></progress>`:''}
+        <p class="mg-note">${note}</p></section>`;
+    }
+    return `<div class="mg-funnel">
+      <header class="mg-section-heading"><div><p class="mg-kicker">${dateText(report.from)} – ${dateText(report.to)} · UTC</p>
+        <h2>Del prólogo al primer pago</h2></div>
+        <span class="mg-sales-state">${report.billingEnabled?'Cobros configurados':'Cobros sin configurar'}</span></header>
+      <div class="mg-columns">
+        <section class="mg-panel"><h3>Prólogo en pareja</h3><dl class="mg-rows">
+          ${metricRow('Llegadas con permiso',format(t.llegada))}
+          ${metricRow('Clics para jugar',format(t.clic_prologo))}
+          ${metricRow('Pantalla de espera',format(t.sala_espera))}
+          ${metricRow('Inicio en dos pantallas',format(t.duo_inicio))}
+          ${metricRow('Primera prueba superada',format(t.duo_avance))}
+          ${metricRow('Final del prólogo',format(t.duo_resuelto))}
+          ${metricRow('Visitas al pase tras resolverlo',format(t.pase_tras_duo))}
+        </dl><p class="mg-note">${data.firstDuoDay?'Primera actividad del prólogo observada en este periodo el '+dateText(data.firstDuoDay)+'.':'Todavía no hay actividad del prólogo medida con permiso en este periodo.'}</p></section>
+        <section class="mg-panel"><h3>Altas y cobros</h3><dl class="mg-rows">
+          ${metricRow('Visitas al pase con permiso',format(t.planes))}
+          ${metricRow('Clics en el aviso con permiso',format(t.aviso))}
+          ${metricRow('Solicitudes de aviso recibidas',format(report.totals.noticeAdds))}
+          ${metricRow('Cuentas creadas',format(report.totals.accounts))}
+          ${metricRow('Sesiones de pago iniciadas',format(t.checkout))}
+          ${metricRow('Primeras cuotas cobradas',format(t.firstPaid))}
+          ${metricRow('Renovaciones cobradas',format(t.renewals))}
+        </dl><p class="mg-note">Las solicitudes proceden del formulario público. Contamos como cobros las facturas confirmadas y excluimos las revocadas.${report.coverage?.billingPartial?' El historial de pagos está incompleto.':''}${report.coverage?.noticePartial?' Los avisos tienen cobertura parcial.':''}</p></section>
+      </div>
+      <p class="mg-note">Cada pantalla con permiso cuenta una vez por acción, recorrido y pestaña. Una invitación puede saltarse la espera. Las dos pantallas de una pareja se cuentan por separado. Estas cifras no identifican visitantes únicos.</p>
+      <h2>Conversión de cuentas con seguimiento completo</h2>
+      <div class="mg-columns">
+        ${conversion('Primer pago en 30 días',mature.paid,mature.accounts,'Cuentas creadas del '+dateText(mature.from)+' al '+dateText(mature.to)+' que pagaron en sus primeros 30 días.')}
+        ${conversion('Primer juego en 7 días',started.played,started.eligible,'Cuentas que empezaron a jugar en los siete días siguientes a su primera cuota. Se incluyen las que completaron ese plazo en el periodo elegido. Cuentas excluidas por historial incompleto, '+format(started.unknown)+'.')}
+      </div>
+      <details class="mg-details"><summary>Desglose por canal y recorrido</summary>
+        <p class="mg-note">Las dos tablas muestran los mismos eventos. La categoría de origen desconocido incluye cobros previos a la medición o sin permiso para asociar el canal.${data.since?' La medición comenzó el '+dateText(data.since)+'.':''}</p>
+        ${table('Por canal de llegada',data.byChannel)}${table('Por recorrido',data.byRoute)}
+      </details>
+    </div>`;
   }
   function details(data) {
     const t = data.totals, o = data.optional, since = data.noticeSince ? dateText(data.noticeSince) : '';
@@ -576,7 +618,10 @@
     const el = host();
     if (!el || !permitted()) return;
     saveGoalField(el);
-    el.querySelector('[data-mg-overview]').innerHTML=summary(data)+chart(data)+monthlyGoal(data)+acquisitionPanel(data.acquisition)
+    el.querySelector('[data-mg-acquisition]').innerHTML=acquisitionPanel(data);
+    el.querySelector('[data-mg-overview]').innerHTML=summary(data)
+      +'<div class="mg-section-heading mg-block"><p class="mg-note">Cuentas nuevas · '+format(data.totals.accounts)+' &nbsp; Primeras cuotas cobradas · '+format(data.acquisition?.totals?.firstPaid)+'</p><button type="button" class="mg-jump" data-mg-capture>Ver captación y conversión →</button></div>'
+      +chart(data)+monthlyGoal(data)
       +'<details class="mg-details mg-more"><summary>Comparaciones, renovaciones y detalle de medición</summary>'
       +comparison(data)+'<div class="mg-columns mg-block">'+activation(data)+renewals(data)+'</div>'+details(data)+'</details>';
     el.querySelector('[data-mg-games]').innerHTML=boardReport(data)+trialReport(data.trials)+rewardReport(data.rewards)+activity(data);
@@ -605,6 +650,7 @@
     announceAfterEdit(el, goal, goal, data.month?.grossCents);
     announceAfterEdit(el, el.querySelector('[data-mg-deductions]'), goal, data.month?.grossCents);
     el.querySelector('[data-mg-overview]').setAttribute('aria-busy','false');
+    el.querySelector('[data-mg-acquisition]').setAttribute('aria-busy','false');
     el.querySelector('[data-mg-games]').setAttribute('aria-busy','false');
     el.querySelector('.mg-status').textContent = 'Actualizado el ' + dateText(data.generatedAt, updatedFormat) + ' (hora de Madrid).';
   }
@@ -620,7 +666,7 @@
     saveGoalField(el);
     setControls(el);
     el.querySelector('.mg-status').textContent = 'Consultando los últimos ' + days + ' días…';
-    for(const region of el.querySelectorAll('[data-mg-overview],[data-mg-games]'))region.setAttribute('aria-busy','true');
+    for(const region of el.querySelectorAll('[data-mg-overview],[data-mg-acquisition],[data-mg-games]'))region.setAttribute('aria-busy','true');
     try {
       const data = await root.GameAccountBridge.request('/api/admin/analytics?days=' + days);
       if (generation !== current || !host() || !permitted()) return;
@@ -631,7 +677,7 @@
       if (generation !== current || !host() || !permitted()) return;
       const panel = host();
       panel.querySelector('.mg-status').textContent = 'No se han podido cargar los datos. Puedes volver a intentarlo.';
-      for(const region of panel.querySelectorAll('[data-mg-overview],[data-mg-games]'))region.setAttribute('aria-busy','false');
+      for(const region of panel.querySelectorAll('[data-mg-overview],[data-mg-acquisition],[data-mg-games]'))region.setAttribute('aria-busy','false');
       const reviews=panel.querySelector('[data-mg-reviews]');
       if(!reviews.querySelector('form'))reviews.innerHTML='<section class="mg-panel"><h2>Revisión de contenidos</h2><p>No se han podido cargar los casos.</p><button type="button" class="mg-refresh" data-mg-retry>Reintentar</button></section>';
     } finally {
@@ -652,6 +698,7 @@
         if (!button) return;
         if(button.matches('[data-withdraw-load],[data-withdraw-complete]'))withdrawals(el,button);
         else if(button.matches('[data-mg-section]'))selectSection(el,button.dataset.mgSection);
+        else if(button.matches('[data-mg-capture]')){selectSection(el,'captacion');el.querySelector('#mg-tab-captacion').focus();}
         else if (button.matches('[data-mg-days]')) {
           const next = Number(button.dataset.mgDays);
           if (!ranges.includes(next) || days === next) return;

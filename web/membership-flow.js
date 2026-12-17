@@ -19,7 +19,7 @@ function interest(withHeading=true){
  return `<section class="waiting-interest">
    ${withHeading?'<h3>¿Te avisamos cuando abra?</h3>':''}
    <form class="postal-list-form" data-notice="join">
-     <label>Tu correo electrónico<input id="pase-correo-apertura" type="email" name="email" maxlength="254" autocomplete="email" placeholder="tu@correo.es" required></label>
+     <label>Tu correo electrónico<input id="pase-correo-apertura" type="email" name="email" inputmode="email" autocapitalize="none" spellcheck="false" maxlength="254" autocomplete="email" placeholder="tu@correo.es" required></label>
      <label class="notice-consent"><input type="checkbox" name="consent" required> <span>Quiero recibir un correo cuando se abra la suscripción.</span></label>
      <button class="button primary" type="submit">Avisarme de la apertura</button>
      <p class="micro">Puedes retirar el aviso desde este navegador. <a href="/privacidad.html#avisos">Cómo usamos tu correo</a></p>
@@ -101,8 +101,9 @@ function partnerTerms(){
 }
 function partnerOfferCard(signed,qualified){
  const heading=qualified?'Tu próxima renovación tiene un 50 % de descuento':'Un 50 % en las renovaciones de ambos';
- const message=qualified?'El descuento se mantiene en las siguientes renovaciones mientras sigáis elegidos mutuamente y los dos tengáis una suscripción personal activa.':'Si empezáis los dos, la primera cuota suma 59,90 € entre ambos. Guardad el correo del otro en vuestros perfiles. El descuento de cada persona empieza en su próxima renovación y se mantiene mientras sigáis elegidos mutuamente y ambos tengáis una suscripción activa.';
- return `<section class="pase-pareja"><h3>${heading}</h3><p>${message}</p>${signed?'<a href="/#perfil?seccion=pareja">Ver mi compañero de juego</a>':''}</section>`;
+ const message=qualified?'Cada uno mantiene el descuento mientras os tengáis elegidos mutuamente en el perfil y los dos tengáis una suscripción personal activa.':'Cada uno necesita su propia cuenta y su propio pase. La primera cuota suma <strong>59,90 € entre ambos</strong> si empezáis a la vez. Al retomar también se paga la tarifa completa.';
+ const conditions=qualified?'':'<p>Guardad el correo verificado del otro en vuestro perfil. El descuento empieza en la próxima renovación de cada uno y continúa mientras ambos tengáis la suscripción activa y os mantengáis elegidos.</p>';
+ return `<section class="pase-pareja"><h3>${heading}</h3><p>${message}</p>${conditions}${signed?'<a href="/#perfil?seccion=pareja">Ver mi compañero de juego</a>':''}</section>`;
 }
 function questions(){
  return `<section class="pase-preguntas" aria-labelledby="pase-faq"><h1 id="pase-faq" tabindex="-1">Preguntas frecuentes</h1>
@@ -112,7 +113,7 @@ function questions(){
    <h2>Juego en pareja</h2>
    <details><summary>¿Necesitamos dos cuentas para jugar en pareja?</summary><p>En la demo La cinta 87 podéis jugar sin cuenta desde dos dispositivos. Una persona crea la sala y la otra entra con el código. <a href="/pareja/?caso=87">Jugar en pareja</a></p><p>En las aventuras del pase, cada persona entra con su propia cuenta. En la sección Pareja de Mi cuenta, guarda el correo verificado de tu compañero y pídele que guarde el tuyo. Cada cuenta puede tener un solo compañero a la vez. Cuando tengáis acceso al mismo caso, abridlo desde vuestras cuentas y pulsad «En pareja» dentro del juego. <a href="/#perfil?seccion=pareja">Elegir a mi compañero</a></p></details>
    <details><summary>¿Cómo se reparten los papeles en las aventuras del pase? ¿Puedo jugar a solas?</summary><p>El primero que pulsa «En pareja» en ese caso lleva el papel 1. Cuando su compañero pulsa «En pareja», recibe el papel 2. Cada uno ve las pistas de su carpeta y las pruebas comunes. Comparad lo que habéis encontrado para decidir juntos. En solitario puedes ver ambos expedientes. Si cambias de modalidad, conservas el avance.</p></details>
-   <details><summary>¿Cuándo empieza y cuándo termina el descuento de pareja?</summary><p>Al contratar o retomar un pase, la primera cuota personal es de ${monthlyPrice()} con IVA. Cuando los dos os habéis elegido en el perfil y ambos tenéis una suscripción personal activa, cada uno obtiene un 50 % de descuento en su próxima renovación y en las siguientes. Si cambiáis de compañero o uno deja de tener la suscripción activa, las próximas cuotas vuelven a la tarifa general. Las facturas ya emitidas conservan su importe. <a href="/#perfil?seccion=pareja">Gestionar mi compañero</a></p></details>
+   ${partnerTerms()? `<details><summary>¿Cuándo empieza y cuándo termina el descuento de pareja?</summary><p>Al contratar o retomar un pase, la primera cuota personal es de ${monthlyPrice()} con IVA. Cuando los dos os habéis elegido en el perfil y ambos tenéis una suscripción personal activa, cada uno obtiene un 50 % de descuento en su próxima renovación y en las siguientes. Si cambiáis de compañero o uno deja de tener la suscripción activa, las próximas cuotas vuelven a la tarifa general. Las facturas ya emitidas conservan su importe. <a href="/#perfil?seccion=pareja">Gestionar mi compañero</a></p></details>`:'' }
    <h2>Desbloqueos y llaves</h2>
    <details><summary>¿Cuántos juegos se abren y cuánto dura cada uno?</summary><p>Cada cuota mensual abona cuatro juegos. Si empiezas desde el principio, la primera abre los juegos 01 a 04. La segunda suma los casos 05 a 08 y la tercera completa los doce con los casos 09 a 12. Cada caso tiene dos escenas de prólogo y seis de continuación. El tiempo depende de lo que tardéis en descubrir las pistas. Puedes volver al punto guardado desde <a href="/#archivo">Mis partidas</a>.</p></details>
    <details><summary>¿Para qué sirven las llaves?</summary><p>El nuevo pase incluye una llave al contratar y otra en cada renovación confirmada. Los retos de los dos primeros bloques de cada temporada dan una llave. Los del tercer bloque dan dos. Cada temporada tiene también una sala con seis minijuegos que se abre con su primera aventura. En la Sala de Ada, reúne los seis hallazgos y resuelve la deducción final para ganar una llave de «El club de las coartadas». En las otras tres salas puedes ganar hasta ocho llaves por sala al resolver sus estaciones. También ganas una llave con tu primer desenlace en cada aventura. En pareja, cada participante recibe la suya. Repetir una prueba o la aventura conserva el primer premio. Una pista orientativa cuesta una llave, una pista detallada dos y la solución explicada tres. En pareja, paga quien pide la pista y ambos pueden leerla. <a href="/#desafios">Explorar Retos extra</a></p></details>
@@ -247,28 +248,54 @@ function presentOffer(number,held,offer,reviewing,focused,signed,returnToPass){
  }else{
   action=`<button type="button" class="button primary" data-action="billing-checkout" data-season="${number}" data-plan="four-boards-v1">${reviewing?'Continuar al pago seguro':!signed&&focused?'Crear mi cuenta y continuar':'Suscribirme'}</button>`;
  }
- const status=paid?'Los 48 juegos están abonados. Los cobros del catálogo han terminado.':completedSeason?'Has abonado los doce juegos. Los cobros de este pase de temporada han terminado.':state.ownAccess?(access?.billingPlan==='season'?'Tu pase de temporada termina cuando abones los tres bloques.':'Cada renovación confirmada abona el siguiente bloque de cuatro juegos.') : !eligible?'Consulta los juegos y bloques disponibles en tu cuenta.':waiting?'La contratación aún está cerrada. Te avisamos por correo cuando abra.':configStatus==='error'?'No hemos podido consultar si la contratación está abierta.':open?'La primera cuota se cobra al contratar.':'';
+ const status=paid?'Los 48 juegos están abonados. Los cobros del catálogo han terminado.':completedSeason?'Has abonado los doce juegos. Los cobros de este pase de temporada han terminado.':state.ownAccess?(access?.billingPlan==='season'?'Tu pase de temporada termina cuando abones los tres bloques.':'Cada renovación confirmada abona el siguiente bloque de cuatro juegos.') : !eligible?'Consulta los juegos y bloques disponibles en tu cuenta.':waiting?'La contratación aún está cerrada. El aviso es gratuito y no requiere tarjeta.':configStatus==='error'?'No hemos podido consultar si la contratación está abierta.':open?'La primera cuota se cobra al contratar.':'';
  const detail=paid||completedSeason?'Puedes terminar a tu ritmo las temporadas abonadas, en orden.':state.ownAccess&&access?.billingPlan==='season'?'Puedes cancelar antes del siguiente cobro. Tu pase conserva su calendario original.':'Puedes cancelar antes del siguiente cobro. Si continúas, la suscripción termina automáticamente al abonar los 48 juegos de las cuatro temporadas.';
  const price=returning?'':'<p class="pase-cuota"><strong>'+monthlyPrice()+'</strong> <span>por persona al mes · IVA incluido</span></p>';
  const partner=paid||completedSeason||['scheduled','ended','ending'].includes(state.renewal?.status)||!partnerTerms()?'':partnerOfferCard(signed,qualified);
- if(focused)return `<section class="pase-temporada pase-sencillo"><p class="pase-links">${goBack}</p><article class="pase-ficha"><h1 id="pass-review-title" tabindex="-1">${reviewing?'Revisa tu suscripción':'Suscripción mensual'}</h1>
-    ${price}<p>Cuatro juegos por cuota. El bloque ${block} corresponde a ${seasonNames[number-1]}.</p><p>${status} ${detail}</p>
-    ${partner}<div class="pase-decision">${waiting?'<h3>Aviso de apertura</h3>':''}${action}<p>${terms}</p></div>${waiting?'<a class="pase-demo-espera" href="/cinta-87.html">Jugar gratis a La cinta 87</a>':''}</article><p class="pase-links">${help} · ${renewalLink()}</p></section>`;
- const title=paid?'Tu catálogo está abonado':returning?'Tus juegos de '+seasonNames[number-1]:'Esta vez, <em>tú investigas.</em>';
- return `<section class="pase-temporada pase-edicion" data-season="${number}"><header class="pase-portadilla">
+ const duo=returning?'':partner||'<section class="pase-pareja"><h3>Para jugar en pareja</h3><p>Cada persona necesita su propia cuenta y su propio pase. Si empezáis a la vez, la primera cuota de los dos suma <strong>59,90 €</strong>. Elegíos mutuamente en el perfil y abrid el mismo juego en dos pantallas.</p></section>';
+ const first=number===1&&block===1;
+ const titles=first?'El especial «Mi más sentido pésame» y los tres primeros capítulos de «El club de las coartadas».':'Cuatro casos del bloque '+block+' de «'+seasonNames[number-1]+'».';
+ const timing='Cada cuota añade cuatro juegos. Para entrar en la siguiente temporada debéis terminar la anterior.';
+ const benefit=returning?'':'<p>'+titles+'</p><p>'+timing+'</p>';
+ const demo='<a class="pase-muestra pase-demo" href="/pareja/?caso=1">Probar el prólogo en pareja</a>';
+ const login=signed?'':'<button type="button" class="pase-login" data-action="auth-login">Ya tengo cuenta · Entrar</button>';
+ if(focused){
+   const heading=returning?'Tu pase':waiting?'Aviso de apertura':reviewing?'Revisa tu suscripción':returnToPass?'Recupera tu pase':open?'Tu suscripción mensual':'Consulta el pase';
+   const next=waiting?'Solo necesitas tu correo. Apuntarte no activa una suscripción.':returning?'':returnToPass?'Entra con tu cuenta para revisar la oferta disponible.':!open?'':signed?'El pago se confirma en Stripe. Antes de continuar, comprueba el importe y las condiciones.':'Primero crea tu cuenta y verifica tu correo. Podrás revisar el importe antes de pasar al pago.';
+   return `<section class="pase-temporada pase-alta"><p class="pase-links">${goBack}</p>
+   <div class="pase-check"><article class="pase-ficha" aria-labelledby="pass-review-title">
+    <p class="pase-supra">${waiting?'Lista de espera':reviewing?'Antes del pago':'Pase personal'}</p>
+    <h1 id="pass-review-title" tabindex="-1">${heading}</h1>
+    ${status?'<p role="status">'+status+'</p>':''}${!waiting?price:''}
+    ${next?'<p>'+next+'</p>':''}
+    <div class="pase-decision">${action}${!signed&&open&&!returnToPass&&!returning?login:''}</div>
+    ${waiting?'<a class="pase-demo-espera" href="/pareja/?caso=1">Mientras tanto, probad el prólogo gratis</a>':''}
+    <p class="pase-terms">${terms}</p>
+   </article><aside class="pase-resumen"><h2>${waiting?'Cuando abramos':returning?'Tu acceso':'Qué incluye el pase'}</h2>
+    ${waiting?price:''}${benefit}${returning?partner:duo}
+    <p>${detail}</p></aside></div><p class="pase-links">${help} · ${renewalLink()}</p></section>`;
+ }
+ const title=paid?'Tu catálogo está abonado':returning?'Tus juegos de '+seasonNames[number-1]:'Cuatro noches, <em>dos miradas.</em>';
+ const primary=signed&&open&&!returning&&offer?.number===number?'<a href="/#planes?revisar='+number+'" class="button primary">Suscribirme</a>':action;
+ return `<section class="pase-temporada pase-cine" data-season="${number}"><header class="pase-portadilla">
     <picture class="pase-escenario"><source media="(max-width: 700px)" srcset="/pase-mesa-movil.jpg"><img src="/pase-mesa.jpg" width="1536" height="1024" alt="" fetchpriority="high"></picture>
     <div class="pase-oferta">
-    <p class="pase-supra">Suscripción mensual</p><h1>${title}</h1>
-    <p class="pase-premisa">${returning?status:'<strong>Cuatro casos por cuota.</strong> Investigad desde dos pantallas y decidid juntos qué hacer al final. Con tu pase también puedes explorar las dos perspectivas a solas.'}</p>
+    <p class="pase-supra">${returning?'Tu colección':'Suscripción mensual'}</p><h1>${title}</h1>
+    <p class="pase-premisa">${returning?status:'<strong>Cuatro casos por cuota.</strong> Investigad desde dos pantallas. Cada uno tiene pistas que el otro necesita. También puedes jugar a solas y explorar ambos papeles.'}</p>
     <div class="pase-precio-accion">${price}
     ${!returning&&status?'<p class="pase-disponibilidad" role="status">'+status+'</p>':''}
-    <div class="pase-acciones">${action}${signed?'<a class="pase-muestra" href="/#archivo">Volver a mis partidas</a>':'<a class="pase-muestra pase-demo" href="/cinta-87.html">Probar la demo gratis</a>'}</div></div></div></header>
+    <div class="pase-acciones">${primary}${signed?'<a class="pase-muestra" href="/#archivo">Volver a mis partidas</a>':demo}</div>
+    ${!returning?'<p class="pase-salida">Renovación mensual · Puedes cancelar antes del siguiente cobro.</p>':''}
+    </div></div></header>
+    ${returning?partner:duo}
     ${blockGames(number,block)}
-    <div class="pase-letra"><section class="pase-renovacion"><h2>Cómo funciona la suscripción</h2><p>${detail}</p>
-    <details><summary>Cómo se abren las temporadas</summary>${passMap(number,held)}</details>
-    ${partner?'<details><summary>Descuento al jugar en pareja</summary>'+partner+'</details>':''}</section>
-    <section class="pase-documentos"><h2>Antes de suscribirte</h2><p>${terms}</p></section></div>
-    <p class="pase-links">${help} · ${renewalLink()} · <a href="/#casos">Explorar Juegos</a>${!signed?' · <button type="button" class="pase-login" data-action="auth-login">Ya tengo cuenta · Entrar</button>':''}</p></section>`;
+    <div class="pase-letra"><section class="pase-renovacion"><h2>Cómo funciona la suscripción</h2>
+    <p>${detail}</p><details><summary>Cómo se abren las temporadas</summary>${passMap(number,held)}</details>
+    <details><summary>¿Qué incluye cada juego?</summary><p>Dos escenas de prólogo y seis de continuación. Podéis guardar el progreso, pedir pistas con llaves y tomar decisiones distintas en cada pantalla. <a href="/prologos/">Explorar los 48 prólogos</a></p></details></section>
+    <section class="pase-documentos"><h2>${returning?'Tu cuenta':'Antes de suscribirte'}</h2>
+    ${returning?'':'<p>'+titles+'</p>'}<p class="pase-terms">${terms}</p>
+    <div class="pase-acciones">${!returning&&ready?'<a class="button primary" href="/#alta-club">'+(waiting?(noticeReceipt||state.waitlist?openingAction().label:'Avisarme de la apertura'):'Ver el alta')+'</a>':''}<a class="pase-muestra" href="/cinta-87.html">Jugar a La cinta 87 gratis</a></div></section></div>
+    <p class="pase-links">${help} · ${renewalLink()} · <a href="/#casos">Explorar juegos</a>${login}</p></section>`;
 }
 function catalogCase(id){
  return id<=12?root.ValdemarCatalog?.get(id):root.MundosCatalogo?.find(item=>item.id===id);

@@ -478,3 +478,44 @@
   .md-world.md-standalone-file:is([data-md-world=expedicion],[data-md-world=umbravia],[data-md-world=necropolis]) .md-file figure { height:auto; min-height:0; aspect-ratio:2.3; }
   .md-world.md-standalone-file .md-file-copy {padding:.9rem;}
 }
+
+/* Fichas y rutas de las temporadas. Los estilos no alcanzan la partida. */
+.md-world[data-md-world],.md-world[data-md-world] article.md-file {
+  --md-bg:#090f14; --md-surface:#121d24; --md-light:#fff8eb; --md-ink:#fff8eb;
+  --md-dim:#c5c6c6; --md-accent:#e7c186; --md-line:#ffffff29; --md-deep:#121d24;
+  --md-sans:system-ui,sans-serif; --md-serif:Georgia,serif;
+  font-family:var(--md-sans); color:var(--md-light); overflow-wrap:anywhere;
+}
+.md-world[data-md-world] article.md-file {
+  background:var(--md-surface); border:1px solid var(--md-line); border-radius:12px; overflow:hidden;
+}
+.md-world[data-md-world] .md-file-copy :is(.md-caption,.md-back-pin,.md-file-roles summary) {color:var(--md-accent)}
+.md-world[data-md-world] .md-file-copy .md-question {color:var(--md-ink)}
+.md-world[data-md-world] .md-file-copy .md-access {
+  display:flex; flex-wrap:wrap; align-items:center; gap:.3rem 1rem; margin:.95rem 0 .45rem;
+}
+.md-world[data-md-world] .md-access .md-locked-note {margin:.42rem 0 0; width:100%; color:var(--md-dim)}
+.md-world[data-md-world] .md-file-copy .md-access :is(.md-cta,a.abre-prologo) {
+  display:inline-flex; align-items:center; justify-content:center; text-align:center;
+  min-height:46px; box-sizing:border-box; max-width:100%; padding:.72rem 1.1rem;
+  background:#ff684d; color:#130f0d; border:none; border-radius:8px;
+  font:750 1rem/1.35 system-ui,sans-serif; text-decoration:none; margin:0;
+}
+.md-world[data-md-world] .md-file-copy .md-access :is(.md-cta,a.abre-prologo):hover {background:#ff826c;filter:none}
+.md-world[data-md-world] .md-file-copy .md-access a.md-cta-secondary,
+.md-world[data-md-world] .md-file-copy .md-access vd-block-progress + a.abre-prologo {
+  background:transparent; color:var(--md-light); padding-inline:0; font-size:.94rem; font-weight:600;
+  text-decoration:underline; text-decoration-color:var(--md-accent); text-underline-offset:.25em;
+}
+.md-world[data-md-world] article.md-file .ser-profiles {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:.5rem}
+.md-world[data-md-world] article.md-file .ser-profiles span {display:flex;align-items:center;gap:.55rem;color:var(--md-light);font:500 .94rem/1.4 system-ui,sans-serif}
+.md-world[data-md-world] article.md-file .ser-profiles span b {display:grid;place-items:center;box-sizing:border-box;padding:0;min-width:1.75rem;height:1.75rem;color:#e7c186;background:#090f14;border:1px solid #e7c18685;border-radius:50%}
+.md-world[data-md-world] article.md-file .ser-profiles span+span b {color:#ff826c;border-color:#ff684d85}
+.md-world[data-md-world] .md-file-roles {color:#c5c6c6;line-height:1.55}
+.md-world[data-md-world] .md-file-roles summary {padding-block:.75rem;cursor:pointer}
+.md-world[data-md-world] .md-file .md-stepper {background:#090f1466;border-color:var(--md-line)}
+.md-world[data-md-world] .md-file .md-stepper a {color:var(--md-light)}
+.md-world[data-md-world] .md-pin[aria-current=location] .md-pin-face {background:#ff684d;color:#130f0d;border-color:#fff8eb}
+@media(max-width:520px) {
+  .md-world[data-md-world] .md-access :is(vd-block-progress,.md-cta,a.abre-prologo) {width:100%}
+}

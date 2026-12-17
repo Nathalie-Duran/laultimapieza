@@ -40,7 +40,7 @@
     const current=session, key=event+'/'+source().route;
     if(current.counted.includes(key))return;
     current.counted.push(key);save();
-    fetch('/api/metrics',{method:'POST',headers:{'Content-Type':'application/json'},
+    fetch('/api/metrics',{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({event,...source()}),keepalive:true}).then(r=>{if(!r.ok)throw Error();}).catch(()=>{
       if(current!==session)return;
       current.counted=current.counted.filter(item=>item!==key);save();
@@ -49,7 +49,10 @@
   function route(){
     if(!session)return;
     const page=location.hash.slice(1).split('?')[0], path=location.pathname;
-    if(page==='planes'||page==='alta-club'||page==='suscripcion'||path==='/suscripcion/')record('planes');
+    if(page==='planes'||page==='alta-club'||page==='suscripcion'||path==='/suscripcion/'){
+      record('planes');
+      if(session.counted.includes('duo_resuelto/demo'))record('pase_tras_duo');
+    }
   }
   let status;
   function message(value){if(status)status.textContent=value;else window.GameAccountBridge?.toast?.(value);}
@@ -66,7 +69,7 @@
     }catch{message('No se ha podido desvincular el origen de tus próximos pagos. Vuelve a intentarlo.');}
   }
   function consent(accepted){
-    if(accepted && !session){
+    if(accepted===true && !session){
       session={consent:true,channel:channel(),demo:false,counted:[]};save();record('llegada');route();
     } else if(!accepted && session){
       session=null;save();
@@ -78,13 +81,23 @@
     if(!session)return;
     session.demo=true;save();record('inicia_demo');
   }
-  window.MedicionComercial={source,consent,demo};
+  // Observe only the stage shown in this tab, never a room code, player,
+  // role, episode, response, or confidence. Restoring a game at the end
+  // must not manufacture a start earlier in the funnel.
+  const duoSteps={sala:'sala_espera',inicio:'duo_inicio',avance:'duo_avance',resuelto:'duo_resuelto'};
+  function pareja(phase){
+    if(!session||typeof phase!=='string'||!Object.hasOwn(duoSteps,phase))return;
+    if(phase==='inicio'&&!session.counted.includes('inicia_demo/demo'))demo();
+    else if(phase!=='sala'&&!session.demo){session.demo=true;save();}
+    record(duoSteps[phase]);
+  }
+  window.MedicionComercial={source,consent,demo,pareja};
   const footer=document.querySelector('#site-footer')||document.querySelector('footer');
   if(footer){
     const details=document.createElement('details'),summary=document.createElement('summary'),label=document.createElement('label');
     summary.textContent='Medición opcional';
     const box=document.createElement('input');box.type='checkbox';box.dataset.medicionOpcional='';box.checked=Boolean(session);
-    label.append(box,' Permitir que se cuenten en esta pestaña el canal de llegada, la demo y el recorrido hasta la suscripción. Si contratas, se relacionará el canal con los pagos de ese pase. Puedes desactivarlo aquí.');
+    label.append(box,' Permitir que se cuenten en esta pestaña el canal de llegada, el avance en las demos y los prólogos y el recorrido hasta la suscripción. Si contratas, se relacionará el canal con los pagos de ese pase. Puedes desactivarlo aquí.');
     const unlinkControl=document.createElement(window.GameAccountBridge?'button':'a');
     if(window.GameAccountBridge){
       unlinkControl.type='button';unlinkControl.addEventListener('click',unlink);
@@ -99,13 +112,18 @@
     window.addEventListener('hashchange',openPreference);openPreference();
   }
   document.addEventListener('click',e=>{
-    const link=e.target.closest('a[href]');
-    if(!link||!session||window.ClubAccess?.canPlay)return;
-    const url=new URL(link.href,location.href);
-    if(url.origin!==location.origin||url.hash.includes('seccion=preguntas'))return;
-    if(!['#planes','#alta-club','#suscripcion'].includes(url.hash.split('?')[0])&&!(url.pathname==='/suscripcion/'&&!url.hash))return;
+    if(!session||window.ClubAccess?.canPlay)return;
+    const link=e.target.closest('a[href],button[data-medicion]');
+    if(!link||link.disabled)return;
+    const step=link.dataset?.medicion;
+    const url=link.href?new URL(link.href,location.href):null;
+    if(url&&(url.origin!==location.origin||url.hash.includes('seccion=preguntas')))return;
+    if(step==='prologo'||url?.pathname==='/pareja/'){record('clic_prologo');return;}
+    if(step==='aviso'){record('aviso');return;}
+    if(step!=='oferta'&&!(url&&(['#planes','#alta-club','#suscripcion'].includes(url.hash.split('?')[0])||
+      (url.pathname==='/suscripcion/'&&!url.hash))))return;
     if(link.hasAttribute('data-c87-offer')){session.demo=true;save();}
-    record(window.ClubAccess?.salesState==='waitlist'?'aviso':'oferta');
+    record(step!=='oferta'&&window.ClubAccess?.salesState==='waitlist'?'aviso':'oferta');
     if(link.hasAttribute('data-c87-offer') && window.ClubAccess?.salesState!=='waitlist'){
       // Keep the historical total used by the demo report in addition to the attributed event.
       record('plans_view');

@@ -88,10 +88,13 @@ test('la portada abre el caso de Inés, diferencia los papeles y muestra los cua
   const hero=html.match(/<section class="feature"[^>]*>([\s\S]*?)<\/section>/)[1];
   const offer=html.match(/<section id="pase"[^>]*>([\s\S]*?)<\/section>/)[1];
   const demo=html.match(/<section [^>]*id="demo">([\s\S]*?)<\/section>/)[1];
-  assert.ok(hero.includes('Los que cobraron<br><em>mi muerte</em>'));
-  assert.ok(hero.includes('src="/ines-san-telmo.jpg"')&&hero.includes('aria-controls="carta"'));
-  assert.ok(hero.includes(escape(ValdemarCatalog.items[0].question)));
-  assert.match(hero,/Dos pantallas · Pistas distintas · Sin registro/);
+  const how=html.match(/<section class="wrap how"[^>]*>([\s\S]*?)<\/section>/)[1];
+  assert.ok(hero.includes('Dos pantallas.<br><em>Un solo misterio.</em>'));
+  assert.ok(hero.includes('src="/portada-dos.jpg"')&&hero.includes('href="#como-jugar"'));
+  assert.ok(how.includes('Los que cobraron<br><em>mi muerte</em>'));
+  assert.ok(how.includes('src="/ines-san-telmo.jpg"')&&how.includes('aria-controls="carta"'));
+  assert.ok(how.includes(escape(ValdemarCatalog.items[0].question)));
+  assert.match(hero,/Tú ves una pista.*Tu pareja, otra[\s\S]*Sin registro ni tarjeta/);
   assert.match(hero,/href="\/pareja\/\?caso=1"/);
   assert.ok(html.includes('href="/valdemar/01/"'));
   for(const role of shop[0].roles)assert.ok(html.includes('<h3>'+escape(role)+'</h3>'));
