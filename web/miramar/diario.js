@@ -1,3 +1,4 @@
+import {fotos,notasDeCopia,visibleScene} from './indicios.js';
 import {at,nights,escape as e,ending,pad} from './aventura.js';
 import {ficha} from './sesiones.js';
 
@@ -15,8 +16,8 @@ C|El fondo del armario de la 23 oculta la entrada a la habitación 24.
 C|La cinta libera el pestillo. Dos niñas esperan delante de la cámara.
 GA|En los 18 segundos que faltan se oye a Gabriel. Una voz infantil pide buscar el equipaje de Alicia.
 AE|La maleta contiene dos pulseras, una foto de Alicia Montenegro y una autorización firmada por Elena.
-BI|Beatriz entrega a Clara los doce sobres que dejó Irene Costa.
-C|La 12 figuraba vacía, pero acababan de recoger ropa de esa habitación.
+BI|Irene Costa firmó el depósito de una caja con doce sobres. El talón de la habitación 12 no lleva nombre.
+C|La ficha de la 12 sigue sin firma. Bajo la bufanda gris hay tres abrigos del almacén de objetos perdidos.
 EBA|Elena, Beatriz y Alicia posaron juntas en el Miramar en 1999.
 C|En el montacargas había cartas para Clara agrupadas por años.
 GC|Los acuses prueban que tres cartas llegaron a casa de Gabriel.
@@ -102,16 +103,22 @@ const questions=[
  [60,62,'¿A quién corresponde el décimo expediente?'],
  [66,68,'¿Qué le pidió Clara a Alicia antes de la llegada de Gabriel?']
 ];
-export function notebook({index,phase,history={}}){
+export function notebook(state){
+ const {index,phase,history={}}=state;
  const count=index+Number(phase==='reveal'||phase==='done');
  const metVera=index>=24;
  const entries=facts.slice(0,count).map(([keys,text],i)=>({keys,text,n:i+1,extra:[]}));
  const add=(n,keys,text)=>entries[n-1]?.extra.push({keys,text});
 
- add(6,'R','Clara vio una manga roja en el pasillo del Miramar. La huésped de la 12 sigue sin identificar.');
- add(12,'RM','Una foto muestra a la mujer de rojo con Marcos en la mesa seis.');
+ add(6,'R','Clara vio un vestido rojo en el pasillo del Miramar. La huésped de la 12 sigue sin identificar.');
+ if(index===11&&state.joined&&state.role==='b')add(12,'MC','Alguien fotografió a Clara en la 24 mientras hablaba con Marcos.');
+ else add(12,'RM','Una foto muestra a la mujer de rojo con Marcos en la mesa seis.');
  add(24,'RV','Vera no reconoce a la mujer del café. Nunca se reunió con Marcos.');
  const identity='En Oporto, Vera trabaja como fotógrafa con el nombre de Irene Costa. Alba es su hija.';
+ add(25,'RV','En las fotos del mismo día, Vera está trabajando en Oporto a las 17:00 y la mujer de rojo está en Galicia a las 18:00. Es el mismo instante.');
+ for(const item of entries){
+  for(const dato of notasDeCopia(state,item.n-1))add(item.n,[12,13].includes(item.n)?'R':'',dato);
+ }
  add(66,'AE','Elena entrega una carta en la que Alicia recuerda una decisión de Clara.');
  const cards=new Map();
  function record(key,n,text){
@@ -123,11 +130,11 @@ export function notebook({index,phase,history={}}){
  initial.forEach(([key,text])=>record(key,0,text));
  for(const item of entries)for(const {keys,text} of [item,...item.extra])for(const key of keys)record(key,item.n,text);
  if(metVera)for(const key of "VH")record(key,24.5,identity);
- const cases=questions.filter(([since])=>count>=since).map(([,until,q])=>({q,answer:until===25?(metVera?identity:null):until&&until<=count?entries[until-1].text:null}));
+ const cases=questions.filter(([since])=>count>=since&&!(since===12&&index===11&&state.joined&&state.role==='b')).map(([,until,q])=>({q,answer:until===25?(metVera?identity:null):until&&until<=count?entries[until-1].text:null}));
  return {count,entries:entries.reverse(),cards:[...cards.values()].sort((a,b)=>b.events[0].n-a.events[0].n),cases,final:phase==='done'?ending(history):null};
 }
 const source=n=>n===24.5?'Sesión 05 · Apertura':n?'Sesión '+pad(Math.ceil(n/6))+' · Prueba '+((n-1)%6+1):'Inicio';
-export function journalBody(state,tab,opener=()=>"",illustrate=()=>""){
+export function journalBody(state,tab,opener=()=>""){
  const {count,entries,cards,cases,final}=notebook(state);
  const tabs=[['journal','Historia'],['cast','Personajes'],['questions','Preguntas'],['notes','Mis notas']];
  const nav='<nav class="diary-tabs" aria-label="Secciones del diario">'+tabs.map(([id,label])=>`<button data-do="${id}" ${tab===id?'aria-current="page"':''}>${label}</button>`).join('')+'</nav>';
@@ -146,7 +153,7 @@ export function journalBody(state,tab,opener=()=>"",illustrate=()=>""){
   if(k===11&&state.notes?.inscription)html+='<p>«'+e(state.notes.inscription) + '»</p>';
   for(const item of items){
    const j=item.n-1,step=at(j),decision=j%6===5?n.decision?.options[state.history?.[k]]:null;
-   html+=`<details><summary>${j%6+1} · ${e(step.keepsake)}</summary><p>${e(item.text)}</p>${item.extra.map(x=>'<p>'+e(x.text)+'</p>').join('')}<details><summary>Leer la escena · ${e(ficha(j).title)}</summary><p class="diary-text">${e(step.reveal)}</p>${illustrate(step.eco)}<p>${e(ficha(j).scene)}</p></details>${decision?'<p class="prior">'+e(decision[1])+'</p>':''}</details>`;
+   html+=`<details><summary>${j%6+1} · ${e(step.keepsake)}</summary><p>${e(item.text)}</p>${item.extra.map(x=>'<p>'+e(x.text)+'</p>').join('')}<details><summary>Leer la escena · ${e(ficha(j).title)}</summary><p class="diary-text">${e(visibleScene(state,j,step.reveal))}</p>${fotos(state,j)}<p>${e(ficha(j).scene)}</p></details>${decision?'<p class="prior">'+e(decision[1])+'</p>':''}</details>`;
   }
   html+='</details>';
  }

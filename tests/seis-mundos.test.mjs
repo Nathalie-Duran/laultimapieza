@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {worlds,required,complete,collect,collection,gallery,migrate,vault,vignette} from '../web/miramar/mundos.js';
+import {worlds,required,complete,collect,collection,gallery,migrate,vault} from '../web/miramar/mundos.js';
+import {fotos,visibleScene} from '../web/miramar/indicios.js';
+import {journalBody} from '../web/miramar/diario.js';
 import {nights} from '../web/miramar/aventura.js';
 import {readFile} from 'node:fs/promises';
 
@@ -26,13 +28,41 @@ test('Solo cinco piezas distintas abren el mecanismo, en cualquier orden',()=>{
   }
   assert.equal(complete([required[0],...required.slice(0,4),'el-origen']),false);
 });
-test('Los cinco motivos son discretos, comunes y solo se muestran en el paso correspondiente',()=>{
-  const marked=nights.flatMap(n=>n.steps.filter(s=>s.eco));
-  assert.deepEqual(marked.map(s=>s.eco).sort(),['abrigo','foto','llave','reloj','simbolo']);
-  for(const s of marked)assert.match(vignette(s.eco),/svg/);
-  assert.equal(vignette(), '');
-  assert.match(marked.find(s=>s.eco==='reloj').reveal,/03:17/);
+test('Las ampliaciones aparecen solo después de la prueba correcta, sin desvelar la conexión',()=>{
+ const steps=nights.flatMap(n=>n.steps);
+ for(const [index,s] of steps.entries()){
+  const st={index,phase:'reveal'};
+  assert.equal(!!fotos(st,index),[1,11,12,36,37].includes(index));
+  assert.equal(fotos({...st,phase:'play'},index),'');
+  assert.doesNotMatch(s.reveal+fotos(st,index),/03:17|conciencia autónoma|dos muescas de distinto tamaño/i);
+ }
+ const fin={index:71,phase:'done'};
+ assert.match(fotos(fin,1,'marca'),/medio grabado/);
+ assert.match(fotos(fin,11,'esfera'),/03:17/);
+ assert.match(fotos(fin,12,'primera'),/18:00.*03:17/);
+ assert.match(fotos(fin,12,'segunda'),/18:04.*03:17/);
+ assert.match(fotos(fin,12,'llave'),/dos muescas de distinto tamaño/);
+ assert.match(fotos(fin,12,'cadena'),/pieza de puzle/);
+ assert.match(fotos(fin,36,'papel'),/americana/);
+ assert.match(fotos(fin,37,'dorso'),/reverso/);
+ assert.match(steps[47].reveal,/23:17/);
 });
+test('Las fotos de los dos móviles se mantienen privadas hasta el encuentro',()=>{
+ const a={index:11,phase:'reveal',joined:true,role:'a'},b={...a,role:'b'};
+ const original=nights[1].steps[5].reveal;
+ assert.doesNotMatch(visibleScene(a,11,original),/maleta/);
+ assert.doesNotMatch(visibleScene(b,11,original),/vestido rojo/);
+ assert.equal(fotos(b,11),'');
+ assert.match(fotos(a,11),/muñeca/);
+ assert.match(fotos({...b,index:12,phase:'play'},11),/muñeca/);
+ assert.doesNotMatch(journalBody(b,'journal'),/mesa seis|la mesa del Café/);
+ assert.doesNotMatch(journalBody(a,'cast'),/03:17/);
+ const notes={ampliaciones:{11:{esfera:true},12:{llave:true}}};
+ assert.match(journalBody({...a,notes},'cast'),/03:17/);
+ assert.doesNotMatch(journalBody({...a,notes},'cast'),/dos muescas/);
+ assert.match(journalBody({...a,index:12,notes},'cast'),/dos muescas/);
+});
+
 test('Una partida terminada antes de la actualización recupera una sola pieza incluso al repetir el mundo',()=>{
   const map=new Map(),write=(k,v)=>{map.set(k,v);return true};
   const read=k=>map.get(k);

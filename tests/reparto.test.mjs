@@ -1,0 +1,30 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {castFor,discoveredCast,validateCast} from '../web/miramar/reparto.js';
+import {teaser} from '../web/miramar/mundos.js';
+test('Cada mundo presenta únicamente su primera ficha',()=>{
+ assert.match(teaser(2),/Beltrán Peñafiel/);
+ assert.match(teaser(3),/Carlota Montfort/);
+ assert.doesNotMatch(teaser(3).split('<details class="av-reparto">')[0],/Tristan|Bárbara|Manon/);
+ assert.doesNotMatch(teaser(3),/av-reparto" open/);
+ assert.match(teaser(3),/Conocer a los personajes[\s\S]+Tristan Delorme[\s\S]+Manon/);
+ assert.match(teaser(2),/Darío Montalbán/);
+ assert.match(teaser(4),/Inspectora de Asuntos Internos/);
+ assert.match(teaser(4),/Amalia Cifuentes[\s\S]+1976/);
+ assert.deepEqual(castFor('division-cero').map(p=>p.name),['Berta Zúñiga','Baltasar Urrutia','Cayetana Monfort','Gael Arcos','Leandro Barragán','Amalia Cifuentes','El Trece']);
+ assert.deepEqual(castFor('ultimo-meridiano').map(p=>p.name),['Beltrán Peñafiel','Darío Montalbán','Jimena Echevarría','Samir Haddad','Margot Delacroix','Konrad Falkenberg']);
+ assert.match(teaser(4),/Berta Zúñiga/);
+ assert.doesNotMatch(teaser(4),/Bárbara/);
+ assert.equal(discoveredCast('todas-las-vidas').length,0);
+ assert.equal(discoveredCast('la-otra-hija',['hermana']).length,0);
+ const cast=discoveredCast('todas-las-vidas',['protagonista','fotografo','exmarido','hermana','amiga','librero','joven']);
+ assert.deepEqual(cast.map(c=>c.name),['Carlota Montfort','Tristan Delorme','Rodrigo Peñalver','Colette Delorme','Bárbara Junyent','Gaspard Bellanger','Manon']);
+ assert.deepEqual(cast.map(c=>c.age),[49,51,53,47,49,78,26]);
+});
+test('Nombres únicos y apellidos de una sola familia dentro del mismo mundo',()=>{
+ assert.ok(validateCast());
+ assert.throws(()=>validateCast({a:[['1','Gabriel','Otro']]}),/Nombre/);
+ assert.throws(()=>validateCast({a:[['1','Zoe','Valdes']]}),/Apellido/);
+ assert.throws(()=>validateCast({a:[['1','Bárbara','Zúñiga']],b:[['2','Barbara','Junyent']]}),/Nombre/);
+ assert.throws(()=>validateCast({a:[['1','Tristan','Delorme',51,'','d']],b:[['2','Colette','Delorme',47,'','d']]}),/Apellido/);
+});

@@ -1,0 +1,83 @@
+#modal.atlas-tease[open]{
+  width:min(820px,94vw);padding:clamp(22px,3vw,34px);
+  background:radial-gradient(ellipse at 2% 2%,#605b4938,transparent 58%),linear-gradient(134deg,#17252b,#0a1216);
+  overflow-wrap:anywhere;
+}
+#modal.atlas-tease h2{padding-right:18px;font-size:clamp(31px,3.8vw,46px)}
+.av-pase{display:grid;grid-template-columns:32% minmax(0,1fr);align-items:start;gap:clamp(20px,3.2vw,36px);--tinta:#f3ce91}
+.av-m1{--tinta:#f5bc86}
+.av-m3{--tinta:#ffc9b8}
+.av-m4{--tinta:#a9d8ee}
+.av-cartel{
+  position:sticky;top:0;width:100%;aspect-ratio:2/3;overflow:hidden;isolation:isolate;
+  border-radius:4px;box-shadow:0 12px 24px #02050873;
+}
+.av-cartel:after{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(0deg,#020b10f5,transparent 34%);
+  border:1px solid #ffe6b645;
+}
+.av-cartel .panorama{z-index:-2}
+.av-lugar{
+  position:absolute;bottom:0;left:0;padding:16px 14px;width:100%;
+  font:650 11px/1.5 var(--sans);letter-spacing:.13em;text-transform:uppercase;
+  text-wrap:balance;color:#ffebcb;text-shadow:0 1px 5px #000;
+}
+.av-lugar:before{content:"";display:block;width:28px;border-top:1px solid var(--tinta);margin-bottom:9px}
+@media(min-width:681px){
+  .av-cartel .panorama{background-image:url('./carteles.jpg');background-size:300% 200%}
+  .av-cartel .pano-1{background-position:50% 0}
+  .av-cartel .pano-2{background-position:100% 0}
+  .av-cartel .pano-3{background-position:0 100%}
+  .av-cartel .pano-4{background-position:50% 100%}
+}
+#modal .av-texto .atlas-hook{font:clamp(19px,1.65vw,22px)/1.44 var(--serif);text-wrap:pretty;margin:0 0 18px}
+.av-persona{display:flex;align-items:center;gap:13px;font:14px/1.46 var(--sans);color:#c6d0ce;padding:9px 0}
+.av-texto>.av-persona{margin:0 0 15px}
+.av-persona>span{
+  border:1px solid #dcc9a266;border-radius:50%;flex:none;display:grid;place-items:center;
+  width:42px;height:42px;color:var(--tinta);font:italic 24px var(--serif);background:#ffffff05;
+}
+.av-persona strong{font:400 21px/1.32 var(--serif);color:var(--ink)}
+.av-persona small{white-space:nowrap;font-size:13px;color:var(--tinta)}
+.av-reparto .av-persona{border-top:1px solid #ffffff15}
+.av-reparto .av-persona strong{font-size:18px}
+.av-reparto .av-persona>span{width:32px;height:32px;font-size:18px}
+#modal .av-texto summary{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  min-height:48px;color:var(--tinta);list-style:none;font:600 15px/1.35 var(--sans);
+}
+#modal .av-texto summary::-webkit-details-marker{display:none}
+#modal .av-texto summary:after{content:"+";font:22px/1 var(--sans)}
+#modal .av-texto details[open] summary:after{content:"−"}
+#modal .av-texto summary:hover{color:white}
+.av-papel{
+  padding:clamp(16px,2.1vw,22px);margin:0 0 17px;border-radius:2px;box-shadow:0 8px 20px #0004;
+  color:#382b1e;background:linear-gradient(108deg,#ddc6a1,#f9ebce 48%,#edddc1 51%,#e0cba6);
+  font:17px/1.4 var(--serif);display:grid;gap:10px;
+}
+.av-papel small{font:600 11px/1.5 var(--sans);letter-spacing:.1em;text-transform:uppercase}
+.av-papel strong{font:24px/1.1 var(--serif)}
+.av-renglon{
+  display:flex;justify-content:space-between;gap:9px;align-items:baseline;flex-wrap:wrap;
+  border-top:1px dashed #36281566;padding-top:8px;font:14px/1.35 var(--sans);
+}
+.av-renglon b{white-space:nowrap}
+.av-hotel{text-align:center;outline:1px solid #74543374;outline-offset:-6px}
+.av-egipto svg{width:100%;height:auto}
+.av-paris{background:linear-gradient(145deg,#ffeadd,#e6ccb9);color:#542d2e;border-left:3px solid #8a4c49}
+.av-paris strong{font-style:italic}
+.av-archivo{background:linear-gradient(110deg,#dbe4e6,#b6c4ca);color:#172834;font-family:monospace}
+.av-archivo strong{font:700 19px/1.25 monospace;text-transform:uppercase}
+.av-archivo em{font:15px/1.5 var(--sans);color:#772929}
+#modal.atlas-tease .atlas-nav{margin-top:22px;border-top:1px solid var(--line);padding-top:16px}
+@media(max-width:680px){
+  .av-pase{grid-template-columns:minmax(0,1fr);gap:17px}
+  .av-cartel{position:relative;aspect-ratio:2.55}
+  .av-cartel .panorama{height:170%;top:-35%}
+  .av-cartel:after{background:linear-gradient(0deg,#020b10eb,transparent 65%)}
+  .av-lugar{padding:10px 12px;letter-spacing:.11em}
+  .av-lugar:before{display:none}
+  #modal.atlas-tease .atlas-nav{margin-top:8px;padding-top:12px}
+  .av-texto>.av-persona{padding-top:0}
+}

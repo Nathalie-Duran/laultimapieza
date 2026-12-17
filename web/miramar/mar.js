@@ -1,3 +1,4 @@
+import {fotos,examinar,visibleScene} from './indicios.js';
 import {journalBody} from './diario.js';
 import {nights,saga,people,progressText,at,correct,ending,lastDecision,tip,pad,escape as e,icon as ic,objectIcon} from './aventura.js';
 import {invitationPanel,montajes,demoGuide} from './portada.js';
@@ -5,7 +6,7 @@ import {sesiones,ficha} from './sesiones.js';
 import {montarFinal,veraDecision} from './desenlace.js';
 import {postal} from './postal.js';
 import {mountControls} from './mandos.js';
-import {worlds,collect,collection,complete,migrate,gallery,vault,teaser,vignette} from './mundos.js';
+import {worlds,collect,collection,complete,migrate,gallery,vault,teaser} from './mundos.js';
 
 const $=s=>document.querySelector(s), root=$('#game'), modal=$('#modal');
 const fresh=(index=0)=>({index,revision:2,role:'a',phase:'play',history:{},ready:{a:false,b:false},notes:{},drafts:{a:{},b:{}},stamp:Date.now()});
@@ -376,11 +377,11 @@ function reveal(){
  const disabled=(isLast()&&(chosen==null||(last&&!seat&&item.vera==null)))||(read&&seat&&!again);
  const lead=[59,68].includes(i)?'<p>'+textLines(ficha(i).scene)+'</p>':'';
  return `<section class="interlude scene">
- ${photo(n.n)}
+ ${fotos(current,i)||photo(n.n)}
  <div class="story-pane">
   <div class="over">${isLast()?'Fin de la sesión '+n.n:'Diario · '+pad(n.n)+' / '+pad(i%6+1)}</div>
   <h1>${e(step.keepsake||'Habitación 24')}</h1>
-  ${lead}<p>${textLines(step.reveal)}</p>${vignette(step.eco)}
+  ${lead}<p>${textLines(visibleScene(current,i,step.reveal))}</p>
   ${extras.join('')}
   ${i===0?'<p class="fine">Fin de la prueba gratuita · La aventura completa requiere un pase personal.</p>':''}
   ${button('next',label+ic('next'),'gold',disabled?'disabled':'')}
@@ -445,7 +446,7 @@ async function advance(){
 function journal(tab='journal'){
   const title={journal:'Diario de investigación',cast:'Personajes',questions:'Preguntas',notes:'Mis notas'}[tab];
   const k=Math.floor(current.index/6);
-  let body=journalBody(current,tab,bookInfo,vignette);
+  let body=journalBody(current,tab,bookInfo);
   if(tab==='notes'){
     const previous=Array.from({length:k},(_,i)=>i).reverse().filter(i=>current.notes[i]?.trim());
     body+='<p class="fine">Sesión '+pad(k+1)+' · Solo se guardan en este navegador.</p>'+
@@ -477,6 +478,7 @@ function dispatch(id,b){
   }
   if(id.startsWith('signal-'))return roomAction('signal',{signal:Number(id.slice(-1))});
   switch(id){
+    case 'lupa':if(examinar(b,current))save();return;
     case 'worlds':return galleryHome();
     case 'pieces':return showVault();
     case 'prize':return showVault(true);

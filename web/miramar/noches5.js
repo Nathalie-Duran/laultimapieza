@@ -2,15 +2,15 @@ export default [
   {
     n: 5,
     title: 'Una desconocida llamada Vera',
-    intro: 'El faro de San Elías, 7 de noviembre. La última vez que Clara y Vera abrieron juntas una carta tuvieron que ponerse de puntillas para alcanzar el buzón.',
+    intro: 'El faro de San Elías, 7 de noviembre. Vera abre la cartera. En su documento portugués figura el nombre de Irene Costa.\n—Dejé la caja en consigna y le pedí a Beatriz que hiciera sonar el timbre cuando llegaras. Era nuestro juego.\n—¿Sabías que se alojaba alguien en la 12?\n—Creía que seguía vacía.',
     steps: [
       {
         title: 'El quinto sobre',
-        intro: 'Clara levanta la solapa. La ventana de papel tiene exactamente el ancho de una línea de la factura. Vera acerca la pantalla hasta que las dos fechas se tocan.',
+        intro: 'Dos fotos del mismo día. En una, Vera trabaja en Oporto. Al otro lado del cristal, el reloj de la estación marca las cinco de la tarde. En la otra, la mujer de rojo está con Marcos en Galicia. Allí ya son las seis.\nClara levanta la solapa del sobre. La ventana de papel tiene exactamente el ancho de una línea de la factura.',
         a: {
           source: 'Recibos de la fundación · Galicia',
           clues: [
-            'La ventana deja ver una cifra de cada extensión. Un punto es un dígito tapado.',
+            'En el Café del Puerto eran las 18:00. La ventana de la postal deja ver una cifra de cada extensión. Un punto es un dígito tapado.',
             '10:12 · 7••   /   10:21 · 4••',
             '15:06 · •3•   /   15:16 · •8•',
             '19:45 · ••2   /   20:45 · ••1'
@@ -23,12 +23,12 @@ export default [
           clues: [
             'Llamadas sin voz del mismo día, por orden de entrada.',
             'Mañana · 09:12. Tarde · 14:06. Noche · 19:45.',
-            'Al dar las doce en Oporto, en Galicia ya es la una de la tarde.'
+            'En la foto de mi estudio son las 17:00. Cuando dan las doce en Oporto, en Galicia ya es la una de la tarde.'
           ],
           task: 'Averiguad qué tres recibos encajan. Pide a Clara la cifra que asoma en cada uno y su posición. Reconstruye la extensión común.',
           type: 'code', answer: [7,3,1]
         },
-        reveal: 'Clara marca el número desde su móvil. «Presidencia. En este momento no podemos atenderle». Vera le indica cuándo va a oírse el clic. Acierta al segundo.',
+        reveal: 'Las cinco en Oporto, las seis en Galicia. Mientras Vera trabajaba en su estudio, otra mujer se sentó frente a Marcos. Las tres llamadas pasan por la misma extensión. Clara marca el número desde su móvil. «Presidencia. En este momento no podemos atenderle». Vera le indica cuándo va a oírse el clic. Acierta al segundo.',
         keepsake: 'Los tres recibos de presidencia'
       },
       {
@@ -200,7 +200,6 @@ export default [
           task: 'Pregunta a Clara qué se pierde en cada corte y qué queda en pantalla. Marca las dos órdenes que emiten la figura de la niña.',
           type: 'multi', items: ['Orden 31', 'Orden 17', 'Orden 42', 'Orden 23'], answer: [0,3]
         },
-        eco: 'foto',
         reveal: 'El director levanta una mano. Se para la rueda. Al otro lado del cristal, Vera le ve escribir «PAUSA» dos veces en la hoja de ensayo.',
         keepsake: 'Las dos órdenes de emisión'
       },
@@ -332,7 +331,7 @@ export default [
           task: 'Pide a Clara qué activa cada señal sin permiso. Excluye los tres recursos de ambos pases, incluida la vista previa que vuelve a aparecer en prensa.',
           type: 'multi', items: ['Locución', 'Música', 'Foto de Alba', 'Plano de sala', 'Aplauso', 'Miniatura'], answer: [0,2,5]
         },
-        reveal: 'El micrófono abierto\n\nSala y prensa, limpias. El director firma la retirada en los dos canales. Vera dobla el acta hasta que cabe en el bolsillo. Es el primer papel que guarda con los dos nombres.\nPor el retorno del atril se oye a Gabriel ensayar a oscuras. «Durante todos estos años he soñado con escuchar dos palabras». Se detiene. «No, dejad que haya silencio aquí. Las cámaras tienen que estar sobre mí».\nSuena el teléfono del teatro. Es Beatriz.\n—Sé qué fotografías habéis encontrado. Venid al Miramar antes de que vuelva vuestro padre. Traed la de la escalera.\n—¿La de las niñas?\n—La de la mujer que se ve en el espejo.',
+        reveal: 'El micrófono abierto\n\nSala y prensa, limpias. El director firma la retirada en los dos canales. Vera dobla el acta hasta que cabe en el bolsillo del impermeable azul marino. Es el primer papel que guarda con los dos nombres.\nPor el retorno del atril se oye a Gabriel ensayar a oscuras. «Durante todos estos años he soñado con escuchar dos palabras». Se detiene. «No, dejad que haya silencio aquí. Las cámaras tienen que estar sobre mí».\nSuena el teléfono del teatro. Es Beatriz.\n—Sé qué fotografías habéis encontrado. Venid al Miramar antes de que vuelva vuestro padre. Traed la de la escalera.\n—¿La de las niñas?\n—La de la mujer que se ve en el espejo.',
         keepsake: 'El acta de retirada de sala y prensa'
       }
     ],
@@ -372,7 +371,7 @@ export default [
           task: 'Pide a Clara la posición reflejada de la franja y la altura de la manilla. Invierte la copia y presiona la junta real contando desde el suelo.',
           type: 'choose', items: ['Izquierda · 3', 'Derecha · 2', 'Izquierda · 4', 'Derecha · 3', 'Derecha · 4'], answer: [3]
         },
-        reveal: 'La primera ficha que roza Clara se da la vuelta. En el dorso hay dos iniciales bordadas una encima de otra. Aún cuelga del cordel la aguja con que las cosieron.',
+        reveal: 'El espejo gira y deja al descubierto una puerta de servicio. Una foto suelta asoma entre el cristal y el marco. Del otro lado de la puerta, las fichas del guardarropa aún cuelgan de los cordeles. La primera que roza Clara se da la vuelta. En el dorso hay dos iniciales bordadas una encima de otra.',
         keepsake: 'La puerta detrás del espejo'
       },
       {
@@ -399,7 +398,7 @@ export default [
           task: 'Pregunta a Clara por la forma del agujero libre en cada pareja. Sigue el orden de llegada con una puntada corta para el redondo y larga para el alargado.',
           type: 'signal', answer: [0,1,1,0,0,1]
         },
-        reveal: 'El hilo azul se tensa en la última percha. Dentro del bolsillo del uniforme hay una hoja de cuadros. Una niña ha contado hasta los pasos que hacen crujir el suelo.',
+        reveal: 'El hilo azul se tensa en la última percha. En el bolsillo del uniforme se lee «Lucía Salvatierra». Dentro, en una hoja de cuadros, la niña dibujó el pasillo que une el salón con su habitación. Contó hasta los pasos que hacen crujir el suelo.',
         keepsake: 'El plano del bolsillo de Lucía'
       },
       {

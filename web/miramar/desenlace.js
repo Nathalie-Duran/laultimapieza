@@ -44,7 +44,7 @@ function teatro(f,h,v){
     h.audio===true?'En el teatro se escucha la voz de Gabriel. «Desde que cumpliste doce años».':null,
     'Clara sube al escenario.\n—Mi padre lleva veintisiete años pidiendo ayuda para encontrar a mi hermana. Durante veintiséis de esos años sabía dónde estaba.',
     [
-      'La cortina se abre. Vera, de espaldas al público y con el impermeable azul marino, se acerca al segundo micrófono.\n—¿Vera?\n—Hola, papá. Ya puedes dejar de buscarme.\nDeja el micrófono en el atril y coge la mano de Clara. Salen juntas.',
+      'La cortina se abre. Vera, de espaldas al público y con el impermeable azul marino que llevaba en el faro, se acerca al segundo micrófono.\n—¿Vera?\nVera guarda silencio unos segundos.\n—Hola, papá. Ya puedes dejar de buscarme.\nDeja el micrófono en el atril y coge la mano de Clara. Salen juntas.',
       'Desde la cabina, una voz llega al teatro entero.\n—Hola, papá. Ya puedes dejar de buscarme.\nClara encuentra a su hermana entre bastidores.',
       'Clara cierra su carpeta.\n—Esta es mi declaración. La de mi hermana le pertenece a ella.\nNadie enfoca la cabina.'
     ][v],
@@ -82,7 +82,7 @@ function despues(f,h,v){
   if(f===endings[1])return [
     'La investigación judicial continúa. La fundación está sometida a auditorías. En el antiguo despacho de Gabriel, Clara ha cambiado los muebles, las fotografías y las cortinas. Sobre la mesa conserva la imagen de las cuatro bajo el limonero.',
     'Una empleada entra con una carpeta.\n—Hemos localizado a una de las personas que estábamos buscando. Ha pedido que no informemos a su familia.\n—Déjamelo aquí. Quiero revisarlo personalmente.',
-    'En el cajón está el botón azul. Junto a la ventana hay una jaula decorativa. Está cerrada.',
+    'La empleada sale. Clara abre el cajón. Dentro está el botón azul. Junto a la ventana hay una jaula decorativa. Está cerrada.',
     ausencias[h.gesto],
     'En el teléfono sigue el mensaje que envió a Vera hace ocho meses. «¿Podemos hablar?». Sigue sin respuesta. El sobre 12 permanece vacío junto al botón.'
   ];
@@ -118,6 +118,60 @@ const atril=`<svg viewBox="0 0 640 360" aria-hidden="true" class="dh-teatro">
     return `<g transform="translate(${x} ${y})"><path d="M-3 21h6V0h-6Z" fill="#e2bb8a"/><ellipse cy="-6" rx="2.6" ry="5.6" fill="#ffecb7"/></g>`;
   }).join('')}
 </svg>`;
+
+const ventanal=`<span class="dh-ventana" aria-hidden="true">
+  ${imagen(0)}
+  <svg viewBox="0 0 640 360">
+    <defs>
+      <linearGradient id="dh-cristal" x2="1" y2=".6">
+        <stop stop-color="#161615" stop-opacity=".73"/><stop offset=".58" stop-color="#fff3cd" stop-opacity=".05"/><stop offset="1" stop-color="#887965" stop-opacity=".36"/>
+      </linearGradient>
+    </defs>
+    <path d="M0 0h640v360H0Z" fill="url(#dh-cristal)"/>
+    <g fill="#251c14" stroke="#67472f" stroke-width="3">
+      <path d="M0 95h640v11H0zM292 0h28v331h-28zM562 0h15v331h-15zM0 323h640v37H0Z"/>
+      <path d="M0 0h127Q67 130 102 340H0Z"/>
+    </g>
+    <g fill="none" stroke="#23190e" stroke-width="4">
+      <circle cx="176" cy="90" r="13"/>
+      ${[20,40,59,73].map(r=>`<path d="M${176-r} 311V196q0-80 ${r}-93 ${r} 13 ${r} 93v115"/>`).join('')}
+      <path d="M104 196h144M104 204h144M104 274h144M104 288h144"/>
+      <path fill="#39281e" stroke="#27170e" d="M95 306h162v17H95Z"/>
+      <path d="M154 274v-39a22 22 0 0 1 44 0v39" stroke="#95704a" stroke-width="3"/>
+    </g>
+  </svg></span>`;
+
+// The same figure is visible only through the lens, in the chosen scene.
+function lente(office){
+  const label=office?'Ampliar el cristal de la ventana':'Usar la lupa en la fotografía';
+  return boton('lupa',`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+    <circle cx="10" cy="10" r="7"/><path d="m15 15 7 7M7 10h6M10 7v6"/></svg>`,'dh-lupa',
+    `aria-label="${label}" title="${label}" aria-pressed="false"`);
+}
+function ampliacion(office){
+  const description=office?'En el cristal se distingue a una mujer de espaldas, con vestido rojo, al otro lado de la verja.':
+    'Entre dos ramas, detrás de la verja, hay una mujer de espaldas con vestido rojo. En primer plano siguen abrazadas Vera, Clara y Alba.';
+  return `<span class="dh-aumento" id="dh-detalle" role="img" aria-label="${description}">
+    ${imagen(0)}
+    <svg viewBox="0 0 200 200" aria-hidden="true">
+      <defs>
+        <linearGradient id="dh-vestido"><stop stop-color="#58150e"/><stop offset=".44" stop-color="#b32718"/><stop offset=".64" stop-color="#87170f"/><stop offset="1" stop-color="#d24630"/></linearGradient>
+      </defs>
+      <g opacity=".95">
+        <path fill="#5b3e31" d="M93 132h9l-3 31h-5zM105 132h8l2 31h-5z"/>
+        <path fill="url(#dh-vestido)" d="M94 61q8-2 16 0l11 6 2 34-6 2-5-25-3 14q10 18 17 43-18 6-48 1l17-46-4-10-4 23-6-2 3-33Z"/>
+        <path fill="#31170f" d="M93 52q0-13 10-13 10 0 10 14 0 9 5 18-12 6-28 1 4-9 3-20"/>
+        <path d="M94 91h16m-10 5-9 41m14-41 8 41" fill="none" stroke="#561e10" stroke-opacity=".42" stroke-width="2"/>
+      </g>
+      <g fill="#201d15">
+        ${Array.from({length:10},(_,i)=>`<path transform="translate(${i*22+3} 0)" d="M-1.6 200V98l-2-2L0 86l3.6 10-2 2v102Z"/>`).join('')}
+        <path d="M0 103h200v4H0zM0 116h200v2H0z"/>
+      </g>
+      ${office?'<path fill="#dde2d8" opacity=".21" d="M0 0h80L10 200H0ZM184 0h16v68l-50 132h-32z"/>':
+      '<path fill="#212212" d="M0 43Q65 55 116 5 61 48 0 28ZM200 73Q180 80 165 95l-7-51-4 60q-6 14-30 52 46-59 76-65Z"/><path fill="#3c451c" d="M74 24Q51 33 51 9 64 11 74 24M53 37Q37 66 16 60 22 45 53 37m106 49q-18-8-19-26 20 8 19 26m-26 43q18 5 34-10-5 17-34 10"/>'}
+    </svg>
+  </span>`;
+}
 
 export function montarFinal(host,{history={},final=ending(history),tono,terminar}){
   const doc=host.ownerDocument,root=doc.createElement('section');
@@ -157,9 +211,9 @@ export function montarFinal(host,{history={},final=ending(history),tono,terminar
       <h1>${final.title}</h1>${parrafos(texto)}${accion('despues',sucesion?'Un año después':'Seis meses después')}</div>`);
   }
   function epilogo(){
-    const placa=sucesion?['Los dos botones junto al sobre vacío.',imagen(5)]:privado?
+    const placa=sucesion?['Junto a la ventana del despacho hay una jaula cerrada.',ventanal]:privado?
       ['La luz del faro sobre el mar.',imagen(6)]:['El limonero y el banco de piedra.',imagen(0)];
-    mostrar('lectura',`<div class="dh-postal">${lamina(...placa)}<span>${sucesion?'14 XI 2027':'14 V 2027'}</span></div>
+    mostrar('lectura',`<div class="dh-postal"><div class="dh-marco">${lamina(...placa)}${sucesion?lente(true):''}</div><span>${sucesion?'14 XI 2027':'14 V 2027'}</span></div>
       <div class="dh-guion"><span class="dh-sello">${sucesion?'Un año después':'Seis meses después'}</span>
       <h1>${sucesion?'El despacho':privado?'Los domingos':'Oporto'}</h1>
       ${parrafos(despues(final,history,voz))}${sucesion?accion('titulos','Cerrar el cajón'):accion('jardin','Volver al jardín')}</div>`);
@@ -215,7 +269,7 @@ export function montarFinal(host,{history={},final=ending(history),tono,terminar
   }
   function reverso(){
     mostrar('copia',`<span class="dh-sello">El jardín · 14 XI 2027</span>
-      <div class="dh-papel" role="img" aria-label="Clara, Vera y Alba de espaldas, abrazadas. En el banco se ve la fotografía de las cuatro mujeres.">${visor()}</div>
+      <div class="dh-papel">${lamina('Clara, Vera y Alba de espaldas, abrazadas. En el banco se ve la fotografía de las cuatro mujeres.',visor())}${lente(false)}</div>
       ${accion('girar','Girar la fotografía')}`);
   }
   function escritorio(dentroDelSobre=false){
@@ -285,6 +339,18 @@ export function montarFinal(host,{history={},final=ending(history),tono,terminar
     const b=ev.target.closest('[data-dh]');
     if(!b||b.disabled||ocupado)return;
     const id=b.dataset.dh;
+    if(id==='lupa'){
+      const lens=buscar('.dh-aumento');
+      if(lens){
+        lens.remove();
+        b.removeAttribute('aria-describedby');
+      }else{
+        b.insertAdjacentHTML('beforebegin',ampliacion(sucesion));
+        b.setAttribute('aria-describedby','dh-detalle');
+      }
+      b.setAttribute('aria-pressed',String(!lens));
+      return;
+    }
     if(id==='fin'){
       clearTimeout(reloj);ocupado=true;terminar();return;
     }

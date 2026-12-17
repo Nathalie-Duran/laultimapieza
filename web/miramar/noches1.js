@@ -86,31 +86,31 @@ export default [
       intro:'—La habitación se cerró en 2001 y nadie ha reclamado la maleta —dice Beatriz.\nClara pone la reserva sobre el mostrador. Marcos tiene abierto el registro del hotel. Conviene empezar por algo que Beatriz pueda comprobar.',
       a:{
         source:'Las respuestas de Beatriz',
-        clues:['Beatriz reconoce una prenda roja que dejaron en consigna. En el talón de la 12 queda un hilo del mismo color.','En la postal solo figura una inicial. No hay firma que permita identificar a quien la envió.','La dueña accede a hablar de la habitación si dejamos a su familia al margen.'],
-        task:'Marcos puede documentar tres contradicciones. Presenta primero las dos pruebas sobre la habitación, luego las dos del equipaje y al final la prenda. Empieza cada pareja con tu documento.',
-        type:'order',items:['Resguardo','Consulta de Gabriel','Vestido rojo','Reserva','Duplicado reciente'],answer:[3,4,0,1,2]
+        clues:['Tengo la reserva de la 24 y el resguardo de la maleta de Alicia, con el número 17.','Debajo del secante hay dos mitades de sello. En la del ancla se adivina una firma. La del barco está en blanco.','Beatriz baja la voz. «Primero enséñame lo que tienes tú. Luego que me diga Marcos qué pone en el libro».'],
+        task:'Pregunta a Marcos qué dos documentos corresponden a los tuyos. Presenta las parejas como pide Beatriz, primero la habitación y después la maleta. Termina separando los talones.',
+        type:'order',items:['Resguardo','Consulta de Gabriel','Separar talones','Reserva','Duplicado reciente','Acusar a Beatriz'],answer:[3,4,0,1,2]
       },
       b:{
         source:'El registro de recepción',
-        clues:['La reserva de Clara coincide con un duplicado reciente de la llave de la habitación cerrada.','El resguardo de consigna lleva el mismo número que la consulta de Gabriel por la maleta.','Después de esa consulta se depositó un vestido rojo. Aún falta identificar el talón.'],
-        task:'Contrasta el color del vestido con el talón que ve Clara. Pregunta solo por lo que ambos podéis demostrar.',
-        type:'choose',items:['¿Quién ocupó la 21?','¿Por qué firmó la postal la huésped de la 12?','¿Quién ocupó la 12?','¿Le entregó la maleta a Gabriel?'],answer:[2]
+        clues:['La llave de la 24 tiene un duplicado de esta semana. Gabriel preguntó por la maleta 17.','Dos talones se han quedado pegados. El de consigna dice «Una caja». El de alojamiento solo tiene un 12.','En la matriz de consigna queda media ancla. En la de alojamiento asoma la proa de un barco.'],
+        task:'Pide a Clara las otras mitades de los sellos. ¿Qué firmó la persona que dejó su nombre y qué queda por preguntarle a Beatriz?',
+        type:'choose',items:['Alojamiento · ¿De quién es la caja?','Consigna · ¿Quién ocupó la 21?','Consigna · ¿Quién ocupó la 12?','Alojamiento · ¿Quién ocupó la 12?'],answer:[2]
       },
-      reveal:'Beatriz deja una caja en el mostrador. «Irene Costa dejó esta caja. Dijo que sabrías qué hacer con ella. El talón de la 12 no lleva nombre».\nClara extiende doce sobres en la colcha. Dentro del primero hay una copia de la reserva. «No abras el segundo sobre hasta que oigas cerrarse la puerta de la habitación 12». En la otra mesilla, el cerco de una taza sigue húmedo.\n—Marcos, ¿has encontrado a Irene Costa?\n—Hay varias. Necesito algo más.\nUna llave roza la cerradura. Por la mirilla, Clara ve una manga roja doblar la esquina. Portazo. Suena una campanilla en recepción. Otra le responde desde la planta de servicio. Clara guarda la postal con las pulseras y se mete el segundo sobre en el bolsillo.',
+      reveal:'El ancla encaja. La firma de Irene Costa corresponde al depósito de una caja. En el talón de la 12 falta el nombre.\n—Irene Costa dejó esto para ti —dice Beatriz.\n—¿Y la 12?\nBeatriz mira hacia la escalera.\n—La mujer que acaba de subir llevaba un vestido rojo.\nClara extiende doce sobres sobre la colcha. Dentro del primero hay una copia de la reserva. «Cuando oigas el timbre de la 12, abre el segundo sobre». En la otra mesilla, el cerco de una taza sigue húmedo.\n—Marcos, ¿has encontrado a Irene Costa?\n—Hay varias. Necesito algo más.\nUna llave roza la cerradura. Clara mira por la mirilla. Al doblar la esquina, el vuelo de un vestido rojo roza la barandilla. Portazo. Suena una campanilla en recepción. Otra le responde desde la planta de servicio. Clara guarda la postal con las pulseras y se mete el segundo sobre en el bolsillo.',
       keepsake:'Dos llaves'
     }
   ],
   decision:{
-    prompt:'Marcos pregunta si la mujer que se marchó pudo ser la remitente. El matasellos de la postal empieza a correrse.',
+    prompt:'Marcos pregunta si la mujer del pasillo pudo enviar la postal. El matasellos empieza a correrse.',
     options:[
       ['Mandarle una foto de la postal completa','Marcos amplía el matasellos. —Dejemos la firma en una inicial hasta que podamos leerla mejor.',1],
-      ['Guardarla en la funda por ahora','—Solo he visto una manga —dice Clara. Marcos apunta «Irene Costa» y deja en blanco la casilla de la remitente.',0]
+      ['Guardarla en la funda por ahora','—Solo he visto el vestido —dice Clara. Marcos apunta «Irene Costa» junto a la caja y «Huésped sin identificar» junto a la 12.',0]
     ]
   }
 },
 {
   n:2,title:'La mujer del vestido rojo',
-  intro:'4 de noviembre. Del carro de la ropa cuelga una bufanda. Un hilo rojo se pierde bajo la puerta de servicio. El segundo sobre contiene una tira de papel perforado. «Cuando éramos pequeñas sabíamos quién pedía el desayuno sin mirar el número de la habitación. ¿Te acuerdas de cómo?».',
+  intro:'4 de noviembre. Por un instante, el espejo del ascensor devuelve la espalda de la mujer del vestido rojo. Un reloj le cuelga de la muñeca izquierda. Las puertas se cierran. Del carro de la ropa cuelga una bufanda gris. El segundo sobre contiene una tira de papel perforado. «Cuando éramos pequeñas sabíamos quién pedía el desayuno sin mirar el número de la habitación. ¿Te acuerdas de cómo?».',
   steps:[
     {
       title:'El huésped invisible',
@@ -127,8 +127,7 @@ export default [
         task:'Pide a Clara los golpes que movieron las banderas y el aviso tras la pausa. Elige la habitación y sigue la tubería del servicio solicitado.',
         type:'choose',items:['24 · cesta','12 · tetera','21 · cesta','12 · cesta','24 · tetera'],answer:[3]
       },
-      eco:'llave',
-      reveal:'La lana roja encaja en el diente roto del carro. Clara aparta la bufanda y una llave de latón golpea el asa. En la hoja de ocupación la 12 figura vacía. La lavandería acaba de recibir una prenda de esa habitación.',
+      reveal:'La hebra de lana gris encaja en el diente roto del carro que ha bajado a la lavandería. La ficha de la 12 sigue sin firma. Clara levanta la bufanda. Lleva la etiqueta del hotel. Debajo hay tres abrigos del almacén de objetos perdidos.',
       keepsake:'La llamada de la 12'
     },
     {
@@ -218,7 +217,7 @@ export default [
         task:'Pide a Clara la última frase exacta de Elena. Selecciona al agente y el documento que lo sitúa de guardia para abrir el registro.',
         type:'choose',items:['Andrade · billete','Andrade · parte de patrulla','Costa · parte de patrulla','Salvatierra · lista de reservas'],answer:[1]
       },
-      reveal:'El inspector Andrade, padre de Marcos, ayudó a preparar una salida por mar. Vibran dos teléfonos.\nClara recibe una imagen de Marcos frente a una mujer de vestido rojo. En la mesa del Café del Puerto, una placa de latón con el seis. «Antes de contarle lo de las cartas, pregúntale por qué estaba con ella».\nA Marcos le llega una foto de Clara entrando sola en la 24, tomada mientras hablaba con él. «¿Te ha dicho qué encontró en la maleta?».\n—¿Sigues ahí?\n—Sí.\n—¿Pasa algo?',
+      reveal:'El inspector Andrade, padre de Marcos, ayudó a preparar una salida por mar. Vibran dos teléfonos.\nEn la foto que recibe Clara, Marcos está sentado frente a una mujer de vestido rojo. A ella solo se le ve la espalda. En la mesa del Café del Puerto, una placa de latón con el seis. «Antes de contarle lo de las cartas, pregúntale por qué estaba con ella».\nA Marcos le llega una foto de Clara entrando sola en la 24, tomada mientras hablaba con él. «¿Te ha dicho qué encontró en la maleta?».\n—¿Sigues ahí?\n—Sí.\n—¿Pasa algo?',
       keepsake:'Lo que cada uno sabe'
     }
   ],
