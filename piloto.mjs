@@ -85,13 +85,13 @@ export const pilotScenes=[
    "art": "/ines-san-telmo.jpg",
    "from": [
     "Borde de la postal",
-    80,
-    67
+    57,
+    76
    ],
    "to": [
     "Sello de luto",
     88,
-    55
+    45
    ],
    "item": "Esquina despegada",
    "clue": "Bajo el sello hay tres gaviotas. La del centro tiene tres alas. Al pie, cuatro marcas de perforadora. Dicta las figuras al archivo, en orden.",
@@ -135,13 +135,13 @@ export const pilotScenes=[
    "art": "/valdemar-art-12.webp",
    "from": [
     "Fichero de personal",
-    22,
-    46
+    91,
+    42
    ],
    "to": [
     "Perforadora",
-    76,
-    70
+    17,
+    88
    ],
    "item": "Pase sin perforar",
    "clue": "El registro da el valor de cada ave según sus alas. Pregunta qué gaviotas hay bajo el sello y lee su equivalencia.",
@@ -175,16 +175,16 @@ export const pilotScenes=[
   "result": "La puerta cede. A ambos lados del paseo hay coronas de flores. Inés cuenta doce. En la suya pone «Mamá, te espero en recepción. Joel».",
   "fx": "mesa",
   "A": {
-   "art": "/valdemar-art-01.webp",
+   "art": "/verja-san-telmo.jpg",
    "from": [
     "Hoja del pase",
-    23,
-    68
+    22,
+    78
    ],
    "to": [
     "Verja de servicio",
-    52,
-    69
+    73,
+    50
    ],
    "item": "Pase de temporada",
    "clue": "El pase de lavandería lleva una marca en cada giro. Las marcas se leen del patio a la salida. Transmítelas al archivo.",
@@ -220,12 +220,12 @@ export const pilotScenes=[
    "art": "/valdemar-art-09.webp",
    "from": [
     "Folio de lavandería",
-    27,
-    31
+    88,
+    45
    ],
    "to": [
     "Plano doblado",
-    72,
+    74,
     68
    ],
    "item": "Calco de la verja",

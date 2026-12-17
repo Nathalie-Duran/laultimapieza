@@ -27,6 +27,19 @@ const digest=s=>createHash('sha256').update(s).digest('hex');
 const problem=(status,message)=>{throw Object.assign(new Error(message),{duoStatus:status})};
 const invalid=()=>problem(400,'Revisa el código o la acción.');
 const missing=()=>problem(404,'Esa sala no está disponible. Comprueba el código o crea otra sala.');
+// Only the latest preset per seat. No history, free text, client timestamps or changes
+// to the revision used to validate answers. A room lock protects concurrent updates.
+const signalKinds=['clue','repeat','ready'];
+const signalFields=['op','code','key','stage','kind'];
+async function sendSignal(store,room,input,role){
+ if(room.id===87||!room.b||!signalKinds.includes(input.kind)||!Number.isSafeInteger(input.stage)||
+    input.stage<1||input.stage>2||Object.keys(input).some(k=>!signalFields.includes(k)))invalid();
+ if(room.mansion.completed||room.mansion.current!==input.stage)return {role,sent:false};
+ room.signals??={};
+ room.signals[role]={kind:input.kind,stage:input.stage,until:Math.min(room.expires,Date.now()+24000)};
+ await store.writeDuo(room,false);
+ return {role,sent:true};
+}
 const next=(room,game)=>{
  room.picks={};room.errors=0;room.phase=game.id===87?'radio':'search';
  room.order=(game.spots||[]).map((_,i)=>i);
@@ -38,6 +51,11 @@ function view(room,role){
  if(!room.b)return {...shared,phase:'wait',intro:game.intro,art:game.art};
  if(game.id!==87){
   const personal=vista(room.mansion,role.toUpperCase());
+  const peer=room.signals?.[role==='a'?'b':'a'];
+  const remaining=peer?.until-Date.now();
+  if(!personal.ending&&peer?.stage===personal.current&&remaining>0&&signalKinds.includes(peer.kind)){
+   shared.signal={kind:peer.kind,until:peer.until,remaining};
+  }
   return {...shared,phase:personal.ending?'end':'mansion',level:personal.ending?shared.total:personal.current-1,mansion:personal};
  }
  const history=game.steps.slice(0,level).map(s=>s.result);
@@ -65,6 +83,7 @@ function solveMansion(room,input,role){
   throw error;
  }
  if(result.changed){
+  if(room.mansion.completed||room.mansion.current!==input.stage)delete room.signals;
   room.last[role]=room.revision;
   room.revision++;
  }
@@ -131,7 +150,7 @@ export function makeDuo(withStore){
    else next(room,gameOf(room.id));
    await withStore(store=>store.writeDuo(room,true));return view(room,'a');
   }
-  if(typeof input.code!=='string'||!/^[A-Z2-9]{10}$/.test(input.code)||!['join','sync','mark','solve'].includes(input.op))invalid();
+  if(typeof input.code!=='string'||!/^[A-Z2-9]{10}$/.test(input.code)||!['join','sync','mark','solve','signal'].includes(input.op))invalid();
   return withStore(async store=>{
    const room=await store.readDuo(input.code,input.op!=='sync');
    if(!room||now>=room.expires||room.id!==87&&(room.mansion?.version!==editionFor(room.id)||
@@ -140,6 +159,7 @@ export function makeDuo(withStore){
    if(input.op==='join'&&!room.b&&room.a!==hash){room.b=hash;room.revision++;}
    const role=room.a===hash?'a':room.b===hash?'b':null;
    if(!role){if(input.op==='join')problem(409,'Ya hay dos personas en esta sala.');missing();}
+   if(input.op==='signal')return sendSignal(store,room,input,role);
    let outcome;
    if(input.op==='mark'||input.op==='solve'){
     if(room.id!==87)outcome=solveMansion(room,input,role);

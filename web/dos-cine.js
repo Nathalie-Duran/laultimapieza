@@ -342,7 +342,88 @@
       glow(196+62*sin(t*.4),541,430,200,teal,.14+.05*cos(t));
       glow(894,46,242,190,gold,.17+.05*sin(.54*t));dust(279,255,381,215,22);
     }
-    const scene=({orfeo,martes,curva,monzon,lluvia:glass,puerto:tide,insomnio:visitor,desierto:desert,verja:gate,umbral:threshold,salon,pozo:courtyard,riego:greenhouse,
+    // The poster is cropped in the lobby and finale. Its image has object-position 90% 50%.
+    function sanTelmo(){
+      const ratio=canvas.width/canvas.height/(1921/819);
+      const sx=max(1,1/ratio),sy=max(1,ratio);
+      c.save();c.translate(900*(1-sx),300*(1-sy));c.scale(sx,sy);
+      wick(672,299,45);wick(884,299,51);wick(936,214,44);
+      glow(807,271,55,90,gold,.17+.06*cos(.75*t));
+      reflection(678,430,16,154,gold);reflection(886,448,21,140,gold);
+      ripples(816,507,49,116,7);
+      glow(400,249,75,29,white,.43*pow(.5+.5*cos(.94*t),5));
+      glow(540,45,249,167,sky,.18*pow(.5+.5*cos(.76*t),6));
+      c.restore();rain(.77);
+    }
+    let reward=-3;
+    function reception(){
+      wick(566,114,74);wick(364,185,43);
+      glow(447,243,40,28,'255,221,167',.26+.12*cos(t*1.25));
+      dust(557,171,170,155,42);reflection(365,288,11,101,gold);
+      // Only a narrow strip of the glass is wet, behind the bell and the card.
+      for(let i=0;i<28;i++){
+        const [p,q,d,k]=field[i],a=fract(q+t*(.07+.32*k*k));
+        const x=405+286*p+sin(a*14+d)*.9,y=a*187;
+        const alpha=sin(PI*a)*(.11+.45*d);
+        c.fillStyle=rgba(white,alpha*.3);c.fillRect(x-.4,y-8-30*k,1,8+30*k);
+        oval(x,y,.8+d,1.5+d,rgba(gold,alpha));
+      }
+      // Lift the top-right perforated corner of the actual stamp.
+      const age=t-reward;
+      if(age>=2.2)return;
+      const lift=ease(age/.58)*(1-ease((age-1.6)/.6));
+      const w=17+44*lift,h=w*1.33;
+      c.save();c.translate(917,217);c.rotate(-.11);c.globalAlpha=lift;
+      c.beginPath();c.moveTo(0,0);c.lineTo(-w,0);c.lineTo(0,h);c.closePath();
+      c.fillStyle='#b69265';c.fill();
+      const paper=c.createLinearGradient(-w,h,0,0);
+      paper.addColorStop(0,'#805e47');paper.addColorStop(.31,'#ead5aa');paper.addColorStop(.52,'#fff3d4');paper.addColorStop(1,'#755638');
+      c.shadowColor='#210b01cb';c.shadowBlur=6;c.shadowOffsetY=4;
+      c.beginPath();c.moveTo(-w,0);c.lineTo(0,h);c.quadraticCurveTo(-w*.8,h*.74,-w,h);c.quadraticCurveTo(-w*.75,h*.5,-w,0);c.fillStyle=paper;c.fill();c.restore();
+    }
+    function records(){
+      wick(455,285,70);
+      glow(395,400,233,128,gold,.12+.04*cos(t));
+      dust(384,369,226,137,45);
+      c.save();c.beginPath();c.rect(671,0,63,306);c.rect(744,0,57,232);c.clip();
+      glow(767,72,137,242,sky,.18+.08*sin(.9*t));rain(.89);c.restore();
+      const age=t-reward;
+      if(age>=1.14)return;
+      for(let i=0;i<16;i++){
+        const [p,q,k]=field[i],u=unit(age*(.9+.38*k));
+        c.save();c.translate(170+(p-.5)*230*u,528-520*q*u*(1-u)+66*u);
+        c.rotate(p*9+u*7);oval(0,0,2+3*k,1.6,rgba('255,228,175',1-u));c.restore();
+      }
+    }
+    function serviceGate(){
+      wick(621,122,89);
+      reflection(884,342,17,175,gold);ripples(429,523,118,84,8);
+      const beam=pow(.5+.5*cos(.97*t),4);
+      glow(235,156,62,34,white,.48*beam);
+      c.save();c.translate(235,156);c.rotate(.19*sin(.97*t));
+      const lamp=c.createLinearGradient(0,0,-253,0);
+      lamp.addColorStop(0,rgba('255,241,207',beam*.48));lamp.addColorStop(1,rgba(white,0));
+      c.fillStyle=lamp;c.beginPath();c.moveTo(0,-2);c.lineTo(-253,-32);c.lineTo(-253,32);c.lineTo(0,2);c.fill();c.restore();
+      const age=t-reward;
+      if(age<1.38){
+        const k=sin(age*PI/1.38);
+        glow(731,300,75,45,gold,.7*k);
+        c.fillStyle=rgba('255,227,144',k);c.fillRect(716,297,30,4);
+      }
+      rain(.9);
+    }
+    function blueprint(){
+      c.save();c.translate(500,234);c.rotate(.37);
+      for(let i=-1;i<=1;i++)glow(0,i*49,525,19,'255,211,137',.11+.045*cos(t*.76+i));
+      dust(-91,10,406,133,61);c.restore();
+      glow(804,380,145,111,sky,.14+.05*sin(.9*t));
+      const age=t-reward;
+      if(age>=1.42)return;
+      c.save();c.beginPath();c.moveTo(698,317);c.lineTo(911,332);c.lineTo(863,459);c.lineTo(651,454);c.closePath();c.clip();
+      c.translate(636+311*age/1.42,384);c.rotate(.33);
+      glow(0,0,56,201,sky,.6*sin(age*PI/1.42));c.restore();
+    }
+    const scene=({sanTelmo,reception,records,serviceGate,blueprint,orfeo,martes,curva,monzon,lluvia:glass,puerto:tide,insomnio:visitor,desierto:desert,verja:gate,umbral:threshold,salon,pozo:courtyard,riego:greenhouse,
       astros:orrery,tunel:echoes,camara:chamber})[fx]||desk;
     function feedback(){
       const [x,y]=prevPoint,p=(t-ping)/.58;
@@ -380,7 +461,7 @@
       if(frame)cancelAnimationFrame(frame);
       frame=0;last=null;
       if(!active)return;
-      if(!enabled()){c.clearRect(0,0,1000,600);ping=done=-2;return;}
+      if(!enabled()){c.clearRect(0,0,1000,600);ping=done=-2;reward=-3;return;}
       if(visible&&!document.hidden)frame=requestAnimationFrame(tick);
     }
     function layout(){
@@ -401,8 +482,9 @@
     document.addEventListener('visibilitychange',sync);
     layout();
     return {
-      hit(x,y){
+      hit(x,y,reveal=false){
         if(!active||!enabled()||!Number.isFinite(x)||!Number.isFinite(y))return;
+        if(reveal)reward=t;
         ping=t;prevPoint=[unit(x/100)*1000,unit(y/100)*600];
       },
       resolve(){if(active&&enabled())done=t;},

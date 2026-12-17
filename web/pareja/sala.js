@@ -28,6 +28,13 @@ const glyphs={
   solve:'m9 12 3 3 7-8m3 5a10 10 0 1 1-5-8',
   share:'M12 15V3m-4 4 4-4 4 4M6 10H3v11h18V10h-3',
   copy:'M8 8h12v13H8zM4 16H3V3h12v1',
+  clue:'M10 3a7 7 0 1 1 0 14 7 7 0 1 1 0-14M15 15l6 6M7 10l2 2 4-4',
+  repeat:'M3 9h12a6 6 0 0 1 0 12h-2M9 3 3 9l6 6',
+  ready:'m2 12 4 4 9-10m-5 8 3 3L22 7',
+  tones:'M2 14h3l2-7 3 12 3-15 3 13 2-7 2 4h2',
+  layers:'M2 8l10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5',
+  reel:'M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0M10 7a2 2 0 1 0 4 0 2 2 0 1 0-4 0M6 15a2 2 0 1 0 4 0 2 2 0 1 0-4 0M14 15a2 2 0 1 0 4 0 2 2 0 1 0-4 0',
+  mic:'M9 5a3 3 0 1 1 6 0v6a3 3 0 1 1-6 0zM5 10v1a7 7 0 0 0 14 0v-1M12 18v4m-4 0h8',
   next:'M3 12h17m-7-7 7 7-7 7'
 };
 const icon=name=>'<svg width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+glyphs[name]+'"/></svg>';
@@ -39,9 +46,58 @@ if(!key){key=Array.from(crypto.getRandomValues(new Uint8Array(24)),n=>n.toString
 let state,busy=false,timer,selection=[],held='',queued=null,quiet=0;
 let dos=null,flight;
 let ambient;
+const presets={clue:'Tengo la pista',repeat:'Repite, por favor',ready:'Ya lo tengo'};
+const signals=()=>'<div class="duo-signals" role="group" aria-label="Enviar una señal a tu pareja">'+
+ Object.entries(presets).map(([kind,label])=>'<button type="button" data-do="signal" data-kind="'+kind+'" aria-label="Enviar a tu pareja · '+label+'">'+icon(kind)+label+'</button>').join('')+
+ '</div><span class="duo-ready" id="duo-sent" role="status">Sala para dos</span>';
+let liveStage='',incoming='',expiry,ackTimer,sending;
+function showSignal(s){
+ const received=document.getElementById('duo-received'),sent=document.getElementById('duo-sent');
+ if(!received||!sent)return;
+ const live=s.phase==='mansion'&&!s.mansion.ending;
+ const stamp=live?s.code+'-'+s.mansion.current:'';
+ if(!live||liveStage!==stamp){
+  liveStage=stamp;sending=null;incoming='';
+  window.clearTimeout(ackTimer);window.clearTimeout(expiry);
+  received.textContent='';sent.textContent='Sala para dos';
+  sent.hidden=!live;
+  room.querySelector('.duo-signals').hidden=!live;
+ }
+ if(!live)return;
+ const message=s.signal;
+ const sig=message&&Object.hasOwn(presets,message.kind)?message.kind+message.until:'';
+ if(incoming===sig)return;
+ window.clearTimeout(expiry);incoming=sig;
+ received.textContent=sig?'Tu pareja · '+presets[message.kind]:'';
+ if(sig){
+  quiet=0;
+  // Six seconds in view, with a longer delivery window for a sleeping phone.
+  expiry=window.setTimeout(()=>{received.textContent='';},Math.min(message.remaining,6000));
+ }
+}
+async function notifyPartner(kind){
+ if(!liveStage||sending||!Object.hasOwn(presets,kind)||state?.phase!=='mansion')return;
+ const code=state.code,stage=state.mansion.current,stamp=liveStage;
+ const sent=document.getElementById('duo-sent');
+ sending=stamp;window.clearTimeout(ackTimer);sent.textContent='Enviando…';
+ // This acknowledgement cannot replace a game view or delay a pending solution.
+ try{
+  const response=await fetch('/api/duo',{method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',
+   body:JSON.stringify({op:'signal',key,code,stage,kind}),signal:AbortSignal.timeout(5500)});
+  const result=await response.json();
+  if(liveStage!==stamp)return;
+  sent.textContent=!response.ok?'Señal no enviada':result.sent?'Señal enviada':'La escena ha cambiado';
+ }catch{if(liveStage===stamp)sent.textContent='Señal no enviada';}
+ finally{
+  if(liveStage===stamp){
+   sending=null;
+   ackTimer=window.setTimeout(()=>{sent.textContent='Sala para dos';},2700);
+  }
+ }
+}
 function stopPoster(){ambient?.destroy();ambient=null;}
 function poster(record){
- const art=record.art||entry?.art;
+ const art=(record.id||id)===1?'/portada-dos.jpg':record.art||entry?.art;
  if(!art)return '';
  const people=record.roles||window.Cartelera?.find(c=>c.id===record.id)?.roles||(record.id===id?entry?.roles:null);
  const part=(name,i)=>{
@@ -54,7 +110,10 @@ function poster(record){
 function animatePoster(){
  stopPoster();
  const scene=room.querySelector('.duo-cover');
- if(scene&&window.DosCine)ambient=window.DosCine(scene,{art:state?.art||art,fx:room.dataset.edition==='5'?['orfeo','martes','curva','monzon'][Number(room.dataset.world)-1]:'lluvia'});
+ if(scene&&window.DosCine){
+  const hotel=room.dataset.edition==='4';
+  ambient=window.DosCine(scene,{art:hotel?'/portada-dos.jpg':state?.art||art,fx:hotel?'sanTelmo':room.dataset.edition==='5'?['orfeo','martes','curva','monzon'][Number(room.dataset.world)-1]:'lluvia'});
+ }
 }
 let invite=strip(location.hash.slice(1));
 
@@ -67,6 +126,7 @@ function howTo(){
  return '<ol class="duo-how" aria-label="Cómo se juega">'+steps.map(([symbol,label,text])=>'<li>'+icon(symbol)+'<div><strong>'+label+'</strong><p>'+text+'</p></div></li>').join('')+'</ol>';
 }
 function lobby(){
+ liveStage='';incoming='';sending=null;
  room.dataset.world=String(id===87?1:Math.ceil(id/12));
  room.dataset.edition=id===87?'radio':edition(id);
  const last=(id===87||read('edition-'+id)===edition(id))&&read('recent-'+id),inviteOnly=valid(invite);
@@ -136,7 +196,10 @@ function map(g){
  return '<div class="map" aria-label="Plano de tu pareja" style="--w:'+g.length+'">'+g.join('').split('').map(v=>'<span class="'+(v==='#'?'wall':'')+'">'+({S:'Inicio',F:'Fin','#':'×','.':'·'}[v])+'</span>').join('')+'</div>';
 }
 function work(s){
- if(s.phase==='radio')return '<div class="field"><img class="radio" alt="" src="'+s.art+'">'+(s.audio?'<audio controls preload="metadata" src="/cinta87-piloto.wav"></audio><details><summary>Leer la señal</summary><p>Dos tonos cortos y uno largo, seguidos de un soplo.</p></details>':'')+'<p class="letter">'+esc(s.fragment)+'</p></div><section class="journal"><h2>'+esc(s.task)+'</h2><p>Dile a tu pareja qué has descubierto y pídele el dato que te falta.</p><div class="answers">'+s.options.map((x,i)=>button('mark',x,'',i)).join('')+'</div></section>';
+ if(s.phase==='radio'){
+  const [symbol,label]=[['tones','Señal de arranque'],['layers','Mesa de luz'],['reel','Bobina original'],['mic','Última emisión']][s.level];
+  return '<div class="field"><img class="radio" alt="" src="'+s.art+'">'+(s.audio?'<audio controls preload="metadata" src="/cinta87-piloto.wav"></audio><details><summary>Leer la señal</summary><p>Dos tonos cortos y uno largo, seguidos de un soplo.</p></details>':'')+'<p class="letter">'+esc(s.fragment)+'</p></div><section class="journal"><div class="duo-radio-step">'+icon(symbol)+label+'</div><h2>'+esc(s.task)+'</h2><p>Dile a tu pareja qué has descubierto y pídele el dato que te falta.</p><div class="answers">'+s.options.map((x,i)=>button('mark',x,'',i)).join('')+'</div></section>';
+ }
  if(s.phase==='puzzle'){
   if(s.rule)return '<div class="field"><p class="eyebrow">Solo tú ves esta pista</p><p class="letter">'+esc(s.rule)+'</p>'+(s.grid?map(s.grid)+'<p>Las cruces bloquean el camino. Indica los movimientos de casilla en casilla, sin diagonales.</p>':'')+'</div><section class="journal"><h2>Guía a tu pareja</h2><p>'+esc(s.task)+'</p><details><summary>Releer los fragmentos</summary>'+s.fragments.map(x=>'<p>'+esc(x)+'</p>').join('')+'</details><details><summary>Pista</summary><p>'+esc(s.hint)+'</p></details></section>';
   return '<div class="field"><p class="eyebrow">Solo tú tienes los mandos</p><h2>'+esc(s.task)+'</h2><p>Pide a tu pareja que te explique la pista. Cuéntale qué opciones tienes.</p><p>'+({dial:'Toca las ruedas para cambiar sus valores.',route:'Traza el recorrido por lados con ayuda del plano de tu pareja. Toca una casilla anterior para retroceder.',order:'Pulsa en orden. Vuelve a pulsar para retirar una opción.',balance:'Combina los pesos hasta igualar la cantidad que ve tu pareja.',talk:'Decidid juntos qué responder.',pick:'Elige todas las opciones que cumplan la regla.'}[s.type])+'</p></div><section class="journal"><div id="controls"></div><div class="row">'+button('solve','Comprobar','primary')+button('reset','Limpiar')+'</div></section>';
@@ -172,8 +235,9 @@ function paint(){
  stopPoster();
  if(s.mansion){
   if(s.mansion.ending)save('done-'+s.id,s.code);
-  if(dos){dos.update(s.mansion);return;}
-  room.innerHTML='<div class="top"><span class="eyebrow">'+caseName(s.id)+' · '+esc(s.title)+'</span><span class="duo-ready">Sala para dos</span></div><section id="dos-game"></section>';
+  if(dos){showSignal(s);dos.update(s.mansion);return;}
+  room.innerHTML='<div class="top duo-team"><span class="eyebrow">'+caseName(s.id)+' · '+esc(s.title)+'</span>'+signals()+'</div><div class="duo-wire"><span id="duo-received" role="status" aria-atomic="true"></span></div><section id="dos-game"></section>';
+  showSignal(s);
   dos=window.DosMundos.mount(document.getElementById('dos-game'),{state:s.mansion,role:s.role.toUpperCase(),act,preview:true});
   window.scrollTo?.(0,0);
   return;
@@ -218,7 +282,10 @@ async function transmit(op,extra){
    if(response.status===404){if(state||op==='resume'||op==='sync'){save('until-'+(state?.id||id),'0');dos?.destroy();dos=null;state=null;retry=false;invite='';history.replaceState(null,'',location.pathname+location.search);lobby();}}
    return;
   }
-  if(state&&s.revision===state.revision&&s.code===state.code&&(!s.mansion||dos)){quiet++;if(op==='solve'||net.textContent.startsWith('Reconectando'))net.textContent='';return s;}
+  if(state&&s.revision===state.revision&&s.code===state.code&&(!s.mansion||dos)){
+   quiet++;if(s.mansion)showSignal(s);
+   if(op==='solve'||net.textContent.startsWith('Reconectando'))net.textContent='';return s;
+  }
   net.textContent='';
   if(!state){
    if(s.id!==87)save('edition-'+s.id,edition(s.id));
@@ -250,8 +317,11 @@ async function transmit(op,extra){
  }
 }
 room.addEventListener('click',async e=>{
- if(state?.mansion)return;
  const b=e.target.closest('button[data-do]');if(!b)return;
+ if(state?.mansion){
+  if(b.dataset.do==='signal')return notifyPartner(b.dataset.kind);
+  return;
+ }
  const op=b.dataset.do,n=Number(b.dataset.n),s=state;
  if(op==='create')return send('create');
  if(op==='resume')return send('sync',{code:read('recent-'+id)});

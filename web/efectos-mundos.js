@@ -2,7 +2,7 @@
 (()=>{
   'use strict';
   const $=sel=>document.querySelector(sel),html=document.documentElement;
-  if($('#lup-fx,.misterio-portada'))return;
+  if($('#lup-fx,.misterio-portada,.c87-standalone [data-radio-console]'))return;
   const modes={
     casa:[window.Cartelera?.[0]?.world||'El hotel','#a7d6d1','#f5bd72',146.83,820, [0,7,10,5]],
     orfeo:[window.Cartelera?.[1]?.world||'El club de las coartadas','#407f88','#ffbb63',146.83,560,[0,10,7,3,5,9,7,0]],
