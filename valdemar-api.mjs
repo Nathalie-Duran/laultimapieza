@@ -373,7 +373,7 @@ async function mansionSession({id,store,data,uid,scope,editorial,pair,mode,partn
     names.B=firstName(guest?.name||pair.guestName);
     partner={...partner,name:names[role==='A'?'B':'A']};
   }
-  const trialKey=stage=>(campaign?'series4/':'mansion/')+stage;
+  const trialKey=stage=>(campaign?'series'+campaign.editionFor(id)+'/':'mansion/')+stage;
   const view = record => {
     const mansion=edition==='mansion' && mode && rules ? rules.inspectMansion(record||{},role,input?.roomId,missionSession) : null;
     if(mansion){
@@ -469,7 +469,7 @@ async function mansionSession({id,store,data,uid,scope,editorial,pair,mode,partn
       recordCaseActivity(account,memberScope,id,started,newlyClosed?'end':'mansion');
       if (!saved.firstAdvancedAt && previousStage===1 && record.mansion?.current>1) saved.firstAdvancedAt=saved.updatedAt;
       if (memberScope==='paid') await store.touchNoticeActivity?.(member);
-      if (newlyClosed) await notifyEnding(store,member,account,memberScope,id);
+      if (newlyClosed) await notifyEnding(store,member,campaign?campaign.profile(account,memberScope):account,memberScope,id);
       await store.saveMemberData(member,account);
     }
   }

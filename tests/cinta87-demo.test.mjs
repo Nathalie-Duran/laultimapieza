@@ -136,11 +136,13 @@ test('al terminar, cada portada enlaza a su ficha y la acción principal respeta
     [{canPlay:true,state:{seasonAccess:{availableCases:[]}}},'Abrir mis juegos','/#casos']
   ]){
     const h=browser({club,storage:game.storage});
-    const cases=['Mi más sentido pésame','Servicio de cunas','Papá hasta la próxima parada','Un minuto de pena'];
+    const cases=['Mi más sentido pésame','La cena de mañana','Se ruega perder en silencio','Lo ha dicho la muñeca'];
     for(const [i,name] of cases.entries()){
-      assert.match(h.html,new RegExp('href="/valdemar/0'+(i+1)+'/"><img src="/valdemar-art-0'+(i+1)+'\\.webp"[^>]+><span>'+name+'</span>'));
+      const asset=i===0?'valdemar-art-01':'escena-'+(i+1);
+      const ext=i===0?'webp':'jpg';
+      assert.match(h.html,new RegExp('href="/valdemar/0'+(i+1)+'/"><img src="/'+asset+'[.]'+ext+'"[^>]+><span>'+name+'</span>'));
     }
-    assert.match(h.html,/Los que cobraron mi muerte · Primer mes/);
+    assert.match(h.html,/Misterios para dos · Primer mes/);
     assert.match(h.html,/¿Quién cobra por la muerte de Inés\?/);
     assert.doesNotMatch(h.html,/Vera desapareció|Investigar la boda|La novia de Valdemar/);
     assert.ok(h.html.includes('data-offer-kind="'+(club.canPlay?'play':'subscription')+'" href="'+href+'">'+label+'</a>'));

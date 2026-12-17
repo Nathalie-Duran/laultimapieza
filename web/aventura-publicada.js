@@ -24,7 +24,7 @@
     if(img.src.endsWith(fallback)===false)img.addEventListener('error',()=>{img.src=fallback;},{once:true});
     return img;
   }
-  const cover=id=>id>=13?'/mundo-'+id+'.webp':'/valdemar-art-'+String(id).padStart(2,'0')+'.webp';
+  const cover=id=>id>1?'/escena-'+id+'.jpg':'/valdemar-art-'+String(id).padStart(2,'0')+'.webp';
   function disclosure(label,children){
     const el=node('details');el.append(node('summary',label),...children);return el;
   }

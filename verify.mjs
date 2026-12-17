@@ -56,7 +56,7 @@ for(const item of context.ValdemarCatalog.items.slice(0,4)){
   const main=html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/)?.[1];
   assert.ok(main?.includes(context.ValdemarCatalog.detail(item.id,{})),'Ficha pública incompleta: '+url);
   assert.equal((main.match(/<h1\b/g)||[]).length,1,'La ficha necesita un título único: '+url);
-  assert.ok(html.includes('<title>'+item.title+' · Ficha · Los que cobraron mi muerte · La Última Pieza</title>'),url);
+  assert.ok(html.includes('<title>'+item.title+' · Ficha · '+(item.id===1?'Los que cobraron mi muerte':'El club de las coartadas')+' · La Última Pieza</title>'),url);
   assert.ok((await stat(new URL('.'+item.image,publicDir))).size>0,'Falta la foto de '+url);
 }
 console.log(`Verificados: ${context.STORIES.length} historias, ${endings} finales y ${media} referencias multimedia.`);

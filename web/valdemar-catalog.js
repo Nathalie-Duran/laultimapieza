@@ -18,145 +18,145 @@
   },
   {
     "id": 2,
-    "title": "Servicio de cunas",
-    "place": "Servicio de cunas",
-    "question": "En el San Telmo se facturaron doce camas infantiles. La camarera que hizo las habitaciones jura que solo tuvo que cambiar una sábana.",
-    "open": "En el mostrador del balneario os esperan tres llaves, un timbre y los retratos de doce supuestos huérfanos. La aseguradora pagó su estancia en 1996. Tere, la camarera de aquel turno, os pide que comprobéis algo antes de llamarla ladrona.",
+    "title": "La cena de mañana",
+    "place": "La cena de mañana",
+    "question": "Os pagan por posar con once desconocidos. La cámara que os fotografía es la de Mara. Mara está sentada a la mesa.",
+    "open": "Barcelona, 23 de junio de 1994, 21.00. Faltan veinticinco horas para el número estrella de la gala del Orfeo. Lleváis tres meses sin cobrar y una semana en la calle. Una agencia ofrece diez mil pesetas por posar de comensales. La dirección del encargo os lleva de vuelta al teatro. «Si nos reconoce el jefe, le pedimos lo que nos debe».",
     "month": 1,
-    "image": "/valdemar-art-02.webp",
-    "roleA": "Dentro del hotel",
-    "roleB": "Archivo del puerto",
-    "coverAlt": "Servicio de cunas · Los que cobraron mi muerte",
+    "image": "/escena-2.jpg",
+    "roleA": "Mara · Fotógrafa de sala",
+    "roleB": "Teo · Regidor de escena",
+    "coverAlt": "La cena de mañana · El club de las coartadas",
     "duration": "8 escenas"
   },
   {
     "id": 3,
-    "title": "Papá hasta la próxima parada",
-    "place": "Papá hasta la próxima parada",
-    "question": "El hombre al que Joel llamaba papá se bajó del tren sin despedirse. Atada al asiento dejó una maleta casi tan grande como el niño.",
-    "open": "Joel reconoce la ventanilla del expreso de las salinas en una foto del hotel. En la mesa del vagón hay una carta. En el archivo tenéis el equipaje que nadie reclamó al llegar a destino.",
+    "title": "Se ruega perder en silencio",
+    "place": "Se ruega perder en silencio",
+    "question": "Un hombre de esmoquin acaba de pagar veinte mil pesetas para que mañana su mujer lo vea comiendo sopa.",
+    "open": "23 de junio, 21.20. La escalera de los claveles conduce a una timba privada bajo el Orfeo. Tenéis fotos de mañana en los bolsillos y una invitación de Iris para descubrir a quiénes les acabáis de hacer un favor.",
     "month": 1,
-    "image": "/valdemar-art-03.webp",
-    "roleA": "Dentro del hotel",
-    "roleB": "Archivo del puerto",
-    "coverAlt": "Papá hasta la próxima parada · Los que cobraron mi muerte",
+    "image": "/escena-3.jpg",
+    "roleA": "Mara · Fotógrafa de sala",
+    "roleB": "Teo · Regidor de escena",
+    "coverAlt": "Se ruega perder en silencio · El club de las coartadas",
     "duration": "8 escenas"
   },
   {
     "id": 4,
-    "title": "Un minuto de pena",
-    "place": "Un minuto de pena",
-    "question": "El domingo que el pueblo entero lloró en la radio, alguien cobró por cada sollozo. Queda un micrófono abierto entre dos anuncios.",
-    "open": "La hemeroteca conserva la lista de donantes de una maratón benéfica de 1996. La grabación del hotel lleva un aviso a lápiz. «Escuchar con la luz del estudio apagada». Averiguad qué compró el dinero de los oyentes.",
+    "title": "Lo ha dicho la muñeca",
+    "place": "Lo ha dicho la muñeca",
+    "question": "La orden que acaba de dar Iris por los auriculares incluye un hipo que le quitasteis hace dos años con un susto.",
+    "open": "23 de junio, 22.00. La caja ha recibido por interfono una orden para mañana en la voz de Iris, la antigua ventrílocua. Si el dinero de la compañía deja la caja, su voz será la última en haberlo pedido.",
     "month": 1,
-    "image": "/valdemar-art-04.webp",
-    "roleA": "Dentro del hotel",
-    "roleB": "Archivo del puerto",
-    "coverAlt": "Un minuto de pena · Los que cobraron mi muerte",
+    "image": "/escena-4.jpg",
+    "roleA": "Mara · Fotógrafa de sala",
+    "roleB": "Teo · Regidor de escena",
+    "coverAlt": "Lo ha dicho la muñeca · El club de las coartadas",
     "duration": "8 escenas"
   },
   {
     "id": 5,
-    "title": "El barco de los domingos",
-    "place": "El barco de los domingos",
-    "question": "Cada domingo un ferry llevaba a doce niños de excursión. La única vez que la capitana se negó a salir, los padres recibieron las fotos de la travesía igualmente.",
-    "open": "En la terraza del hotel cuelga una foto de la excursión del Hogar de Sal. La capitana os envía el diario de aquel domingo, 13 de octubre de 1996. Si se demuestra que salió con el puerto cerrado, perderá el homenaje que el pueblo le ha organizado mañana.",
+    "title": "El peso del aplauso",
+    "place": "El peso del aplauso",
+    "question": "La taquillera jura que el dinero nunca sale de su vista. El pianista jura que puede hacer desaparecer un elefante bajo sus narices. Solo uno de ellos va a cobrar.",
+    "open": "23 de junio, 23.00. La gala del Orfeo hará una exhibición de lo recaudado antes del último número. Hay dos pases para un único carro, una voz falsificada y un ensayo general en marcha. Toña os deja hacer una prueba con sobres de periódico.",
     "month": 2,
-    "image": "/valdemar-art-05.webp",
-    "roleA": "Dentro del hotel",
-    "roleB": "Archivo del puerto",
-    "coverAlt": "El barco de los domingos · Los que cobraron mi muerte",
+    "image": "/escena-5.jpg",
+    "roleA": "Mara · Fotógrafa de sala",
+    "roleB": "Teo · Regidor de escena",
+    "coverAlt": "El peso del aplauso · El club de las coartadas",
     "duration": "8 escenas"
   },
   {
     "id": 6,
-    "title": "Una fortuna en el dobladillo",
-    "place": "Una fortuna en el dobladillo",
-    "question": "La puja del reloj de oro se ha quedado en veinte euros. Por el botón de plástico de al lado ofrecen ocho mil. Quedan dos minutos para que caiga el martillo.",
-    "open": "Venden el contenido del San Telmo. Inés quiere seguir el rastro de una caja de hierro que cayó al mar en 1996. El reloj que su dueño se quitó para rescatarla acaba de salir a subasta. Un comprador telefónico está haciendo algo muy raro.",
+    "title": "Fuera de servicio",
+    "place": "Fuera de servicio",
+    "question": "Un autobús con las ventanillas pintadas espera a una pasajera que pesa exactamente lo mismo que la caja del teatro.",
+    "open": "23 de junio, 23.45. El carro del Orfeo acaba de soltar un cesto de manteles en el muelle de carga. Habéis dejado una marca de papel dentro. En la calle hay tres autobuses alquilados para la verbena.",
     "month": 2,
-    "image": "/valdemar-subasta-lotes.webp",
-    "roleA": "Dentro del hotel",
-    "roleB": "Archivo del puerto",
-    "coverAlt": "Una fortuna en el dobladillo · Los que cobraron mi muerte",
+    "image": "/escena-6.jpg",
+    "roleA": "Mara · Fotógrafa de sala",
+    "roleB": "Teo · Regidor de escena",
+    "coverAlt": "Fuera de servicio · El club de las coartadas",
     "duration": "8 escenas"
   },
   {
     "id": 7,
-    "title": "Aguanta la respiración",
-    "place": "Aguanta la respiración",
-    "question": "En las fotos de un rescate hay dos personas en el agua. La que parece estar ahogándose es la que lleva la cámara.",
-    "open": "En el laboratorio del hotel os espera un rollo submarino de 1996. En el puerto conservan la carcasa de la cámara. Joel quiere saber por qué su madre, Adela, le dejó estas imágenes en lugar de una explicación.",
+    "title": "Fiado hasta el viernes",
+    "place": "Fiado hasta el viernes",
+    "question": "La mayor deuda del club está firmada con la huella de un dedo que su dueño no tiene.",
+    "open": "Viernes 24, 01.35. En el bar vacío del Orfeo tenéis un cuaderno de Pina, once bolsillos con las iniciales de los jugadores y un par de guantes de mago. El periódico del día llega antes que el desayuno.",
     "month": 2,
-    "image": "/valdemar-art-07.webp",
-    "roleA": "Dentro del hotel",
-    "roleB": "Archivo del puerto",
-    "coverAlt": "Aguanta la respiración · Los que cobraron mi muerte",
+    "image": "/escena-7.jpg",
+    "roleA": "Mara · Fotógrafa de sala",
+    "roleB": "Teo · Regidor de escena",
+    "coverAlt": "Fiado hasta el viernes · El club de las coartadas",
     "duration": "8 escenas"
   },
   {
     "id": 8,
-    "title": "Las señoras de las camelias",
-    "place": "Las señoras de las camelias",
-    "question": "Sesenta mujeres pagaron religiosamente por una flor blanca que nunca se llevaron a casa. La última acaba de pedir que le devuelvan el jardín.",
-    "open": "En el invernadero del San Telmo alguien ha dejado una camelia blanca sobre un banco. En el puerto guardan una libreta de pagos con sesenta firmas. Adela, la antigua tesorera del Hogar de Sal, ha prometido dar la cara cuando sepáis a quién corresponde esa flor.",
+    "title": "Un atraco de bolsillo",
+    "place": "Un atraco de bolsillo",
+    "question": "Iris ha prometido atracar el Orfeo. Para practicar el golpe se compra un bolso de señora de veintiséis centímetros.",
+    "open": "Viernes 24, 17.45. El taller Baena Hermanos abre para entregar los premios de la gala. Un inspector ha recogido vuestras pruebas y os pide que nadie toque los sobres de caja. Iris solo quiere un objeto que le pertenece.",
     "month": 2,
-    "image": "/valdemar-jardin-camelia.webp",
-    "roleA": "Dentro del hotel",
-    "roleB": "Archivo del puerto",
-    "coverAlt": "Las señoras de las camelias · Los que cobraron mi muerte",
+    "image": "/escena-8.jpg",
+    "roleA": "Mara · Fotógrafa de sala",
+    "roleB": "Teo · Regidor de escena",
+    "coverAlt": "Un atraco de bolsillo · El club de las coartadas",
     "duration": "8 escenas"
   },
   {
     "id": 9,
-    "title": "Se alquilan once centímetros",
-    "place": "Se alquilan once centímetros",
-    "question": "El hotel lleva treinta años cobrando alquiler por el espacio que hay entre dos paredes. El último recibo incluye desayuno.",
-    "open": "Jueves 15 de octubre. Las trabajadoras del San Telmo reunieron sus ahorros para comprar el hotel. Su título de participación se guardó en una sala de masajes que ya no existe. En el puerto queda el proyecto de reforma. En el dormitorio, un jarrón que nadie consigue mover.",
+    "title": "La mujer del esmoquin",
+    "place": "La mujer del esmoquin",
+    "question": "Matilde guarda todos los recibos de su marido. Uno lleva el sello de una tintorería que cerró hace seis años.",
+    "open": "Viernes 24, 18.30. Matilde deja las llaves de los dos palcos en la mesa del Orfeo. Lleva la caja de la cooperativa que ha comprado las entradas de la gala. Su marido cree que trabaja en casa los viernes.",
     "month": 3,
-    "image": "/valdemar-art-09.webp",
-    "roleA": "Dentro del hotel",
-    "roleB": "Archivo del puerto",
-    "coverAlt": "Se alquilan once centímetros · Los que cobraron mi muerte",
+    "image": "/escena-9.jpg",
+    "roleA": "Mara · Fotógrafa de sala",
+    "roleB": "Teo · Regidor de escena",
+    "coverAlt": "La mujer del esmoquin · El club de las coartadas",
     "duration": "8 escenas"
   },
   {
     "id": 10,
-    "title": "El cubierto de la novia",
-    "place": "El cubierto de la novia",
-    "question": "En la boda más cara del pueblo hubo dos mujeres con el mismo vestido. Una salió casada. La otra salió con el derecho a cobrar la mitad del hotel.",
-    "open": "La foto de un banquete de 1996 preside el comedor del San Telmo. Esa noche alguien cambió a la beneficiaria de la futura venta del edificio. Tere sirvió el café y recuerda haberse cruzado dos veces con la novia en la misma escalera.",
+    "title": "La prueba de imprenta",
+    "place": "La prueba de imprenta",
+    "question": "La foto es de ayer y el periódico es de mañana. Hay algo en el centro de la mesa que puede demostrarlo.",
+    "open": "Viernes 24, 20.40. La periodista trae al quiosco la ampliación y una diapositiva. En veinte minutos abren las puertas del Orfeo. En ochenta, Bruno espera tener una coartada en letra impresa y dos culpables a su medida.",
     "month": 3,
-    "image": "/valdemar-art-10.webp",
-    "roleA": "Dentro del hotel",
-    "roleB": "Archivo del puerto",
-    "coverAlt": "El cubierto de la novia · Los que cobraron mi muerte",
+    "image": "/escena-10.jpg",
+    "roleA": "Mara · Fotógrafa de sala",
+    "roleB": "Teo · Regidor de escena",
+    "coverAlt": "La prueba de imprenta · El club de las coartadas",
     "duration": "8 escenas"
   },
   {
     "id": 11,
-    "title": "Jaque por correo",
-    "place": "Jaque por correo",
-    "question": "Una partida de ajedrez ha durado treinta años. Ayer, por primera vez, los dos contrincantes movieron las blancas.",
-    "open": "Eusebio conserva las copias de las postales que recibe Inés cada aniversario de su falsa muerte. En la sala de juegos hay dos caballos oscuros y ningún rey. La asociación de ajedrez del puerto todavía guarda el tablero de los torneos por correspondencia.",
+    "title": "A petición del público",
+    "place": "A petición del público",
+    "question": "La taquillera se ha quedado muda. Hay alguien al otro lado de la pared repitiendo hasta su tos.",
+    "open": "Viernes 24, 21.55. Las pesetas están en la caja fuerte. El carro lleva once sobres de prueba vigilados por un inspector. Una mano de nácar asoma junto al piano. Iris la reconoce desde su silla.",
     "month": 3,
-    "image": "/valdemar-art-11.webp",
-    "roleA": "Dentro del hotel",
-    "roleB": "Archivo del puerto",
-    "coverAlt": "Jaque por correo · Los que cobraron mi muerte",
+    "image": "/escena-11.jpg",
+    "roleA": "Mara · Fotógrafa de sala",
+    "roleB": "Teo · Regidor de escena",
+    "coverAlt": "A petición del público · El club de las coartadas",
     "duration": "8 escenas"
   },
   {
     "id": 12,
-    "title": "Firmen los difuntos",
-    "place": "Firmen los difuntos",
-    "question": "Hay doce cheques sobre la mesa. Podéis salir con el dinero en diez minutos. Basta con certificar que una mujer de la limpieza jamás quiso ser dueña de un hotel.",
-    "open": "Viernes 16 de octubre de 2026. El San Telmo se vende a mediodía. Teresa Oria quiere doce firmas antes de que entre el comprador. En la calle esperan sesenta trabajadoras y sus familias. Dentro, Inés acaba de descubrir cuánto vale su muerte.",
+    "title": "Once testigos de buena fe",
+    "place": "Once testigos de buena fe",
+    "question": "Once personas juran haber visto a Mara y a Teo llevarse el dinero. A la hora del robo ninguna de ellas estaba en la sala.",
+    "open": "Viernes 24, 22.35. En la cochera, los jugadores rompen el papel de sus sobres. El dinero que esperaban tiene dibujado un tranvía. El del esmoquin le enseña a Matilde su firma en un billete. «He firmado un recibo, te lo juro».",
     "month": 3,
-    "image": "/valdemar-art-12.webp",
-    "roleA": "Dentro del hotel",
-    "roleB": "Archivo del puerto",
-    "coverAlt": "Firmen los difuntos · Los que cobraron mi muerte",
+    "image": "/escena-12.jpg",
+    "roleA": "Mara · Fotógrafa de sala",
+    "roleB": "Teo · Regidor de escena",
+    "coverAlt": "Once testigos de buena fe · El club de las coartadas",
     "duration": "8 escenas"
   }
 ].map(item=>Object.freeze(item));
@@ -223,7 +223,7 @@
       const local=(item.id-1)%12+1;
       const href=item.world?'/#'+item.world+'?lugar='+local+'&amp;seccion=ficha':path(item.id);
       const priority=listing&&index===0?'fetchpriority="high"':'loading="lazy"';
-      const photo=`<div class="vd-photo"><img src="${item.image||'/mundo-'+item.id+'.webp'}" alt="${valdemarShelf?esc(item.coverAlt):''}" width="764" height="508" ${priority} decoding="async">${listing?'':'<span class="vd-location">'+esc(item.place)+'</span>'}</div>`;
+      const photo=`<div class="vd-photo"><img src="${item.image||'/escena-'+item.id+'.jpg'}" alt="${valdemarShelf?esc(item.coverAlt):''}" width="764" height="508" ${priority} decoding="async">${listing?'':'<span class="vd-location">'+esc(item.place)+'</span>'}</div>`;
       const summary=`<h3>${esc(item.title)}</h3><p>${esc(item.question)}</p>`;
       if(!listing)return `<article class="vd-card"><a href="${href}" aria-label="Ver ${esc(item.title)}">${photo}<div class="vd-card-copy">${summary}<div class="vd-card-foot"><span>${item.duration} · A solas o en pareja</span><span class="vd-open" aria-hidden="true">→</span></div></div></a></article>`;
       const available=listing.allowed.has(item.id),recovered=item.id===1
@@ -238,11 +238,11 @@
     return listing?`<vd-block-progress class="vd-block-shelf"${listing.progress?' data-progress-known':''}>${contents}</vd-block-progress>`:contents;
   }
   function home() {
-    return `<section class="vd-section vd-home" aria-labelledby="shelf-title"><header class="vd-head"><div><p class="vd-label">Los que cobraron mi muerte · Primer mes</p><h2 id="shelf-title" tabindex="-1">Cuatro historias para tu próxima noche.</h2></div><nav class="vd-route-links" aria-label="Explorar Los que cobraron mi muerte"><a class="vd-textlink" href="/#casos">Ver los 12 juegos</a><a class="vd-textlink" href="/#mapa">Plano secreto</a></nav></header>${cards(1)}</section>`;
+    return `<section class="vd-section vd-home" aria-labelledby="shelf-title"><header class="vd-head"><div><p class="vd-label">Misterios para dos · Primer mes</p><h2 id="shelf-title" tabindex="-1">Cuatro historias para tu próxima noche.</h2></div><nav class="vd-route-links" aria-label="Explorar Los que cobraron mi muerte"><a class="vd-textlink" href="/#casos">Ver los 12 juegos</a><a class="vd-textlink" href="/#mapa">Plano secreto</a></nav></header>${cards(1)}</section>`;
   }
   function list(opts={}) {
     const collections=window.Colecciones;
-    const season=collections?.catalogBoard?.()||{name:'Los que cobraron mi muerte',board:'mapa',genre:'Misterio',action:'Desplegar el plano'};
+    const season=collections?.catalogBoard?.()||{name:'El club de las coartadas',board:'mapa',genre:'Misterio',action:'Desplegar el plano'};
     const world=season.board;
     const month=[1,2,3].includes(Number(opts.month))?Number(opts.month):1;
     const first=(month-1)*4+1;
@@ -294,7 +294,7 @@
     return `<article class="vd-detail vd-case-file">
       <header class="vd-file-hero">
         <figure class="vd-file-photo"><img src="${item.image}" alt="${esc(item.coverAlt)}" width="764" height="508" fetchpriority="high"></figure>
-        <div class="vd-file-intro"><p class="vd-label">Los que cobraron mi muerte · Mes ${item.month} · Caso ${number(item.id)}</p>
+        <div class="vd-file-intro"><p class="vd-label">${item.id===1?'Los que cobraron mi muerte':'El club de las coartadas'} · Mes ${item.month} · Caso ${number(item.id)}</p>
           <h1 tabindex="-1">${esc(item.title)}</h1><p class="vd-hook">${esc(item.question)}</p>
           <ul class="vd-file-facts" aria-label="Datos del juego"><li>Prólogo y seis escenas</li><li>En pareja o a solas con el pase</li></ul>
           <a class="abre-prologo" href="/pareja/?caso=${item.id}">Jugar el prólogo gratis</a>
@@ -306,7 +306,7 @@
       <div><h2 id="vd-file-roles-title">Dos versiones de la misma noche</h2><p>${esc(item.open)}</p>
       <a class="vd-textlink" href="/#como-se-juega">Cómo se juega</a>
       <details class="vd-modes-help"><summary>Preparar la partida en pareja</summary><p>Para el prólogo, una persona crea la sala y comparte el enlace. Para la historia completa, cada persona necesita su pase. Elegíos en vuestros perfiles y seleccionad «En pareja» al entrar.</p><a href="/#perfil">Ver mi compañero de juego</a></details></div>
-      <ol><li><strong>A · ${esc(item.roleA)}</strong>Examina las huellas en el balneario. Lo que encuentres ayuda a interpretar los documentos del puerto.</li><li><strong>B · ${esc(item.roleB)}</strong>Busca el registro que corresponde a la pista del hotel. Describe sus detalles sin enseñar tu pantalla.</li></ol></section>
+      <ol><li><strong>A · ${esc(item.roleA)}</strong>${item.id===1?'Examina las huellas en el balneario. Lo que encuentres ayuda a interpretar los documentos del puerto.':'Inspecciona la sala y los negativos. Explica a Teo qué detalles de la función aparecen donde menos lo esperabas.'}</li><li><strong>B · ${esc(item.roleB)}</strong>${item.id===1?'Busca el registro que corresponde a la pista del hotel. Describe sus detalles sin enseñar tu pantalla.':'Reconstruye los movimientos entre bastidores. Solo tú puedes contarle a Mara qué pasaba fuera del encuadre.'}</li></ol></section>
       <nav class="vd-actions" aria-label="Otros casos">${item.id>1?`<a class="vd-textlink" href="${path(item.id-1)}">← ${esc(get(item.id-1).title)}</a>`:''}<a class="vd-textlink" href="/#casos?mes=${item.month}">Todos los casos</a>${item.id<12?`<a class="vd-textlink" href="${path(item.id+1)}">${esc(get(item.id+1).title)} →</a>`:''}</nav>
       ${window.RetosTemporada?.acceso?.(item.id,unlocked)||''}${window.Colecciones?.reliquiaDeJuego?.(item.id,opts.seasonAccess)||''}
     </article>`;

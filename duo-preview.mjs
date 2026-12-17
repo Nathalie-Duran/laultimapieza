@@ -1,6 +1,6 @@
 // Public two-screen investigations. Only the current private view crosses the wire.
 import {randomBytes,randomInt,createHash} from 'node:crypto';
-import {inicio,vista,jugar,shop} from './series.mjs';
+import {inicio,vista,jugar,shop,editionFor} from './series.mjs';
 import {ApiError} from './auth-provider.mjs';
 const radio={
  id:87,name:'La cinta 87',art:'/cinta87-mesa.webp',
@@ -134,7 +134,8 @@ export function makeDuo(withStore){
   if(typeof input.code!=='string'||!/^[A-Z2-9]{10}$/.test(input.code)||!['join','sync','mark','solve'].includes(input.op))invalid();
   return withStore(async store=>{
    const room=await store.readDuo(input.code,input.op!=='sync');
-   if(!room||now>=room.expires||room.id!==87&&(room.mansion?.version!==4||room.mansion?.id!==room.id))missing();
+   if(!room||now>=room.expires||room.id!==87&&(room.mansion?.version!==editionFor(room.id)||
+      room.mansion.id!==room.id||room.mansion.preview!==true))missing();
    const before=room.revision;
    if(input.op==='join'&&!room.b&&room.a!==hash){room.b=hash;room.revision++;}
    const role=room.a===hash?'a':room.b===hash?'b':null;

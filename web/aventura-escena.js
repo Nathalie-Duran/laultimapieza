@@ -1,10 +1,10 @@
 (() => {
   'use strict';
   const boards={
-    valdemar:{title:'Los que cobraron mi muerte',symbol:'◇',inspect:'Inspeccionar el lugar',bag:'Inventario'},
-    expedicion:{title:'El mar de los tejados',symbol:'✧',inspect:'Explorar la escala',bag:'Mochila de expedición'},
-    umbravia:{title:'Cuando te duermas',symbol:'◐',inspect:'Alumbrar el lugar',bag:'Objetos del camino'},
-    necropolis:{title:'El beso de los ladrones',symbol:'◉',inspect:'Examinar el enclave',bag:'Inventario de campo'}
+    valdemar:{title:'El club de las coartadas',symbol:'◇',inspect:'Inspeccionar el lugar',bag:'Inventario'},
+    expedicion:{title:'La oficina de los martes',symbol:'✧',inspect:'Explorar la escala',bag:'Mochila de expedición'},
+    umbravia:{title:'La curva de los ausentes',symbol:'◐',inspect:'Alumbrar el lugar',bag:'Objetos del camino'},
+    necropolis:{title:'La deuda del monzón',symbol:'◉',inspect:'Examinar el enclave',bag:'Inventario de campo'}
   };
   const points=[[30,54],[66,43],[51,68],[75,63],[44,37]];
   const formats={audio:'Escuchar',ledger:'Examinar',testimony:'Leer',visual:'Examinar',web:'Consultar',text:'Leer'};
@@ -309,7 +309,7 @@
       }else if(section.matches('.md-game-help,.vd-help')){
         shared.update({...base,progress:'Pistas · '+(sceneContext.progress||story.title)});
       }else if(section.matches('.vhour-hotel-panel')){
-        shared.update({...base,progress:'Servicio de cunas',objective:'Examina el hotel y contrasta las pruebas con los testimonios.'});
+        shared.update({...base,progress:'La cena de mañana',objective:'Examina el escenario y contrasta las pruebas con los testimonios.'});
       }else shared.update({...base,progress:data.progress?.choice?'Desenlace guardado':sceneContext.progress,objective:currentHour?.stage?'Termina las etapas de la investigación para abrir el desenlace.':sceneContext.objective});
     }
     function nextStep(){
@@ -549,7 +549,7 @@
   function panelNavigation(frame,onSelect,options){
     const type=options?'case':'hotel',viewId=key=>type+'-vista-'+key;
     const shell=el('div',type+'-partida'),nav=el('nav',type+'-nav'),status=el('p',type+'-progress');
-    nav.setAttribute('aria-label',options?'Investigar en '+options.story.title:'Investigar en Servicio de cunas');
+    nav.setAttribute('aria-label',options?'Investigar en '+options.story.title:'Investigar en La cena de mañana');
     const labels={escenario:'Escenario',evidencias:'Evidencias',resolver:'Resolver',inventario:'Inventario',pistas:'Pistas',extra:'Reto extra',desenlace:'Desenlace'};
     const buttons=new Map(),screens=new Map();
     for(const [key,label] of Object.entries(labels)){

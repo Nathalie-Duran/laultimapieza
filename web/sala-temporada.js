@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const rooms = {expedicion:2, umbravia:3, necropolis:4};
-  const seasons = {2:'El mar de los tejados', 3:'Cuando te duermas', 4:'El beso de los ladrones'};
+  const seasons = {2:'La oficina de los martes', 3:'La curva de los ausentes', 4:'La deuda del monzón'};
   const compass = {N:'Norte', E:'Este', S:'Sur', O:'Oeste'};
   const instructions = {
     select:'Toca una pieza para marcarla. Tócala de nuevo para quitar la marca.',

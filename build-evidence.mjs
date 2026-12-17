@@ -79,7 +79,7 @@ const valdemarPaths = [];
 for (const item of ctx.ValdemarCatalog.items) {
   const path = ctx.ValdemarCatalog.path(item.id);
   const directory = new URL('.'+path, publicDir);
-  const title = item.title+' · Ficha · Los que cobraron mi muerte · La Última Pieza';
+  const title = item.title+' · Ficha · '+(item.id===1?'Los que cobraron mi muerte':'El club de las coartadas')+' · La Última Pieza';
   const metadata = head(title, item.question, base+path, base+item.image)
     .replace(/<meta property="og:image:(?:width|height)"[^>]*>/g, '');
   const html = publicShell

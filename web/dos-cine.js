@@ -273,7 +273,76 @@
       }
       dust(340,195,328,202,45);
     }
-    const scene=({lluvia:glass,puerto:tide,insomnio:visitor,desierto:desert,verja:gate,umbral:threshold,salon,pozo:courtyard,riego:greenhouse,
+    // The light is decorative. All information for play remains in the readable cards.
+    function orfeo(){
+      const amber='255,180,83',blue='115,217,236';
+      for(const i of [0,1]){
+        const x=i?820:170,sway=.2*sin(.45*t+4*i),tint=i?blue:amber;
+        c.save();c.translate(x,-64);c.rotate((i?.42:-.42)+sway);
+        const beam=c.createLinearGradient(0,0,0,750);
+        beam.addColorStop(0,rgba(tint,.21));beam.addColorStop(.58,rgba(tint,.052));beam.addColorStop(1,rgba(tint,0));
+        c.fillStyle=beam;c.beginPath();c.moveTo(-14,0);c.lineTo(14,0);
+        c.lineTo(168,740);c.lineTo(-168,740);c.closePath();c.fill();
+        glow(0,118,60,205,tint,.085);c.restore();
+        glow(x,5,220,82,tint,.13+.04*sin(.8*t+i));
+      }
+      dust(505,302,490,308,75);
+      for(const x of [30,970])for(let i=0;i<5;i++){
+        const fade=sin(.45*t+i*.83+x)**6;
+        glow(x+cos(t*.65+i)*13,80+113*i,33,49,amber,.3*fade);
+      }
+    }
+    function martes(){
+      // Paper in the draught of a pneumatic tube.
+      const mint='132,248,203',apricot='255,188,107';
+      glow(135,45,345,193,mint,.12);glow(936,500,310,190,apricot,.13);
+      for(let i=0;i<13;i++){
+        const [p,q,d,k]=field[i];
+        const u=fract(t*(.046+.036*d)+p),x=1150*u-75,y=100+411*q+68*sin(u*tau+5*p)-35*u;
+        c.save();c.translate(x,y);c.rotate(.7*sin(t*1.7+p*tau)-.33);
+        c.scale((.25+.75*d)*(.12+.88*Math.abs(sin(1.38*t+k*10))),.25+.75*d);
+        c.fillStyle=rgba(i%3?white:apricot,.48*sin(PI*u));c.beginPath();
+        c.moveTo(-8,-5);c.quadraticCurveTo(2,-8,8,-5);c.lineTo(8,5);c.quadraticCurveTo(2,2,-8,5);c.fill();
+        c.restore();
+      }
+      const u=fract(t*.135),x=1160*u-80;
+      glow(x,582,151,53,mint,.27*sin(PI*u));glow(1000-x,13,135,49,apricot,.25*sin(PI*u));
+    }
+    function curva(){
+      rain(.57);
+      for(let i=0;i<20;i++){
+        const [p,q,d]=field[i],u=fract(p+t*(.015+.025*d));
+        glow(1360*u-175,320+211*q+sin(t*.72+i)*18,280+38*q,52+62*d,'194,224,210',sin(PI*u)*.136);
+      }
+      // Headlamps pass through the mist and die out behind the bend.
+      const approach=fract(t/15+.46);
+      if(approach<.34){
+        const f=approach/.34,light=sin(PI*f)**3;
+        const x=(ruin?1040:-40)+(ruin?-1:1)*1200*f*f;
+        glow(x,445,125+280*f,88+70*f,'255,233,180',light*.33);
+        glow(x,557,94+163*f,42,'249,211,167',light*.15);
+      }
+      glow(1000,316,204,182,'255,82,57',.09*(1+sin(2*t)));
+    }
+    function monzon(){
+      // Phases travel shorewards. The foam thins as each wave runs out.
+      const teal='131,235,237';
+      for(let j=0;j<3;j++){
+        const u=fract(t*.128+j/3),a=sin(PI*u);
+        const height=x=>615-81*u+12*sin(.012*x+5*u)+5*sin(.031*x-4*u+j)+2*cos(x*.061+6*u);
+        c.beginPath();c.moveTo(0,600);
+        for(let x=0;x<=1000;x+=5)c.lineTo(x,height(x));
+        c.lineTo(1000,600);c.closePath();c.fillStyle=rgba('77,182,193',.14*a);c.fill();
+        for(let i=0;i<50;i++){
+          const [p,q,d,k]=field[i+j*50],x=p*1000+12*sin(t+q*7);
+          const y=height(x)+21*d-44*k*a*(1-u);
+          oval(x,y,1+12*q*a,.5+2*d,rgba(white,a*(.13+.22*d)));
+        }
+      }
+      glow(196+62*sin(t*.4),541,430,200,teal,.14+.05*cos(t));
+      glow(894,46,242,190,gold,.17+.05*sin(.54*t));dust(279,255,381,215,22);
+    }
+    const scene=({orfeo,martes,curva,monzon,lluvia:glass,puerto:tide,insomnio:visitor,desierto:desert,verja:gate,umbral:threshold,salon,pozo:courtyard,riego:greenhouse,
       astros:orrery,tunel:echoes,camara:chamber})[fx]||desk;
     function feedback(){
       const [x,y]=prevPoint,p=(t-ping)/.58;

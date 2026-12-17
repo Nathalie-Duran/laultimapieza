@@ -88,7 +88,7 @@ test('Los 48 episodios exigen dos vistas privadas por escena y permiten reconect
       const expected=vista(internal.mansion,client.role.toUpperCase());
       assert.deepEqual(client.mansion,JSON.parse(JSON.stringify(expected)));
       assert.equal(client.mansion.current,stage);
-      assert.equal(client.mansion.version,4);
+      assert.equal(client.mansion.version,c.id===1?4:5);
       assert.ok(!client.mansion.ending);
       assert.deepEqual(await resumed(client.role,{op:'sync',code}),client);
     }
@@ -137,6 +137,28 @@ test('Las antiguas salas de la mansión ya no se pueden retomar, aunque tengan t
   });
   await call('a','sync',{},404);
   await call('b','join',{},404);
+});
+
+test('una sala antigua solo admite reconexión si pertenece al piloto y al prólogo',async()=>{
+  const store=localDuoStore();
+  for(const id of [1,2,48]){
+    const {call,code}=await pair(id,store);
+    await store(async db=>{
+      const room=await db.readDuo(code,true);
+      room.mansion.version=4;
+      await db.writeDuo(room,false);
+    });
+    if(id===1){
+      assert.equal((await call('b','sync')).mansion.version,4);
+      await store(async db=>{
+        const room=await db.readDuo(code,true);
+        room.mansion.preview=false;
+        await db.writeDuo(room,false);
+      });
+    }
+    await call('a','sync',{},404);
+    await call('b','join',{},404);
+  }
 });
 
 test('La sala conserva la escena al sincronizar y confirma una acción enviada durante el sondeo',async()=>{

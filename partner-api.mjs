@@ -8,6 +8,7 @@ import {mergeStageEvidence} from './season-career.mjs';
 import {notifyEnding} from './play-notices.mjs';
 import {publicPartnerOffer} from './partner-offer.mjs';
 import {firstName} from './companion-invitations.mjs';
+import {editionFor,inicio} from './series.mjs';
 
 const day=86400000;
 const emailAddress=value=>typeof value==='string'?value.trim().toLowerCase():'';
@@ -113,14 +114,19 @@ async function accept(store,billing,user,row,now,scope){
   row.progress.hourStep=Math.min(...personal.map(record=>record.choice && record.choice!=='mansion-sealed'?5:record.hourStep||0));
   row.progress.deduced=personal.every(record=>record.deduced||record.choice && record.choice!=='mansion-sealed');
   const checkpoints=personal.map(record=>record.mansion);
-  if(checkpoints.some(state=>state?.version===4)) {
+  const edition=editionFor(row.caseId);
+  if(checkpoints.some(state=>state?.version===edition)) {
     row.progress.mansionEdition='mansion';
     row.progress.mansionLegacy=false;
-    if(checkpoints.every(state=>state?.version===4 && state.id===row.caseId && state.preview===false)){
+    if(checkpoints.every(state=>state?.version===edition && state.id===row.caseId && state.preview===false)){
       // Start at the earliest shared chapter. Answers and ballots from another
       // pairing are private. Even if both finished before, play the decision together.
       const first=checkpoints.sort((a,b)=>a.current-b.current)[0];
-      row.progress.mansion={...structuredClone(first),completed:false,panels:[],votes:{},revision:0};
+      // Only carry the chapter number across teams. A previous partner's
+      // confidences and their timing are private to the original pairing.
+      row.progress.mansion=row.caseId===1
+        ? {...structuredClone(first),completed:false,panels:[],votes:{},revision:0}
+        : {...inicio(false,row.caseId),current:first.current};
     }
   } else if(row.caseId===1) {
     row.progress.mansionLegacy=personal.some(record=>record.mansionLegacy);

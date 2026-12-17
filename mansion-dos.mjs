@@ -1,9 +1,10 @@
 import {ApiError} from './auth-provider.mjs';
-import {inicio, vista, jugar, ayuda, getCase, getStages} from './series.mjs';
+import {inicio, vista, jugar, ayuda, getCase, getStages, editionFor} from './series.mjs';
+export {editionFor};
 
-// The same version is used in 48 cases. Check both the slot and the edition.
+// The pilot keeps its original edition. All other slots have new stories.
 // A checkpoint from the free prologue never unlocks the continuation.
-export const currentMansion = (record,id) => record?.mansion?.version === 4 &&
+export const currentMansion = (record,id) => record?.mansion?.version === editionFor(id) &&
   record.mansion.id===id && record.mansion.preview===false;
 
 export function retireMansion(record,id,shared=false) {

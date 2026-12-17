@@ -1,5 +1,6 @@
 import { ApiError } from './auth-provider.mjs';
 import { seasonBlocks, SEASON_NAMES } from './progression.mjs';
+import { editionFor } from './series.mjs';
 import { hasCaseActivity,recordCaseActivity } from './season-activity.mjs';
 import { mansionArcadeCatalog } from './web/mansion-arcade-catalog.js';
 
@@ -80,7 +81,10 @@ function missingEndingRewards(data,scope) {
     const record=records[id];
     if(!record)continue;
     const mansion=id===1 && record.mansion?.completed===true;
-    const series=record.mansion?.version===4 && record.mansion.id===id && record.mansion.completed===true;
+    // Settle outstanding keys from the retired edition before replacing its
+    // checkpoint. The ledger grants only one ending reward per slot.
+    const series=[4,editionFor(id)].includes(record.mansion?.version) && record.mansion.id===id &&
+      record.mansion.preview===false && record.mansion.completed===true;
     if(!mansion && !series && (typeof record.choice!=='string'||!record.choice.trim()||record.choice==='mansion-sealed'))continue;
     if(!rewarded.has(id))missing.push({id,mansion,at:Number.isFinite(record.completedAt)?record.completedAt:null});
   }
@@ -229,7 +233,7 @@ export function campaignAccess(access,data,scope) {
   if(!Array.isArray(access?.completed)||!Array.isArray(access.seasons))return access;
   const completed=access.completed.filter(id=>{
     const state=data.valdemarCaseProgress?.[scope]?.[id]?.mansion;
-    return state?.version===4 && state.id===id && state.preview===false && state.completed===true;
+    return state?.version===editionFor(id) && state.id===id && state.preview===false && state.completed===true;
   });
   if(completed.length===access.completed.length)return access;
   const seasons=access.seasons.map((item,index)=>{

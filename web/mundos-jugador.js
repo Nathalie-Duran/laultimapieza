@@ -45,7 +45,7 @@
     if(c.sideVoice)window.ValdemarHour?.stopVoice?.(c.sideVoice);
     c.observer?.disconnect();
     const panel=el('article',null,'md-unavailable'),art=el('img');
-    art.src='/mundo-'+c.item.id+'.webp';art.alt='';
+    art.src='/escena-'+c.item.id+'.jpg';art.alt='';
     panel.append(art,el('h1',c.item.title),el('p',message));
     if(new URLSearchParams(location.hash.split('?')[1]).get('seccion')==='reto'){
       panel.append(link('Volver a los retos de '+worlds.nameOf(c.item.world),'/#desafios?mundo='+c.item.world));
@@ -185,7 +185,7 @@
     const target=c.sideContent,side=c.data.side;
     target.replaceChildren(window.AventuraEscena.challengeHeader({
       id:c.item.id,world:c.item.world,title:side.title,caseTitle:c.item.title,
-      photo:window.RetosTemporada?.ficha(c.item.id)?.photo||'/mundo-'+c.item.id+'.webp'
+      photo:window.RetosTemporada?.ficha(c.item.id)?.photo||'/escena-'+c.item.id+'.jpg'
     }));
     if(!replay && c.data.wallet.won.includes(c.item.id)){
       target.append(live(feedback||'Reto resuelto. Ya recibiste las llaves de esta actividad.'),button('Consultar mis pistas',()=>select(c,'pistas',true),'md-cta'),button('Repetir el reto sin premio adicional',()=>{
@@ -222,7 +222,7 @@
     c.balance=el('span','','vd-balance');c.balance.setAttribute('aria-live','polite');
     links.append(link('Volver a la ficha',place+'&seccion=ficha'),link(edition.returnLabel,place),c.balance);
     const cover=el('div',null,'vd-block-cover'),photo=el('img',null,'vd-block-photo');
-    photo.src='/mundo-'+item.id+'.webp';photo.alt=item.place;photo.width=768;photo.height=512;photo.decoding='async';
+    photo.src='/escena-'+item.id+'.jpg';photo.alt=item.place;photo.width=768;photo.height=512;photo.decoding='async';
     const copy=el('div',null,'vd-block-copy'),heading=el('h1',item.title);heading.tabIndex=-1;
     const number=item.id-edition.offset;
     copy.append(el('p',worlds.nameOf(item.world)+' · Bloque '+Math.ceil(number/4)+' · Juego '+String(number).padStart(2,'0'),'vd-block-label'),heading,el('p',item.question,'vd-block-pitch'));
@@ -254,7 +254,7 @@
     });
     const header=entryHeader(c);
     const navigation=window.AventuraEscena.caseNavigation(frame,(key,focus)=>select(c,key,focus),{
-      world:item.world,id:item.id,story,image:'/mundo-'+item.id+'.webp',place:item.place,alt:item.place,read:()=>c.data,playerName:()=>c.bridge.playerName?.(),
+      world:item.world,id:item.id,story,image:'/escena-'+item.id+'.jpg',place:item.place,alt:item.place,read:()=>c.data,playerName:()=>c.bridge.playerName?.(),
       actions:(kind,id)=>{
         if(kind==='decision'){select(c,'resolver',true);return;}
         if(kind==='ending'){select(c,'desenlace',true);return;}

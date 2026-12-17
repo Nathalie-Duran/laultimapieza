@@ -25,12 +25,12 @@ test('el plano opcional conserva el lugar y la temporada sin repetir la cabecera
   }
 });
 
-test('la ficha 12 abre su prólogo para visitantes y permite retomar la historia «Firmen los difuntos»',async()=>{
+test('la ficha 12 abre su prólogo para visitantes y permite retomar la historia «Once testigos de buena fe»',async()=>{
   const {ValdemarCatalog}=await publicSite();
   const guest=ValdemarCatalog.detail(12);
   const resumed=ValdemarCatalog.detail(12,{availableCases:[12],games:[{id:12,current:2,mode:'duo'}]});
   for(const html of [guest,resumed]){
-    assert.match(html,/<h1[^>]*>Firmen los difuntos<\/h1>/);
+    assert.match(html,/<h1[^>]*>Once testigos de buena fe<\/h1>/);
     assert.match(html,/<a class="abre-prologo" href="\/pareja\/\?caso=12">Jugar el prólogo gratis<\/a>/);
     assert.match(html,/<details class="vd-modes-help"><summary>Preparar la partida en pareja<\/summary>[\s\S]*?href="\/#perfil"/);
     assert.doesNotMatch(html,/vd-office-slip|Levantar la copia al carbón/);
@@ -84,7 +84,7 @@ test('la miga de los cuatro mapas vuelve al territorio activo y su nombre se con
 
 test('cada nombre editorial coincide en el catálogo, el mapa, el pase y la invitación al primer caso de su tablero',async()=>{
   const page=await publicSite();
-  const names=['Los que cobraron mi muerte','El mar de los tejados','Cuando te duermas','El beso de los ladrones'];
+  const names=['El club de las coartadas','La oficina de los martes','La curva de los ausentes','La deuda del monzón'];
   assert.deepEqual(SEASON_NAMES,names);
   for(const [index,season] of page.Colecciones.seasons.entries()){
     const name=names[index];
@@ -123,7 +123,7 @@ test('los doce bloques presentan exactamente los 48 destinos, con sus ilustracio
         const href=index?'/#'+season.board+'?lugar='+local+'&amp;seccion=ficha':page.ValdemarCatalog.path(id);
         assert.ok(html.includes('href="'+href+'"'),href);
         assert.ok(html.includes(game.title),game.title);
-        assets.add((game.image||'/mundo-'+id+'.webp').slice(1));
+        assets.add((game.image||'/escena-'+id+'.jpg').slice(1));
         ids.add(id);
       }
     }

@@ -3,7 +3,7 @@ import {regularAmountCents} from './partner-offer.mjs';
 const number=i=>String(i).padStart(2,'0');
 const price=(regularAmountCents/100).toFixed(2).replace('.',',')+' €';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const genres=['Suspense familiar','Aventura marítima','Terror psicológico','Romance y aventura'];
+const genres=['Novela negra','Comedia de ciencia ficción','Terror de carretera','Romance y aventura'];
 const heading=(p,title)=>`<div class="overline">${p}</div><h2>${esc(title)}</h2>`;
 const nav=`<header class="rail"><a class="word" href="/"><img src="/brand-logo.png" width="36" height="38" alt="">La Última Pieza</a>
 <nav aria-label="Principal"><a href="/#juegos-incluidos">Las cuatro series</a><a href="/prologos/">48 prólogos</a><a href="/suscripcion/">Suscripción</a></nav>
@@ -26,7 +26,7 @@ export function renderCatalogue(){
  <img class="still" alt="Inés en la entrada del balneario San Telmo, con la postal de luto en la mano." width="1860" height="846" fetchpriority="high" src="/ines-san-telmo.jpg">
  <canvas id="rain" aria-hidden="true"></canvas>
  <div class="copy">
- <div class="overline">Serie 01 &nbsp; / &nbsp; Suspense familiar</div>
+ <div class="overline">Especial de apertura &nbsp; / &nbsp; Suspense familiar</div>
  <h1 id="titular">Los que cobraron<br><em>mi muerte</em></h1>
  <p class="lead">${esc(first.hook)}</p>
  <div class="buttons"><a class="go" href="/pareja/?caso=1"><span aria-hidden="true">▶</span> Jugar gratis en pareja</a><button type="button" class="more" id="peek" aria-controls="carta">Examinar la postal</button></div>
@@ -43,9 +43,9 @@ export function renderCatalogue(){
  <div class="half"><div><span>A</span><div><h3>Dentro del hotel</h3><p>Levantas el sello de la postal. En el reverso hay tres gaviotas. A una le sobra un ala.</p></div></div><div><span>B</span><div><h3>Archivo del puerto</h3><p>Guardas el registro de los pases del hotel. Para abrir la verja necesitas que te describan lo que hay bajo el sello.</p></div></div></div>
  </section>
  <section class="wrap" id="juegos-incluidos"><div class="spread"><div>${heading('Elegid el género','Cuatro series para jugar a dos.')}</div><a class="under" href="/prologos/">Ver los 48 casos ↗</a></div>
- <div class="shelf">${worlds.map((w,i)=>`<article class="world"><a href="/prologos/#serie-${i+1}"><img alt="" src="${[first.art,'/mundo-13.webp','/mundo-25.webp','/mundo-37.webp'][i]}" width="764" height="508" loading="lazy"><div><small>0${i+1} &nbsp; / &nbsp; ${genres[i]}</small><h3>${esc(w.title)}</h3><p>${esc(w.tagline)}</p><b>Explorar 12 casos ↗</b></div></a></article>`).join('')}</div>
+ <div class="shelf">${worlds.map((w,i)=>`<article class="world"><a href="/prologos/#serie-${i+1}"><img alt="" src="${'/escena-'+(i*12+1)+'.jpg'}" width="764" height="508" loading="lazy"><div><small>0${i+1} &nbsp; / &nbsp; ${genres[i]}</small><h3>${esc(w.title)}</h3><p>${esc(w.tagline)}</p><b>Explorar 12 casos ↗</b></div></a></article>`).join('')}</div>
  </section>
- <section id="pase" class="wrap"><div class="spread"><div>${heading('Suscripción · Mes 01','Las cuatro historias del primer mes')}</div><a class="under" href="/#casos">Ver calendario ↗</a></div>
+ <section id="pase" class="wrap"><div class="spread"><div>${heading('Suscripción · Mes 01','El especial y tres noches en el Orfeo')}</div><a class="under" href="/#casos">Ver calendario ↗</a></div>
  <div class="shelf">${shop.slice(0,4).map(card).join('')}</div>
  <div class="pricing"><div><h3>${price} <small>por persona al mes · IVA incluido</small></h3><p>Dos pases para jugar en pareja. Cada cuota añade cuatro casos. Al completar una serie se abre el acceso a los bloques ya pagados de la siguiente. Podéis probar todos los prólogos antes de suscribiros.</p></div><a class="go" href="/suscripcion/">Ver la suscripción ↗</a></div>
  <details class="renovar"><summary>¿Cómo se renueva la suscripción?</summary><p>Cada pase se renueva mensualmente hasta completar las doce cuotas del catálogo o hasta que lo canceles. Consulta los requisitos del descuento para parejas en <a class="under" href="/condiciones.html#pareja">las condiciones del pase</a>.</p></details>
@@ -54,7 +54,7 @@ export function renderCatalogue(){
 }
 export function renderAll(){
  return shell('Los 48 prólogos para dos · La Última Pieza','Cuatro series, doce casos en cada una. Probad gratis los misterios en dos pantallas.',`
- <section class="wrap full"><div class="overline">Dos pantallas · Gratis sin registro</div><h1>Elegid vuestra <em>historia</em></h1><p class="lead">Una persona crea la sala. La otra abre la invitación. Contad lo que veis sin enseñaros las pantallas.</p>
+ <section class="wrap full"><div class="overline">Dos pantallas · Gratis sin registro</div><h1>Elegid vuestra <em>historia</em></h1><p class="lead">Una persona crea la sala. La otra abre la invitación. Contad lo que veis sin enseñaros las pantallas. Cada prólogo tiene dos escenas. En la historia completa, cada personaje decide cuándo confiarle su secreto al otro.</p>
  <nav class="selector">${worlds.map((w,i)=>`<a href="#serie-${i+1}">${esc(w.title)} ↓</a>`).join('')}</nav></section>
- ${worlds.map((w,i)=>`<section class="wrap" id="serie-${i+1}">${heading('0'+(i+1)+' / '+genres[i],w.title)}<p class="lead">${esc(w.logline)}</p><div class="shelf">${shop.slice(i*12,12+i*12).map(card).join('')}</div><a class="under" href="#contenido">Volver a las series ↑</a></section>`).join('')}`,true);
+ ${worlds.map((w,i)=>`<section class="wrap" id="serie-${i+1}">${heading('0'+(i+1)+' / '+genres[i],w.title)}<p class="lead">${esc(w.logline)}</p><p class="series-note">${i===0?'El caso 01 es un especial independiente. La historia de Mara y Teo comienza en el 02.':'Doce capítulos en orden · '+esc(w.roles.join(' / '))}</p><div class="shelf">${shop.slice(i*12,12+i*12).map(card).join('')}</div><a class="under" href="#contenido">Volver a las series ↑</a></section>`).join('')}`,true);
 }

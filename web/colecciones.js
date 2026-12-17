@@ -1,10 +1,10 @@
 (() => {
   'use strict';
   const seasons = [
-    {name:'Los que cobraron mi muerte', genre:'Suspense familiar', route:'casos', board:'mapa', art:'valdemar-cartografia.webp', seal:'Rosa de los Doce Rumbos', action:'Desplegar el plano'},
-    {name:'El mar de los tejados', genre:'Aventura', route:'expedicion', board:'expedicion', art:'ambar-tallado.webp', seal:'Medallón de Ámbar', action:'Abrir el tablero'},
-    {name:'Cuando te duermas', genre:'Terror psicológico', route:'umbravia', board:'umbravia', art:'umbravia-farol.webp', seal:'Farol del pueblo', action:'Explorar el pueblo abandonado'},
-    {name:'El beso de los ladrones', genre:'Romance y aventura', route:'necropolis', board:'necropolis', art:'necropolis-descenso.webp', seal:'Disco del Sol Velado', action:'Descender a las cámaras'}
+    {name:'El club de las coartadas', genre:'Novela negra', route:'casos', board:'mapa', art:'escena-1.jpg', seal:'Rosa de los Doce Rumbos', action:'Desplegar el plano'},
+    {name:'La oficina de los martes', genre:'Comedia y ciencia ficción', route:'expedicion', board:'expedicion', art:'escena-13.jpg', seal:'Medallón de Ámbar', action:'Abrir el tablero'},
+    {name:'La curva de los ausentes', genre:'Terror de carretera', route:'umbravia', board:'umbravia', art:'escena-25.jpg', seal:'Farol del pueblo', action:'Recorrer el puerto de montaña'},
+    {name:'La deuda del monzón', genre:'Romance y aventura', route:'necropolis', board:'necropolis', art:'escena-37.jpg', seal:'Disco del Sol Velado', action:'Trazar la ruta del bergantín'}
   ];
   function catalogRoute(board,month=1) {
     const world=board==='mapa'?'':'mundo='+board;
@@ -64,7 +64,7 @@
       <${heading} id="universe-heading">Mapa de temporadas</${heading}><p>${description}</p></div>
       <nav class="universe-chart" aria-label="Explorar las cuatro temporadas"><img src="/atlas-cuatro-mundos.webp" width="1520" height="855" alt="" ${primary?'fetchpriority="high"':'loading="lazy"'}>${pins}</nav>
       ${home?`<div class="universe-front-actions"><a class="universe-progress" href="/#tableros">Ver el recorrido de las cuatro temporadas <span aria-hidden="true">→</span></a>
-      ${letter?'<div class="universe-front-first"><span>Primer juego · Los que cobraron mi muerte</span><h3>Mi más sentido pésame</h3><p>Cada octubre, Inés recibe una postal por su propia muerte. Este año firma su hijo. Inés nunca ha tenido hijos.</p><a class="universe-door" href="/valdemar/01/">Abrir la postal <span aria-hidden="true">→</span></a></div>':''}</div>`:''}</section>`;
+      ${letter?'<div class="universe-front-first"><span>Especial · Los que cobraron mi muerte</span><h3>Mi más sentido pésame</h3><p>Cada octubre, Inés recibe una postal por su propia muerte. Este año firma su hijo. Inés nunca ha tenido hijos.</p><a class="universe-door" href="/valdemar/01/">Abrir la postal <span aria-hidden="true">→</span></a></div>':''}</div>`:''}</section>`;
   }
   const two = value => String(value).padStart(2,'0');
   const placeHref = (season,local) => '/#'+season.board+'?lugar='+local;
@@ -110,7 +110,7 @@
   function feature(season,action) {
     const item=action.item;
     return {
-      image:item ? item.image||'/mundo-'+item.id+'.webp' : '/'+season.art,
+      image:item ? item.image||'/escena-'+item.id+'.jpg' : '/'+season.art,
       place:item?.place||'',
       context:item ? season.name+' · Juego '+two((item.id-1)%12+1) : season.genre,
       title:item?.title||season.name,

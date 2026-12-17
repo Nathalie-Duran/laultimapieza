@@ -3,6 +3,7 @@
 const room=document.getElementById('room'),net=document.getElementById('net');
 const params=new URLSearchParams(location.search);
 const requested=Number(params.get('caso')),id=requested===87||Number.isInteger(requested)&&requested>0&&requested<=48?requested:1;
+const edition=n=>n===1?'4':'5';
 const entry=id===87?{title:'La cinta 87',art:'/cinta87-mesa.webp',world:'Radio Valdemar'}:window.Cartelera?.find(c=>c.id===id);
 const {title='Un misterio en pareja',art=''}=entry||{};
 document.title=title+' · Prólogo en pareja · La Última Pieza';
@@ -27,13 +28,14 @@ function poster(record){
 function animatePoster(){
  stopPoster();
  const scene=room.querySelector('.duo-cover');
- if(scene&&window.DosCine)ambient=window.DosCine(scene,{art,fx:['lluvia','puerto','insomnio','desierto'][Number(room.dataset.world)-1]});
+ if(scene&&window.DosCine)ambient=window.DosCine(scene,{art:state?.art||art,fx:room.dataset.edition==='5'?['orfeo','martes','curva','monzon'][Number(room.dataset.world)-1]:'lluvia'});
 }
 let invite=strip(location.hash.slice(1));
 
 function lobby(){
  room.dataset.world=String(id===87?1:Math.ceil(id/12));
- const last=(id===87||read('edition-'+id)==='4')&&read('recent-'+id),inviteOnly=invite.length===10;
+ room.dataset.edition=id===87?'radio':edition(id);
+ const last=(id===87||read('edition-'+id)===edition(id))&&read('recent-'+id),inviteOnly=invite.length===10;
  const secondary=inviteOnly?'<a class="price-link" href="/pareja/?caso='+id+'">Crear una sala nueva</a>':
   id===87?'<a class="price-link" href="/cinta-87.html">Prefiero jugar a solas</a>':'';
  room.innerHTML='<div class="lobby">'+poster(entry||{})+'<section><p class="eyebrow">'+esc(entry?.world||'Dos pantallas')+' · Prólogo</p><h1>'+esc(title)+'</h1>'+
@@ -83,6 +85,7 @@ async function act(input){
 function paint(){
  const s=state;
  room.dataset.world=String(s.id===87?1:Math.ceil(s.id/12));
+ room.dataset.edition=s.id===87?'radio':edition(s.id);
  if(s.phase==='wait'){room.innerHTML=invitation();animatePoster();return;}
  stopPoster();
  if(s.mansion){
@@ -132,7 +135,7 @@ async function transmit(op,extra){
   if(state&&s.revision===state.revision&&s.code===state.code&&(!s.mansion||dos)){quiet++;if(op==='solve'||net.textContent.startsWith('Reconectando'))net.textContent='';return s;}
   net.textContent='';
   if(!state){
-   if(s.id!==87)save('edition-'+s.id,'4');
+   if(s.id!==87)save('edition-'+s.id,edition(s.id));
    save('recent-'+s.id,s.code);save('until-'+s.id,String(s.expires));
    history.replaceState(null,'','/pareja/?caso='+s.id+'#'+s.code);
   }

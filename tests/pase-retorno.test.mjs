@@ -186,8 +186,8 @@ test('La cuota muestra cuatro juegos enlazados y tres bloques en la temporada',a
   assert.equal((guest.match(/class="pase-cartela"/g)||[]).length,4);
   assert.match(guest,/href="\/#tableros">Ver las temporadas/);
   for(const id of ['01','02','03','04'])assert.ok(guest.includes('href="/valdemar/'+id+'/"'));
-  assert.match(guest,/Los que cobraron mi muerte/);
-  assert.match(guest,/Servicio de cunas/);
+  assert.match(guest,/El club de las coartadas/);
+  assert.match(guest,/La cena de mañana/);
   assert.match(guest,/<h2 id="pase-juegos">Tu primer mes<\/h2>/);
   assert.match(guest,/automáticamente al abonar los 48 juegos/);
   assert.match(guest,/Ya tengo cuenta · Entrar/);
@@ -288,9 +288,9 @@ test('La vuelta de Stripe abre el siguiente juego disponible solo cuando el pago
   shop.page.ClubAccess.set({ownAccess:true,seasonAccess:{availableCases:[1,2,3,4],completed:[]}});
   assert.match(shop.page.ClubAccess.plans(),/href="\/#valdemar-jugar\?id=1">Empezar Mi más sentido pésame/);
   shop.page.ClubAccess.set({ownAccess:true,seasonAccess:{availableCases:[1,2,3,4,5],completed:[1,2,3,4]}});
-  assert.match(shop.page.ClubAccess.plans(),/href="\/#valdemar-jugar\?id=5">Abrir El barco de los domingos/);
+  assert.match(shop.page.ClubAccess.plans(),/href="\/#valdemar-jugar\?id=5">Abrir El peso del aplauso/);
   shop.page.ClubAccess.set({ownAccess:true,seasonAccess:{availableCases:[12,13],completed:[12]}});
-  assert.match(shop.page.ClubAccess.plans(),/href="\/#mundos-jugar\?id=13">Abrir Pan para un barrio hundido/);
+  assert.match(shop.page.ClubAccess.plans(),/href="\/#mundos-jugar\?id=13">Abrir Se vende un minuto suelto/);
   shop.page.ClubAccess.set({ownAccess:true,seasonAccess:{availableCases:[1,2],completed:[1,2]}});
   assert.match(shop.page.ClubAccess.plans(),/href="\/#casos">Ver mis juegos/);
   assert.deepEqual(shop.requests,[]);
@@ -305,7 +305,7 @@ test('La renovación muestra títulos confirmados del próximo bloque en Mi susc
   const current=nextUnlock=>{shop.page.ClubAccess.set({...member,nextUnlock});return shop.page.ClubAccess.plans();};
   assert.match(current({at,caseIds:[5,6,7,8]}),/11 de enero de 2090/);
   for(const id of [5,6,7,8])assert.ok(current({at,caseIds:[5,6,7,8]}).includes(shop.page.ValdemarCatalog.get(id).title));
-  assert.match(current({at,caseIds:[13,14,15,16]}),/Pan para un barrio hundido/);
+  assert.match(current({at,caseIds:[13,14,15,16]}),/Se vende un minuto suelto/);
   for(const unlock of [null,{at,caseIds:[101]},{at:at+1,caseIds:[5,6,7,8]}])assert.doesNotMatch(current(unlock),/Juegos de la próxima cuota/);
   shop.page.ClubAccess.set({...member,renewal:{status:'scheduled'},nextUnlock:{at,caseIds:[5,6,7,8]}});
   assert.doesNotMatch(shop.page.ClubAccess.plans(),/Juegos de la próxima cuota/);
