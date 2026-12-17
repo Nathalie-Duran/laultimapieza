@@ -1,12 +1,13 @@
+import {discoveredCast} from './reparto.js';
 import {icon, escape as esc} from './aventura.js';
 import {storefront} from './portada.js';
 
 export const worlds=[
   {id:'la-otra-hija',number:'I',genre:'Suspense',title:'La otra hija',hook:'Creías conocer la historia de tu familia.'},
   {id:'habitacion-613',number:'II',genre:'Terror psicológico',title:'La habitación 613',hook:'Despiertas en una habitación de hotel. No recuerdas cómo has llegado. En recepción insisten en que llevas allí seis años.'},
-  {id:'ultimo-meridiano',number:'III',genre:'Aventuras',title:'El último meridiano',hook:'Una arqueóloga desaparece durante una expedición en Egipto. En el mapa que deja atrás hay una ruta que nadie se ha atrevido a seguir.'},
-  {id:'todas-las-vidas',number:'IV',genre:'Romance',title:'Todas las vidas que no vivimos',hook:'Dos desconocidos reciben las llaves de un apartamento en París. Las dos abren la misma puerta.'},
-  {id:'division-cero',number:'V',genre:'Policíaco paranormal',title:'División Cero',hook:'Acabas de entrar en una división policial que oficialmente no existe. Tu primer caso empieza donde se cerró el último expediente.'},
+  {id:'ultimo-meridiano',number:'III',genre:'Aventuras',title:'El último meridiano',introKey:'explorador',hook:'Un explorador desaparece durante una expedición en Egipto. En el mapa que deja atrás hay una ruta que nadie se ha atrevido a seguir.'},
+  {id:'todas-las-vidas',number:'IV',genre:'Romance',title:'Todas las vidas que no vivimos',introKey:'protagonista',hook:'Dos desconocidos reciben las llaves de un apartamento en París. Las dos abren la misma puerta.'},
+  {id:'division-cero',number:'V',genre:'Policíaco paranormal',title:'División Cero',introKey:'inspectora',hook:'Acabas de entrar en una división policial que oficialmente no existe. Tu primer caso empieza donde se cerró el último expediente.'},
   {id:'el-origen',number:'VI',genre:'El origen',title:'La última pieza'}
 ];
 export const required=worlds.slice(0,5).map(w=>w.id);
@@ -48,7 +49,9 @@ export function gallery(pieces,recent,originDone){
 }
 export function teaser(i){
   const w=worlds[i];
-  return `<div class="atlas-still">${art(i)}</div><p class="atlas-hook">${esc(w.hook)}</p><div class="atlas-nav"><button data-do="close" class="bt plain">Volver</button><button class="bt" data-do="world-${i+1}">Mundo ${worlds[i+1].number}${arrow}</button></div>`;
+  const [first]=discoveredCast(w.id,[w.introKey]);
+  const intro=first?`<p class="fine"><strong>${esc(first.name)}</strong>${first.age?' · '+first.age+' años':''} · ${esc(first.role)}</p>`:'';
+  return `<div class="atlas-still">${art(i)}</div><p class="atlas-hook">${esc(w.hook)}</p>${intro}<div class="atlas-nav"><button data-do="close" class="bt plain">Volver</button><button class="bt" data-do="world-${i+1}">Mundo ${worlds[i+1].number}${arrow}</button></div>`;
 }
 // Each engraved brass sector belongs to one story, independently of its ending.
 export function mechanism(pieces){
