@@ -44,7 +44,7 @@ function teatro(f,h,v){
     h.audio===true?'En el teatro se escucha la voz de Gabriel. «Desde que cumpliste doce años».':null,
     'Clara sube al escenario.\n—Mi padre lleva veintisiete años pidiendo ayuda para encontrar a mi hermana. Durante veintiséis de esos años sabía dónde estaba.',
     [
-      'La cortina se abre. Vera, de espaldas al público y con el abrigo rojo, se acerca al segundo micrófono.\n—¿Vera?\n—Hola, papá. Ya puedes dejar de buscarme.\nDeja el micrófono en el atril y coge la mano de Clara. Salen juntas.',
+      'La cortina se abre. Vera, de espaldas al público y con el impermeable azul marino, se acerca al segundo micrófono.\n—¿Vera?\n—Hola, papá. Ya puedes dejar de buscarme.\nDeja el micrófono en el atril y coge la mano de Clara. Salen juntas.',
       'Desde la cabina, una voz llega al teatro entero.\n—Hola, papá. Ya puedes dejar de buscarme.\nClara encuentra a su hermana entre bastidores.',
       'Clara cierra su carpeta.\n—Esta es mi declaración. La de mi hermana le pertenece a ella.\nNadie enfoca la cabina.'
     ][v],

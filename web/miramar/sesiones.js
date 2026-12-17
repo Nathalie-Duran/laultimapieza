@@ -49,15 +49,15 @@ export const sesiones = [
         "min": 13,
         "title": "La última huésped",
         "a": "Beatriz dice que la habitación se cerró en 2001 y que nadie ha reclamado la maleta. Clara puede presentar un objeto por respuesta y retirar una acusación.",
-        "b": "En el registro figuran un duplicado reciente de la llave, una consulta de Gabriel por la maleta y el depósito de un abrigo rojo asociado a la 12.",
+        "b": "En el registro figuran un duplicado reciente de la llave, una consulta de Gabriel por la maleta y el depósito de un vestido rojo asociado a la 12.",
         "hint": "Empezad por una contradicción que Beatriz pueda comprobar sin hablar de su familia.",
-        "scene": "«Se registró como Irene Costa. Dijo que sabrías qué hacer con esto». El primer sobre contiene la copia de la reserva y una instrucción."
+        "scene": "«Irene Costa dejó esta caja. Dijo que sabrías qué hacer con ella. El talón de la 12 no lleva nombre». El primer sobre contiene la copia de la reserva y una instrucción."
       }
     ]
   },
   {
     "date": "04 NOV 2026 · HOTEL MIRAMAR",
-    "title": "La mujer del abrigo rojo",
+    "title": "La mujer del vestido rojo",
     "min": 83,
     "opener": "Clara llega al rellano cuando aún vibra el cristal de la puerta. En el suelo hay una bufanda enganchada en el carro de la ropa. Un hilo de lana roja se pierde bajo una puerta de servicio. Detrás se oye un ascensor muy antiguo. El sobre 2 contiene una tira de papel perforado. «Cuando éramos pequeñas sabíamos quién pedía el desayuno sin mirar el número de la habitación. ¿Te acuerdas de cómo?». Clara golpea sin querer el llamador. A dos calles, Marcos despliega un muestrario de campanas del hotel. —A mi padre le sacaba de quicio que las hiciéramos sonar todas a la vez. —A tu padre le sacaban de quicio muchas cosas, Clara. —Al tuyo también.",
     "steps": [
@@ -115,7 +115,7 @@ export const sesiones = [
     "date": "05 NOV 2026 · CAFÉ DEL PUERTO Y CALLE DE LAS CAMELIAS",
     "title": "El hombre en quien confías",
     "min": 83,
-    "opener": "La mesa seis queda al fondo, junto a la ventana. Marcos llega primero. Deja el móvil boca arriba. Si compartió su foto, Clara se sienta a su lado para estudiar el encuadre. Si la ocultó, Clara se queda de pie hasta que él se la enseña. —Me citó aquí. Dijo que mi padre se había llevado algo del faro. —¿Y no reconociste a la mujer? —Clara, cuando la conocí apenas me llegaba al hombro. No iba a ponerle un nombre para que tú vinieras corriendo. El sobre 3 contiene un marco de cartón y una instrucción. «Hay una persona más en esta mesa. Mirad al otro lado de la calle». Afuera solo hay un escaparate cerrado.",
+    "opener": "La mesa seis queda al fondo, junto a la ventana. Marcos llega primero. Deja el móvil boca arriba. Si compartió su foto, Clara se sienta a su lado para estudiar el encuadre. Si la ocultó, Clara se queda de pie hasta que él se la enseña. —Me citó aquí. Dijo que mi padre se había llevado algo del faro. —¿Era Vera? —Eso le pregunté. Apartó la taza y dijo «Ya ha llegado». El sobre 3 contiene un marco de cartón y una instrucción. «Hay una persona más en esta mesa. Mirad al otro lado de la calle». Afuera solo hay un escaparate cerrado.",
     "steps": [
       {
         "min": 13,
@@ -179,7 +179,7 @@ export const sesiones = [
         "a": "Por el catalejo se ven una luz fija del puerto, dos destellos del espigón y tres cortos entre las rocas. El marco del café permite fijar dos visuales.",
         "b": "Marcos coloca el faro y la sala de guardia en la carta. El libro de señales solo reconoce la luz fija y la doble. Una línea de costa antigua conserva un muelle.",
         "hint": "La señal desconocida queda alineada con la boya desde arriba y con el campanario desde abajo.",
-        "scene": "Julián levanta el brazo. Una mujer de abrigo rojo recoge algo en el muelle y desaparece hacia la torre."
+        "scene": "Julián levanta el brazo. Una mujer de vestido rojo recoge algo en el muelle y desaparece hacia la torre."
       },
       {
         "min": 15,
@@ -619,7 +619,7 @@ export const sesiones = [
     "date": "14 NOV 2026 · CASA FAMILIAR Y TEATRO REAL DE SAN ELÍAS",
     "title": "La última fotografía",
     "min": 88,
-    "opener": "Se oyen las pisadas de dos niñas. «¡Clara, espera!». «¡Corre, que se escapa!». «¿Y si no vuelve?». «Pues que no vuelva». Un aleteo. Aparece un limonero, una jaula abierta sobre el césped y dos pares de zapatos infantiles. 09:12 h. En el Miramar, Clara encuentra el abrigo rojo sobre la segunda cama. «He ido a comprar el desayuno. No sabía si seguías tomando el café con dos cucharadas de azúcar. He comprado las dos cosas. Por si acaso». Vera vuelve y le entrega el sobre 12. Está vacío. —¿Te has olvidado de meter algo? —Cuando preparé los sobres no sabía si llegaríamos hasta aquí. Ni siquiera sabía si después de conocer la verdad querrías seguir siendo mi hermana. A las 09:17 llega un mensaje. «Os espero en casa a las once. La puerta estará abierta. Papá».",
+    "opener": "Se oyen las pisadas de dos niñas. «¡Clara, espera!». «¡Corre, que se escapa!». «¿Y si no vuelve?». «Pues que no vuelva». Un aleteo. Aparece un limonero, una jaula abierta sobre el césped y dos pares de zapatos infantiles. 09:12 h. En el Miramar, Clara encuentra el impermeable azul marino de Vera sobre la segunda cama. «He ido a comprar el desayuno. No sabía si seguías tomando el café con dos cucharadas de azúcar. He comprado las dos cosas. Por si acaso». Vera vuelve y le entrega el sobre 12. Está vacío. —¿Te has olvidado de meter algo? —Cuando preparé los sobres no sabía si llegaríamos hasta aquí. Ni siquiera sabía si después de conocer la verdad querrías seguir siendo mi hermana. A las 09:17 llega un mensaje. «Os espero en casa a las once. La puerta estará abierta. Papá».",
     "steps": [
       {
         "min": 15,

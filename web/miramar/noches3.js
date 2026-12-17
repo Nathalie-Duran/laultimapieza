@@ -5,7 +5,7 @@ export default [
   steps:[
     {
       title:'La mesa seis',
-      intro:'—Me citó aquí. Dijo que mi padre se había llevado algo del faro.\n—¿Y no reconociste a la mujer?\n—Cuando la conocí apenas me llegaba al hombro. No iba a ponerle un nombre para que tú vinieras corriendo.',
+      intro:'—Me citó aquí. Dijo que mi padre se había llevado algo del faro.\n—¿Era Vera?\n—Eso le pregunté. Apartó la taza y dijo «Ya ha llegado».',
       a:{
         source:'El marco de cartón',
         clues:['Se ve el reloj entero. La cruz de la farmacia queda debajo, sin ocultar la farola.','El extremo de la farola roza el borde de la mesa. Las líneas se cortan por encima del escaparate.'],
@@ -139,7 +139,8 @@ export default [
         task:'Traza desde la linterna por la boya que ve Clara. Detente al cruzar la vertical que sube desde la sala de guardia en C4 por el campanario en C3. Incluye la salida.',
         type:'map',answer:['A2','B2','C2']
       },
-      reveal:'Tres destellos cortos. En el viejo embarcadero, Julián alza el brazo. Una mujer de abrigo rojo recoge algo en el muelle y desaparece en dirección a la torre.',
+      eco:'abrigo',
+      reveal:'Tres destellos cortos. En el viejo embarcadero, Julián alza el brazo. Una mujer de vestido rojo recoge algo en el muelle y desaparece en dirección a la torre.',
       keepsake:'La señal del embarcadero'
     },
     {
@@ -229,8 +230,7 @@ export default [
         task:'Pide a Clara las señas de la pasarela. Ordena a la niña, al farero de guardia, a quien la ayudó desde tierra con su bastón y a quien tomó la foto con el brazalete del hotel.',
         type:'order',items:['Inspector Andrade','Gabriel','Beatriz','Vera','Julián','Elena'],answer:[3,4,0,2]
       },
-      eco:'abrigo',
-      reveal:'15 de noviembre de 1999, 02:43. Beatriz disparó la cámara. Vera llegó viva al embarcadero. El inspector la ayudó en tierra y Julián se la llevó en la barca.\n—La primera vez que vi esa foto me enfadé mucho con Beatriz. Le había dicho que no quería que pudieran seguirme.\nDetrás de Clara, una mujer se quita el abrigo rojo empapado. Tiene treinta y ocho años.\n—¿Qué hicimos con el pájaro?\n—Abrimos la jaula. Tú querías quedarte despierta por si volvía. Yo me dormí en el suelo.\nClara recuerda el estampado de aquel pijama antes de reconocer la voz.\n—¿Vera?\n—Hola, Clara.\nClara intenta abrazarla y se detiene a medio camino. Vera cubre la distancia que falta. Marcos sale al rellano.\n—Tenemos que llamar a papá.\n—Clara, papá sabe dónde estoy. Lo sabe desde que tenía doce años.',
+      reveal:'15 de noviembre de 1999, 02:43. Beatriz disparó la cámara. Vera llegó viva al embarcadero. El inspector la ayudó en tierra y Julián se la llevó en la barca.\n—La primera vez que vi esa foto me enfadé mucho con Beatriz. Le había dicho que no quería que pudieran seguirme.\nDetrás de Clara, una mujer se quita el impermeable azul marino empapado. Tiene treinta y ocho años.\n—¿Qué hicimos con el pájaro?\n—Abrimos la jaula. Tú querías quedarte despierta por si volvía. Yo me dormí en el suelo.\nClara recuerda el estampado de aquel pijama antes de reconocer la voz.\n—¿Vera?\n—Hola, Clara.\nClara intenta abrazarla y se detiene a medio camino. Vera cubre la distancia que falta. Marcos sale al rellano.\n—¿Eras tú la mujer del vestido rojo? La que se reunió con Marcos.\n—Nunca me he reunido con Marcos, Clara.\nClara le enseña la foto. Vera la mira un rato.\n—No sé quién es esa mujer.\n—Tenemos que llamar a papá.\n—Clara, papá sabe dónde estoy. Lo sabe desde que tenía doce años.',
       keepsake:'Veintisiete años'
     }
   ],

@@ -86,17 +86,17 @@ export default [
       intro:'—La habitación se cerró en 2001 y nadie ha reclamado la maleta —dice Beatriz.\nClara pone la reserva sobre el mostrador. Marcos tiene abierto el registro del hotel. Conviene empezar por algo que Beatriz pueda comprobar.',
       a:{
         source:'Las respuestas de Beatriz',
-        clues:['Beatriz reconoce una prenda roja que dejaron en consigna. En el talón de la 12 queda un hilo del mismo color.','En la postal solo figura una inicial. No hay firma que permita identificar a quien la envió.','La dueña accede a decir quién se alojó en la habitación si dejamos a su familia al margen.'],
+        clues:['Beatriz reconoce una prenda roja que dejaron en consigna. En el talón de la 12 queda un hilo del mismo color.','En la postal solo figura una inicial. No hay firma que permita identificar a quien la envió.','La dueña accede a hablar de la habitación si dejamos a su familia al margen.'],
         task:'Marcos puede documentar tres contradicciones. Presenta primero las dos pruebas sobre la habitación, luego las dos del equipaje y al final la prenda. Empieza cada pareja con tu documento.',
-        type:'order',items:['Resguardo','Consulta de Gabriel','Abrigo rojo','Reserva','Duplicado reciente'],answer:[3,4,0,1,2]
+        type:'order',items:['Resguardo','Consulta de Gabriel','Vestido rojo','Reserva','Duplicado reciente'],answer:[3,4,0,1,2]
       },
       b:{
         source:'El registro de recepción',
-        clues:['La reserva de Clara coincide con un duplicado reciente de la llave de la habitación cerrada.','El resguardo de consigna lleva el mismo número que la consulta de Gabriel por la maleta.','Después de esa consulta se depositó un abrigo rojo. Aún falta identificar el talón.'],
-        task:'Contrasta el color del abrigo con el talón que ve Clara. Pregunta solo por lo que ambos podéis demostrar.',
+        clues:['La reserva de Clara coincide con un duplicado reciente de la llave de la habitación cerrada.','El resguardo de consigna lleva el mismo número que la consulta de Gabriel por la maleta.','Después de esa consulta se depositó un vestido rojo. Aún falta identificar el talón.'],
+        task:'Contrasta el color del vestido con el talón que ve Clara. Pregunta solo por lo que ambos podéis demostrar.',
         type:'choose',items:['¿Quién ocupó la 21?','¿Por qué firmó la postal la huésped de la 12?','¿Quién ocupó la 12?','¿Le entregó la maleta a Gabriel?'],answer:[2]
       },
-      reveal:'Beatriz deja una caja en el mostrador. «Se registró como Irene Costa. Dijo que sabrías qué hacer con esto».\nClara extiende doce sobres en la colcha. Dentro del primero hay una copia de la reserva. «No abras el segundo sobre hasta que oigas cerrarse la puerta de la habitación 12». En la otra mesilla, el cerco de una taza sigue húmedo.\n—Marcos, ¿has encontrado a Irene Costa?\n—Hay varias. Necesito algo más.\nUna llave roza la cerradura. Por la mirilla, Clara ve una manga roja doblar la esquina. Portazo. Suena una campanilla en recepción. Otra le responde desde la planta de servicio. Clara guarda la postal con las pulseras y se mete el segundo sobre en el bolsillo.',
+      reveal:'Beatriz deja una caja en el mostrador. «Irene Costa dejó esta caja. Dijo que sabrías qué hacer con ella. El talón de la 12 no lleva nombre».\nClara extiende doce sobres en la colcha. Dentro del primero hay una copia de la reserva. «No abras el segundo sobre hasta que oigas cerrarse la puerta de la habitación 12». En la otra mesilla, el cerco de una taza sigue húmedo.\n—Marcos, ¿has encontrado a Irene Costa?\n—Hay varias. Necesito algo más.\nUna llave roza la cerradura. Por la mirilla, Clara ve una manga roja doblar la esquina. Portazo. Suena una campanilla en recepción. Otra le responde desde la planta de servicio. Clara guarda la postal con las pulseras y se mete el segundo sobre en el bolsillo.',
       keepsake:'Dos llaves'
     }
   ],
@@ -109,7 +109,7 @@ export default [
   }
 },
 {
-  n:2,title:'La mujer del abrigo rojo',
+  n:2,title:'La mujer del vestido rojo',
   intro:'4 de noviembre. Del carro de la ropa cuelga una bufanda. Un hilo rojo se pierde bajo la puerta de servicio. El segundo sobre contiene una tira de papel perforado. «Cuando éramos pequeñas sabíamos quién pedía el desayuno sin mirar el número de la habitación. ¿Te acuerdas de cómo?».',
   steps:[
     {
@@ -218,7 +218,7 @@ export default [
         task:'Pide a Clara la última frase exacta de Elena. Selecciona al agente y el documento que lo sitúa de guardia para abrir el registro.',
         type:'choose',items:['Andrade · billete','Andrade · parte de patrulla','Costa · parte de patrulla','Salvatierra · lista de reservas'],answer:[1]
       },
-      reveal:'El inspector Andrade, padre de Marcos, ayudó a preparar una salida por mar. Vibran dos teléfonos.\nClara recibe una imagen de Marcos frente a una mujer de abrigo rojo. En la mesa del Café del Puerto, una placa de latón con el seis. «Antes de contarle lo de las cartas, pregúntale por qué estaba con ella».\nA Marcos le llega una foto de Clara entrando sola en la 24, tomada mientras hablaba con él. «¿Te ha dicho qué encontró en la maleta?».\n—¿Sigues ahí?\n—Sí.\n—¿Pasa algo?',
+      reveal:'El inspector Andrade, padre de Marcos, ayudó a preparar una salida por mar. Vibran dos teléfonos.\nClara recibe una imagen de Marcos frente a una mujer de vestido rojo. En la mesa del Café del Puerto, una placa de latón con el seis. «Antes de contarle lo de las cartas, pregúntale por qué estaba con ella».\nA Marcos le llega una foto de Clara entrando sola en la 24, tomada mientras hablaba con él. «¿Te ha dicho qué encontró en la maleta?».\n—¿Sigues ahí?\n—Sí.\n—¿Pasa algo?',
       keepsake:'Lo que cada uno sabe'
     }
   ],
