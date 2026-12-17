@@ -93,7 +93,18 @@ function bookInfo(n){
  const {date,opener,min}=sesiones[n-1];
  return '<details class="reading"><summary>Leer la apertura · '+min+' min estimados por sesión</summary><p>'+e(date)+'</p><p>'+textLines(opener)+'</p></details>'
 }
+function setFilmButton(){
+ const target=$('[data-do="film-motion"]');
+ if(!target)return;
+ target.title=mutedMotion?'Activar animación':'Pausar animación';
+ target.setAttribute('aria-label',target.title);
+}
 function commercial(id,b){
+ if(id==='film-motion'){
+   mutedMotion=!mutedMotion;
+   document.body.classList.toggle('still',mutedMotion);
+   setFilmButton();return true
+ }
  if(id==='scroll-worlds'||id==='scroll-price'){
    $(id==='scroll-price'?'#pase':'#mundos').scrollIntoView({behavior:mutedMotion?'instant':'smooth'});return true
  }
@@ -124,11 +135,12 @@ function atlas(){
   if(sound)toggleSound();
   document.body.dataset.view='atlas';
   document.title='La Última Pieza · Seis mundos';
-  root.innerHTML=gallery(collection(read),recentGame(),read('origen-completo')===true);montajes();
+  root.innerHTML=gallery(collection(read),recentGame(),read('origen-completo')===true);montajes();setFilmButton();
 }
 function galleryHome(){
-  history.replaceState(null,'',location.pathname+location.search);
+  history.replaceState(null,'',location.pathname+location.search+'#mundos');
   atlas();
+  $('#mundos').scrollIntoView();
 }
 function showVault(prize=false){
   const items=collection(read);
@@ -510,6 +522,10 @@ function dispatch(id,b){
   }
 }
 document.addEventListener('click',ev=>{
+ const poster=ev.target.closest('a.world.w0');
+ if(poster&&!ev.ctrlKey&&!ev.metaKey&&!ev.shiftKey&&!ev.altKey&&ev.button===0){
+   ev.preventDefault();commercial(recentGame()?'direct-resume':'direct-start',poster);return
+ }
  const b=ev.target.closest('[data-do]');
  if(!b||b.disabled)return;
  const id=b.dataset.do;
@@ -524,8 +540,24 @@ window.addEventListener('pagehide',save);
 function invited(){
  const code=location.hash.match(/^#sala=([a-z0-9]{10})$/i)?.[1];
  if(!code){
-   if(location.hash==='#la-otra-hija')home();
-   else atlas();
+   if(location.hash==='#la-otra-hija')return home();
+   if(location.hash==='#retomar'){
+     home();history.replaceState(null,'',location.pathname+location.search+'#la-otra-hija');
+     return menu(!!recentGame());
+   }
+   if(location.hash==='#jugar-en-pareja'){
+     home();history.replaceState(null,'',location.pathname+location.search+'#la-otra-hija');
+     return popup('Jugar en pareja',`<p>Usad dos dispositivos. Una persona crea la sala y comparte el código con la otra.</p><div class="stack">${saved('duo')&&read('seat')?button('duo-continue','Volver a mi sala','gold'):''}${button('create',ic('swap')+'Crear sala para dos','gold')}${button('join','Tengo un código de sala')}</div>`,'La otra hija · Dos pantallas');
+   }
+   atlas();
+   const i=worlds.findIndex(w=>location.hash==='#'+w.id);
+   if(i>0||location.hash==='#mundos'){
+     $('#mundos').scrollIntoView();
+     if(i>0){
+       history.replaceState(null,'',location.pathname+location.search+'#mundos');
+       $('.w'+i)?.focus({preventScroll:true});dispatch('world-'+i);
+     }
+   }else if(location.hash==='#pase')$('#pase').scrollIntoView();
    return;
  }
  home();history.replaceState(null,'',location.pathname+location.search+'#la-otra-hija');joinForm(code);
@@ -535,7 +567,7 @@ document.body.classList.toggle('still',mutedMotion);
 migrate(saved('solo'),saved('duo'),put);
 window.addEventListener('storage',ev=>{
  if(ev.key?.startsWith('miramar-pieza-')&&document.body.dataset.view==='atlas'){
-   root.innerHTML=gallery(collection(read),recentGame(),read('origen-completo')===true);montajes();
+   root.innerHTML=gallery(collection(read),recentGame(),read('origen-completo')===true);montajes();setFilmButton();
    if(modal.open&&modal.classList.contains('atlas-collection'))showVault();
  }
 });

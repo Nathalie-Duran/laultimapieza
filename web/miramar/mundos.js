@@ -26,23 +26,22 @@ export function migrate(solo,duo,write){
 const glyph=path=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>';
 const lock=glyph('M5 10h14v11H5z M8 10V7a4 4 0 1 1 8 0v3 M12 14v3');
 const piece=glyph('M3 5h6c-2-5 7-5 5 0h5v5c5-2 5 6 0 5v6h-5c2-6-7-6-5 0H3v-6c6 2 6-7 0-5Z');
-const profile=glyph('M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21a8 7 0 0 1 16 0');
 const arrow=glyph('M4 12h16M14 6l6 6-6 6');
 const art=i=>'<span aria-hidden="true" class="panorama pano-'+i+'"></span>';
 export function gallery(pieces,recent,originDone){
   const open=complete(pieces);
   return storefront(pieces,recent,`<div class="atlas-wall">${worlds.map((w,i)=>{
     const done=pieces.includes(w.id),next=i>0&&i<5;
-    const label=i===0?(recent?'Continuar':'Entrar'):next?'Previsto':open?(originDone?'Volver a jugar':'Entrar'):'Bloqueado';
+    const label=i===0?(recent?'Continuar':done?'Volver a jugar':'Probar gratis'):next?'Previsto':open?(originDone?'Volver a jugar':'Entrar'):'Bloqueado';
     const interactive=i===0||i===5&&open;
     const attrs=i===0?'a href="#la-otra-hija"':'button type="button" data-do="world-'+i+'" aria-haspopup="dialog"';
     return `<${attrs} class="world w${i}${interactive?' available':''}">
       ${art(i)}
       <span class="world-type"><b>${w.number}</b><span>${w.genre}</span></span>
       <span class="world-copy">
+        ${done?'<span class="world-earned">'+piece+'Pieza obtenida</span>':''}
         <span class="world-name">${w.title}</span>
-        <span class="world-go"><span>${i===5&&!open?lock:''}${label}${interactive?arrow:''}</span>
-        ${interactive?(done?'<span class="world-earned">'+piece+'Pieza obtenida</span>':''):'<i>'+arrow+'</i>'}</span>
+        <span class="world-go"><span>${i===5&&!open?lock:''}${label}</span>${arrow}</span>
       </span>
     </${i===0?'a':'button'}>`;
   }).join('')}</div>`);

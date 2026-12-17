@@ -30,7 +30,7 @@
     connectedCallback() {
       this.innerHTML = `<section class="pp-preference" aria-labelledby="pp-preference-title">
         <div class="pp-preference-intro"><h2 id="pp-preference-title">Tu compañero de juego</h2>
-        <p id="pp-preference-help">Invita a tu compañero por su correo. Podrá aceptar la invitación desde su cuenta.</p></div>
+        <p id="pp-preference-help">${window.CuadernoMiramar?'Introduce el correo verificado de la otra persona. Cuando acepte en su cuenta, quedaréis vinculados. Para jugar, compartid el código de la sala desde La otra hija.':'Invita a tu compañero por su correo. Podrá aceptar la invitación desde su cuenta.'}</p></div>
         <form class="pp-preference-form"><label for="pp-preferred-email">Correo de tu compañero de juego</label>
         <div class="pp-preference-controls"><input id="pp-preferred-email" type="email" name="email" required maxlength="254"
           autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="nombre@ejemplo.es" aria-describedby="pp-preference-help">
@@ -201,9 +201,9 @@
       if (!promo) { panel.replaceChildren(); return; }
       const price = Number.isInteger(offer.regularAmountCents) && offer.regularAmountCents > 0 ?
         '<span>Tarifa individual habitual · ' + esc(euros.format(offer.regularAmountCents / 100)) + '/mes</span>' : '';
-      const label = offer.eligible && club?.state?.ownAccess ? 'Ver las condiciones de mi pase' : 'Ver el pase y las condiciones';
+      const label = window.CuadernoMiramar ? 'Ver mi suscripción' : offer.eligible && club?.state?.ownAccess ? 'Ver las condiciones de mi pase' : 'Ver el pase y las condiciones';
       panel.innerHTML = '<div><h3>' + esc(promo.title) + '</h3><p>' + esc(promo.body) + '</p>' + price +
-        '</div><a class="button" href="/#planes">' + label + '</a>';
+        '</div><a class="button" href="' + (window.CuadernoMiramar?'#suscripcion':'/#planes') + '">' + label + '</a>';
     }
   }
 
@@ -254,6 +254,7 @@
 
   class ProfilePartners extends HTMLElement {
     connectedCallback() {
+      if(window.CuadernoMiramar)return;
       this.selected = Number(new URLSearchParams(location.hash.split('?')[1]).get('juego'));
       this.onchange = event => {
         if (event.target.name !== 'game') return;

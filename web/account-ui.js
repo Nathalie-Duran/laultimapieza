@@ -3,6 +3,7 @@
   let bridge,authMode='login',sequence=0,unsubscribe,lastIdentity;
   let authStatus='loading',afterAccess='';
   const A=()=>root.AccountAccess;
+  const trial=()=>root.CuadernoMiramar?'/#la-otra-hija':'/prologos/';
   const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const action=(label,name,primary=false)=>`<button type="button" class="button${primary?' primary':''}" data-action="${name}">${label}</button>`;
   function error(message){const box=document.querySelector('#auth-error');if(box)box.textContent=message;else bridge.toast(message);}
@@ -31,7 +32,7 @@
     }
     if(authStatus!=='ready'){
       const message=authStatus==='error'?'No se ha podido conectar con el servicio de cuentas.':'El acceso con cuenta está desactivado en este momento.';
-      showAccountDialog('Acceso a tu cuenta',message,authStatus==='error'?action('Reintentar conexión','auth-reload',true):'<a class="button" href="/#casos">Explorar los juegos</a>');
+      showAccountDialog('Acceso a tu cuenta',message,authStatus==='error'?action('Reintentar conexión','auth-reload',true):root.CuadernoMiramar?'<a class="button" href="/#la-otra-hija">Probar La otra hija</a>':'<a class="button" href="/#casos">Explorar los juegos</a>');
       return;
     }
     if(A().user&&!A().user.emailVerified){verification();return;}
@@ -55,7 +56,7 @@
     showAccountDialog(title,intro,`${google}<form id="account-form" class="auth-form" data-mode="${mode}">
       ${nickname}<label class="auth-field" for="account-email">Correo electrónico<input id="account-email" name="email" type="email" required maxlength="254" autocomplete="email" inputmode="email" placeholder="tu@correo.com"></label>
       ${password}<div id="auth-error" class="auth-error" role="alert"></div><button class="button primary wide" type="submit">${submit}</button></form>
-      <div class="auth-switch">${alternate}</div><p class="auth-privacy"><a href="/privacidad.html#cuenta" target="_blank" rel="noopener">Privacidad de la cuenta</a>${!buying&&!reset?'<a href="/prologos/">Probar sin cuenta</a>':''}</p>`);
+      <div class="auth-switch">${alternate}</div><p class="auth-privacy"><a href="/privacidad.html#cuenta" target="_blank" rel="noopener">Privacidad de la cuenta</a>${!buying&&!reset?'<a href="'+trial()+'">Probar sin cuenta</a>':''}</p>`);
     const form=document.querySelector('#modal #account-form');
     if(form&&email)form.elements.namedItem('email').value=email;
     const checkbox=form?.elements.namedItem('remember');
@@ -86,10 +87,10 @@
   function signInPanel(){
     if(A().user&&!A().user.emailVerified)return `<section class="account-card"><span class="eyebrow sage">TU CUENTA</span><h1>Confirma tu correo.</h1><p>Verifica ${esc(A().user.email)} para empezar a guardar tus partidas.</p><div class="account-actions">${action('Comprobar verificación','auth-check',true)}${action('Reenviar correo','auth-resend')}${action('Cerrar sesión','auth-logout')}</div></section>`;
     if(A().user)return `<section class="account-card"><h1>Recuperemos tus partidas.</h1><p>No hemos podido cargar tu cuenta. Tu progreso guardado se conserva.</p><div class="account-actions">${action('Volver a conectar','auth-retry',true)}${action('Cerrar sesión','auth-logout')}</div></section>`;
-    return `<section class="account-card"><span class="eyebrow sage">TUS DECISIONES, CONTIGO</span><h1>Tu próxima historia<br><em>empieza aquí.</em></h1><p>Crea tu perfil gratis para recibir invitaciones. Las historias completas requieren una suscripción.</p><div class="account-actions">${action('Crear cuenta gratis','auth-register',true)}${action('Ya tengo cuenta','auth-login')}</div><a class="auth-guest-link" href="/prologos/">Probar en pareja sin cuenta</a></section>`;
+    return `<section class="account-card"><span class="eyebrow sage">TUS DECISIONES, CONTIGO</span><h1>Tu próxima historia<br><em>empieza aquí.</em></h1><p>Crea tu perfil gratis para recibir invitaciones. Las historias completas requieren una suscripción.</p><div class="account-actions">${action('Crear cuenta gratis','auth-register',true)}${action('Ya tengo cuenta','auth-login')}</div><a class="auth-guest-link" href="${trial()}">Probar en pareja sin cuenta</a></section>`;
   }
   function localArchive(){try{const value=JSON.parse(localStorage.getItem('ultima-pieza-v2')||'null');return value&&Array.isArray(value.profiles)&&Array.isArray(value.sessions)?value:null;}catch{return null;}}
-  function accountCard(){const local=localArchive();return `<section class="account-card"><span class="eyebrow sage">TU CUENTA</span><p class="auth-email">${esc(A().user?.email||'')}</p><p>Tu perfil y tu progreso guardado se conservan.</p><div class="account-actions">${local?.sessions.length?action('Recuperar partidas de este navegador','auth-import'):''}${action('Cerrar sesión','auth-logout')}</div></section>`;}
+  function accountCard(){const local=root.CuadernoMiramar?null:localArchive();return `<section class="account-card"><span class="eyebrow sage">TU CUENTA</span><p class="auth-email">${esc(A().user?.email||'')}</p><p>${root.CuadernoMiramar?'Las partidas y las piezas de La otra hija se guardan en este navegador.':'Tu perfil y tu progreso guardado se conservan.'}</p><div class="account-actions">${local?.sessions.length?action('Recuperar partidas de este navegador','auth-import'):''}${action('Cerrar sesión','auth-logout')}</div></section>`;}
   function header(){return A().user?action('Cerrar sesión','auth-logout'):action('Iniciar sesión','auth-login');}
   async function start(value){
     bridge=value;

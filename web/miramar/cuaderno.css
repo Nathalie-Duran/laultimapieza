@@ -1,0 +1,121 @@
+/* El cuaderno de los seis mundos conserva los controles de identidad y de gestión. */
+body.cuaderno-miramar{--oro:#ebca92;--hoja:#fff1d9;--borde:#dfc69438;--texto:#d2dcda;--papel:#0e1b20;--tipo:Georgia,"Times New Roman",serif;background:#061014;color:var(--hoja);font-family:"Segoe UI",system-ui,sans-serif}
+body.cuaderno-miramar .app-layout,body.cuaderno-miramar .app-layout .main-area{background:#071013}
+body.cuaderno-miramar #site-menu{background:#071013;border-color:var(--borde)}
+body.cuaderno-miramar #site-menu .site-trial,body.cuaderno-miramar #main .button.primary,body.cuaderno-miramar .cm-play{background:linear-gradient(112deg,#f9dfae,#e0af66)!important;color:#201707!important;border:1px solid #f1d099!important;box-shadow:none;border-radius:4px;text-shadow:none}
+body.cuaderno-miramar #site-menu .site-trial:hover,body.cuaderno-miramar #main .button.primary:hover,body.cuaderno-miramar .cm-play:hover{filter:brightness(1.09)}
+body.cuaderno-miramar .topbar{background:#0b161a;border-bottom:1px solid var(--borde);min-height:54px;padding-block:8px}
+body.cuaderno-miramar #profile-button{background:#172528;color:var(--oro);border:1px solid #cea96d80}
+body.cuaderno-miramar #mode-note:empty{display:none}
+body.cuaderno-miramar #main:has(.cm-layout,.cm-guest){padding:clamp(18px,2.4vw,48px) 0 48px;width:min(90%,1570px);max-width:1570px;margin:0 auto;background:none}
+.cm-layout,.cm-guest{color:var(--hoja);font:16px/1.5 "Segoe UI",system-ui,sans-serif;text-align:left}
+.cm-layout,.cm-dashboard,.cm-content,.cm-worlds{display:grid;min-width:0;gap:clamp(16px,1.5vw,28px);align-items:start}
+.cm-layout{grid-template-columns:clamp(230px,20vw,300px) minmax(0,1fr)}
+.cm-content,.cm-dashboard{grid-template-columns:minmax(0,1fr)}
+#main .cm-layout :is(h1,h2,h3,p,ol),#main .cm-guest :is(h1,p){margin:0;text-wrap:pretty;max-width:none}
+#main .cm-layout :is(h1,h2,h3),#main .cm-guest h1{font:400 32px/1.08 var(--tipo);color:var(--hoja);letter-spacing:-.03em}
+#main .cm-layout p,#main .cm-guest p{font-size:clamp(15px,1.07vw,19px);line-height:1.55;color:var(--texto)}
+#main .cm-layout a,#main .cm-guest a{color:var(--hoja);text-decoration:none}
+.cm-aside,.cm-hero,.cm-collection,.cm-guest,.cm-world,.cm-team,#main .cm-layout :is(.account-card,.pp-preference){background:var(--papel);border-radius:8px;border:1px solid var(--borde);overflow:hidden}
+.cm-aside{padding:clamp(16px,1.45vw,26px)}
+.cm-owner{display:flex;align-items:center;gap:14px}
+.cm-owner>div{min-width:0;overflow-wrap:anywhere}
+.cm-monogram{border-radius:50%;flex:none;display:grid;place-items:center;width:clamp(42px,4vw,66px);aspect-ratio:1;border:1px solid #ccac78;background:radial-gradient(ellipse at 42% 0,#294342,#0b1618);color:#f3d9aa;box-shadow:inset 0 0 0 4px #0f2123,inset 0 0 0 5px #cca76559;font:clamp(24px,2.1vw,36px) var(--tipo)}
+#main .cm-aside h1{font-size:clamp(27px,2.3vw,40px);margin-top:5px}
+.cm-kicker{display:block;color:var(--oro);text-transform:uppercase;font-size:clamp(10px,.74vw,13px);line-height:1.4;font-weight:650;letter-spacing:.17em}
+.cm-aside .cm-edit{cursor:pointer;min-height:40px;padding:8px 0;margin-top:8px;font:500 14px "Segoe UI",system-ui,sans-serif;background:transparent;color:var(--oro);border:none;text-decoration:underline;text-underline-offset:5px}
+.cm-aside nav{display:grid;gap:5px;padding-top:16px;border-top:1px solid var(--borde);margin-top:12px}
+#main .cm-aside nav a{padding:12px 14px;border-radius:3px;color:var(--texto);font-weight:500;line-height:1.3}
+#main .cm-aside nav a:hover{background:#203133}
+#main .cm-aside nav a[aria-current]{background:#e2c28314;box-shadow:inset 2px 0 var(--oro);color:var(--oro)}
+.cm-hero,.cm-guest{isolation:isolate;position:relative;display:grid;align-items:center;background:#06171b}
+.cm-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:70% 50%;z-index:-2}
+.cm-hero:before,.cm-guest:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#051216fa 2%,#061215cf 30%,#06121570 55%,transparent 80%),linear-gradient(0deg,#061317a0,transparent 58%);z-index:-1}
+.cm-copy,.cm-guest>div{padding:clamp(28px,3vw,60px) 5%;max-width:62%}
+#main .cm-copy h2,#main .cm-guest h1{font-size:clamp(47px,4.7vw,85px);letter-spacing:-.05em;margin:.22em 0}
+#main .cm-copy p,#main .cm-guest p{color:#f0ede2;max-width:25em}
+.cm-status{font-size:clamp(14px,1vw,18px);font-weight:500;color:#eed29f;margin-top:1.5em}
+.cm-meter{display:block;width:min(96%,345px);height:4px;border:0;appearance:none;background:#d7c4994a;accent-color:var(--oro);margin-top:10px;border-radius:4px;overflow:hidden}
+.cm-meter::-webkit-progress-bar{background:transparent}
+.cm-meter::-webkit-progress-value{background:var(--oro)}
+.cm-meter::-moz-progress-bar{background:var(--oro)}
+.cm-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px 20px;margin-top:26px}
+.cm-play,.cm-link{display:inline-flex;align-items:center;justify-content:center;min-height:46px;line-height:1.3;font-size:clamp(15px,1.04vw,18px)}
+.cm-play{font-weight:650;padding:12px 20px;text-align:center}
+#main .cm-link{color:var(--oro);font-weight:500}
+#main .cm-link:after{content:"→";margin-left:.5em;transition:transform .2s ease}
+#main .cm-link:hover:after{transform:translateX(4px)}
+.cm-collection{display:flex;align-items:center;justify-content:space-between;gap:18px 26px;flex-wrap:wrap;padding:clamp(22px,2vw,40px) 5%;background:radial-gradient(ellipse at right,#1a2e2f,#0e1b20 75%)}
+.cm-caption{flex:1 1 270px}
+#main .cm-caption h2,#main .cm-team h2{margin:.25em 0;font-size:clamp(28px,2.5vw,45px)}
+#main .cm-caption p{font-size:15px;max-width:26em}
+.cm-slots{display:flex;gap:clamp(7px,.8vw,15px);padding:0;list-style:none}
+.cm-slot{display:grid;justify-items:center;color:#adbbb9;font:13px var(--tipo);gap:8px}
+.cm-slot svg{width:clamp(32px,3vw,52px);height:auto;padding:17%;border-radius:50%;border:1px solid #c8b07b4f;background:#07121688;color:#bba57995}
+.cm-slot.cm-earned svg{background:var(--oro);color:#362607}
+#main .cm-layout .cm-note{color:#a1b3b3;font-size:14px}
+.cm-worlds{grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.cm-world{display:block;transition:border-color .22s}
+.cm-world:hover{border-color:var(--oro)}
+.cm-thumb{display:block;width:100%;aspect-ratio:1.5;background:url('./seis.jpg') no-repeat;background-size:200% 300%}
+.cm-t0{background-position:0 0}.cm-t1{background-position:100% 0}.cm-t2{background-position:0 50%}.cm-t3{background-position:100% 50%}.cm-t4{background-position:0 100%}.cm-t5{background-position:100% 100%}
+.cm-world-info{padding:18px}
+#main .cm-world-info h3{margin:8px 0;min-height:2.16em;font-size:clamp(22px,1.62vw,31px);text-wrap:balance}
+.cm-state{font-size:14px;color:#c7d3d1}
+.cm-w0 .cm-state,.cm-earned .cm-state{color:var(--oro)}
+.cm-team,#main .cm-layout :is(.pp-preference,.account-card){padding:clamp(20px,2.4vw,44px);color:var(--hoja)}
+#main .cm-team p,#main .cm-layout :is(.account-card,.pp-preference) p{margin-block:12px}
+#main .cm-team .cm-play{margin-top:8px}
+#main .cm-layout .pn-content{min-width:0;display:grid;gap:18px}
+.cm-guest{background:#08191d url('./umbral.jpg') 73% 50%/cover;min-height:min(480px,42vw)}
+.cm-guest>.cm-actions,.cm-guest .cm-link{margin-top:15px}
+@media(max-width:1120px){
+  .cm-worlds{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cm-copy,.cm-guest>div{max-width:78%}
+  #main .cm-layout .cm-copy h2{font-size:48px}
+}
+@media(max-width:890px){
+  .cm-layout{grid-template-columns:minmax(0,1fr)}
+  .cm-aside{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px}
+  .cm-aside .cm-edit{margin:0}
+  .cm-aside nav{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:3px;margin:0;padding-top:10px}
+  #main .cm-aside nav a{font-size:14px;padding:10px 12px}
+}
+@media(max-width:600px){
+  body.cuaderno-miramar #main:has(.cm-layout,.cm-guest){width:93%}
+  .cm-aside{padding:12px}
+  #main .cm-aside nav a{font-size:13px;padding:10px 8px}
+  .cm-owner{gap:9px}
+  #main .cm-aside h1{font-size:24px}
+  .cm-hero,.cm-guest{display:block;background:#0b1c21}
+  .cm-art,.cm-guest:before{width:100%;height:49vw;object-position:81% 50%}
+  .cm-guest:before{background:linear-gradient(0deg,#0b1c21,transparent 48%),url('./umbral.jpg') 82% 50%/cover}
+  .cm-hero:before{height:49.1vw;background:linear-gradient(0deg,#0b1c21,transparent 48%)}
+  .cm-copy,.cm-guest>div{max-width:100%;padding:39vw 6% 23px}
+  #main .cm-layout .cm-copy h2,#main .cm-guest h1{font-size:clamp(37px,11vw,56px)}
+  .cm-actions{margin-top:19px;gap:6px 12px}
+  .cm-actions .cm-play,.cm-link{font-size:14px}
+  .cm-actions .cm-play{padding:10px 13px}
+  .cm-collection{padding:20px;gap:12px}
+  .cm-worlds{gap:10px}
+  .cm-world-info{padding:12px}
+  .cm-world-info .cm-kicker{font-size:10px;letter-spacing:.07em}
+  #main .cm-world-info h3{font-size:20px}
+  .cm-state{font-size:12px}
+  .cm-slots{width:100%;justify-content:space-between}
+  .cm-slot svg{width:clamp(35px,10vw,50px)}
+}
+@media(max-width:355px){.cm-worlds{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.cm-link:after,.cm-world{transition:none!important}}
+
+body.cuaderno-miramar .cm-seal{width:63%;height:63%;display:block;margin:auto;color:var(--oro)}
+body.cuaderno-miramar #profile-form .portrait-tile .cm-seal{width:44px;height:44px;padding:5px;border:1px solid var(--borde);border-radius:50%;background:#102427}
+body.cuaderno-miramar #profile-form .profile-portrait-initials:has(.cm-seal){display:grid;place-items:center;width:100%;height:100%;background:#132728}
+#main .cm-layout .cm-old{padding:15px 20px;border:1px solid var(--borde);border-radius:5px}
+#main .cm-layout .cm-old summary{cursor:pointer;color:var(--oro)}
+#main .cm-layout .cm-pase h3{margin-top:24px;padding-top:22px;border-top:1px solid var(--borde);font-size:26px}
+#main .cm-layout .account-card a:not(.button){color:var(--oro);text-decoration:underline;text-underline-offset:.25em}
+#main .cm-layout .pp-preference{margin:0}
+#main .cm-layout .account-card .account-actions{margin-top:18px}
+#main .cm-layout .account-card .button{margin-top:10px}
+#main .cm-layout .account-card .account-actions .button{margin-top:0}

@@ -19,6 +19,9 @@ export function servicePage(path,source){
     .replace('<a href="/cinta-87.html">La cinta 87</a>','La cinta 87');
   if(path==='/aplicacion.html'){
     html=html.replace(/<script src="\/entrada\.js[^"]*" data-aplicacion><\/script>/,'<script src="/enlaces-miramar.js" data-aplicacion></script>')
+      .replace('</head>','<link rel="stylesheet" href="/miramar/cuaderno.css"><script src="/miramar/cuaderno.js"></script></head>')
+      .replace('<body class="','<body class="cuaderno-miramar ')
+      .replaceAll('href="/#perfil"', 'href="#perfil"')
       .replace(/<meta name="description" content="[^"]*">/,'<meta name="description" content="Accede a tu cuenta y gestiona tus preferencias en La Última Pieza.">')
       .replace(/<script\b[^>]*src="\/cinta87-(?:demo|entry)\.js[^"]*"[^>]*><\/script>/g,'');
   }

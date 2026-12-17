@@ -29,6 +29,8 @@
     else preview.style.removeProperty('--portrait-color');
 
     const radio = form.querySelector('input[name="avatarChoice"]:checked');
+    const seal = root.CuadernoMiramar?.sello(radio?.value);
+    if (seal) initials.innerHTML = seal;
     const image = portraits.has(radio?.value) ? radio.labels?.[0]?.querySelector('img') : null;
     const picture = preview.querySelector('.profile-portrait-picture');
     let drawn = false;
