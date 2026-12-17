@@ -127,7 +127,8 @@ export default [
         task:'El cierre del carrito tiene tres ruedas. Reconstruye el recorrido que ve Clara en la alfombra, desde la habitación hasta el carrito.',
         type:'dial',items:['Luna','Sol','Ola','Estrella','Ancla','Caracola'],answer:[3,0,2]
       },
-      reveal:'En el doble fondo del carrito hay una llave envuelta en hilo rojo. Abre la antigua lavandería. Clara roza el hilo con el pulgar.\n—Mamá marcaba así mis cosas para el colegio. Las de Vera iban en verde.',
+      eco:'llave',
+      reveal:'En el doble fondo del carrito hay una llave de latón envuelta en hilo rojo. Abre la antigua lavandería. Clara roza el hilo con el pulgar.\n—Mamá marcaba así mis cosas para el colegio. Las de Vera iban en verde.',
       keepsake:'Llave de la lavandería'
     },
     {

@@ -362,6 +362,7 @@ export default [
           type: 'code',
           answer: [0, 2, 4, 3]
         },
+        eco:'abrigo',
         reveal: '15 de noviembre de 1999, 02:43. Tres horas y veintiséis minutos después de la denuncia, Vera seguía viva. Sonríe, con el abrigo blanco y una caja de madera en los brazos. Julián y el inspector Andrade la ayudan a subir a la barca rumbo a Portugal.\n—¿Qué hicimos con el pájaro, Clara?\nLa voz viene de detrás de ella.\n—Abrimos la jaula. Y enterramos los botones bajo el limonero. Tú el blanco. Yo el azul.\nUna mujer de abrigo rojo se aparta el pelo de la ceja izquierda. Clara reconoce la cicatriz.\n—Hola, Clarita.\nSe abrazan. Cuando se separan, Vera sigue sujetándola por los codos.',
         keepsake: 'Fotografía 36'
       }

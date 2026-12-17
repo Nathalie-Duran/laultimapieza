@@ -29,7 +29,7 @@ test('Miramar · doce noches de seis pruebas, una postal y 142 puestos con pista
     for(const [j,step] of chapter.steps.entries()){
       const i=index*6+j;
       assert.equal(at(i),step);
-      assert.equal(progressText(i),'Noche '+chapter.n+' · Prueba '+(j+1));
+      assert.equal(progressText(i),'Sesión '+chapter.n+' · Prueba '+(j+1));
       for(const field of ['title','intro','reveal'])readable(step[field],progressText(i)+' · '+field);
       if(i){
         assert.ok(step.a&&step.b,step.title);

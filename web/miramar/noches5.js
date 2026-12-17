@@ -274,7 +274,8 @@ export default [
           ],
           answer: [1,4,3,0,2]
         },
-        reveal: "La película corre. La niña se vuelve y, por una fracción de segundo, tiene dos sombras. Vera detiene la imagen. Se distinguen las marcas de unas tijeras alrededor de la cabeza.",
+        eco:'foto',
+        reveal: "La película corre. La niña se vuelve y, por una fracción de segundo, tiene dos sombras. Vera detiene la imagen. Se distinguen las marcas de unas tijeras alrededor de la cabeza.\nEn la fotografía del montaje alguien ha borrado a la mujer que caminaba junto a la niña. Se le ha olvidado la sombra.",
         keepsake: "El fotograma de las dos sombras"
       },
       {
