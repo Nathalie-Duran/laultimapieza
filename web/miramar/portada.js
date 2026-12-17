@@ -2,6 +2,8 @@ import {icon} from './aventura.js';
 import {montarAviso} from './aviso.js';
 const svg=p=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="'+p+'"/></svg>';
 const brand=svg('M3 5h6c-2-5 7-5 5 0h5v5c5-2 5 6 0 5v6h-5c2-6-7-6-5 0H3v-6c6 2 6-7 0-5Z');
+const person=svg('M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21a8 7 0 0 1 16 0');
+const motion=svg('M8 5v14M16 5v14');
 const players=svg('M10 8a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0ZM1 20v-1a5.5 5.5 0 0 1 11 0v1M21 8a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM15 15q8-3 8 5');
 const strip=svg('M2 5h20v14H2zM6 5v14M18 5v14M2 10h4M2 14h4M18 10h4M18 14h4M10 9l5 3-5 3Z');
 const play=svg('M6 3.5 20 12 6 20.5Z');
@@ -22,10 +24,10 @@ export function storefront(pieces,recent,wall){
  const resume=!!recent;
  return `<div class="store">
  <header class="store-top">
-   <a class="brand" href="/">${brand} La Última Pieza</a>
-   <nav><button data-do="scroll-worlds">Los seis mundos</button><button data-do="scroll-price">Precio</button>
+   <a class="brand" href="/"><img src="/favicon-pieza.svg" alt="" width="42" height="42"> La Última Pieza</a>
+   <nav aria-label="Principal"><button data-do="scroll-worlds">Los seis mundos</button><button data-do="scroll-price">Precio</button>
     <button data-do="pieces" aria-label="Mis piezas, ${pieces.length} de 5">${brand}<span>Mis piezas</span> ${pieces.length}/5</button>
-    <a class="sign" href="/aplicacion.html#perfil">Mi cuenta</a></nav>
+    <a class="sign" href="/aplicacion.html#perfil" aria-label="Mi cuenta">${person}<span>Mi cuenta</span></a></nav>
  </header>
  <section class="headline">
    <div class="rain-window"><img src="/miramar/umbral.jpg" fetchpriority="high" width="1940" height="810" alt="Un faro entre la lluvia. Junto al cristal, una llave de latón y una postal con una de las hermanas arrancada.">
@@ -35,7 +37,7 @@ export function storefront(pieces,recent,wall){
     <div class="category">Mundo I <i></i> Suspense</div>
     <h1>La otra hija</h1>
     <p class="line">Creías conocer la historia de tu familia.</p>
-    <p class="plot">Tu hermana desapareció hace 27 años. Hoy te ha enviado una postal. En la foto sigue teniendo once años y sostiene el periódico de esta mañana.</p>
+    <p class="plot">Tu hermana desapareció hace 27 años. Hoy te ha enviado una postal. Sigue teniendo once años y sostiene el periódico de esta mañana.</p>
     <div class="benefits"><span>${players} 1 o 2 jugadores</span><span>${strip} 12 sesiones</span><span>${brand} 72 pruebas</span></div>
     <div class="pitch-actions">
       <button class="bt gold" data-do="${resume?'direct-resume':'direct-start'}">${resume?'Continuar partida':'Probar gratis'}${icon('next')}</button>
@@ -43,7 +45,15 @@ export function storefront(pieces,recent,wall){
     </div>
     <p class="lowrisk">Primera prueba gratis · Sin registro ni tarjeta</p>
    </div>
-   <button class="soundtrack" data-do="ambience" title="Sonido ambiental" aria-label="Activar sonido ambiental" aria-pressed="false">${icon('sound')}<span>Sonido</span></button>
+   <div class="film-controls">
+     <button class="soundtrack" data-do="ambience" title="Sonido ambiental" aria-label="Activar sonido ambiental" aria-pressed="false">${icon('sound')}<span>Sonido</span></button>
+     <button class="soundtrack fx" data-do="film-motion" aria-label="Pausar animación" title="Pausar animación">${motion}${play}</button>
+   </div>
+ </section>
+ <section class="atlas" id="mundos" aria-labelledby="identidad">
+  <header class="wall-label"><div><h2 id="identidad">Los seis mundos</h2><p>Cinco historias esconden las piezas que abren el sexto mundo.</p></div>
+  <button data-do="pieces" aria-label="Ver mi colección, ${pieces.length} de 5 piezas"><span class="piece-strip" aria-hidden="true">${[0,1,2,3,4].map(i=>'<i'+(i<pieces.length?' class="found"':'')+'>'+brand+'</i>').join('')}</span>Mis piezas · ${pieces.length}/5</button></header>
+  ${wall}
  </section>
  <div class="co-op">
    <span>${star}</span>
@@ -52,10 +62,6 @@ export function storefront(pieces,recent,wall){
    <button data-do="direct-join" class="code-link">Tengo un código de sala</button></div>
  </div>
  <section class="offer-pair" id="pase" aria-label="Precio del pase">${tarifa}${notice}</section>
- <section class="atlas" id="mundos" aria-labelledby="identidad">
-  <header class="wall-label"><h2 id="identidad">Los seis mundos</h2><button data-do="pieces">${brand} Mis piezas · ${pieces.length} / 5</button></header>
-  ${wall}
- </section>
  </div>`;
 }
 export const demoGuide=side=>`<figure class="role-preview"><img src="/miramar/foto${side?3:2}.jpg" width="1672" height="941" alt="${side?'Los negativos en la mesa de luz de Marcos':'La postal de Clara bajo la lupa'}"></figure>

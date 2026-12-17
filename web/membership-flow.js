@@ -9,6 +9,7 @@ function openingAction(){
  return noticeReceipt||state.waitlist?{label:'Ver mi aviso de apertura',target:'pase-aviso-titulo'}:{label:'Avísame cuando abra',target:'pase-correo-apertura'};
 }
 function publicOfferAction(){
+ if(root.CuadernoMiramar)return {href:'#suscripcion',label:'Mi suscripción'};
  if(configStatus!=='ready')return {href:'/#planes',label:'Ver la suscripción'};
  if(config.checkoutAvailable)return {href:'/#alta-club',label:'Suscribirme'};
  return {href:'/#alta-club',label:noticeReceipt||state.waitlist?openingAction().label:'Ver la suscripción'};
@@ -134,7 +135,7 @@ function noticeManagement(){
  return `<section class="pase-temporada"><div class="pase-detalle"><article class="pase-ficha"><p class="pase-supra">Privacidad y datos</p><h1>Gestionar mi aviso</h1>
  <div class="waiting-interest" data-manage-notice><h3 tabindex="-1">Aviso de apertura</h3>${browser}</div>
  <p>Con una cuenta que tenga el mismo correo verificado también puedes retirar el aviso que solicitaste desde otro navegador.</p>${account}
- <p class="pase-links"><a href="/privacidad.html#avisos">Privacidad del aviso</a> · <a href="/suscripcion/">Volver al pase</a></p>
+ <p class="pase-links"><a href="/privacidad.html#avisos">Privacidad del aviso</a> · <a href="${root.CuadernoMiramar?'#suscripcion':'/suscripcion/'}">Volver al pase</a></p>
  </article></div></section>`;
 }
 const renewalRoute='#suscripcion?seccion=baja';
@@ -319,6 +320,37 @@ function paymentReturn(signed){
  const label=item?(id===1?'Empezar ':'Abrir ')+esc(item.title):'Ver mis juegos';
  return `<section class="pase-temporada pase-sencillo"><article class="pase-ficha" role="status"><h1>Tu pase está activo</h1><p>Tu pago está confirmado. ${item?'Ya puedes abrir tu siguiente misterio.':'Puedes consultar los juegos de tu pase.'}</p><div class="pase-acciones"><a class="button primary" href="${href}">${label}</a><a href="/#perfil">Abrir mi perfil</a></div></article></section>`;
 }
+// The account page uses the existing billing controls without offering a new
+// checkout for the retired catalogue. Access still comes from the server.
+function miramarPass(standalone,signed){
+ const tag=standalone?'h1':'h2';
+ const card=body=>'<section class="account-card cm-pase"><'+tag+'>Mi suscripción</'+tag+'>'+body+'</section>';
+ if(renewalRequested())return card(renewalControls()+'<p><a href="#suscripcion">Volver a mi suscripción</a></p>');
+ if(!signed)return card('<p>Entra para ver tu pase o gestionar las renovaciones.</p><div class="account-actions"><button class="button primary" data-action="auth-login">Iniciar sesión</button><a class="button" href="/#la-otra-hija">Probar gratis</a></div>');
+ const editorial=state.role==='admin',customer=state.hasCustomer===true;
+ const summary=editorial?'Acceso editorial a La otra hija.':state.ownAccess?'Tienes acceso a La otra hija.':
+   'La primera prueba de La otra hija es gratuita. La venta de nuevos pases aún no está abierta.';
+ if(!standalone)return card('<p>'+summary+'</p><a class="button" href="#suscripcion">Consultar mi pase</a>');
+ const active=state.renewal?.status==='active';
+ const next=active&&state.nextRenewalAt>Date.now()?renewalDate(state.nextRenewalAt):'';
+ const until=renewalDate(state.periodEnd);
+ const period=next?'<p>Próxima renovación prevista el '+esc(next)+'.</p>':
+   until&&state.periodEnd>Date.now()?'<p>Periodo abonado hasta el '+esc(until)+'.</p>':'';
+ const discount=active&&!editorial&&state.ownAccess&&state.partnerOffer?.eligible===true&&
+   state.partnerOffer.status==='eligible'&&state.partnerOffer.percentOff===50;
+ const invoice=customer?'<button class="button" data-action="billing-portal">Ver facturas y métodos de pago</button>':'';
+ const billing=state.hasCustomer===false?'<p>Esta cuenta no tiene una suscripción de pago.</p>':renewalControls();
+ // Editorial access unlocks the historical catalogue without a purchase.
+ const history=customer&&!editorial?(state.seasonAccess?.seasons||[]).filter(s=>s.paidBlocks?.length)
+   .map(s=>'<li>Temporada '+esc(s.number)+' · '+s.paidBlocks.length+' de 3 bloques abonados</li>').join(''):'';
+ const records=history?'<details><summary>Pagos del catálogo anterior</summary><ul>'+history+'</ul></details>':'';
+ const info=discount?'Tienes un 50 % de descuento para tu próxima renovación.':
+   'El pase personal cuesta 29,95 € al mes, IVA incluido. Al vincular las dos cuentas, cada persona paga un 50 % menos desde su siguiente renovación mientras ambos pases sigan activos y vinculados.';
+ return card('<p><strong>'+summary+'</strong></p>'+period+billing+records+
+   '<div class="account-actions">'+invoice+'<a class="button" href="/#la-otra-hija">Ir a La otra hija</a></div>'+
+   '<h3>Jugar en pareja</h3><p>'+info+'</p><a href="#perfil?seccion=pareja">Gestionar mi pareja</a>'+
+   '<p><a href="#planes?gestion=aviso">Gestionar avisos de apertura</a> · <a href="/condiciones.html">Condiciones</a></p>');
+}
 function plans(){
  const hash=typeof location==='undefined'?'#planes':location.hash;
  const [page,query]=hash.split('?'),params=new URLSearchParams(query||'');
@@ -326,6 +358,7 @@ function plans(){
  const back='<a href="/suscripcion/">Volver al pase</a>';
  const signed=root.GameAccountBridge?.isSignedIn?.()===true;
  if(params.get('gestion')==='aviso')return noticeManagement();
+ if(root.CuadernoMiramar)return miramarPass(true,signed);
  if(params.get('seccion')==='preguntas')return '<div class="pase-temporada pase-ayuda"><nav class="pase-links" aria-label="Gestiones de suscripción">'+back+' '+renewalLink()+'</nav>'+questions()+'</div>';
  if(params.get('checkout')==='complete')return paymentReturn(signed);
  if(state.role==='admin'&&!renewalRequested())return adminCard(true);
@@ -346,15 +379,18 @@ function plans(){
 }
 root.ClubAccess={plans,enrollment:plans,mountRenewal,renewalRequested,get offerAction(){return publicOfferAction();},gate(){
  const signed=root.GameAccountBridge?.isSignedIn?.()===true;
+ if(root.CuadernoMiramar)return miramarPass(true,signed);
  const action=configStatus==='ready'&&!config.checkoutAvailable?'Ver el pase y pedir el aviso':'Ver la suscripción mensual';
  return '<section class="pase-temporada pase-acceso"><div class="pase-ficha"><h1>Este juego forma parte de la suscripción</h1><p>Cuatro juegos por '+monthlyPrice()+' por persona al mes, IVA incluido. Cada temporada reúne doce juegos.</p><div class="pase-acciones"><a class="button primary" href="/suscripcion/">'+action+'</a>'+(signed?'<a class="button" href="/#archivo">Ver mis partidas</a>':'<button type="button" class="button" data-action="auth-login">Ya tengo cuenta · Entrar</button>')+'<a href="/cinta-87.html">Jugar la demo gratuita</a></div></div></section>';
 },banner(){
+ if(root.CuadernoMiramar)return '';
  if(state.role!=='admin')return '';
  const page=typeof location==='undefined'?'':location.hash.split('?')[0];
  if(!page&&/^\/suscripcion\/?$/.test(root.location?.pathname||''))return '';
  if(['#planes','#alta-club','#suscripcion','#gestion'].includes(page))return '';
  return '<aside class="paid-banner" aria-label="Acceso editorial"><span class="paid-dot" aria-hidden="true"></span><p><strong>Acceso editorial</strong> · 48 aventuras disponibles.</p></aside>';
 },get partnerDiscountAvailable(){return Boolean(partnerTerms());},get salesState(){return configStatus==='ready'?(config.checkoutAvailable?'open':'waitlist'):'unknown';},get price(){return monthlyPrice();},get checkoutAvailable(){return config.checkoutAvailable===true;},get canPlay(){return state.canPlay===true;},get state(){return state;},set(value){if(!value||state.hasCustomer!==value.hasCustomer)review=null;state=value||{canPlay:false};},account(standalone=false){
+ if(root.CuadernoMiramar)return miramarPass(standalone,root.GameAccountBridge?.isSignedIn?.()===true);
  if(state.role==='admin') return adminCard();
  const access=state.seasonAccess;
  const current=access?.seasons?.filter(s=>s.paidBlocks.length && s.previousReady!==false).at(-1);

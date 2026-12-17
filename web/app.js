@@ -103,8 +103,8 @@ const firstName=value=>typeof value==='string' && !value.includes('@')?value.tri
 const me=()=>data.profiles.find(p=>p.userId===data.activeId);const current=()=>data.sessions.find(s=>s.id===activeSessionId&&s.members.some(member=>member.userId===data.activeId));const story=id=>window.STORIES.find(s=>s.id===id);const initials=n=>(n||'?').trim().split(/\s+/).slice(0,2).map(s=>s[0]).join('').toUpperCase();
 function save(){if(cloudMode||online)return;try{localStorage.setItem(STORAGE,JSON.stringify(data));}catch{toast('El navegador no permite guardar. Esta sesión funcionará hasta que cierres la página.');}}
 function toast(t){$('#toast').textContent=t;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#toast').textContent='',5000);}
-const portraits={detective:'Iniciales',cobre:'Cobre',jade:'Jade',ambar:'Ámbar',tinta:'Tinta',coral:'Coral',plata:'Plata'};
-function portraitContent(p){return p?.avatar&&p.avatar!=='detective'&&Object.hasOwn(portraits,p.avatar)?`<img src="/avatar-${p.avatar}.jpg" alt="" width="64" height="64">`:esc(initials(firstName(p?.name)||'?'));}
+const portraits=window.CuadernoMiramar?.nombres||{detective:'Iniciales',cobre:'Cobre',jade:'Jade',ambar:'Ámbar',tinta:'Tinta',coral:'Coral',plata:'Plata'};
+function portraitContent(p){if(window.CuadernoMiramar)return window.CuadernoMiramar.sello(p?.avatar)||esc(initials(firstName(p?.name)||'?'));return p?.avatar&&p.avatar!=='detective'&&Object.hasOwn(portraits,p.avatar)?`<img src="/avatar-${p.avatar}.jpg" alt="" width="64" height="64">`:esc(initials(firstName(p?.name)||'?'));}
 
 function avatar(p,large=false){
  const person=data.profiles.find(entry=>entry.userId===p?.userId)||p;
@@ -112,7 +112,7 @@ function avatar(p,large=false){
  return `<span class="avatar ${large?'large':''}" style="--avatar:${color}" aria-hidden="true">${portraitContent(person)}</span>`;
 }
 
-function avatarPicker(p){const value=Object.hasOwn(portraits,p?.avatar)?p.avatar:'detective';return `<fieldset class="portrait-field"><legend>Tu avatar</legend><div class="portrait-choices">${Object.entries(portraits).map(([key,label])=>`<label><input type="radio" name="avatarChoice" value="${key}" ${value===key?'checked':''}><span class="portrait-tile">${key==='detective'?`<span class="portrait-initials">${esc(initials(firstName(p?.name)||'Yo'))}</span>`:`<img src="/avatar-${key}.jpg" width="64" height="64" alt="">`}<span>${label}</span></span></label>`).join('')}</div></fieldset>`;}
+function avatarPicker(p){const value=Object.hasOwn(portraits,p?.avatar)?p.avatar:'detective';return `<fieldset class="portrait-field"><legend>Tu avatar</legend><div class="portrait-choices">${Object.entries(portraits).map(([key,label])=>`<label><input type="radio" name="avatarChoice" value="${key}" ${value===key?'checked':''}><span class="portrait-tile">${key==='detective'?`<span class="portrait-initials">${esc(initials(firstName(p?.name)||'Yo'))}</span>`:(window.CuadernoMiramar?.sello(key)||`<img src="/avatar-${key}.jpg" width="64" height="64" alt="">`)}<span>${label}</span></span></label>`).join('')}</div></fieldset>`;}
 
 const wideNotebook=window.matchMedia?.('(min-width: 860px)');
 wideNotebook?.addEventListener?.('change',event=>{
@@ -144,6 +144,7 @@ function notebookHeader(p,section){
   return `<header class="profile-heading notebook-heading">${avatar(p,true)}<div><span class="eyebrow sage">Mi cuenta</span><${nameTag} class="pn-profile-name">${esc(firstName(p.name))}</${nameTag}></div>${button('Editar perfil y avatar','edit-profile')}</header>`+notebookNav(section);
 }
 function notebookWorkspace(p,section,content){
+  if(window.CuadernoMiramar)return miramarWorkspace(p,section,content);
   return '<div class="profile-dashboard pn-workspace"><div class="pn-index">'+notebookHeader(p,section)+'</div>'+content+'</div>';
 }
 function notebookAccess(archive=false){
@@ -275,7 +276,39 @@ const drawings={inteligencia:'<path d="m24 5 18 19-18 19L6 24Z"/><path d="M6 24h
 function signatureSeal(){return `<svg class="portrait-seal" viewBox="0 0 220 220" fill="none" aria-hidden="true"><circle cx="110" cy="110" r="93" stroke="currentColor" opacity=".2"/><circle cx="110" cy="110" r="75" stroke="currentColor" opacity=".25" stroke-dasharray="1 8"/><path d="m110 48 54 94H56Z" stroke="currentColor" opacity=".5"/><path d="m110 70 35 61H75Z" fill="currentColor" opacity=".06"/><circle cx="110" cy="48" r="8" fill="#b8c7ac"/><circle cx="164" cy="142" r="8" fill="#d6ac70"/><circle cx="56" cy="142" r="8" fill="#dfa5ad"/><path d="m110 90 16 20-16 20-16-20Z" stroke="currentColor" stroke-width="1.5"/><path d="M110 16v13M110 191v13M16 110h13M191 110h13" stroke="currentColor"/></svg>`;}
 function skillBars(v,limit=0){const skills=window.ProfileModel.fromTotals(v).skills;return (limit?skills.slice(0,limit):skills).map(s=>`<div class="mini-trait ${s.key}"><div class="mini-trait-row"><span>${traitIcon(s.key)}${esc(s.label)}</span><strong>${s.points?esc(s.points)+' pts':'Por descubrir'}</strong></div><div class="mini-trait-track" aria-hidden="true"><i style="width:${s.progress}%"></i></div><small>${s.points?esc(s.stage):'Tu historia lo revelará'}</small></div>`).join('');}
 function traitCard(s){return `<article class="trait-card ${s.key}"><div class="trait-card-head"><span class="trait-icon">${traitIcon(s.key)}</span><span class="trait-stage">${s.points?(s.level?'NIVEL '+s.level:'EN FORMACIÓN'):'POR DESCUBRIR'}</span></div><h3 class="trait-name">${esc(s.label)}</h3><p class="trait-subtitle">${esc(s.description)}</p><div class="trait-progress-label"><strong>${s.points?esc(s.stage):'Tu primera huella'}</strong><span>${s.points?esc(s.points)+' pts de juego':'Aún por explorar'}</span></div><div class="trait-progress" role="progressbar" aria-label="Avance hacia el siguiente hito de ${esc(s.label)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${s.progress}" aria-valuetext="${s.points} puntos de juego${s.nextThreshold===null?', último hito alcanzado':', próximo hito en '+s.nextThreshold+' puntos'}"><i style="width:${s.progress}%"></i></div><p class="trait-next">${s.nextThreshold===null?'Has alcanzado el último hito. Tu historia sigue creciendo.':s.points?`Te ${s.remaining===1?'falta 1 punto':'faltan '+s.remaining+' puntos'} para el siguiente hito.`:'Se descubre con las decisiones de tus casos.'}</p><details class="trait-evidence"><summary>¿Qué decisiones cuentan?</summary>${s.evidence.length?s.evidence.slice(0,2).map(e=>`<p><b>+${e.points} · ${esc(e.choiceLabel)}</b><br><small>${esc(e.caseTitle)} · ${esc(e.nodeTitle)}</small></p>`).join(''):'<p>Cuando una de tus elecciones aporte puntos a esta habilidad, aparecerá aquí con su escena. No hay una respuesta obligatoria: elegid el camino que os interese.</p>'}</details></article>`;}
+// The new edition shares the account and its permissions, not the retired case list.
+function miramarWorkspace(p,section,content){
+  const sections=[['progreso','Mi aventura','#perfil'],['coleccion','Los seis mundos'],...(cloudMode?[['pareja','Mi pareja'],['suscripcion','Mi suscripción','#suscripcion']]:[]),['cuenta','Configuración']];
+  const links=sections.map(([key,label,href])=>'<a href="'+(href||'#perfil?seccion='+key)+'"'+(section===key?' aria-current="page"':'')+'>'+label+'</a>').join('');
+  return '<div class="cm-layout"><aside class="cm-aside"><div class="cm-owner">'+
+    '<span class="cm-monogram" aria-hidden="true">'+portraitContent(p)+'</span>'+
+    '<div><span class="cm-kicker">'+(online&&window.ClubAccess.state?.canManage?'Acceso editorial':'Mi cuenta')+'</span><h1>'+esc(firstName(p.name)||'Mi perfil')+'</h1></div></div>'+
+    '<button type="button" class="cm-edit" data-action="edit-profile">Editar perfil</button>'+
+    '<nav aria-label="Secciones de mi cuenta" data-personal-menu>'+links+'</nav></aside>'+
+    '<div class="cm-content">'+content+'</div></div>';
+}
+function miramarAccount(p,initialSection){
+  const request=initialSection||new URLSearchParams(location.hash.split('?')[1]).get('seccion');
+  const section=request==='cuenta'||request==='coleccion'||(request==='pareja'&&cloudMode)?request:'progreso';
+  let content;
+  if(section==='coleccion')content=window.CuadernoMiramar.coleccion();
+  else if(section==='pareja')content='<preferred-partner></preferred-partner>'+
+    '<section class="cm-team"><span class="cm-kicker">La otra hija</span><h2>Jugar en dos pantallas</h2><p>Una persona crea una sala y comparte el código. La otra lo introduce en su dispositivo. Podéis probar la postal gratis sin vincular vuestras cuentas.</p><a class="cm-play" href="/#jugar-en-pareja">Jugar en pareja</a></section>';
+  else if(section==='cuenta')content=profileContent('cuenta');
+  else content=window.CuadernoMiramar.progreso();
+  return miramarWorkspace(p,section,content);
+}
 function profile(initialSection){
+  if(window.CuadernoMiramar){
+    if(cloudMode&&!online){
+      if(window.AccountAccess?.user)return notebookAccess();
+      const together=new URLSearchParams(location.hash.split('?')[1]).get('seccion')==='pareja'||initialSection==='pareja';
+      return '<section class="cm-guest"><div><span class="cm-kicker">La Última Pieza</span><h1>'+(together?'Añadir a mi pareja':'Mi cuenta')+'</h1><p>'+
+        (together?'Inicia sesión para invitar a la otra persona con su correo y gestionar vuestra vinculación.':'Entra para ver tu aventura, consultar tus piezas y gestionar tu pareja.')+
+        '</p><div class="cm-actions">'+button('Iniciar sesión','auth-login','',true)+button('Crear cuenta gratis','auth-register')+'</div><a class="cm-link" href="/#la-otra-hija">Jugar sin registro</a></div></section>';
+    }
+    if(me())return miramarAccount(me(),initialSection);
+  }
   if(cloudMode&&!online)return notebookAccess();
   const p=me();if(!p)return `<div class="title-row"><span class="eyebrow sage">TU SELLO EN CADA HISTORIA</span><h1>Descubre cómo<br><em>juegas tú.</em></h1><p>Conecta pruebas, comprende a los personajes, imagina caminos y atrévete a elegir. Tus elecciones en las historias darán forma a tu estilo narrativo.</p>${button('Crear mi perfil','new-profile','',true)}</div>`;
   const model=window.ProfileModel.describe(data.sessions,p.userId,window.STORIES),t=model.totals,sessions=data.sessions.filter(s=>s.members.some(m=>m.userId===p.userId));
@@ -293,7 +326,9 @@ function profileContent(section,p,sessions,t,model){
   if(section==='llaves')return top+'<profile-collection data-keys></profile-collection></div>';
   if(section==='pareja')return top+'<preferred-partner></preferred-partner><profile-partners></profile-partners></div>';
   if(section==='cuenta')return top+'<section class="account-card"><h2>Configuración</h2><a class="button" href="#accesibilidad?volver=perfil">Pantalla, sonido y accesibilidad</a></section>'+
-    (cloudMode&&online?window.ClubAccess.account()+'<play-notice-preferences></play-notice-preferences>'+window.AccountUI.accountCard():'<p>Tu perfil se guarda en este dispositivo.</p>')+'</div>';
+    (cloudMode&&online?window.ClubAccess.account()+(window.CuadernoMiramar?
+      '<details class="cm-old"><summary>Avisos del catálogo anterior</summary><play-notice-preferences></play-notice-preferences></details>':
+      '<play-notice-preferences></play-notice-preferences>')+window.AccountUI.accountCard():'<p>Tu perfil se guarda en este dispositivo.</p>')+'</div>';
   const continuing=sessions.find(s=>s.status==='active');
   if(!model.hasDecisions)return top+'<section class="pn-career"><h2>Tu estilo de juego</h2><p>Tu primera decisión guardada mostrará cómo has abordado el caso y qué habilidades has usado.</p>'+
     (continuing&&window.ClubAccess.canPlay?button('Continuar mi historia','resume',`data-id="${esc(continuing.id)}"`,true):'<a class="button primary" href="/#casos">Explorar los juegos</a>')+'</section></div>';
@@ -393,7 +428,8 @@ function updatePageTitle(route){
   if(route==='perfil'&&online){
     const section=new URLSearchParams(location.hash.split('?')[1]).get('seccion');
     const names={trayectoria:'Mi trayectoria',pareja:'Mi compañero',llaves:'Mi llavero',logros:'Mis logros','archivo-secreto':'Archivo secreto',coleccion:'Mis reliquias',cuenta:'Configuración',estilo:'Mi estilo de juego'};
-    label=Object.hasOwn(names,section)?names[section]:'Mi aventura';
+    if(window.CuadernoMiramar)label=({pareja:'Mi pareja',coleccion:'Los seis mundos',cuenta:'Configuración'})[section]||'Mi aventura';
+    else label=Object.hasOwn(names,section)?names[section]:'Mi aventura';
   }
   if(route==='casos'&&window.Colecciones)label='Juegos · '+window.Colecciones.catalogBoard().name;
   if(route==='valdemar'||route==='valdemar-jugar'){
@@ -602,7 +638,7 @@ window.addEventListener('hashchange',event=>{
   }
   sealEntryPending = true;
   render();
-  if(online && seasonAccountPages.has(route))window.GameAccountBridge.refreshSeasonAccess().catch(()=>{});
+  if(online && !window.CuadernoMiramar && seasonAccountPages.has(route))window.GameAccountBridge.refreshSeasonAccess().catch(()=>{});
   const oldSection=new URLSearchParams(oldQuery).get('seccion');
   const newSection=new URLSearchParams(query).get('seccion');
   if(route==='#perfil'&&newSection==='coleccion'&&new URLSearchParams(query).get('ver')==='hallazgos'){
@@ -655,6 +691,16 @@ window.GameAccountBridge={
   },
   isSignedIn:()=>online,async refresh(){await this.load();render();},applyJourney(value){journeyState=value;render();},render,modal,close,toast
 };
+if(window.CuadernoMiramar){
+  const refreshNotebook=()=>{
+    if(!/^#perfil(?:\?|$)/.test(location.hash))return;
+    const target=document.querySelector('.cm-dashboard');
+    if(!target)return;
+    target.outerHTML=target.querySelector('.cm-worlds')?window.CuadernoMiramar.coleccion():window.CuadernoMiramar.progreso();
+  };
+  window.addEventListener('pageshow',e=>{if(e.persisted)refreshNotebook();});
+  window.addEventListener('storage',e=>{if(!e.key||e.key.startsWith('miramar-'))refreshNotebook();});
+}
 setInterval(refreshGame,10000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshGame();});
 async function init(){
