@@ -34,9 +34,9 @@ export function storefront(pieces,recent,wall){
     <i class="light-sweep"></i><div class="drizzle" aria-hidden="true">${Array.from({length:35},(_,i)=>'<i style="left:'+(i*47)%100+'%;animation-delay:-'+i*.23+'s;animation-duration:'+(1.6+i%9*.19)+'s"></i>').join('')}</div>
    </div>
    <div class="pitch">
-    <div class="category">Mundo I <i></i> Suspense</div>
+    <div class="category">Mundo I <i></i> Suspense <i></i> Los doce sobres</div>
     <h1>La otra hija</h1>
-    <p class="line">Creías conocer la historia de tu familia.</p>
+    <p class="line">«Papá sabe dónde estoy. Ven sola.»</p>
     <p class="plot">Tu hermana desapareció hace 27 años. Hoy te ha enviado una postal. Sigue teniendo once años y sostiene el periódico de esta mañana.</p>
     <div class="benefits"><span>${players} 1 o 2 jugadores</span><span>${strip} 12 sesiones</span><span>${brand} 72 pruebas</span></div>
     <div class="pitch-actions">
@@ -57,7 +57,7 @@ export function storefront(pieces,recent,wall){
  </section>
  <div class="co-op">
    <span>${star}</span>
-   <div><h2>Dos pantallas, una sola historia</h2><p>Tú examinas la postal. Tu pareja tiene los negativos. Solo si os contáis lo que veis podréis descubrir qué falta.</p></div>
+   <div><h2>Dos pantallas, una sola historia</h2><p>Clara tiene la postal en Barcelona. Marcos guarda los negativos en San Elías. Solo si os contáis lo que veis podréis descubrir qué falta.</p></div>
    <div class="team-links"><button class="bt" data-do="direct-pair">Crear sala para dos ${icon('next')}</button>
    <button data-do="direct-join" class="code-link">Tengo un código de sala</button></div>
  </div>

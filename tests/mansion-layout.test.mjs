@@ -11,7 +11,7 @@ import {createMansionRules} from '../mansion-episode.mjs';
 import {mansionFixture} from './mansion-fixture.mjs';
 
 const chrome='/usr/bin/google-chrome';
-test('la guía permanece a la derecha al desplazar la prueba y cabe en un móvil de 390 píxeles',
+test('Los seis mundos y la guía de archivo caben a 390 y 1440 píxeles',
   {skip:!existsSync(chrome),timeout:50000},async()=>{
     const edition=structuredClone(mansionFixture);
     edition.rooms[0][0]=edition.levels[0].room='vestibulo';
@@ -27,9 +27,13 @@ test('la guía permanece a la derecha al desplazar la prueba y cabe en un móvil
     const links=[...html.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*href="(\/[\w.-]+\.css)[^"]*"[^>]*>/g)];
     assert.ok(links.some(link=>link[1]==='/mansion-guardians.css'));
     const styles=(await Promise.all(links.map(async link=>'<style>'+await readFile(new URL('../public'+link[1],import.meta.url),'utf8')+'</style>'))).join('');
+    // The historical player has been retired. Supply its fixture scripts only
+    // inside this isolated test page, never through the public HTTP routes.
+    const archiveScripts=(await Promise.all(['mansion-puzzles','mansion-game'].map(async name=>
+      '<script>'+ (await readFile(new URL('../public/'+name+'.js',import.meta.url),'utf8')).replaceAll('</script','<\\/script')+'</script>'))).join('');
     const game='<!doctype html><html lang="es"><meta charset="utf-8">'+styles+
       '<main id="valdemar-player" class="vd-player"><div id="game" class="mansion-game-area"></div></main>'+
-      '<script src="/mansion-puzzles.js"></script><script src="/mansion-game.js"></script><script>'+
+      archiveScripts+'<script>'+
       'const state='+JSON.stringify(state)+';const handle=MansionGame.mount(document.getElementById("game"),{state,role:"A",blockEntry:true,names:{A:"Luz",B:"Pau"},act:async()=>({correct:true,mansion:state})});handle.openSection("resolver");</script></html>';
     const fixture=`<!doctype html><meta charset="utf-8"><output id="result">Pendiente</output><script>
       (async()=>{
@@ -53,6 +57,20 @@ test('la guía permanece a la derecha al desplazar la prueba y cabe en un móvil
           const top=rail.getBoundingClientRect().top;
           if(win.scrollY<50||top< -2||(width>880?top>18:rail.getBoundingClientRect().bottom>win.innerHeight))throw Error('La guía sale de la pantalla a '+width+' ('+[top,win.scrollY,r.top,doc.documentElement.scrollHeight]+')');
           frame.remove();
+          const landing=document.createElement('iframe');
+          landing.style.cssText='width:'+width+'px;height:844px;border:0';
+          const loaded=new Promise(resolve=>landing.onload=resolve);
+          landing.src='/';document.body.append(landing);await loaded;
+          const page=landing.contentDocument;
+          if(page.querySelectorAll('.world').length!==6)throw Error('Faltan mundos a '+width);
+          const start=page.querySelector('[data-do="direct-start"]');
+          if(!start||start.getBoundingClientRect().right>width+1)throw Error('No se puede entrar en la postal a '+width);
+          if(page.documentElement.scrollWidth>width+1)throw Error('La portada supera el ancho de '+width);
+          start.click();
+          const menu=page.querySelector('dialog[open]');
+          if(!menu||menu.querySelectorAll('.envelopes li').length!==12)throw Error('No se abrieron los doce sobres');
+          if(menu.scrollWidth>menu.clientWidth+1)throw Error('El menú supera el ancho disponible a '+width);
+          landing.remove();
         }
         result.textContent='Verificado';
       })().catch(error=>result.textContent=error.message);</script>`;

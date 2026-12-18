@@ -1,3 +1,5 @@
+// Full narrative checks require the private edition, never stored in public CI.
+const protectedTest=process.env.LUP_SOBRES_1812?test:test.skip;
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {sesiones,ficha} from '../web/miramar/sesiones.js';
@@ -5,7 +7,7 @@ import {nights,at} from '../web/miramar/aventura.js';
 import {storefront,invitationPanel,tarifa} from '../web/miramar/portada.js';
 import {servicePage} from '../miramar-routes.mjs';
 
-test('La otra hija · el diario, los dos puestos y las 72 pruebas corresponden al mismo guion',()=>{
+protectedTest('La otra hija · el diario, los dos puestos y las 72 pruebas corresponden al mismo guion',()=>{
   assert.equal(sesiones.length,12);
   for(const [n,session] of sesiones.entries()){
     assert.equal(session.title,nights[n].title);

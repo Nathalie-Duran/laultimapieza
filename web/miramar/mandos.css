@@ -1,8 +1,9 @@
 .mm-control{
   --mm-brass:#e8c486;
   --mm-ink:#f6ead1;
-  --mm-edge:#a28453;
-  --mm-tide:#72d6cf;
+  --mm-paper:repeating-linear-gradient(3deg,#61422106 0 1px,transparent 1px 5px),
+    radial-gradient(ellipse at 42% 50%,#fff5dc,#ede0bf 70%,#d1b78b);
+  --mm-pin:radial-gradient(circle at 35% 20%,#b44832,#832919 45%,#581704);
   color:var(--mm-ink);
   font:500 15px/1.35 system-ui,sans-serif;
   container:mm-controls / inline-size;
@@ -45,37 +46,63 @@
 }
 .mm-control .mm-btn svg{flex-shrink:0}
 .mm-control .mm-btn:disabled{opacity:.48;cursor:default}
+.mm-control[aria-busy=true] .mm-btn{cursor:progress;pointer-events:none}
 .mm-control .mm-btn:focus-visible{outline:3px solid #fff4bd;outline-offset:2px;z-index:5}
 .mm-control .mm-btn:active:not(:disabled){transform:translateY(2px);filter:brightness(.91)}
 @media(hover:hover){
-  .mm-control .mm-btn:not(:disabled):hover{filter:brightness(1.25);background-color:#f6d69a12}
+  .mm-control .mm-btn:not(:disabled):hover{filter:brightness(1.09);background-color:#f6d69a12}
 }
 .mm-control .mm-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.mm-control .mm-card,.mm-control .mm-key,.mm-control .mm-cell{
+.mm-control .mm-key{
   color:var(--mm-ink);font-weight:550;
   background:linear-gradient(150deg,#214044,#0c2123 82%);
   border:1px solid #977749;border-top-color:#c49d64;
   box-shadow:inset 0 1px #fae7ad20,0 3px 0 #16110c,0 4px 5px #0004
 }
+.mm-control .mm-sort{
+  display:flex;margin:-8px auto 4px;font-size:14px;color:#ffdf9a
+}
+.mm-control .mm-card,.mm-control .mm-strip li{
+  position:relative;color:#372711;background:var(--mm-paper);
+  font:clamp(15px,4cqi,17px)/1.21 var(--serif,Georgia,serif);
+  border-radius:3px;
+  box-shadow:inset 0 0 0 3px #f4e3ba4a,inset 0 0 0 4px #74582940,0 1px #b49561,0 4px 5px #1007038c
+}
 .mm-control .mm-card{
-  min-height:70px;position:relative;
-  flex-direction:column;text-align:center;padding:11px 8px;
-  font-size:clamp(13px,3.7cqi,15px)
+  min-height:73px;flex-direction:column;text-align:center;gap:4px;
+  padding:10px 8px 12px;text-wrap:balance
 }
 .mm-control .mm-card:last-child:nth-child(odd){grid-column:span 2}
-.mm-control .mm-card svg,.mm-control .mm-reel svg{color:var(--mm-brass);width:25px;height:25px}
+.mm-control .mm-card svg{color:#805b34;width:23px;height:23px}
+.mm-control .mm-reel svg{color:var(--mm-brass);width:25px;height:25px}
 .mm-control .mm-card b{
-  position:absolute;right:6px;top:6px;
-  width:20px;height:20px;border-radius:50%;border:1px solid #d5b27a70;
-  display:grid;place-items:center;font-size:12px
+  position:absolute;right:7px;top:7px;
+  width:22px;height:22px;border-radius:50%;
+  display:grid;place-items:center;font:700 13px/1 system-ui;
+  background:radial-gradient(circle,#412618 21%,#a78250 24%,#f7d99a 37%,#97713e 40%,transparent 46%)
 }
-.mm-control .mm-card[aria-pressed=true],.mm-control .mm-cell[aria-pressed=true]{
-  background:linear-gradient(135deg,#155257,#123e3e);border-color:#e7cc8e;
-  box-shadow:inset 0 2px 6px #0007,0 0 9px #edc37029
+.mm-control .mm-card[aria-pressed=true]{
+  background:linear-gradient(165deg,#2c5956,#112f31);color:#fff3d4;
+  box-shadow:inset 0 0 0 3px #21403e,inset 0 0 0 4px #ecce8866,0 0 0 1px #e7cc8e,0 2px 6px #0007
 }
+.mm-control .mm-card[aria-pressed=true] svg{color:var(--mm-brass)}
 .mm-control .mm-card[aria-pressed=true] b,.mm-control .mm-cell b{
-  background:linear-gradient(#ffe5a5,#c09558);color:#281c13;
-  box-shadow:0 1px 5px #0006
+  background:var(--mm-pin);color:#fff4d8;
+  box-shadow:0 0 0 1px #e5c074,0 2px 4px #210e0780
+}
+.mm-control .mm-strip{padding:0;list-style:none;margin:0;counter-reset:strip}
+.mm-control .mm-strip li{display:flex;align-items:center;margin-top:5px;padding:3px 4px 3px 10px;text-wrap:pretty}
+.mm-control .mm-strip li::before{
+  content:counter(strip,decimal-leading-zero);counter-increment:strip;
+  color:#943726;font:700 14px/1 monospace;padding-right:8px
+}
+.mm-control .mm-strip span{flex:1;overflow-wrap:anywhere;padding:6px 0}
+.mm-control .mm-strip .mm-btn{min-width:44px;color:#583b24}
+.mm-control .mm-strip .mm-btn:focus-visible,.mm-control .mm-cell:focus-visible{outline:2px solid #623a17;outline-offset:-4px}
+.mm-control .mm-strip .mm-btn:disabled{opacity:.25}
+@container mm-controls (min-width:415px){
+  .mm-control .mm-card{flex-direction:row;text-align:left;justify-content:flex-start;padding:12px 33px 12px 12px;gap:8px;min-height:62px}
+  .mm-control .mm-card b{top:calc(50% - 11px)}
 }
 .mm-control .mm-slots{
   display:flex;justify-content:center;gap:5px;margin:0 auto 15px;
@@ -95,6 +122,14 @@
   display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:290px;margin:auto
 }
 .mm-control .mm-key{font:23px Georgia,serif;border-radius:10px}
+.mm-control .mm-pad{
+  max-width:225px;justify-content:space-around;grid-template-columns:repeat(3,minmax(44px,54px));gap:9px
+}
+.mm-control .mm-pad .mm-key{
+  aspect-ratio:1;border-radius:50%;font:700 22px/1 Georgia,serif;
+  background:radial-gradient(circle,#2c4543 25%,#101b1c 60%,#bb9157 62%,#ffe4a3 66%,#6b472b 70%);color:#ffedc5;
+  text-shadow:0 1px 1px #000;box-shadow:0 3px 0 #16110c,0 5px 7px #0007
+}
 .mm-control .mm-pad .mm-key:last-child{grid-column:2}
 .mm-control .mm-wheels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 .mm-control .mm-wheel{
@@ -113,21 +148,28 @@
   min-height:90px;font-size:clamp(12px,3.6cqi,16px)
 }
 .mm-control .mm-grid{
-  display:grid;grid-template-columns:repeat(4,1fr);gap:5px;
-  position:relative;max-width:336px;margin:auto;isolation:isolate
+  display:grid;grid-template-columns:repeat(4,1fr);
+  position:relative;max-width:336px;margin:auto;isolation:isolate;
+  background:repeating-radial-gradient(ellipse at 0% 100%,transparent 1px 14px,#926c3a22 15px 16px,transparent 17px 22px),
+    repeating-radial-gradient(ellipse at 94% 16%,transparent 1px 10px,#31605a12 11px 12px,transparent 13px 15px),
+    var(--mm-paper);
+  border:3px double #815d34;outline:2px solid #e8cf99;box-shadow:0 3px 9px #1c0d0a
 }
 .mm-control .mm-cell{
-  position:relative;padding:0;min-height:clamp(48px,14cqi,63px);
-  font:18px Georgia,serif
+  position:relative;padding:0;min-height:clamp(52px,16cqi,73px);
+  font:18px Georgia,serif;color:#342314;border-radius:0;
+  box-shadow:inset 0 0 0 .5px #77541d80
 }
-.mm-control .mm-cell span{background:#163235;border-radius:50%;padding:3px;z-index:2}
+.mm-control .mm-cell[aria-pressed=true]{background:#83332614}
+.mm-control .mm-cell span{border-radius:50%;padding:4px;z-index:2}
+.mm-control .mm-cell[aria-pressed=true] span{background:#163235;color:#fff4d8;box-shadow:0 0 0 1px #c59655,0 2px 4px #42250966}
 .mm-control .mm-cell b{
   display:grid;place-items:center;position:absolute;right:2px;top:2px;
   z-index:3;font:700 11px system-ui;width:16px;height:16px;border-radius:50%
 }
 .mm-control .mm-grid .mm-path{
   position:absolute;inset:0;width:100%;height:100%;
-  stroke:#e9bd78;fill:none;stroke-width:3;pointer-events:none;z-index:1
+  stroke:#8b2f25;fill:none;stroke-width:3;pointer-events:none;z-index:1
 }
 .mm-control.mm-signal .mm-slot{height:42px;font-size:clamp(13px,4.2cqi,19px)}
 .mm-control.mm-signal .mm-slots{margin-bottom:10px;gap:3px}
@@ -150,16 +192,11 @@
 .mm-control .mm-tool{font-size:14px;padding:5px;color:#e8d8ba}
 .mm-control .mm-tool svg{width:17px;height:17px;color:var(--mm-brass)}
 .mm-control .mm-tool[aria-expanded=true]{background:#e0bf8420}
-.mm-control .mm-message:not(:empty),.mm-control .mm-help,.mm-control .mm-hint,.mm-control .mm-assist{
+.mm-control .mm-message:not(:empty),.mm-control .mm-help{
   font-size:14px;line-height:1.5;padding:10px 12px;
   border-radius:6px;background:#112c2e;margin:9px 0
 }
-.mm-control .mm-message:not(:empty){background:#512e23;color:#ffddbb}
-.mm-control .mm-hint{display:flex;align-items:center;gap:10px;color:#ffe0a2}
-.mm-control .mm-hint svg{flex-shrink:0}
-.mm-control .mm-clue{outline:2px dashed #ffda84;outline-offset:2px}
-.mm-control .mm-offer,.mm-control .mm-assist button{color:var(--mm-brass);text-decoration:underline;text-underline-offset:3px}
-.mm-control .mm-assist p{margin:0}
+.mm-control .mm-message:not(:empty):not(.mm-position){background:#512e23;color:#ffddbb}
 .mm-control .mm-confirm{
   min-height:50px;width:100%;gap:14px;
   font-weight:750;color:#241e14;letter-spacing:.01em;
@@ -169,10 +206,21 @@
 .mm-control .mm-confirm:disabled{opacity:.62;box-shadow:none}
 @container mm-controls (max-width:350px){
   .mm-control .mm-tool{font-size:12px;gap:3px;padding:3px}
-  .mm-control .mm-card{font-size:13px}
+  .mm-control .mm-card,.mm-control .mm-strip li{font-size:14px}
   .mm-control .mm-tool svg{width:15px;height:15px}
   .mm-control .mm-cell{font-size:15px}
   .mm-control .mm-cell b{width:14px;height:14px}
+}
+@container mm-controls (max-width:255px){
+  .mm-control .mm-tool svg{display:none}
+  .mm-control .mm-strip li{display:grid;grid-template-columns:1fr 1fr}
+  .mm-control .mm-strip li::before{grid-column:span 2;margin-top:7px}
+  .mm-control .mm-strip span{grid-column:span 2}
+}
+@media(forced-colors:active){
+  .mm-control .mm-btn{border:1px solid ButtonText}
+  .mm-control .mm-btn[aria-pressed=true]{outline:2px solid Highlight;outline-offset:-3px}
+  .mm-control .mm-grid .mm-path{stroke:ButtonText}
 }
 @media(prefers-reduced-motion:reduce){
   .mm-control .mm-btn{transition:none}

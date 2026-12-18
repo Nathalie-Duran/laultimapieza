@@ -1,8 +1,15 @@
+// Full narrative checks require the private edition, never stored in public CI.
+const protectedTest=process.env.LUP_SOBRES_1812?test:test.skip;
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {nights,saga,at,people,progressText,correct,tip,lastDecision,ending,endings} from '../web/miramar/aventura.js';
+import {nights,saga,at,people,progressText,tip,lastDecision,ending,endings} from '../web/miramar/aventura.js';
 
+import {verifyMove} from '../miramar-edicion.mjs';
+import {archive} from '../miramar-archivo.mjs';
+const marks=archive?.marks;
+// Private answer fixtures are used for authoring checks, never committed or sent to clients.
+const reference=process.env.MIRAMAR_REFERENCE?JSON.parse(await readFile(process.env.MIRAMAR_REFERENCE,'utf8')):null;
 function readable(text,where){
   assert.equal(typeof text,'string',where);
   assert.ok(text.trim().length,where);
@@ -10,10 +17,10 @@ function readable(text,where){
 }
 const scenes=nights.flatMap(n=>n.steps);
 const desks=scenes.slice(1).flatMap((step,i)=>['a','b'].map(role=>({
-  desk:step[role],where:progressText(i+1)+' · '+role+' · '+step.title
+  role,index:i+1,desk:step[role],where:progressText(i+1)+' · '+role+' · '+step.title
 })));
 
-test('Miramar · doce noches de seis pruebas, una postal y 142 puestos con pistas propias',()=>{
+protectedTest('Miramar · doce noches de seis pruebas, una postal y 142 puestos con pistas propias',()=>{
   assert.equal(nights.length,12);
   assert.equal(saga.length,3);
   assert.equal(scenes.length,72);
@@ -46,14 +53,23 @@ test('Miramar · los dos papeles conservan a Clara y el relevo de Marcos por Ver
   }
 });
 
-test('Miramar · las siete mecánicas tienen mandos suficientes para reproducir cada respuesta',()=>{
+protectedTest('Miramar · las siete mecánicas tienen mandos suficientes para reproducir cada respuesta',()=>{
   const found=new Set();
-  for(const {desk,where} of desks){
-    const {type,source,task,clues,items,answer}=desk;
+  for(const {index,role,desk,where} of desks){
+    const {type,source,task,clues,items,count}=desk;
+    assert.ok(Number.isInteger(count)&&count>0&&count<=32,where);
+    assert.ok(!('answer' in desk),where);
+    if(type==='choose')assert.equal(count,1,where);
+    if(type==='order'||type==='multi')assert.ok(count<=items.length,where);
+    if(type==='multi')assert.ok(count>1&&count<items.length,where);
+    if(items)assert.equal(new Set(items).size,items.length,where);
     found.add(type);
     readable(source,where);readable(task,where);readable(tip[type],where);
     assert.ok(Array.isArray(clues)&&clues.length>0,where);
     for(const text of clues)readable(text,where);
+    if(!reference)continue;
+    const answer=reference[index][role][0];
+    assert.equal(answer.length,count,where);
     assert.ok(Array.isArray(answer)&&answer.length>0,where);
     if(type==='map'){
       const cells=answer.map(cell=>{
@@ -80,9 +96,15 @@ test('Miramar · las siete mecánicas tienen mandos suficientes para reproducir 
   assert.deepEqual([...found].sort(),['choose','code','dial','map','multi','order','signal']);
 });
 
-test('Miramar · 142 soluciones válidas, sin aceptar respuestas truncadas, sobrantes o alteradas',()=>{
-  for(const {desk,where} of desks){
-    const {type,answer}=desk;
+protectedTest('Miramar · 142 comprobaciones independientes y rechazo de entradas mal formadas',()=>{
+  for(const {index,role,desk,where} of desks){
+    const {type}=desk;
+    const correct=(_,picks)=>verifyMove(index,role,picks);
+    assert.equal(marks[index][role].length,1);
+    assert.match(marks[index][role][0],/^[A-Za-z0-9_-]{43}$/);
+    for(const input of [null,undefined,{},'1',[],[-1],Array(desk.count).fill('X')])assert.equal(correct(desk,input),false,where);
+    if(!reference)continue;
+    const answer=reference[index][role][0];
     const picks=answer.slice();
     assert.equal(correct(desk,picks),true,where);
     for(const input of [null,undefined,{},picks.join(''),[],picks.slice(1),[...picks,picks[0]]]){
@@ -111,11 +133,11 @@ test('Miramar · 142 soluciones válidas, sin aceptar respuestas truncadas, sobr
     }
     assert.deepEqual(answer,picks,where+' · no modificar la solución al evaluar');
   }
-  assert.equal(correct(undefined,[0]),false);
-  assert.equal(correct({},[]),false);
+  assert.equal(verifyMove(72,'a',[0]),false);
+  assert.equal(verifyMove(1,'c',[]),false);
 });
 
-test('Miramar · las 6.144 combinaciones de decisiones conducen a los tres finales previstos',()=>{
+protectedTest('Miramar · las 6.144 combinaciones de decisiones conducen a los tres finales previstos',()=>{
   const decisions=nights.slice(0,11).map(n=>n.decision);
   for(const d of decisions){
     readable(d.prompt,'Falta la pregunta de la noche');

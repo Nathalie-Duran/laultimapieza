@@ -1,3 +1,5 @@
+import {installEdition} from './miramar-deposito.mjs';
+import {available,lastLetter,validFinal} from './miramar-edicion.mjs';
 import { createServer } from 'node:http';
 import { createReadStream } from 'node:fs';
 import { readFile, stat } from 'node:fs/promises';
@@ -11,7 +13,7 @@ import { cover, servicePage, services, sitemap, retiredApi, retiredLink } from '
 const root = fileURLToPath(new URL('./public/', import.meta.url));
 const types = { '.html':'text/html; charset=utf-8', '.js':'text/javascript; charset=utf-8', '.css':'text/css; charset=utf-8', '.json':'application/json; charset=utf-8', '.png':'image/png', '.svg':'image/svg+xml', '.jpg':'image/jpeg', '.webp':'image/webp', '.wav':'audio/wav', '.mp3':'audio/mpeg', '.webm':'video/webm', '.mp4':'video/mp4', '.vtt':'text/vtt; charset=utf-8', '.pdf':'application/pdf', '.ico':'image/x-icon', '.xml':'application/xml; charset=utf-8', '.txt':'text/plain; charset=utf-8' };
 
-export function createApp({api,pase=api?.miramarPass,authProxy=firebaseAuthProxy,env=process.env} = {}) {
+export function createApp({api,confirmMove,pase=api?.miramarPass,authProxy=firebaseAuthProxy,env=process.env} = {}) {
   return createServer(async (req, res) => {
     const reply = (status, message) => { res.writeHead(status, {'Content-Type':'text/plain; charset=utf-8'}); res.end(req.method === 'HEAD' ? undefined : message); };
     res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -26,6 +28,7 @@ export function createApp({api,pase=api?.miramarPass,authProxy=firebaseAuthProxy
       }catch{reply(502,'No se puede iniciar sesion ahora. Vuelve a intentarlo.');}
       return;
     }
+    if(req.url?.split('?')[0]==='/miramar/instalar')return installEdition(req,res,reply);
     if (req.url?.startsWith('/api/')) {
       res.setHeader('Cache-Control', 'no-store');
       try {
@@ -36,7 +39,7 @@ export function createApp({api,pase=api?.miramarPass,authProxy=firebaseAuthProxy
         const path=new URL(request.url).pathname;
         const miramar=path==='/api/miramar'||path==='/api/miramar/pase';
         if(!miramar&&!retiredApi(path)&&!api)return reply(503,'Servicio de cuentas no disponible');
-        const response=miramar?await miramarApi(request,pase):
+        const response=miramar?await miramarApi(request,pase,confirmMove):
           retiredApi(path)?Response.json({error:'Este juego ya no está disponible.'},{status:410}):await api(request);
         response.headers.forEach((value,key)=>res.setHeader(key,value));
         res.writeHead(response.status);res.end(Buffer.from(await response.arrayBuffer()));
@@ -63,6 +66,13 @@ export function createApp({api,pase=api?.miramarPass,authProxy=firebaseAuthProxy
       res.writeHead(200,{'Content-Type':type,'Cache-Control':'no-cache','Content-Length':Buffer.byteLength(html)});
       return res.end(req.method==='HEAD'?undefined:html);
     };
+    if(/^\/miramar\/noches\d+\.js[. ]*$/i.test(route))return reply(410,'Edición retirada');
+    if(/^\/miramar\/desenlace\.js[. ]*$/i.test(route)){
+      if(route!=='/miramar/desenlace.js'||!validFinal(new URL(req.url,'http://localhost')))return reply(404,'Página cerrada');
+      res.writeHead(200,{'Content-Type':types['.js'],'Cache-Control':'private, no-store','Content-Length':Buffer.byteLength(lastLetter)});
+      return res.end(req.method==='HEAD'?undefined:lastLetter);
+    }
+    if(route==='/miramar/estado')return reply(available?200:503,available?'Los doce sobres · 12 sesiones listas':'Edición cerrada');
     if (route === '/health') return reply(200, 'ok');
     if (route === '/sitemap.xml')return sendDocument(sitemap,types['.xml']);
     if (route==='/'||services.has(route)) {
