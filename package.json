@@ -9,6 +9,7 @@
   "scripts": {
     "build": "node unpack.mjs && node verify.mjs",
     "test": "node --test tests/*.test.mjs server.test.mjs",
+    "dev": "npm start",
     "start": "node unpack.mjs && node server.mjs"
   },
   "dependencies": {
