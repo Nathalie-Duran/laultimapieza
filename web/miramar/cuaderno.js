@@ -22,7 +22,7 @@
 
   // Solo necesitamos el lugar de la partida. Ni la sala, ni las respuestas, ni las notas.
   function partida(mode) {
-    const saved = leer(mode);
+    const saved = leer('sobres-' + mode);
     if (!registro(saved)) return null;
     const {index, phase, stamp, drafts, revision} = saved;
     if (!Number.isInteger(index) || index < 0 || index >= 72) return null;

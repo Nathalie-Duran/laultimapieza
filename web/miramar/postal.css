@@ -141,3 +141,72 @@
 }
 html.lup-still #postal .p87-drop,[data-still=true] #postal .p87-drop{display:none}
 html.lup-still #postal .p87-stage button.p87-peel,[data-still=true] #postal .p87-stage button.p87-peel{animation:none}
+
+/* La mesa de restauración y sus marcas de avance. */
+#postal .p87-bar{background:linear-gradient(180deg,#121b1d,#080e11);border-top:1px solid #aa926557}
+#postal .p87-route{
+  list-style:none;display:flex;align-items:center;justify-content:center;gap:clamp(.45rem,1.3vw,1.25rem);
+  flex-basis:100%;margin:0;padding:0;color:#a6b0ae;font:500 .78rem/1.35 system-ui,sans-serif;
+}
+#postal .p87-route li{display:flex;align-items:center;gap:.45rem}
+#postal .p87-route li::before{
+  content:"";width:.47rem;height:.47rem;transform:rotate(45deg);
+  border:1px solid currentColor;box-sizing:border-box;
+}
+#postal .p87-route .p87-visited::before{background:#a6b0ae}
+#postal .p87-route [aria-current]{color:#ffdc91}
+#postal .p87-route [aria-current]::before{background:currentColor;box-shadow:0 0 .6rem #ffe6ae80}
+#postal .p87-play[aria-busy=true]{cursor:progress}
+#postal .p87-play[aria-busy=true] button{cursor:progress;opacity:.76}
+#postal .p87-fold,#postal .p87-grip{position:absolute;pointer-events:none;z-index:2}
+#postal .p87-fold{
+  top:46.8%;left:65.75%;width:max(1.9cqw,10px);aspect-ratio:1;
+  background:linear-gradient(45deg,#443326 40%,#ae8963 48%,#fff5cd 51%,#e0c49e);
+  clip-path:polygon(0 0,100% 0,100% 100%);box-shadow:0 0 1.5rem #ffcf69;
+}
+#postal .p87-grip{
+  height:4px;transform-origin:0 50%;background:linear-gradient(#fff5d5,#97744f 50%,#e6d4ae);
+  box-shadow:0 2px 6px #000b;border-radius:4px;
+}
+#postal .p87-grip::after{
+  content:"";position:absolute;top:-.38rem;right:-.38rem;width:.8rem;height:.8rem;
+  border:2px solid #fff3cc;box-shadow:0 1px 5px #000;background:#7c542e;border-radius:50%;
+}
+#postal .p87-dialog[data-sheet=card] .p87-copy,#postal .p87-dialog .p87-letter{
+  border-radius:2px;color:#392715;text-align:left;padding:1.15rem;
+  background:linear-gradient(120deg,#fbeccc,#dbc39a);box-shadow:0 .4rem .8rem #0005;
+}
+#postal .p87-dialog[data-sheet=compass] .p87-answers{
+  display:grid;grid-template-columns:repeat(3,3.55rem);gap:.5rem;
+}
+#postal .p87-dialog[data-sheet=compass] .p87-button{
+  min-height:3.55rem;padding:0;font:400 1.75rem/1 system-ui,sans-serif;
+}
+#postal .p87-dialog[data-sheet=compass] .p87-button:nth-child(5){grid-column:3}
+#postal .p87-dialog[data-sheet=compass] .p87-cancel{grid-column:1/-1}
+#postal .p87-dialog[data-sheet=film]{width:min(94vw,42rem)}
+#postal .p87-dialog[data-sheet=film] .p87-answers,#postal .p87-dialog[data-sheet=index] .p87-answers{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+}
+#postal .p87-dialog:is([data-sheet=film],[data-sheet=index]) .p87-cancel{grid-column:1/-1}
+#postal .p87-dialog[data-sheet=film] .p87-button{
+  display:grid;grid-template-columns:1fr;gap:.45rem;padding:.38rem;
+}
+#postal .p87-dialog[data-sheet=index] .p87-button{padding:.52rem .25rem}
+#postal .p87-dialog:is([data-sheet=film],[data-sheet=index],[data-sheet=compass]) .p87-button{
+  background:#0b1115;color:#ffdf9a;border-color:#967951;
+}
+#postal .p87-dialog:is([data-sheet=film],[data-sheet=index],[data-sheet=compass]) .p87-button:is(:hover,:focus-visible){
+  background:#302619;border-color:#ffdc8d;
+}
+#postal .p87-slide{
+  display:block;width:100%;aspect-ratio:1.14;background:url('/miramar/foto3.jpg') no-repeat;
+  background-size:1200% auto;border:1px solid #443e34;
+}
+@media(min-width:36rem),(orientation:landscape) and (max-height:30rem){
+  #postal .p87-dialog[data-sheet=film] .p87-answers{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:24rem){
+  #postal .p87-route{font-size:.72rem;flex-wrap:wrap}
+  #postal .p87-dialog[data-sheet=index] .p87-button{font-size:.94rem}
+}

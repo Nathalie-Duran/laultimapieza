@@ -17,7 +17,7 @@ async function call(body, status=200, {origin=root,url=root,host,method='POST',t
   if (host) headers.Host=host;
   const request = new Request(url+'/api/miramar',{method,headers,
     body:method==='GET' ? undefined : typeof body==='string' ? body : JSON.stringify(body)});
-  const res = await miramarApi(request,testPass), data = await res.json();
+  const res = await miramarApi(request,testPass,()=>true), data = await res.json();
   assert.equal(res.status,status,JSON.stringify(data));
   assert.equal(res.headers.get('cache-control'),'no-store');
   if (status===200) {
@@ -133,6 +133,7 @@ test('las 12 sesiones pasan por 72 revelaciones, guardan el historial y terminan
     assert.equal(waiting.choices.b,index%6===5 ? choice : null);
     const result=await call(send(a,'next',{index,choice}));
     if (index%6===5) history[night]=choice;
+    if(index===11) history.clara=choice;
     if(index===66) history.gesto=1;
     if(index===70) Object.assign(history,{audio:false,foto:false});
     if(index===71) history.vera=choice;
@@ -232,8 +233,21 @@ test('crear una sala nueva conserva el gesto cuando procede, nunca hereda el con
   assert.equal((await call({...create(67),history:{gesto:'0'}})).history.gesto,1);
 });
 
+test('las dos fotografías son decisiones privadas y admiten respuestas distintas',async()=>{
+ for(const clara of [0,1])for(const marcos of [0,1]){
+  const [a,b]=await pair(11);
+  await call(send(a,'ready'));await call(send(b,'ready'));
+  await call(send(a,'next',{choice:2}),400);
+  await call(send(a,'next',{choice:clara}));
+  assert.deepEqual((await call(send(b,'sync'))).choices,blank);
+  const next=await call(send(b,'next',{choice:marcos}));
+  assert.equal(next.index,12);
+  assert.deepEqual(next.history,{1:marcos,clara});
+ }
+});
+
 test('la sala caduca a las doce horas desde su creación aunque se haya sincronizado',async t=>{
-  let now=Date.now();
+  let now=Date.now()+5000;
   t.mock.method(Date,'now',()=>now);
   const [a,b]=await pair(71);
   now+=12*60*60*1000-1;
@@ -242,3 +256,4 @@ test('la sala caduca a las doce horas desde su creación aunque se haya sincroni
   await call(send(b,'sync'),404);
   await call({action:'join',code:a.code},404);
 });
+

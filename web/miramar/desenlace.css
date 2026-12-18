@@ -46,6 +46,14 @@
 .dh-encuadre{transform:translateX(var(--dh-d)) scale(var(--dh-z));transition:transform .28s}
 .dh-familia{opacity:0;transition:opacity 1.65s}
 .dh-abrazo .dh-familia,.dh-papel .dh-familia{opacity:1}
+.dh-golondrina{position:absolute;left:71.6%;top:14.5%;width:4.7%;height:auto;color:#261f19;filter:drop-shadow(0 -1px 1px #ffecad66);opacity:0}
+.dh-vuelo .dh-golondrina,.dh-papel .dh-golondrina{opacity:1}
+.dh-vuelo .dh-golondrina{animation:dh-posarse .9s ease-out}
+@keyframes dh-posarse{
+  0%{opacity:0;transform:translate(-750%,-250%) rotate(9deg)}
+  60%{opacity:1;transform:translate(-130%,20%) rotate(-12deg)}
+  85%{transform:translate(-24%,-13%) rotate(-4deg)}
+}
 .dh-antigua{display:none}
 .dh-con-copia .dh-antigua{
   display:block;position:absolute;inset:0;background:url('/miramar/escenas.jpg') 100% 0/200% 200% no-repeat;

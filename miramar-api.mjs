@@ -1,3 +1,4 @@
+import {available,finding,openLetters,verifyMove} from './miramar-edicion.mjs';
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
 
 // Each pair shares one short-lived room in this process. Paid seats keep
@@ -8,7 +9,8 @@ const maxRooms = 4000, stepsPerNight = 6, lastStep = 12 * stepsPerNight - 1;
 const gestureStep = lastStep - stepsPerNight + 1, projectionStep = lastStep - 1;
 const validGesture = value => Number.isInteger(value) && value >= 0 && value <= 3;
 const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const actions = new Set(['create','join','sync','ready','next','signal']);
+const privateChoice=i=>i===11||i===lastStep;
+const actions = new Set(['leer','comprobar','create','join','sync','ready','next','signal']);
 const digest = value => createHash('sha256').update(value).digest();
 const token = () => randomBytes(24).toString('base64url');
 function newCode() {
@@ -90,7 +92,7 @@ async function passOwner(request,pase){
 function snapshot(room, role, key) {
   const {code,index,phase,ready,history,signal} = room;
   // Clara and Vera choose separately. Never expose a pending answer through sync or signals.
-  const choices = index === lastStep && phase !== 'done'
+  const choices = privateChoice(index) && phase !== 'done'
     ? {...emptyChoices(),[role]:room.choices[role]} : room.choices;
   return reply({code,token:key,role,index,phase,ready,choices,history,joined:!!room.b,signal});
 }
@@ -123,7 +125,23 @@ async function payload(request) {
   finally { reader.releaseLock(); }
 }
 
-export async function miramarApi(request,pase) {
+const verified=(room,role)=>room[role].verified===room.index;
+function editionCall(data,role,room){
+  const {index,action,picks}=data;
+  if(!Number.isInteger(index)||index<0||index>lastStep)return fail(400,'Prueba fuera de la historia.');
+  if(action==='comprobar'){
+    if(!['a','b'].includes(role))return fail(400,'Elige un personaje.');
+    const ok=verifyMove(index,role,picks);
+    if(ok&&room&&(index>0||['reserva','caja'].includes(picks[0])))room[role].verified=index;
+    return reply(ok&&index===0?{ok,found:finding(picks[0])}:{ok});
+  }
+  if(!available)return fail(503,'La historia está en mantenimiento.');
+  const phase=room?.phase??data.phase;
+  if(!['play','reveal','done'].includes(phase)||phase==='done'&&index!==lastStep)return fail(400,'Revisa el punto guardado.');
+  const from=data.from===Math.floor(index/6)?data.from:0;
+  return reply(openLetters(index,phase,room?role:null,from,room?.history));
+}
+export async function miramarApi(request,pase,confirm=verified) {
   const url = new URL(request.url);
   if(url.pathname==='/api/miramar/pase'){
     if(request.method!=='GET'){
@@ -150,6 +168,10 @@ export async function miramarApi(request,pase) {
   const {action,index,choice,signal} = data;
   const now = Date.now();
   expire(now);
+  if((action==='leer'||action==='comprobar')&&!data.code&&!data.token){
+    if(index!==0&&!await passOwner(request,pase))return needsPass();
+    return editionCall(data,data.role);
+  }
   if (action === 'create') {
     if (!Number.isInteger(index) || index < 0 || index > lastStep) return fail(400,'El paso inicial no es válido.');
     if (!allowCreate(now)) return slowDown();
@@ -164,6 +186,7 @@ export async function miramarApi(request,pase) {
       const selected=data.history?.[i];
       if(Number.isInteger(selected)&&selected>=0&&selected<=3)room.history[i]=selected;
     }
+    if(index>11&&[0,1].includes(data.history?.clara))room.history.clara=data.history.clara;
     if(index>gestureStep)room.history.gesto=validGesture(data.history?.gesto)?data.history.gesto:1;
     // Permission for the projection belongs to this pair only.
     if(index===lastStep)Object.assign(room.history,{audio:false,foto:false});
@@ -205,8 +228,11 @@ export async function miramarApi(request,pase) {
     if(room.index===0&&index===0&&room.phase==='reveal')room[role].owner=owner;
   }
   if (action === 'sync') return snapshot(room,role,key);
+  if (action==='leer'&&index===room.index)return editionCall(data,role,room);
   if (room.phase === 'done') return fail(409,'Esta partida ya ha terminado.');
   if (index !== room.index) return fail(409,'El paso ha cambiado. Sincroniza la partida.');
+  if(action==='comprobar'&&room.phase==='play')return editionCall(data,role,room);
+  if(action==='comprobar'||action==='leer')return fail(409,'Actualiza la partida.');
   if (action === 'signal') {
     if (![1,2,3].includes(signal)) return fail(400,'Elige una de las tres señales disponibles.');
     if (!room[role].signals(now)) return slowDown();
@@ -215,6 +241,7 @@ export async function miramarApi(request,pase) {
   }
   if (action === 'ready') {
     if (room.phase !== 'play') return fail(409,'Ya podéis leer el desenlace de este paso.');
+    if(!confirm(room,role))return fail(409,'Comprueba primero tu parte de la prueba.');
     room.ready[role] = true;
     if (room.ready.a && room.ready.b) {
       room.phase = 'reveal';
@@ -234,12 +261,13 @@ export async function miramarApi(request,pase) {
       room[role].projection={audio,foto};
     }
     if (nightEnds) {
+      if(index===11&&![0,1].includes(choice))return fail(400,'Elige qué hacer con tu foto.');
       if (index===lastStep && ![0,1,2].includes(choice)) return fail(400,'Elige una de las tres decisiones.');
       if (!Number.isInteger(choice) || choice < 0 || choice > 3) return fail(400,'Elige una de las cuatro decisiones.');
       room.choices[role] = choice;
     }
     room.ready[role] = true;
-    if (room.ready.a && room.ready.b && (index===lastStep || room.choices.a === room.choices.b)) {
+    if (room.ready.a && room.ready.b && (privateChoice(index) || room.choices.a === room.choices.b)) {
       if(index===projectionStep){
         const a=room.a.projection,b=room.b.projection;
         room.history.audio=a.audio&&b.audio;
@@ -248,6 +276,7 @@ export async function miramarApi(request,pase) {
         delete room.b.projection;
       }
       if (nightEnds) room.history[Math.floor(index/stepsPerNight)] = room.choices.a;
+      if(index===11){room.history.clara=room.choices.a;room.history[1]=room.choices.b;}
       if (index===lastStep) room.history.vera=room.choices.b;
       room.phase = index === lastStep ? 'done' : 'play';
       if (index !== lastStep) room.index++;

@@ -1,21 +1,23 @@
-import primeras from './noches1.js';
-import faro from './noches3.js';
-import familia from './noches5.js';
-import alicia from './noches8.js';
-import vigilia from './noches10.js';
-
-export const nights=[...primeras.slice(0,2),...faro,...familia,...alicia,...vigilia];
+import {archive} from './sesiones.js';
+export const nights=archive?.nights??Array.from({length:12},(_,i)=>i?{n:i+1,steps:[]}:{
+ n:1,title:'La postal imposible',
+ intro:'Barcelona, 3 de noviembre de 2026. A Clara Valdés, restauradora de fotografías, le llega una postal de su hermana. Vera desapareció en San Elías hace veintisiete años. En la foto sigue teniendo once. El periódico que sostiene es el de hoy.',
+ steps:[{type:'postal',title:'La postal imposible'}]
+});
 export const saga=['La desaparición','La familia perfecta','La verdad'];
 export const people=i=>({a:'Clara',b:i<24?'Marcos':'Vera'});
 export const progressText=i=>'Sesión '+(1+Math.floor(i/6))+' · Prueba '+(1+i%6);
 export const at=i=>nights[Math.floor(i/6)].steps[i%6];
 export const pad=i=>String(i).padStart(2,'0');
 export const escape=s=>String(s??'').replace(/[<>"'&]/g,c=>({'<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','&':'&amp;'}[c]));
-export function correct(d,picks){
-  if(!Array.isArray(picks)||!d?.answer||picks.length!==d.answer.length)return false;
-  return d.type==='multi'?d.answer.every(x=>picks.includes(x)):d.answer.every((x,j)=>x===picks[j]);
+// The last envelope opens only after the two final tasks.
+export let lastDecision,veraDecision,endings,ending,montarFinal;
+export async function openFinal(key){
+  if(ending)return;
+  const final=typeof document==='undefined'?await import('data:text/javascript;base64,'+Buffer.from(archive.final).toString('base64')):await import('/miramar/desenlace.js?final='+encodeURIComponent(key));
+  ({lastDecision,veraDecision,endings,ending,montarFinal}=final);
 }
-export {lastDecision,veraDecision,endings,ending} from './desenlace.js';
+if(archive)await openFinal();
 export const tip={
   order:'Pide que te dicten las posiciones de una en una. Vuelve a pulsar una ficha para retirarla.',
   map:'Cada casilla cuenta. Incluye la salida. Las letras avanzan hacia la derecha y los números hacia abajo.',

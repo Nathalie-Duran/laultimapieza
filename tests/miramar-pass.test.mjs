@@ -46,7 +46,8 @@ function runtime(t){
       return paid.has(params.uid);
     }}
   });
-  const server=createApp({api});
+  // Entitlement checks run with the puzzle already solved. Real moves are tested separately.
+  const server=createApp({api,confirmMove:()=>true});
   t.after(()=>server.close());
   return {server,checks,paid,advance:ms=>{now+=ms;}};
 }

@@ -1,23 +1,16 @@
 .in-copia{display:grid;min-width:0;margin:0;padding:clamp(11px,1.3vw,20px);background:#101b20;border:1px solid #bca27266;border-radius:4px;box-shadow:0 12px 40px #0004}
 .in-imagen{aspect-ratio:3/2;position:relative;overflow:hidden;isolation:isolate;background:#110d07;box-shadow:0 1px 5px #0008}
-.in-pelicula{position:absolute;inset:-1px;z-index:-1;background-image:url('./indicios.jpg');background-size:200% 200%;background-repeat:no-repeat;transform:scale(1.014)}
-.in-cafe{background-position:100% 0;transform:scale(-1.014,1.014)}
-.in-mano{background-position:0 100%}
-.in-grupo{background-position:100% 100%}
-.in-marca .in-pelicula{transform:scale(2.4);transform-origin:47% 60%}
-.in-cadena .in-pelicula,.in-esfera .in-pelicula{transform:scale(-1.6,1.6);filter:brightness(.7)}
-.in-lupa,.in-par{display:flex;position:absolute;inset:0;align-items:center;justify-content:center;animation:acercar .3s ease-out}
-.in-lupa{inset:11% auto auto 50%;transform:translateX(-50%);height:78%;aspect-ratio:1;border:4px solid #9a7648;background:radial-gradient(ellipse at 29% 12%,#b4d5da70,transparent 58%),#121514b8;border-radius:50%;box-shadow:0 0 0 2px #24170d,0 0 0 3px #f7daa7,0 7px 25px #000b}
-.in-lupa svg,.in-par svg{width:77%;height:auto;filter:drop-shadow(1px 3px 4px #0009);color:#623d1c}
-.in-marca .in-lupa{background:#daae6745}
-.in-lupa .media{clip-path:inset(0 45% 0 0);color:#281608;filter:drop-shadow(2px 1px 1px #ffcd8b)}
-.in-par{padding:10%;gap:13%;font:600 clamp(12px,1.2vw,16px)/1.2 var(--sans);text-shadow:1px 2px 4px #000;background:#09121466}
-.in-par div{display:grid;justify-items:center;gap:12px}
-.in-par svg{width:100%}
-.in-dorso .in-pelicula{transform:rotateY(180deg);background:repeating-linear-gradient(40deg,#00000008,transparent 1px 4px),radial-gradient(ellipse at 35% 45%,#ebdfcc,#ae9067);box-shadow:inset 0 0 20px #59361e66}
-.in-dorso>.huella{height:60%;width:auto;position:absolute;top:20%;left:30%;color:#67472a;transform:rotate(-8deg);filter:drop-shadow(2px 2px 1px #fff3d6)}
-.in-papel .in-pelicula{transform:scale(1.55);transform-origin:50% 62%;filter:contrast(1.15)}
-.in-papel:after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 51% 47%,#ffe4a62b 10%,#140d0663 50%,#0d0906c7);animation:iluminar .8s ease-out}
+.in-pelicula,.in-pelicula::before,.in-zonas{position:absolute;inset:0}
+.in-pelicula::before{content:'';background:url('./indicios.jpg') 100% 0 / 200% 200% no-repeat;transform:scale(-1.014,1.014)}
+.in-segunda .in-pelicula::before{filter:brightness(.91) saturate(.9);transform:translate(-1%,2%) scale(-1.08,1.08)}
+.in-cerca .in-pelicula{transform:scale(2.1)}
+.in-lupa{display:flex;position:absolute;align-items:center;justify-content:center;animation:acercar .3s ease-out;inset:11% auto auto 50%;transform:translateX(-50%);height:78%;aspect-ratio:1;border:3px solid #9a7648;background:radial-gradient(ellipse at 29% 12%,#b4d5da53,transparent 58%);border-radius:50%;box-shadow:0 0 0 2px #24170d,0 0 0 3px #f7daa7,0 7px 25px #000b,0 0 0 100vmax #040c10a6}
+.in-lupa svg{width:63%;height:auto;filter:drop-shadow(1px 3px 4px #0009)}
+.in-zonas{display:grid;grid-template-areas:'puerto puerto puerto ventana' 'mesa esfera cadena ventana' 'silla silla silla silla';grid-template-columns:30% 20% 21% 29%;grid-template-rows:33% 40% 27%}
+.in-zonas button{cursor:zoom-in;background:transparent;border:none;padding:0;min-width:0}
+.in-zonas button:focus-visible{outline-offset:-3px}
+.in-zonas button[aria-pressed=true]{cursor:zoom-out}
+.in-puerto{grid-area:puerto}.in-mesa{grid-area:mesa}.in-esfera{grid-area:esfera}.in-cadena{grid-area:cadena}.in-ventana{grid-area:ventana}.in-silla{grid-area:silla}
 .in-copia figcaption{font:18px/1.35 var(--serif);color:var(--ink);padding:16px 3px 10px}
 .in-copia .over{display:flex;align-items:center;gap:9px;margin-bottom:9px}
 .in-acciones{display:flex;flex-wrap:wrap;gap:7px}
@@ -25,6 +18,5 @@
 .in-acciones button:hover,.in-acciones button[aria-pressed=true]{background:#e8c995;color:#1c1c19}
 #modal .in-copia{margin-bottom:20px}
 @keyframes acercar{from{opacity:.15;scale:.88}}
-@keyframes iluminar{from{transform:translateX(-38%)}}
-@media (prefers-reduced-motion:reduce){.in-imagen *,.in-papel:after{animation:none}}
-body.still .in-imagen *,body.still .in-papel:after{animation:none}
+@media (prefers-reduced-motion:reduce){.in-imagen *{animation:none}}
+body.still .in-imagen *{animation:none}

@@ -1,8 +1,10 @@
+// Full narrative checks require the private edition, never stored in public CI.
+const protectedTest=process.env.LUP_SOBRES_1812?test:test.skip;
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {notebook,journalBody} from '../web/miramar/diario.js';
 const state=(index,phase='play')=>({index,phase,history:{},notes:{}});
-test('Las fichas y la historia avanzan solo al confirmar la prueba completa',()=>{
+protectedTest('Las fichas y la historia avanzan solo al confirmar la prueba completa',()=>{
  for(let i=0;i<72;i++){
   const before=state(i),after=state(i,'reveal');
   assert.equal(notebook(before).entries.length,i);
@@ -14,7 +16,7 @@ test('Las fichas y la historia avanzan solo al confirmar la prueba completa',()=
   for(const tab of ['journal','questions','cast'])assert.doesNotMatch(journalBody(after,tab),/undefined|\[object Object\]/);
  }
 });
-test('Las preguntas se resuelven sin anticipar nombres ni respuestas',()=>{
+protectedTest('Las preguntas se resuelven sin anticipar nombres ni respuestas',()=>{
  assert.doesNotMatch(journalBody(state(0),'journal'),/habitación 24|Alicia|Irene Costa/i);
  assert.ok(!notebook(state(0)).cases[0].answer);
  assert.ok(notebook(state(0,'reveal')).cases[0].answer);
@@ -28,13 +30,13 @@ test('Las preguntas se resuelven sin anticipar nombres ni respuestas',()=>{
  assert.doesNotMatch(journalBody(state(65),'cast'),/Él empujó/);
  assert.match(journalBody(state(65,'reveal'),'cast'),/Él empujó/);
 });
-test('El diario respeta la decisión final, conserva el misterio y escapa la dedicatoria',()=>{
+protectedTest('El diario respeta la decisión final, conserva el misterio y escapa la dedicatoria',()=>{
  const game={...state(71,'done'),history:{11:1},notes:{inscription:'<b>prueba</b>'}};
  assert.deepEqual(notebook(game).cases.filter(q=>!q.answer).map(q=>q.q),['¿Quién es la mujer de rojo?']);
  assert.match(journalBody(game,'journal'),/La hija perfecta/);
  assert.doesNotMatch(journalBody(game,'journal'),/<b>prueba|La versión oficial/);
 });
-test('Las pistas de una prueba en curso no se filtran entre puestos',()=>{
+protectedTest('Las pistas de una prueba en curso no se filtran entre puestos',()=>{
  const drafts={a:{found:true,paper:true},b:{log:true,film:true}};
  const read=(role,index=0)=>journalBody({...state(index),role,drafts},'journal');
  assert.match(read('a'),/Caja 7/);

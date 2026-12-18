@@ -1,17 +1,17 @@
 import {fotos,examinar,visibleScene} from './indicios.js';
 import {journalBody} from './diario.js';
-import {nights,saga,people,progressText,at,correct,ending,lastDecision,tip,pad,escape as e,icon as ic,objectIcon} from './aventura.js';
+import {nights,saga,people,progressText,at,openFinal,montarFinal,veraDecision,ending,lastDecision,tip,pad,escape as e,icon as ic,objectIcon} from './aventura.js';
 import {invitationPanel,montajes,demoGuide} from './portada.js';
-import {sesiones,ficha} from './sesiones.js';
-import {montarFinal,veraDecision} from './desenlace.js';
+import {sesiones,ficha,archivoDiario,inicial} from './sesiones.js';
 import {postal} from './postal.js';
 import {mountControls} from './mandos.js';
 import {worlds,collect,collection,complete,migrate,gallery,vault,teaser} from './mundos.js';
 
 const $=s=>document.querySelector(s), root=$('#game'), modal=$('#modal');
 const fresh=(index=0)=>({index,revision:2,role:'a',phase:'play',history:{},ready:{a:false,b:false},notes:{},drafts:{a:{},b:{}},stamp:Date.now()});
-const read=(key)=>{try{return JSON.parse(localStorage.getItem('miramar-'+key))}catch{return null}};
-const put=(key,data)=>{try{localStorage.setItem('miramar-'+key, JSON.stringify(data));return true}catch{return false}};
+const storageKey=key=>['solo','duo','seat'].includes(key)?'miramar-sobres-'+key:'miramar-'+key;
+const read=(key)=>{try{return JSON.parse(localStorage.getItem(storageKey(key)))}catch{return null}};
+const put=(key,data)=>{try{localStorage.setItem(storageKey(key), JSON.stringify(data));return true}catch{return false}};
 let current=null,seat=null,coverOpen=true,poll=0,epoch=0,requesting=false,latestSignal=0,toast,choice=null,sound=false,ac,mainGain,nightFX,mutedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const saved=key=>{const s=read(key);if(s&&typeof s==='object'&&s.revision!==2){if(s.index>0)s.drafts={a:{},b:{}};s.revision=2}return s&&Number.isInteger(s.index)&&s.index>=0&&s.index<72&&s.drafts?.a&&s.drafts?.b?s:null};
 const peopleNow=()=>people(current.index);
@@ -126,6 +126,7 @@ function commercial(id,b){
 }
 
 function leaveStory(){
+  loaded='';Object.assign(archivoDiario,inicial());
   save();epoch++;clearInterval(poll);requesting=false;seat=null;coverOpen=true;current=null;choice=null;
   modal.close();window.scrollTo(0,0);
 }
@@ -177,11 +178,20 @@ function home(){
   </section>`;
   window.scrollTo(0,0);
 }
+function envelopes(run){
+ const k=Math.floor((run?.index||0)/6);
+ return '<ol class="envelopes" aria-label="Los doce sobres">'+Array.from({length:12},(_,i)=>{
+ const stage=i<k||run?.phase==='done'?'read':i===k?'opened':'sealed';
+ const label={read:'Leído',opened:'Abierto',sealed:'Cerrado'}[stage];
+ return '<li class="'+stage+'" aria-label="Sobre '+(i+1)+' · '+label+'" title="Sobre '+(i+1)+' · '+label+'">'+ic(stage==='read'?'ribbon':'mail')+'<span>'+pad(i+1)+'</span></li>';
+ }).join('')+'</ol>'
+}
 function menu(resume=false){
   const solo=saved('solo'),duo=saved('duo'),last=read('seat');
   const progress=s=>s.phase==='done'?'Desenlace':progressText(s.index);
   popup(resume?'Continuar la investigación':'La postal imposible',
     `<p>${resume?'Retoma una de las partidas guardadas en este dispositivo.':e(nights[0].intro)}</p>
+    ${envelopes(resume?recentGame():null)}
     <div class="stack">
     ${solo?button('solo-continue',ic('book')+'Continuar a solas · '+progress(solo),'gold'):''}
     ${duo&&last?button('duo-continue',ic('swap')+'Volver a la sala · '+progress(duo),'gold'):''}
@@ -322,16 +332,17 @@ function investigation(){
   const i=current.index,n=night(),step=at(i),r=current.role,d=step[r],o=peopleNow()[other()],ready=current.ready[r];
   if(i===0&&!ready)return '<div id="postal"></div>';
   if(i===0)return `<section class="scene interlude">${photo(1)}<div class="story-pane"><span class="over">La postal imposible</span>
-  <h1>Tu parte está lista</h1><p>${r==='a'?'Bajo el sello de la copia has encontrado una golondrina y la referencia de la caja 7.':'La ficha de entrega de la caja 7 confirma el destino de la copia. Hotel Miramar, habitación 24.'}</p>
+  <h1>Tu parte está lista</h1><p>${e(current.drafts[r].clippings?.[r==='a'?'reserva_resumen':'caja_resumen']||'La ficha queda guardada en el diario.')}</p>
   ${seat?'Díselo a '+o+'. Cuando confirme su parte, veréis qué hay en el registro.':btnIcon('swap','swap','Ver a '+o,'gold')}</div></section>`;
   const archive=current.drafts[r],seen=!!archive.seen;
   const last=nights[n.n-2]?.decision?.options[current.history[n.n-2]]?.[1];
+  const photoMemory=i===12?(current.history.clara===0?'Marcos reconoce la mesa que Clara le enseñó anoche.':'Clara deja el móvil en su bolsillo. Aún no le ha enseñado su foto.') : '';
   return `<section class="stage">
     <article class="workbench">
     <div class="story"><div class="n-track" aria-label="Prueba ${i%6+1} de 6">${Array.from({length:6},(_,j)=>'<i class="'+(j<i%6?'past':j===i%6?'here':'')+'"></i>').join('')}</div>
     <div class="over">${e(saga[Math.floor(i/24)])} &nbsp; / &nbsp; ${pad(i%6+1)} de 06</div>
     <h1 tabindex="-1">${e(step.title)}</h1>
-    ${i%6===0?`<div class="night-open">${last?'<p class="prior">'+textLines(last)+'</p>':''}<p>${textLines(n.intro)}</p>${bookInfo(n.n)}</div>`:''}
+    ${i%6===0?`<div class="night-open">${last?'<p class="prior">'+textLines([last,photoMemory].filter(Boolean).join(' '))+'</p>':''}<p>${textLines(n.intro)}</p>${bookInfo(n.n)}</div>`:''}
     <p>${textLines(step.intro)}</p>
     ${ficha(i).before?'<p>'+textLines(ficha(i).before)+'</p>':''}</div>
     <div class="panes"><div class="exhibit">
@@ -369,18 +380,20 @@ function reveal(){
   extras.push('<p class="fine">Solo se proyectará lo que autoricen las dos hermanas. Podéis dejar ambas casillas vacías.</p>')
  }
  if(isLast()){
-  extras.push(decisionMarkup('choose',options,chosen));
+  const photoDecision=name=>({...options,prompt:name+' · ¿Qué haces con la foto que acabas de recibir?'});
+  extras.push(decisionMarkup('choose',i===11?photoDecision(seat?peopleNow()[r]:'Clara'):options,chosen));
+  if(i===11&&!seat)extras.push(decisionMarkup('mobile',photoDecision('Marcos'),item.marcos));
   if(last&&!seat)extras.push(decisionMarkup('voice',veraDecision,item.vera));
-  if(seat)extras.push('<p class="fine">'+(last?'Cada hermana elige por sí misma. La respuesta será privada hasta que confirméis las dos.':disagree?'Habéis elegido opciones distintas. Hablad y confirmad la misma decisión.':theirs!=null?'Tu pareja ha elegido «'+e(options.options[theirs]?.[0])+'».':'La decisión es conjunta. Acordad qué haréis.')+'</p>');
+  if(seat)extras.push('<p class="fine">'+(i===11?'Cada uno elige en privado. Podéis hacer cosas distintas.':last?'Cada hermana elige por sí misma. La respuesta será privada hasta que confirméis las dos.':disagree?'Habéis elegido opciones distintas. Hablad y confirmad la misma decisión.':theirs!=null?'Tu pareja ha elegido «'+e(options.options[theirs]?.[0])+'».':'La decisión es conjunta. Acordad qué haréis.')+'</p>');
  }
  const label=again?'Cambiar mi decisión':read&&seat?'Esperando a '+peopleNow()[other()]+'…':last?'Abrir la jaula':isLast()?'Pasar a la sesión '+(n.n+1):i===0?'Continuar la investigación':i===70?'Confirmar selección':'Continuar';
- const disabled=(isLast()&&(chosen==null||(last&&!seat&&item.vera==null)))||(read&&seat&&!again);
+ const disabled=(isLast()&&(chosen==null||(i===11&&!seat&&item.marcos==null)||(last&&!seat&&item.vera==null)))||(read&&seat&&!again);
  const lead=[59,68].includes(i)?'<p>'+textLines(ficha(i).scene)+'</p>':'';
  return `<section class="interlude scene">
  ${fotos(current,i)||photo(n.n)}
  <div class="story-pane">
   <div class="over">${isLast()?'Fin de la sesión '+n.n:'Diario · '+pad(n.n)+' / '+pad(i%6+1)}</div>
-  <h1>${e(step.keepsake||'Habitación 24')}</h1>
+  <h1>${e(step.keepsake||'El primer hallazgo')}</h1>
   ${lead}<p>${textLines(visibleScene(current,i,step.reveal))}</p>
   ${extras.join('')}
   ${i===0?'<p class="fine">Fin de la prueba gratuita · La aventura completa requiere un pase personal.</p>':''}
@@ -391,20 +404,50 @@ function finale(){
  kept=collect('la-otra-hija',put);
  return '<div id="epilogue"></div>'
 }
+let loaded='';
+async function edition(action,data,index){
+ const response=await fetch('/api/miramar',{method:'POST',headers:{'Content-Type':'application/json',...(index?await credentials():{})},
+  body:JSON.stringify({action,...seat,index,...data}),signal:AbortSignal.timeout(14000)});
+ if(response.status===402)offerPage();
+ if(!response.ok)throw Error('No se pudo consultar la prueba.');
+ return response.json();
+}
+async function loadStep(key,reset){
+ const run=current,stamp=epoch,{index,phase}=run;
+ const from=loaded&&index%6!==0&&loaded.split('-')[0]>=Math.floor(index/6)*6?Math.floor(index/6):0;
+ const valid=()=>current===run&&run.phase===phase&&run.index===index&&stamp===epoch;
+ root.innerHTML='<section class="letters-loading" role="status">'+ic('mail')+'Abriendo el sobre '+pad(1+Math.floor(index/6))+'…</section>';
+ try{
+   const data=await edition('leer',{phase,from},index);
+   if(!valid())return;
+   if(data.final)await openFinal(data.final);
+   if(!valid())return;
+   for(const {night,book} of data.chapters){
+     nights[night.n-1]=night;sesiones[night.n-1]=book;
+   }
+   Object.assign(archivoDiario,data.diary);
+   loaded=key;paint(reset);
+ }catch{
+   if(valid())root.innerHTML='<section class="letters-loading" role="alert">No se pudo abrir este sobre. Tu avance sigue guardado.'+button('retry','Volver a intentar','gold')+button('home','Volver a la portada')+'</section>';
+ }
+}
 function paint(reset=true){
   if(coverOpen||!current)return;
   const {index,role,phase,drafts}=current;
   document.body.dataset.view='game';ambiance();
+  const key=index+'-'+phase+'-'+(seat?role:'solo');
+  if((index!==0||phase!=='play')&&loaded!==key&&(!seat||current.joined))return loadStep(key,reset);
   root.innerHTML=topBar()+(seat&&!current.joined?lobby():phase==='done'?finale():phase==='reveal'?reveal():investigation());
   if($('#epilogue'))montarFinal($('#epilogue'),{history:current.history,final:ending(current.history),tono:tone,terminar:()=>showVault(true)});
   if($('#inscription'))$('#inscription').oninput=ev=>{current.notes.inscription=ev.target.value;save()};
   for(const field of root.querySelectorAll('[data-consent]'))field.onchange=()=>{current.drafts[field.dataset.role][field.dataset.consent]=field.checked;save()};
-  if($('#postal'))postal($('#postal'),{role,solo:!seat,onReady:resolved,onSwitch:swap,onSound:toggleSound,onHome:pause,onJournal:()=>journal(),sound,progress:drafts[role]});
+  const check=async picks=>(await edition('comprobar',{role,picks},index)).ok===true;
+  if($('#postal'))postal($('#postal'),{role,solo:!seat,onCheck:picks=>edition('comprobar',{role,picks},index),onSave:save,onReady:resolved,onSwitch:swap,onSound:toggleSound,onHome:pause,onJournal:()=>journal(),sound,progress:drafts[role]});
   const board=$('#control');
   if(board){
     const desk=at(index)[role];
-    mountControls(board,{desk,progress:drafts[role],onTone:tone,onCheck:picks=>{
-      if(!correct(desk,picks))return false;
+    mountControls(board,{desk,progress:drafts[role],onTone:tone,onCheck:async picks=>{
+      if(!await check(picks)||!board.isConnected||current?.role!==role||current?.index!==index)return false;
       resolved();return true;
     }});
   }
@@ -435,9 +478,10 @@ async function advance(){
     const run=current;
     if(!await hasPass()||current!==run||current.phase!=='reveal')return;
   }
+  if(i===11){if(item.marcos==null)return;current.history.clara=value;}
   if(i===66)current.history.gesto=item.gesto??1;
   if(i===70)for(const k of ['foto','audio'])current.history[k]=!!(current.drafts.a[k]&&current.drafts.b[k]);
-  if(isLast())current.history[Math.floor(i/6)]=value;
+  if(isLast())current.history[Math.floor(i/6)]=i===11?item.marcos:value;
   choice=null;
   if(i===71){if(item.vera==null)return;current.history.vera=item.vera;current.phase='done'}
   else current={...fresh(i+1),history:current.history,notes:current.notes};
@@ -446,7 +490,7 @@ async function advance(){
 function journal(tab='journal'){
   const title={journal:'Diario de investigación',cast:'Personajes',questions:'Preguntas',notes:'Mis notas'}[tab];
   const k=Math.floor(current.index/6);
-  let body=journalBody(current,tab,bookInfo);
+  let body=(tab==='journal'?envelopes(current):'')+journalBody(current,tab,bookInfo);
   if(tab==='notes'){
     const previous=Array.from({length:k},(_,i)=>i).reverse().filter(i=>current.notes[i]?.trim());
     body+='<p class="fine">Sesión '+pad(k+1)+' · Solo se guardan en este navegador.</p>'+
@@ -458,7 +502,7 @@ function journal(tab='journal'){
 }
 function pause(){
   if(current.phase==='done')return galleryHome();
-  popup('Pausa',`<p>${e(night().title)} · ${progressText(current.index)}</p>
+  popup('Pausa',`${envelopes(current)}<p>${e(night().title)} · ${progressText(current.index)}</p>
   <p class="fine">Tu avance se guarda en este navegador. ${seat?'La sala sigue abierta para tu pareja mientras dure la sesión.':''}</p>
   <div class="stack">${button('close','Seguir jugando','gold')}${button('home','Guardar y volver a la portada')}</div>`)
 }
@@ -470,14 +514,15 @@ function dispatch(id,b){
     const w=worlds[i];
     return popup(w.title,teaser(i),'Mundo '+w.number+' · '+w.genre+' · Previsto','atlas-tease');
   }
-  if(id.startsWith('voice-')||id.startsWith('gesture-')){
-   current.drafts[current.role][id.startsWith('voice-')?'vera':'gesto']=Number(id.slice(-1));paint(false);save();root.querySelector('[data-do="'+id+'"]')?.focus({preventScroll:true});return
+  if(id.startsWith('mobile-')||id.startsWith('voice-')||id.startsWith('gesture-')){
+   current.drafts[current.role][id.startsWith('mobile-')?'marcos':id.startsWith('voice-')?'vera':'gesto']=Number(id.slice(-1));paint(false);save();root.querySelector('[data-do="'+id+'"]')?.focus({preventScroll:true});return
   }
   if(id.startsWith('choose-')){
     choice=Number(id.slice(7));paint(false);root.querySelector('[data-do="'+id+'"]')?.focus({preventScroll:true});return
   }
   if(id.startsWith('signal-'))return roomAction('signal',{signal:Number(id.slice(-1))});
   switch(id){
+    case 'retry':return paint();
     case 'lupa':if(examinar(b,current))save();return;
     case 'worlds':return galleryHome();
     case 'pieces':return showVault();

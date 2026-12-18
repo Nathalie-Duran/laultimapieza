@@ -10,7 +10,7 @@ const source = await readFile(new URL('../web/miramar/cuaderno.js',import.meta.u
 function vista(saved = {}) {
   const window = {localStorage: {getItem(key) {
     assert.ok(key.startsWith('miramar-'));
-    const data = saved[key.slice(8)];
+    const data = saved[key.slice(8).replace(/^sobres-/, '')];
     if (data instanceof Error) throw data;
     return JSON.stringify(data ?? null);
   }}};

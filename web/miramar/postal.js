@@ -1,16 +1,21 @@
 // La otra hija · Sesión 1. The host owns the two roles, audio and progression.
-export function postal(host,{role,solo,onReady,onSwitch,onHome,onSound,onJournal,sound,progress={}}) {
+export function postal(host,{role,solo,onReady,onSwitch,onHome,onSound,onJournal,onCheck,onSave=()=>{},sound,progress={}}) {
   const doc=host.ownerDocument, marcos=role==='b';
   const tools=['Girar','Lupa','Luz rasante','Pinzas'];
   const sceneName=['','El escritorio de Clara','La postal de Vera','El archivo de Marcos'];
   const description=['',
     'Llueve sobre Barcelona. En la mesa hay una postal con un retrato junto al faro, una lupa, un ordenador, un móvil y un diario.',
-    'Vera sonríe con los labios cerrados y la cabeza inclinada. Sostiene un periódico. Una lupa de latón cubre el borde superior derecho del papel.',
-    'Mesa de luz con cuatro negativos en vertical, una copia del retrato y una ficha con tres montajes. En la copia Vera sostiene una cartulina.'];
+    'Vera sonríe con los labios cerrados y la cabeza inclinada. Sostiene un periódico. Una lupa de latón cubre un borde del papel.',
+    'Mesa de luz con cuatro negativos en vertical, una copia del retrato y una ficha con tres montajes.'];
   const initial=['','Clara · He recibido una foto de Vera. Sigue teniendo once años.',
     'Clara · ¿Qué sostiene Vera? Compara la foto con el archivo de Marcos.',
     'Marcos · Pregunta a Clara hacia dónde inclina Vera la cabeza y si se ríe o sonríe.'];
   const scene=marcos?3:progress.postalOpen?2:1;
+  const clippings=progress.clippings??={};
+  // Only retain completed stages accompanied by their returned evidence.
+  progress.paper=!!clippings.pinzas_etiqueta;
+  progress.film=!!clippings.toma_ficha;
+  progress.log=!!clippings.caja_entrega;
   const savedTool=marcos?'marcosTool':'claraTool';
   let tool=scene===1?'':progress[savedTool]||'';
   const element=(tag,cls,text)=>{
@@ -22,6 +27,18 @@ export function postal(host,{role,solo,onReady,onSwitch,onHome,onSound,onJournal
   const area=element('section','play'),stage=element('div','stage'),bar=element('div','bar');
   const msg=element('p','msg'),panel=element('dialog','dialog'),actions=element('div','actions');
   const beam=element('div','beam'),lens=element('div','lens'),photo=element('img','photo');
+  const fold=element('span','fold'),grip=element('span','grip'),route=element('ol','route');
+  route.setAttribute('aria-label','Tu investigación');
+  function milestones(){
+    const steps=marcos?['Negativos','Ficha de taller','Entrega']:['Postal','Recorte','Reserva'];
+    const active=marcos?progress.log?2:progress.film?1:0:progress.paper?2:progress.found?1:0;
+    route.replaceChildren(...steps.map((text,index)=>{
+      const step=element('li',index<active?'visited':'step',text);
+      if(index===active)step.setAttribute('aria-current','step');
+      return step;
+    }));
+  }
+  milestones();
   area.setAttribute('aria-label',sceneName[scene]);
   stage.setAttribute('role','group');stage.setAttribute('aria-label',sceneName[scene]);
   msg.setAttribute('role','status');msg.setAttribute('aria-live','polite');msg.tabIndex=-1;
@@ -32,9 +49,30 @@ export function postal(host,{role,solo,onReady,onSwitch,onHome,onSound,onJournal
   photo.width=1672;photo.height=941;
   beam.hidden=true;lens.hidden=true;
   beam.setAttribute('aria-hidden','true');lens.setAttribute('aria-hidden','true');
-  stage.append(photo,beam,lens);bar.append(msg,actions);area.append(stage,bar,panel);
+  fold.hidden=grip.hidden=true;
+  for(const node of [grip,fold])node.setAttribute('aria-hidden','true');
+  stage.append(photo,beam,fold,grip,lens);bar.append(route,msg,actions);area.append(stage,bar,panel);
   host.replaceChildren(area);
   const say=text=>{if(msg.textContent!==text)msg.textContent=text;};
+  // Only the current move goes to the host. A failed connection must never
+  // turn a valid move into a misleading clue or a completed challenge.
+  let busy=false;
+  async function check(picks,success,failure){
+    if(busy)return;
+    busy=true;
+    area.setAttribute('aria-busy','true');
+    let response;
+    try {response=await onCheck(picks);}
+    catch {response=null;}
+    finally {busy=false;area.removeAttribute('aria-busy');}
+    if(!host.contains(area))return;
+    if(response?.ok===true&&response.found){
+      Object.assign(clippings,response.found);
+      success();milestones();onSave();
+    }
+    else if(response?.ok===false)failure();
+    else say('No he podido comprobar la pista. Vuelve a intentarlo en unos segundos.');
+  }
   function button(parent,name,handler,cls='button'){
     const b=element('button',cls);
     b.type='button';
@@ -42,33 +80,38 @@ export function postal(host,{role,solo,onReady,onSwitch,onHome,onSound,onJournal
       b.setAttribute('aria-label',name);
       b.tabIndex=-1; // Each photographic target has a full-sized text control as well.
     }else b.textContent=name;
-    b.addEventListener('click',handler);parent.append(b);return b;
+    b.addEventListener('click',event=>{if(!busy)handler(event);});parent.append(b);return b;
   }
   function spot(name,x,y,width,height,fn){
     const b=button(stage,name,fn,'spot');
     Object.assign(b.style,{left:x+'%',top:y+'%',width:width+'%',height:height+'%'});
     return b;
   }
-  function pop(title,body,options=[]){
+  function pop(title,body,options=[],style=''){
+    panel.dataset.sheet=style;
     const heading=element('h2','heading',title);
     heading.id='p87-heading';
     const text=element('p','copy',body),buttons=element('div','answers');
     if(title==='Reverso de la postal')text.classList.add('p87-letter');
     panel.replaceChildren(element('small','chapter','La otra hija · Sesión 1'),heading,text,buttons);
-    for(const [label,fn] of options)button(buttons,label,()=>{panel.close();fn();});
+    for(const [label,fn,decorate] of options){
+      const control=button(buttons,label,()=>{panel.close();fn();});
+      if(decorate)decorate(control);
+    }
     button(buttons,'Volver',()=>panel.close(),'cancel');
     panel.showModal();
   }
   function view(open,chosen=''){
     progress.postalOpen=open;progress.claraTool=chosen;
-    postal(host,{role,solo,onReady,onSwitch,onHome,onSound,onJournal,sound,progress});
+    onSave();
+    postal(host,{role,solo,onReady,onSwitch,onHome,onSound,onJournal,onCheck,onSave,sound,progress});
     host.querySelector('.p87-msg')?.focus({preventScroll:true});
   }
   function hint(){
     const clue=marcos
-      ? progress.film?'Abre la ficha de taller y pregunta a Clara por el símbolo y el número que esconde la postal.'
-        :'Busca en la tira la sonrisa con los labios cerrados y la cabeza inclinada.'
-      : progress.paper?'Pulsa el recorte y pregunta por la habitación que figura en la ficha.'
+      ? progress.film?clippings.toma_pista
+        :'¿Qué sujetaba Vera antes de que alguien añadiera la portada de hoy? Fíjate en la inclinación de la cabeza.'
+      : progress.paper?clippings.pinzas_pista
         :progress.found?'Con las pinzas, toca dentro de la lupa de latón. Marcos puede indicarte la dirección.'
         :'En la postal, elige Luz rasante y mueve la luz dentro de la lupa de latón.';
     pop('Una pista',clue,solo&&onSwitch?[[marcos?'Ver a Clara':'Ver a Marcos',onSwitch]]:[]);
@@ -76,99 +119,162 @@ export function postal(host,{role,solo,onReady,onSwitch,onHome,onSound,onJournal
   function journal(){
     if(onJournal)return onJournal();
     const entry=marcos
-      ?progress.log?'Serie 14 · Toma 3. La ficha de entrega indica Hotel Miramar, habitación 24.'
-        :progress.film?'Serie 14 · Toma 3. La cartulina estaba en blanco.':'Localizar la toma que coincide con la postal.'
-      :progress.paper?'Reverso del recorte · Golondrina, caja 7.'
-        :progress.found?'La esquina superior derecha está levantada. Marcos tiene la ficha del montaje.'
+      ?progress.log?clippings.caja_resumen
+        :progress.film?clippings.toma_resumen:'Localizar la toma que coincide con la postal.'
+      :progress.paper?clippings.pinzas_etiqueta
+        :progress.found?'Hay una esquina levantada. Marcos tiene la ficha del montaje.'
         :'3 de noviembre de 2026 · El día 14 demuelen el faro. ¿Quién ha cambiado la fotografía?';
     pop('Diario de investigación',entry,marcos?[]:[['Examinar postal',()=>view(true)]]);
   }
   function negatives(){
     pop('Serie 14 · Cuatro tomas','Compara la inclinación de la cabeza y la sonrisa con la postal. Cuenta desde arriba, incluido el faro.',
-      [1,2,3,4].map(n=>['Toma '+n,()=>frame(n-1)]));
+      [1,2,3,4].map(n=>['Toma '+n,()=>frame(n-1),control=>{
+        const slide=element('span','slide');
+        slide.setAttribute('aria-hidden','true');
+        // The original film strip is oblique. Centre each frame individually.
+        slide.style.backgroundPosition=['17.9% 24%','16.8% 39.2%','15.7% 56%','14.3% 74%'][n-1];
+        control.prepend(slide);
+      }]),'film');
   }
   function frame(i){
-    const other=['Solo aparece el faro.','Vera tiene la barbilla levantada.','','Vera está riendo a carcajadas.'];
-    if(i!==2)return pop('Toma '+(i+1),other[i]+' Comprueba la pose con Clara.',[['Revisar tira',negatives]]);
-    progress.film=true;
-    say('Marcos · Fotograma 3 confirmado. Abre la ficha de taller.');
-    pop('La toma coincide','En el original de 1999 Vera sostiene una cartulina en blanco. Pide a Clara que busque una esquina despegada con la luz rasante.',[['Leer ficha',record]]);
+    check(['toma',i+1],()=>{
+      progress.film=true;
+      say(clippings.toma_aviso);
+      pop(clippings.toma_titulo,clippings.toma_hallazgo,[['Leer ficha',record]]);
+    },()=>pop('Toma '+(i+1),'La postura no coincide. Pide a Clara que te describa la sonrisa de Vera y cómo inclina la cabeza.',[['Revisar tira',negatives]]));
   }
   function record(){
     if(!progress.film)return negatives();
-    pop('Copias de ventana','La marca de la esquina superior derecha identifica el tercer montaje. Si Clara confirma que está levantada, debe tirar en diagonal hacia arriba y a la derecha. Pregúntale qué hay escrito detrás del recorte.',
-      [['Buscar en el índice',index],...(solo&&onSwitch?[['Ver a Clara',onSwitch]]:[])]);
+    pop('Copias de ventana',clippings.toma_ficha,
+      [['Buscar en el índice',index],...(solo&&onSwitch?[['Ver a Clara',onSwitch]]:[])],'card');
   }
   function index(){
     pop('Índice del estudio','¿Qué caja y qué símbolo figuran en el recorte?',
-      ['Golondrina · 2','Gaviota · 7','Golondrina · 7','Gaviota · 2'].map((choice,i)=>[choice,()=>{
-        if(i!==2)return pop('Caja de paisajes','Solo contiene vistas del puerto. Comprueba los dos datos.',[['Revisar',index]]);
-        progress.log=true;delivery();
-      }]));
+      ['Golondrina','Gaviota'].flatMap(bird=>[2,7].map(n=>[bird+' · '+n,()=>{
+        check(['caja',bird,n],()=>{
+          progress.log=true;delivery();
+          deliveryButton.hidden=false;say(clippings.caja_aviso);
+        },()=>pop('Caja de paisajes','Solo contiene vistas del puerto. Comprueba los dos datos.',[['Revisar',index]]));
+      }])),'index');
   }
   function delivery(){
-    pop('Caja 7 · Golondrina','Dentro hay una ficha de entrega del 2 de noviembre de 2026. Destino de la copia\nHotel Miramar, habitación 24.\nDíselo a Clara para que consulte su reserva.',
-      [['Abrir ficha de entrega',()=>onReady()]]);
+    pop(clippings.caja_titulo,clippings.caja_entrega,
+      [['Abrir ficha de entrega',()=>onReady()]],'card');
   }
   function note(){
-    pop('Reservas del Miramar','¿A qué habitación enviaron la copia? Marcos tiene el índice del estudio.',
-      [14,24,27,42].map(n=>['Hab. '+n,()=>n===24?onReady():say('Esa habitación está vacía. Comprueba la ficha de entrega.')]));
+    pop('Reservas del Miramar',clippings.pinzas_pregunta,
+      [14,24,27,42].map(n=>['Hab. '+n,()=>check(['reserva',n],()=>onReady(),()=>say('Esa habitación está vacía. Comprueba la ficha de entrega.'))]),'index');
   }
   function reveal(){
     progress.paper=true;
-    if(!stage.querySelector('.p87-peel'))button(stage,'Golondrina · Caja 7',note,'peel');
-    say('Clara · Lee el recorte a Marcos. Tócalo para consultar las reservas.');
+    if(!stage.querySelector('.p87-peel'))button(stage,clippings.pinzas_etiqueta,note,'peel');
+    fold.hidden=true;
+    say(clippings.pinzas_aviso);
     choose('');
     area.querySelector('.p87-reservations').hidden=false;
   }
-  function pull(){
-    const wrong=()=>say('El papel ofrece resistencia. Prueba otra dirección con las pinzas.');
-    pop('¿Hacia dónde tiro?','Consulta la orientación del montaje con Marcos.',
-      [['Derecha',wrong],['Arriba',wrong],['Diagonal hacia arriba y a la derecha',reveal]]);
+  const directions=[
+    ['N','Arriba','↑'],['NE','Diagonal hacia arriba y a la derecha','↗'],
+    ['E','Derecha','→'],['SE','Diagonal hacia abajo y a la derecha','↘'],
+    ['S','Abajo','↓'],['SO','Diagonal hacia abajo y a la izquierda','↙'],
+    ['O','Izquierda','←'],['NO','Diagonal hacia arriba y a la izquierda','↖']
+  ];
+  function pull(index){
+    check(['pinzas',directions[index][0]],reveal,()=>{
+      say('El papel ofrece resistencia. Prueba otra dirección con las pinzas.');
+      if(!area.closest('.lup-still,[data-still=true]')&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+        fold.animate?.([{transform:'translateX(-20%)'},{transform:'translateX(20%)'},{transform:'none'}],{duration:190});
+    });
   }
+  function compass(){
+    pop('¿Hacia dónde tiro?','Elige la dirección que indica la ficha de Marcos.',[7,0,1,6,2,5,4,3].map(i=>{
+      const [,label,arrow]=directions[i];
+      return [arrow,()=>pull(i),control=>{
+        control.setAttribute('aria-label',label);control.title=label;
+      }];
+    }),'compass');
+  }
+  const isFold=(x,y)=>scene===2&&x>53&&x<71&&y>37&&y<64;
   function inspect(x,y,press=false){
     if(!tool||y<12||y>88||x<0||x>100)return;
-    const hit=scene===2&&x>53&&x<70&&y>37&&y<63;
+    const hit=isFold(x,y);
     if(tool==='Lupa'){
       const {width,height}=stage.getBoundingClientRect();
       const radius=lens.offsetWidth/2;
       Object.assign(lens.style,{left:x+'%',top:y+'%',backgroundImage:'url("'+photo.src+'")',
         backgroundSize:width*2.35+'px auto',
         backgroundPosition:(radius-x*width*.0235)+'px '+(radius-y*height*.0235)+'px'});
-      if(hit&&!progress.paper)say('Se ve un corte en el papel. Prueba a iluminar ese borde de lado.');
+      if(hit&&!progress.paper)say('Dos sombras en la esquina. Prueba a iluminar el borde de lado.');
     }else if(tool==='Luz rasante'){
       beam.style.background='radial-gradient(circle at '+x+'% '+y+'%,#fff8cd 4%,#67533d 38%,#473c32)';
       if(hit&&!progress.paper){
-        progress.found=true;
-        say('La esquina superior derecha está levantada. ¿Qué indica la ficha de Marcos?');
+        if(!progress.found){progress.found=true;milestones();onSave();}
+        fold.hidden=false;
+        say('Este borde se despega del papel. ¿Qué indica la ficha de Marcos?');
       }
     }else if(tool==='Pinzas'&&press){
       if(progress.paper)return note();
       if(!progress.found)return say('Necesito localizar primero el borde suelto con la luz rasante.');
       if(!hit)return say('Aquí el papel sigue unido. Busca la esquina levantada.');
-      pull();
+      compass();
     }
   }
   function point(event,press){
     const rect=stage.getBoundingClientRect();
     inspect((event.clientX-rect.left)*100/rect.width,(event.clientY-rect.top)*100/rect.height,press);
   }
+  // A tap opens the same control used by keyboard users. Dragging gives
+  // tactile feedback without requiring precision on a small touch screen.
+  function tweezers(target){
+    let start=null;
+    target.addEventListener('pointerdown',event=>{
+      if(tool!=='Pinzas'||busy||!progress.found||progress.paper||!event.isPrimary||event.button!==0)return;
+      const box=stage.getBoundingClientRect(),x=event.clientX-box.left,y=event.clientY-box.top;
+      if(!isFold(100*x/box.width,100*y/box.height))return;
+      start={id:event.pointerId,x:event.clientX,y:event.clientY};
+      target.setPointerCapture(event.pointerId);
+      Object.assign(grip.style,{left:x+'px',top:y+'px',width:'0px'});
+    });
+    target.addEventListener('pointermove',event=>{
+      if(start?.id!==event.pointerId)return;
+      const x=event.clientX-start.x,y=event.clientY-start.y;
+      grip.hidden=false;
+      grip.style.width=Math.hypot(x,y)+'px';
+      grip.style.transform='rotate('+Math.atan2(y,x)+'rad)';
+    });
+    const reset=()=>{start=null;grip.hidden=true;};
+    target.addEventListener('lostpointercapture',reset);
+    target.addEventListener('pointercancel',reset);
+    target.addEventListener('pointerup',event=>{
+      if(start?.id!==event.pointerId)return;
+      const x=event.clientX-start.x,y=event.clientY-start.y;
+      reset();
+      if(Math.hypot(x,y)<15)return;
+      // Suppress only the synthetic click following this completed drag.
+      const cancel=e=>e.stopImmediatePropagation();
+      target.addEventListener('click',cancel,{once:true,capture:true});
+      setTimeout(()=>target.removeEventListener('click',cancel,true),350);
+      pull((8+Math.round(Math.atan2(x,-y)*4/Math.PI))%8);
+    });
+  }
   const marked=[];
   function toolButton(name,control){
     marked.push([name,control]);control.setAttribute('aria-pressed','false');
   }
   const targets=element('div','targets');
+  let deliveryButton;
   function choose(name){
     if(name==='Girar')return pop('Reverso de la postal','Clara, mamá tenía razón. Papá sabe dónde estoy. El día 14 van a demoler el faro. Ven sola. Y recuerda lo que hicimos con el pájaro.\n\nV.');
     tool=name;
     progress[savedTool]=name;
     lens.hidden=name!=='Lupa';beam.hidden=name!=='Luz rasante';
-    stage.classList.toggle('p87-tracking',!lens.hidden||!beam.hidden);
+    stage.classList.toggle('p87-tracking',!!name);
+    fold.hidden=!progress.found||!!progress.paper;
     marked.forEach(([label,b])=>b.setAttribute('aria-pressed',String(label===name)));
     targets.hidden=!name;
     if(!name)return;
     say(name==='Lupa'?'Desliza la lupa sobre la imagen para ampliar los detalles.'
-      :name==='Pinzas'?'Toca la esquina levantada y elige hacia dónde tirar.'
+      :name==='Pinzas'?'Arrastra desde la esquina levantada o tócala para elegir la dirección.'
       :'Mueve la luz sobre los bordes del periódico y toca donde veas el corte.');
     if(name!=='Pinzas')inspect(45,34);
   }
@@ -201,7 +307,7 @@ export function postal(host,{role,solo,onReady,onSwitch,onHome,onSound,onJournal
       ['Ordenador',0,21,24,38,()=>pop('Archivo familiar','San Elías · Noviembre de 1999. Papá guardaba varias tomas de cada retrato en una misma tira.')],
       ['Móvil',0,68,13,22,()=>pop('Marcos · Mensaje','Estoy en el estudio de tu padre. Dime cómo sale Vera y buscaré la foto original.')],
       ['Mesa de luz',71,39,28,21,()=>pop('Negativos','Solo tengo paisajes. Los retratos se quedaron en San Elías.')],
-      ['Cajón',76,88,22,12,()=>pop('Cajón','Entre los sobres hay un papel escrito a mano. «Las copias de ventana se abren en dirección a la esquina libre».')],
+      ['Cajón',76,88,22,12,()=>pop('Cajón','Entre los sobres hay un papel escrito a mano. «Las copias de ventana no se abren a la fuerza. Consultar la ficha del estudio».')],
       ['Cámara',75,23,14,13,()=>pop('Cámara','El compartimento del carrete está vacío.')],
       ['Diario',80,65,18,18,journal],
       ['Inventario',33,91,12,7,()=>pop('Inventario','Postal de Vera · Lupa · Pinzas'+(progress.paper?' · Recorte de la postal':''))]
@@ -224,10 +330,10 @@ export function postal(host,{role,solo,onReady,onSwitch,onHome,onSound,onJournal
         const alt=button(actions,name,run);
         if(i>0){toolButton(name,control);toolButton(name,alt);}
       });
-      spot('Inspeccionar fotografía',10,14,77,75,event=>{
+      tweezers(spot('Inspeccionar fotografía',10,14,77,75,event=>{
         if(!tool)return say('Elige una herramienta de la barra inferior.');
         point(event,true);
-      });
+      }));
       const reservations=button(actions,'Leer el recorte',note);
       reservations.classList.add('p87-reservations');reservations.hidden=true;
       button(actions,'Escritorio',()=>view(false));
@@ -243,10 +349,11 @@ export function postal(host,{role,solo,onReady,onSwitch,onHome,onSound,onJournal
       button(actions,'Negativos',negatives);
       toolButton('Lupa',button(actions,'Lupa',()=>choose('Lupa')));
       button(actions,'Ficha de taller',record);
-      if(progress.log)button(actions,'Ficha de entrega',delivery);
+      deliveryButton=button(actions,'Ficha de entrega',delivery);
+      deliveryButton.hidden=!progress.log;
       targetControls([['Tira de negativos',19,55,'Hay cuatro tomas, incluido el faro.'],['Retrato',51,34,'Vera tiene la cabeza inclinada y sonríe con los labios cerrados.'],
-        ['Cartulina',53,58,'La cartulina no tiene texto.'],['Ficha',83,38,'La ficha de taller distingue tres tipos de montaje.']]);
-      if(progress.film)say('Marcos · Fotograma 3 confirmado. Abre la ficha de taller.');
+        ['Cartulina',53,58,clippings.toma_resumen||'Compara lo que sujeta Vera con la postal de Clara.'],['Ficha',83,38,'La ficha de taller distingue tres tipos de montaje.']]);
+      if(progress.film)say(progress.log?clippings.caja_aviso:clippings.toma_aviso);
     }
     if(tool)choose(tool);
   }
