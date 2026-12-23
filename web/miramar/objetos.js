@@ -264,7 +264,6 @@ function worldLights(canvas){
     luminous(481,28,282,'#c7e6ff',.26*Math.pow(Math.max(0,S(t*.93)),56))
   }else if(world===2){
     for(const [xx,yy] of [[315,104],[931,186],[1112,304],[796,395],[1027,395]])luminous(xx,yy,119,'#ff8b22',.18+.08*S(2*t+xx)+.067*S(t*6+yy));
-    beam(908,430,74,.46,.24+.26*S(t),17);
     luminous(913,447,95,'#79d4ff',.23*pulse,1.97);
     shine(585,646,2,1.45);shine(278,237,0,.7);shine(692,269,3,.43);
   }else if(world===3){
@@ -275,7 +274,7 @@ function worldLights(canvas){
     luminous(160,235,114,'#ffc386',.28*pulse);luminous(853,194,44,'#c8dcff',.35*(1-pulse));
   }else if(world===5){
     beam(384,99,618,.11+.13*pulse,.75+.03*S(t*.47),90);
-    luminous(429,458,136,'#ff211c',.19*Math.pow(pulse,3));shine(436,297,0,1.12);shine(270,544,2,.62);
+    luminous(429,458,136,'#abdcf4',.12*Math.pow(pulse,3));shine(436,297,0,1.12);shine(270,544,2,.62);
     luminous(128,101,103,'#bff8fc',.17*(1-pulse));
   }
   if(x>0&&x<1120)luminous(x,y,160,'#f8cb86',.16);
@@ -501,7 +500,7 @@ main[data-world="0"]{width:min(94%,1660px);padding:clamp(20px,4.4svh,64px) 0 0}
  <div class="availability">Próximamente</div>
 </section>
 <section class="viewport" aria-label="Escenas">
-<div class="world"><span class="art placeholder"></span><img draggable="false" alt="" class="art " id="art1" data-src="/miramar/objeto-1.webp"><img draggable="false" alt="" class="art " id="art2" data-src="/miramar/objeto-2.webp"><img draggable="false" alt="" class="art " id="art3" data-src="/miramar/objeto-3.webp"><img draggable="false" alt="" class="art " id="art4" data-src="/miramar/objeto-4.webp"><img draggable="false" alt="" class="art " id="art5" data-src="/miramar/objeto-5.webp"><canvas id="atmos" aria-hidden="true"></canvas><canvas id="lights" aria-hidden="true"></canvas></div>
+<div class="world"><span class="art placeholder"></span><img draggable="false" alt="" class="art " id="art1" data-src="/miramar/objeto-1.webp?v=galeria3"><img draggable="false" alt="" class="art " id="art2" data-src="/miramar/objeto-2.webp?v=galeria3"><img draggable="false" alt="" class="art " id="art3" data-src="/miramar/objeto-3.webp?v=galeria3"><img draggable="false" alt="" class="art " id="art4" data-src="/miramar/objeto-4.webp?v=galeria3"><img draggable="false" alt="" class="art " id="art5" data-src="/miramar/objeto-5.webp?v=galeria3"><canvas id="atmos" aria-hidden="true"></canvas><canvas id="lights" aria-hidden="true"></canvas></div>
 <div class="legend" hidden><div class="genre"></div><h3></h3><p class="whisper"></p><div class="status">Próximamente</div></div>
 
 
@@ -515,7 +514,7 @@ function mount(host,root,signal){
 const names=['Elige tu mundo','La otra hija','La habitación 613','El último meridiano','Todas las vidas que no vivimos','División Cero'];
 const genres=['','Suspense','Terror psicológico','Aventuras','Romance','Policíaco paranormal'];
 const titles=['','La otra hija','La habitación<br>613','El último<br>meridiano','Todas las vidas<br>que no vivimos','División Cero'];
-const clues=['','¿Quién falta en la foto?','¿Quién ha llamado desde dentro?','¿Por qué la brújula señala París?','¿Y si hubiéramos elegido otra vida?','¿A quién ve la cámara?'];
+const clues=['','¿Qué esconde la fotografía?','¿Quién ha llamado desde dentro?','¿Adónde apunta la brújula?','¿Y si hubiéramos elegido otra vida?','¿Qué captó la cámara?'];
 const icons=[
 '<g transform="rotate(-10 16 16)"><rect x="4" y="4" width="24" height="25" rx="1"/><path d="M4 23h24M7 20l5-6 4 4 4-6 5 7"/><circle cx="11" cy="10" r="2"/></g>',
 '<path d="M19 15L6 28l-3-3 13-13M7 22l4 4m-1-7 2 2M22 4c4-3 8 1 6 5 4 4-1 9-5 7-5 4-10-2-7-6-2-4 2-8 6-6z"/><circle cx="22" cy="10" r="2"/>',

@@ -278,7 +278,7 @@ function skillBars(v,limit=0){const skills=window.ProfileModel.fromTotals(v).ski
 function traitCard(s){return `<article class="trait-card ${s.key}"><div class="trait-card-head"><span class="trait-icon">${traitIcon(s.key)}</span><span class="trait-stage">${s.points?(s.level?'NIVEL '+s.level:'EN FORMACIÓN'):'POR DESCUBRIR'}</span></div><h3 class="trait-name">${esc(s.label)}</h3><p class="trait-subtitle">${esc(s.description)}</p><div class="trait-progress-label"><strong>${s.points?esc(s.stage):'Tu primera huella'}</strong><span>${s.points?esc(s.points)+' pts de juego':'Aún por explorar'}</span></div><div class="trait-progress" role="progressbar" aria-label="Avance hacia el siguiente hito de ${esc(s.label)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${s.progress}" aria-valuetext="${s.points} puntos de juego${s.nextThreshold===null?', último hito alcanzado':', próximo hito en '+s.nextThreshold+' puntos'}"><i style="width:${s.progress}%"></i></div><p class="trait-next">${s.nextThreshold===null?'Has alcanzado el último hito. Tu historia sigue creciendo.':s.points?`Te ${s.remaining===1?'falta 1 punto':'faltan '+s.remaining+' puntos'} para el siguiente hito.`:'Se descubre con las decisiones de tus casos.'}</p><details class="trait-evidence"><summary>¿Qué decisiones cuentan?</summary>${s.evidence.length?s.evidence.slice(0,2).map(e=>`<p><b>+${e.points} · ${esc(e.choiceLabel)}</b><br><small>${esc(e.caseTitle)} · ${esc(e.nodeTitle)}</small></p>`).join(''):'<p>Cuando una de tus elecciones aporte puntos a esta habilidad, aparecerá aquí con su escena. No hay una respuesta obligatoria: elegid el camino que os interese.</p>'}</details></article>`;}
 // The new edition shares the account and its permissions, not the retired case list.
 function miramarWorkspace(p,section,content){
-  const sections=[['progreso','Mi aventura','#perfil'],['coleccion','Los seis mundos'],...(cloudMode?[['pareja','Mi pareja'],['suscripcion','Mi suscripción','#suscripcion']]:[]),['cuenta','Configuración']];
+  const sections=[['progreso','Mi aventura','#perfil'],['coleccion','Mis mundos'],...(cloudMode?[['pareja','Mi pareja'],['suscripcion','Mi suscripción','#suscripcion']]:[]),['cuenta','Configuración']];
   const links=sections.map(([key,label,href])=>'<a href="'+(href||'#perfil?seccion='+key)+'"'+(section===key?' aria-current="page"':'')+'>'+label+'</a>').join('');
   return '<div class="cm-layout"><aside class="cm-aside"><div class="cm-owner">'+
     '<span class="cm-monogram" aria-hidden="true">'+portraitContent(p)+'</span>'+
@@ -428,7 +428,7 @@ function updatePageTitle(route){
   if(route==='perfil'&&online){
     const section=new URLSearchParams(location.hash.split('?')[1]).get('seccion');
     const names={trayectoria:'Mi trayectoria',pareja:'Mi compañero',llaves:'Mi llavero',logros:'Mis logros','archivo-secreto':'Archivo secreto',coleccion:'Mis reliquias',cuenta:'Configuración',estilo:'Mi estilo de juego'};
-    if(window.CuadernoMiramar)label=({pareja:'Mi pareja',coleccion:'Los seis mundos',cuenta:'Configuración'})[section]||'Mi aventura';
+    if(window.CuadernoMiramar)label=({pareja:'Mi pareja',coleccion:'Mis mundos',cuenta:'Configuración'})[section]||'Mi aventura';
     else label=Object.hasOwn(names,section)?names[section]:'Mi aventura';
   }
   if(route==='casos'&&window.Colecciones)label='Juegos · '+window.Colecciones.catalogBoard().name;

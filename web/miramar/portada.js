@@ -19,7 +19,7 @@ export function invitationPanel(){
  return `<p class="fine">Has completado la prueba gratuita. Tu avance se guarda en este navegador. Para seguir a partir de la habitación 24, cada jugador necesita su pase.</p>
  ${tarifa}${notice}<div class="sale-end"><a class="bt" href="/aplicacion.html#perfil">Ya tengo cuenta</a><button type="button" class="bt" data-do="worlds">Volver a la portada</button></div>`;
 }
-const portal='/miramar/portal-cinco-mundos.webp';
+const portal='/miramar/portal-cinco-mundos.webp?v=galeria3';
 export function storefront(pieces,recent,wall){
  return `<div class="store">
  <header class="store-top">
@@ -31,7 +31,7 @@ export function storefront(pieces,recent,wall){
  <section class="headline">
    <div class="scene-art">
      <div class="portal-frame">
-       <img src="${portal}" width="1930" height="815" fetchpriority="high" alt="Una mujer de rojo lleva una llave hasta el portal en forma de puzle que une el faro, el hotel, el Nilo, París y el invernadero.">
+       <img src="${portal}" width="1930" height="815" fetchpriority="high" alt="Un faro, el pasillo de un hotel, el Nilo, París y un invernadero encajan en un puzle dorado.">
        <span aria-hidden="true" class="illumination">
          <i class="beam"></i><i class="lens"></i><i class="door-light"></i><i class="river-light"></i>
        </span>
