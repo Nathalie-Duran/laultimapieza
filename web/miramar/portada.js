@@ -29,8 +29,9 @@ export function storefront(pieces,recent,wall){
     <a class="sign" href="/aplicacion.html#perfil" aria-label="Mi cuenta">${person}<span>Mi cuenta</span></a></nav>
  </header>
  <section class="headline">
-   <div class="rain-window"><img src="/miramar/umbral.jpg" fetchpriority="high" width="1940" height="810" alt="Un faro entre la lluvia. Junto al cristal, una llave de latón y una postal con una de las hermanas arrancada.">
-    <i class="light-sweep"></i><div class="drizzle" aria-hidden="true">${Array.from({length:35},(_,i)=>'<i style="left:'+(i*47)%100+'%;animation-delay:-'+i*.23+'s;animation-duration:'+(1.6+i%9*.19)+'s"></i>').join('')}</div>
+   <div class="rain-window universe-window" role="img" aria-label="Composición de cinco escenarios: un faro, un hotel, un templo egipcio, París y un bosque nocturno.">
+    <div class="world-montage" aria-hidden="true">${Array.from({length:5},(_,i)=>'<span class="montage-frame"><span class="montage-art montage-'+i+'"></span></span>').join('')}</div>
+    <i class="light-sweep" aria-hidden="true"></i>
    </div>
    <div class="pitch">
     <div class="category">Aventuras narrativas interactivas</div>
