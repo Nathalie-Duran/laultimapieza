@@ -52,7 +52,7 @@ export function storefront(pieces,recent,wall){
   </header>
   ${wall}
  </section>
- <section class="co-op" aria-labelledby="duo-title">
+ <section class="co-op" id="pareja" aria-labelledby="duo-title">
    <div class="evidence-pair" aria-hidden="true">
      <img loading="lazy" decoding="async" src="/miramar/foto2.jpg" alt="" width="1672" height="941">
      <img loading="lazy" decoding="async" src="/miramar/foto3.jpg" alt="" width="1672" height="941">
@@ -61,8 +61,8 @@ export function storefront(pieces,recent,wall){
      <div class="category">Juego en pareja</div>
      <h2 id="duo-title">Dos pantallas, una sola historia</h2>
      <p>Cada persona ve pistas distintas. Describid lo que tenéis delante y combinad la información para resolver cada prueba.</p>
-     <div class="team-links"><button class="bt" data-do="direct-pair">Crear sala para dos ${icon('next')}</button>
-      <button data-do="direct-join" class="code-link">Tengo un código de sala</button></div>
+     <div class="team-links"><button class="bt" data-do="direct-pair" aria-haspopup="dialog">Jugar en pareja ${icon('next')}</button>
+      <button data-do="direct-join" class="code-link" aria-haspopup="dialog">Tengo un código de sala</button></div>
    </div>
  </section>
  <section class="offer-pair" id="pase" tabindex="-1" aria-label="Precio del pase">${tarifa}${notice}</section>

@@ -101,17 +101,39 @@ function bookInfo(n){
  const {date,opener,min}=sesiones[n-1];
  return '<details class="reading"><summary>Leer la apertura · '+min+' min estimados por sesión</summary><p>'+e(date)+'</p><p>'+textLines(opener)+'</p></details>'
 }
+function pairOptions(){
+ const canResume=saved('duo')&&read('seat');
+ popup('¿Cómo queréis jugar?',`
+  <h3>El golpe de medianoche</h3>
+  <p>Compartid una pantalla y alternad los turnos para practicar juntos.</p>
+  <div class="stack">${button('practice-pair','Probar en una pantalla','gold')}</div>
+  <h3>La otra hija</h3>
+  <p>Jugad la primera prueba gratis en dos dispositivos. Una persona crea la sala y comparte el código con la otra.</p>
+  <div class="stack">
+   ${canResume?button('duo-continue','Volver a mi sala'):''}
+   ${button('create','Crear sala para dos')}
+   ${button('direct-join','Tengo un código de sala','plain')}
+  </div>`,'Juego en pareja','guide-window');
+}
+function pairLanding(code){
+ atlas();
+ history.replaceState(null,'',location.pathname+location.search+'#pareja');
+ $('.co-op')?.scrollIntoView({block:'center'});
+ if(code)joinForm(code);
+ else pairOptions();
+}
 function commercial(id,b){
  if(['scroll-worlds','scroll-price','scroll-opening'].includes(id)){
    const target=$(id==='scroll-opening'?'.store .advance-sale':id==='scroll-price'?'#pase':'#mundos');
    if(target){target.focus({preventScroll:true});target.scrollIntoView({block:'start',behavior:mutedMotion?'instant':'smooth'})}return true
  }
  if(id==='demo-info'){location.assign('/como-se-juega');return true}
- if(!id.startsWith('direct-'))return false;
+ if(id==='direct-pair'){pairOptions();return true}
+ if(id==='direct-join'){joinForm();return true}
+ if(id==='practice-pair'){location.assign('/como-se-juega?modo=pareja');return true}
+ if(id!=='direct-start'&&id!=='direct-resume')return false;
  history.pushState(null,'',location.pathname+location.search+'#la-otra-hija');home();
- if(id==='direct-pair')dispatch('create');
- else if(id==='direct-join')joinForm();
- else menu(id==='direct-resume');
+ menu(id==='direct-resume');
  return true;
 }
 
@@ -195,7 +217,7 @@ function menu(resume=false){
 function joinForm(prefill=''){
   popup('Unirme a una sala',`<p>Escribe el código de diez caracteres que aparece en la pantalla de tu pareja.</p><form id="enter">
   <input type="text" name="code" aria-label="Código de sala" placeholder="XXXXX XXXXX" maxlength="14" autocomplete="off" autocapitalize="characters" required value="${e(prefill)}">
-  <button class="bt gold">Entrar en la sala</button></form><p id="join-error" role="alert"></p>`);
+  <button class="bt gold">Entrar en la sala</button></form><p id="join-error" role="alert"></p>`,'Juego en pareja');
   $('#enter input').focus();
   $('#enter').onsubmit=event=>{event.preventDefault();const code=new FormData(event.target).get('code').toUpperCase().replace(/[\s-]/g,'');
     if(!/^[A-Z2-9]{10}$/.test(code))return $('#join-error').textContent='Comprueba los diez caracteres del código.';
@@ -228,15 +250,24 @@ async function roomStart(action,data={}){
   const stamp=++epoch;
   requesting=true;
   const from=action==='sync'?saved('duo'):null;
+  const fromCover=document.body.dataset.view==='atlas';
+  const trigger=fromCover?modal.querySelector('#modal-heading'):null;
+  const cancelled=()=>stamp!==epoch||(fromCover&&(!modal.open||trigger!==modal.querySelector('#modal-heading')));
   try{
     const r=await request(action,action==='sync'?read('seat'):data);
-    if(stamp!==epoch)return;
+    if(cancelled())return;
+    if(fromCover){
+      history.pushState(null,'',location.pathname+location.search+'#jugar-en-pareja');
+      document.title='La otra hija · La Última Pieza';
+    }
     seat={code:r.code,token:r.token};current=from||fresh(r.index);coverOpen=false;modal.close();
     latestSignal=r.signal?.at||0;syncState(r,true);
     clearInterval(poll);poll=setInterval(()=>{if(!document.hidden)roomAction('sync')},1900)
   }catch(err){
+    if(cancelled())return;
     if(err.status===402)return offerPage();
     if($('#join-error'))$('#join-error').textContent=errorText(err);
+    else if(fromCover)popup('No se pudo entrar','<p>'+e(errorText(err))+'</p>'+button('direct-pair','Volver a las opciones','gold'),'Juego en pareja');
     else popup('No se pudo entrar','<p>'+e(errorText(err))+'</p>'+button('resume','Volver a las partidas','gold'));
   }finally{if(stamp===epoch)requesting=false}
 }
@@ -580,10 +611,7 @@ function invited(){
      home();history.replaceState(null,'',location.pathname+location.search+'#la-otra-hija');
      return menu(!!recentGame());
    }
-   if(location.hash==='#jugar-en-pareja'){
-     home();history.replaceState(null,'',location.pathname+location.search+'#la-otra-hija');
-     return popup('Jugar en pareja',`<p>Usad dos dispositivos. Una persona crea la sala y comparte el código con la otra.</p><div class="stack">${saved('duo')&&read('seat')?button('duo-continue','Volver a mi sala','gold'):''}${button('create',ic('swap')+'Crear sala para dos','gold')}${button('join','Tengo un código de sala')}</div>`,'La otra hija · Dos pantallas');
-   }
+   if(location.hash==='#jugar-en-pareja')return pairLanding();
    atlas();
    const i=worlds.findIndex(w=>location.hash==='#'+w.id);
    const visible=i>0&&(i<5||complete(collection(read)));
@@ -595,9 +623,10 @@ function invited(){
        $('.w'+i)?.focus({preventScroll:true});dispatch('world-'+i);
      }
    }else if(location.hash==='#pase')$('#pase').scrollIntoView();
+   else if(location.hash==='#pareja')$('.co-op')?.scrollIntoView({block:'center'});
    return;
  }
- home();history.replaceState(null,'',location.pathname+location.search+'#la-otra-hija');joinForm(code);
+ pairLanding(code);
 }
 window.addEventListener('hashchange',invited);
 document.body.classList.toggle('still',mutedMotion);
