@@ -25,7 +25,7 @@ export function storefront(pieces,recent,wall){
  <header class="store-top">
    <a class="brand" href="/"><img src="/favicon-pieza.svg" alt="" width="42" height="42"> La Última Pieza</a>
    <nav aria-label="Principal"><button data-do="scroll-worlds">Mundos</button><button data-do="scroll-price">Precio</button>
-    <button data-do="pieces" aria-label="Mis piezas, ${pieces.length} de 5">${brand}<span>Mis piezas</span> ${pieces.length}/5</button>
+
     <a class="sign" href="/aplicacion.html#perfil" aria-label="Mi cuenta">${person}<span>Mi cuenta</span></a></nav>
  </header>
  <section class="headline">
@@ -51,7 +51,7 @@ export function storefront(pieces,recent,wall){
  </section>
  <section class="atlas" id="mundos" aria-labelledby="identidad">
   <header class="wall-label"><div><h2 id="identidad">Elige tu mundo</h2><p>Juega en el orden que quieras. Cada mensualidad incluye cuatro sesiones de un único mundo; podrás continuar o elegir otro en la próxima renovación.</p></div>
-  <button data-do="pieces" aria-label="Ver mi colección, ${pieces.length} de 5 piezas"><span class="piece-strip" aria-hidden="true">${[0,1,2,3,4].map(i=>'<i'+(i<pieces.length?' class="found"':'')+'>'+brand+'</i>').join('')}</span>Mis piezas · ${pieces.length}/5</button></header>
+  </header>
   ${wall}
  </section>
  <div class="co-op">

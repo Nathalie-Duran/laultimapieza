@@ -32,6 +32,7 @@ test('El aviso y la tarifa de pareja son idénticos en la portada y tras la prue
   const front=storefront([],null,'');
   assert.match(front,/Elegir mundo/);
   assert.match(front,/4 sesiones al mes/);
+  assert.doesNotMatch(front,/Mis piezas|Ver mi colección|0\/5|data-do="pieces"/i);
   assert.match(front,/Sin registro ni tarjeta/);
   for(const page of [front,invitationPanel()]){
     assert.ok(page.includes(tarifa));
