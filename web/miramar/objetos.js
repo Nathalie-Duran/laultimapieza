@@ -370,7 +370,6 @@ main[data-world="0"]{width:min(94%,1660px);padding:clamp(20px,4.4svh,64px) 0 0}
 .availability{display:flex;align-items:center;justify-content:center;gap:21px;font:400 clamp(13px,1.07cqw,18px)/1.3 Titular,Arial,sans-serif;color:#d7bc85;text-transform:uppercase;letter-spacing:.25em;margin:clamp(18px,4svh,60px) auto 0}
 .availability:before,.availability:after{content:'';height:1px;width:min(17vw,192px);background:linear-gradient(to right,transparent,#a88d5d9c)}
 .availability:after{transform:rotate(180deg)}
-.world #art1{filter:saturate(.55) brightness(.94)}
 .world canvas{opacity:.75}
 #lights{opacity:.68}
 .still .light,.still .light:after{display:none}
@@ -453,7 +452,7 @@ main[data-world="0"]{width:min(94%,1660px);padding:clamp(20px,4.4svh,64px) 0 0}
  <div class="availability">Próximamente</div>
 </section>
 <section class="viewport" aria-label="Escenas">
-<div class="world"><span class="art placeholder"></span><img draggable="false" alt="" class="art " id="art1" data-src="/miramar/objeto-1.webp?v=galeria4"><img draggable="false" alt="" class="art " id="art2" data-src="/miramar/objeto-2.webp?v=galeria4"><img draggable="false" alt="" class="art " id="art3" data-src="/miramar/objeto-3.webp?v=galeria4"><img draggable="false" alt="" class="art " id="art4" data-src="/miramar/objeto-4.webp?v=galeria4"><img draggable="false" alt="" class="art " id="art5" data-src="/miramar/objeto-5.webp?v=galeria4"><canvas id="atmos" aria-hidden="true"></canvas><canvas id="lights" aria-hidden="true"></canvas></div>
+<div class="world"><span class="art placeholder"></span><img draggable="false" alt="" class="art " id="art1" data-src="/miramar/objeto-1.webp?v=clara-vera1"><img draggable="false" alt="" class="art " id="art2" data-src="/miramar/objeto-2.webp?v=galeria4"><img draggable="false" alt="" class="art " id="art3" data-src="/miramar/objeto-3.webp?v=galeria4"><img draggable="false" alt="" class="art " id="art4" data-src="/miramar/objeto-4.webp?v=galeria4"><img draggable="false" alt="" class="art " id="art5" data-src="/miramar/objeto-5.webp?v=galeria4"><canvas id="atmos" aria-hidden="true"></canvas><canvas id="lights" aria-hidden="true"></canvas></div>
 <div class="legend" hidden><div class="genre"></div><h3></h3><p class="whisper"></p><div class="status">Próximamente</div></div>
 
 
