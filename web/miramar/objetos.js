@@ -46,18 +46,25 @@ function worldAtmosphere(canvas) {
   }
   let world=0,t=0,px=W/2,py=300,mx=px,my=py,hover=0,present=false;
   function rain(){
+    // Keep the weather outside the library, behind the desk and reading lamp.
     ctx.globalCompositeOperation='screen';
-    for(let i=0;i<175;i++){
-      const p=particles[i],z=.19+.81*p.c,sy=250+715*z;
-      const y=frac(p.a+t*sy/(H+60))*(H+60)-35;
-      const x=p.b*1340-260+.30*y+8*sin(p.phi+t);
-      const r=6+pow(z,3)*35;
-      line(x,y,x+.30*r,y+r,'#b3dff1',.35+.85*z,fade(x+13)*(.036+.096*p.d));
+    ctx.beginPath();
+    ctx.rect(461,128,368,288);
+    ctx.rect(461,416,112,83);
+    ctx.rect(739,416,90,90);
+    ctx.rect(865,145,67,363);
+    ctx.clip();
+    for(let i=0;i<80;i++){
+      const p=particles[i],z=.19+.81*p.c;
+      const y=100+frac(p.a+t*(.58+.93*z))*420;
+      const x=340+p.b*580+.24*y;
+      const r=5+pow(z,3)*22;
+      line(x,y,x+.24*r,y+r,'#b3dff1',.35+.65*z,.035+.075*p.d);
     }
-    for(let i=176;i<253;i++){
+    for(let i=80;i<112;i++){
       const p=particles[i],k=frac(t*(.39+p.d*.51)+p.a);
-      const x=20+p.b*795+k*105,y=(i%2===0?255:759)-147*sin(p.b*3.1)-p.j*93+340*k*(k-.65);
-      spark(frost,x,y,1.9+p.d*3,sin(PI*k)*.5*fade(x));
+      const x=703+p.b*216+k*10,y=390+p.j*32-13*sin(PI*k);
+      spark(frost,x,y,1.8+p.d*2,sin(PI*k)*.32);
     }
   }
   const lamps=[[685,115],[930,209],[810,299],[514,428],[978,293],[1029,68]];
@@ -211,9 +218,10 @@ function worldLights(canvas){
   if(!world||frozen)return;
   const pulse=.5+.5*S(t*1.54);
   if(world===1){
-    beam(701,73,650,.1+.26*Math.pow(pulse,2),.185+.14*S(t*.96),110);
-    shine(1040,165,.6,.77);shine(852,395,4,.78);shine(490,426,2,.8);
-    luminous(481,28,282,'#c7e6ff',.26*Math.pow(Math.max(0,S(t*.93)),56))
+    beam(580,230,247,.08+.29*pulse*pulse,.09+.025*S(t*.96),30);
+    shine(580,230,.6,.5);
+    luminous(658,494,108,'#ffb457',.13+.045*S(t*2.2));
+    luminous(200,121,92,'#ffb457',.12+.04*S(t*2.1));
   }else if(world===2){
     for(const [xx,yy] of [[684,110],[930,208],[1160,280],[811,297],[1029,67]])luminous(xx,yy,99,'#ffb457',.13+.045*S(2*t+xx)+.029*S(t*6+yy));
     luminous(515,405,34,'#79d4ff',.24*pulse,9);
@@ -452,7 +460,7 @@ main[data-world="0"]{width:min(94%,1660px);padding:clamp(20px,4.4svh,64px) 0 0}
  <div class="availability">Próximamente</div>
 </section>
 <section class="viewport" aria-label="Escenas">
-<div class="world"><span class="art placeholder"></span><img draggable="false" alt="" class="art " id="art1" data-src="/miramar/objeto-1.webp?v=clara-vera1"><img draggable="false" alt="" class="art " id="art2" data-src="/miramar/objeto-2.webp?v=galeria4"><img draggable="false" alt="" class="art " id="art3" data-src="/miramar/objeto-3.webp?v=galeria4"><img draggable="false" alt="" class="art " id="art4" data-src="/miramar/objeto-4.webp?v=galeria4"><img draggable="false" alt="" class="art " id="art5" data-src="/miramar/objeto-5.webp?v=galeria4"><canvas id="atmos" aria-hidden="true"></canvas><canvas id="lights" aria-hidden="true"></canvas></div>
+<div class="world"><span class="art placeholder"></span><img draggable="false" alt="" class="art " id="art1" data-src="/miramar/objeto-1.webp?v=biblioteca1"><img draggable="false" alt="" class="art " id="art2" data-src="/miramar/objeto-2.webp?v=galeria4"><img draggable="false" alt="" class="art " id="art3" data-src="/miramar/objeto-3.webp?v=galeria4"><img draggable="false" alt="" class="art " id="art4" data-src="/miramar/objeto-4.webp?v=galeria4"><img draggable="false" alt="" class="art " id="art5" data-src="/miramar/objeto-5.webp?v=galeria4"><canvas id="atmos" aria-hidden="true"></canvas><canvas id="lights" aria-hidden="true"></canvas></div>
 <div class="legend" hidden><div class="genre"></div><h3></h3><p class="whisper"></p><div class="status">Próximamente</div></div>
 
 
