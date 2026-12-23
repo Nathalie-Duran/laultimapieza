@@ -327,7 +327,7 @@ header{height:max(46px,4.7cqw);position:relative;display:grid;grid-template-colu
 h3{font:400 5.42cqw/.92 Adagio,Georgia,serif;letter-spacing:-.044em;text-wrap:balance;margin:1.24cqw 0 1.21cqw;text-shadow:0 1px 9px #0f0501;color:#fff4db}
 [data-world="4"] h3{font-size:4.39cqw;line-height:.98}
 [data-world="3"] h3{font-size:5.11cqw}
-.whisper{margin:0;font:italic 1.55cqw/1.35 Sonata,Georgia,serif;color:#f8e6c6;text-shadow:0 1px 8px #000;white-space:nowrap}
+.whisper{margin:0;font:italic 1.55cqw/1.35 Sonata,Georgia,serif;color:#f8e6c6;text-shadow:0 1px 8px #000;max-width:94%;white-space:normal;text-wrap:balance}
 .status{margin-top:2.5cqw;letter-spacing:.3em;font-size:.98cqw;color:#eac276}
 .status:before,.status:after{width:4cqw}
 .legend:not([hidden])>*{animation:appear .72s cubic-bezier(.22,.67,.29,1) both}
@@ -381,7 +381,8 @@ nav button:nth-child(1) .tip{left:4%}
 nav svg{flex-shrink:0}
 @media (max-aspect-ratio:1/1),(max-width:680px) and (orientation:portrait){
  .space{width:10cqw}
- .legend .whisper{font-size:clamp(13px,4cqw,24px)}
+ .legend .whisper{font-size:clamp(13px,4cqw,24px);line-height:1.25}
+ .whisper + .status{margin-top:4cqw}
  .toggle{min-width:42px}
  .status,.genre{font-size:max(11px,3.1cqw)}
  .return{font-size:max(12px,3.15cqw)}
@@ -514,7 +515,7 @@ function mount(host,root,signal){
 const names=['Elige tu mundo','La otra hija','La habitación 613','El último meridiano','Todas las vidas que no vivimos','División Cero'];
 const genres=['','Suspense','Terror psicológico','Aventuras','Romance','Policíaco paranormal'];
 const titles=['','La otra hija','La habitación<br>613','El último<br>meridiano','Todas las vidas<br>que no vivimos','División Cero'];
-const clues=['','¿Qué esconde la fotografía?','¿Quién ha llamado desde dentro?','¿Adónde apunta la brújula?','¿Y si hubiéramos elegido otra vida?','¿Qué captó la cámara?'];
+const clues=["","Creías conocer la historia de tu familia.","Hay habitaciones de las que nunca se sale. Incluso después de haber abandonado el hotel.","Hay lugares que desaparecieron de los mapas. Y otros que alguien se aseguró de que jamás aparecieran.","Hay personas que conocemos una sola vez y a las que echamos de menos durante toda una vida.","Hay personas que desaparecen sin dejar rastro. Otras dejan demasiados."];
 const icons=[
 '<g transform="rotate(-10 16 16)"><rect x="4" y="4" width="24" height="25" rx="1"/><path d="M4 23h24M7 20l5-6 4 4 4-6 5 7"/><circle cx="11" cy="10" r="2"/></g>',
 '<path d="M19 15L6 28l-3-3 13-13M7 22l4 4m-1-7 2 2M22 4c4-3 8 1 6 5 4 4-1 9-5 7-5 4-10-2-7-6-2-4 2-8 6-6z"/><circle cx="22" cy="10" r="2"/>',
