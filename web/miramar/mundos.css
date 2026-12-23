@@ -90,3 +90,15 @@ body[data-view=atlas]{background:radial-gradient(ellipse at 50% -20%,#2a3738 0,#
  .cover-actions .bt.audio span,.cover-actions .bt[data-do="how"] span{display:none}
 }
 @media(prefers-reduced-motion:reduce){.world:hover .panorama{transform:scale(1.015)}}
+
+
+/* Los cinco carteles revisados; el arte del origen no se altera. */
+.world .panorama:not(.pano-5), .atlas-still .panorama:not(.pano-5) {
+  background-size:cover;background-position:center;
+}
+.world .panorama:not(.pano-5){height:100%}
+.world .pano-0,.atlas-still .pano-0{background-image:url('./mundo-1.jpg')}
+.world .pano-1,.atlas-still .pano-1{background-image:url('./mundo-2.jpg')}
+.world .pano-2,.atlas-still .pano-2{background-image:url('./mundo-3.jpg')}
+.world .pano-3,.atlas-still .pano-3{background-image:url('./mundo-4.jpg')}
+.world .pano-4,.atlas-still .pano-4{background-image:url('./mundo-5.jpg')}

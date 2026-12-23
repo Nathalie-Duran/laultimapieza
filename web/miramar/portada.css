@@ -143,9 +143,6 @@
 .montage-2{--centro:-50%}
 .montage-3{--centro:-74.4%}
 .montage-4{--centro:-90%}
-.world.w0 .pano-0{
-  height:100%;background:url('./cinco-mundos.webp') left top / 461% auto no-repeat;
-}
 .montage-frame:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#07141816,transparent 30%,transparent 66%,#06151a66);pointer-events:none}
 .universe-window:after{background:linear-gradient(90deg,#071418 0%,#071418 28%,#071418e8 36%,#07141875 43%,#07141813 52%,transparent 75%),linear-gradient(0deg,#070f12 0%,transparent 22%)}
 .universe-window .light-sweep{top:26%;left:66%;width:18%;opacity:.25}
