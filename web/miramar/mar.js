@@ -12,7 +12,13 @@ const fresh=(index=0)=>({index,revision:2,role:'a',phase:'play',history:{},ready
 const storageKey=key=>['solo','duo','seat'].includes(key)?'miramar-sobres-'+key:'miramar-'+key;
 const read=(key)=>{try{return JSON.parse(localStorage.getItem(storageKey(key)))}catch{return null}};
 const put=(key,data)=>{try{localStorage.setItem(storageKey(key), JSON.stringify(data));return true}catch{return false}};
-let current=null,seat=null,coverOpen=true,poll=0,epoch=0,requesting=false,latestSignal=0,toast,choice=null,sound=false,ac,mainGain,nightFX,mutedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let current=null,seat=null,coverOpen=true,poll=0,epoch=0,requesting=false,latestSignal=0,toast,choice=null,sound=false,ac,mainGain,nightFX,mutedMotion;
+const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
+mutedMotion=motionPreference.matches;
+motionPreference.addEventListener?.('change',event=>{
+  mutedMotion=event.matches;
+  document.body.classList.toggle('still',mutedMotion);
+});
 const saved=key=>{const s=read(key);if(s&&typeof s==='object'&&s.revision!==2){if(s.index>0)s.drafts={a:{},b:{}};s.revision=2}return s&&Number.isInteger(s.index)&&s.index>=0&&s.index<72&&s.drafts?.a&&s.drafts?.b?s:null};
 const peopleNow=()=>people(current.index);
 const other=()=>current.role==='a'?'b':'a';
@@ -95,25 +101,10 @@ function bookInfo(n){
  const {date,opener,min}=sesiones[n-1];
  return '<details class="reading"><summary>Leer la apertura · '+min+' min estimados por sesión</summary><p>'+e(date)+'</p><p>'+textLines(opener)+'</p></details>'
 }
-function setFilmButton(){
- const target=$('[data-do="film-motion"]');
- if(!target)return;
- target.title=mutedMotion?'Activar animación':'Pausar animación';
- target.setAttribute('aria-label',target.title);
-}
 function commercial(id,b){
- if(id==='film-motion'){
-   mutedMotion=!mutedMotion;
-   document.body.classList.toggle('still',mutedMotion);
-   setFilmButton();return true
- }
  if(['scroll-worlds','scroll-price','scroll-opening'].includes(id)){
    const target=$(id==='scroll-opening'?'.store .advance-sale':id==='scroll-price'?'#pase':'#mundos');
    if(target){target.focus({preventScroll:true});target.scrollIntoView({block:'start',behavior:mutedMotion?'instant':'smooth'})}return true
- }
- if(id==='ambience'){
-   toggleSound();b.setAttribute('aria-pressed',String(sound));b.setAttribute('aria-label',sound?'Silenciar sonido ambiental':'Activar sonido ambiental');
-   b.querySelector('span').textContent=sound?'Silenciar':'Sonido';return true
  }
  if(['guide-a','guide-b','demo-info'].includes(id)){
    popup('Dos versiones de la misma foto',demoGuide(id==='guide-b'),'Así se juega · La postal','guide-window');return true
@@ -139,7 +130,7 @@ function atlas(){
   if(sound)toggleSound();
   document.body.dataset.view='atlas';
   document.title='La Última Pieza · Elige tu historia';
-  root.innerHTML=gallery(collection(read),recentGame(),read('origen-completo')===true);montajes();setFilmButton();
+  root.innerHTML=gallery(collection(read),recentGame(),read('origen-completo')===true);montajes();
 }
 function galleryHome(){
   history.replaceState(null,'',location.pathname+location.search+'#mundos');
@@ -615,7 +606,7 @@ document.body.classList.toggle('still',mutedMotion);
 migrate(saved('solo'),saved('duo'),put);
 window.addEventListener('storage',ev=>{
  if(ev.key?.startsWith('miramar-pieza-')&&document.body.dataset.view==='atlas'){
-   root.innerHTML=gallery(collection(read),recentGame(),read('origen-completo')===true);montajes();setFilmButton();
+   root.innerHTML=gallery(collection(read),recentGame(),read('origen-completo')===true);montajes();
    if(modal.open&&modal.classList.contains('atlas-collection'))showVault();
  }
 });

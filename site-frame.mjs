@@ -31,12 +31,12 @@ export function siteFooter(items,home=false){
     '<div class="site-answers"><details><summary>¿Qué incluye cada mes?</summary><p>Cada cuota abre cuatro juegos más. La primera temporada reúne un caso independiente y los once capítulos de «El club de las coartadas».</p>'+months+'</details>'+
     '<details><summary>¿Podemos jugar en pareja?</summary><p>Para probar un prólogo, una persona crea la sala y la otra se une con el código. Cada pantalla guarda pistas que la otra persona necesita. Para jugar a la historia completa en pareja, cada persona necesita su propia cuenta y una suscripción con acceso al mismo juego.</p><a href="/escape-room-online-en-pareja/">Cómo jugar en pareja</a></details>'+
     '<details><summary>¿Cómo se renueva la suscripción?</summary><p>La cuota es mensual. Puedes cancelar antes del siguiente cobro. Si completas las doce cuotas de las cuatro temporadas, la suscripción termina automáticamente.</p></details></div></section>'+
-    '<div class="site-legal"><a href="/" aria-label="La Última Pieza, inicio"><img src="/marca-lup.svg" alt="La Última Pieza" width="88" height="99" loading="lazy"></a><nav aria-label="Ayuda e información legal"><a href="/ayuda.html">Ayuda y contacto</a><a href="/aviso-legal.html">Aviso legal</a><a href="/condiciones.html">Condiciones</a><a href="/desistimiento.html">Desistir del contrato aquí</a><a href="/privacidad.html">Privacidad y datos</a><a href="/#accesibilidad">Accesibilidad</a><a href="https://www.instagram.com/ultimapiez/" rel="me">Instagram</a></nav></div></footer>';
+    '<div class="site-legal"><a href="/" aria-label="La Última Pieza, inicio"><img src="/marca-lup.svg?v=oro-2" alt="La Última Pieza" width="72" height="81" loading="lazy"></a><nav aria-label="Ayuda e información legal"><a href="/ayuda.html">Ayuda y contacto</a><a href="/aviso-legal.html">Aviso legal</a><a href="/condiciones.html">Condiciones</a><a href="/desistimiento.html">Desistir del contrato aquí</a><a href="/privacidad.html">Privacidad y datos</a><a href="/#accesibilidad">Accesibilidad</a><a href="https://www.instagram.com/ultimapiez/" rel="me">Instagram</a></nav></div></footer>';
 }
 
 export function frameAssets(html,standalone=true){
   let assets='<link rel="stylesheet" href="/site-frame.css"><script defer src="/site-frame.js"></script>';
-  if(!html.includes('rel="icon"'))assets+='<link rel="icon" type="image/svg+xml" sizes="any" href="/favicon-pieza.svg?v=ojo-rojo-1">';
+  if(!html.includes('rel="icon"'))assets+='<link rel="icon" type="image/svg+xml" sizes="any" href="/favicon-pieza.svg?v=negro-3">';
   if(standalone&&!html.includes('src="/auth-client.js'))assets='<script defer src="/auth-client.js"></script>'+assets;
   if(!html.includes('src="/marketing-medicion.js'))assets+='<script defer src="/marketing-medicion.js"></script>';
   assets+='<link rel="stylesheet" href="/interiores.css">';
