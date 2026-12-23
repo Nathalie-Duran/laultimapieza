@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>La Última Pieza · El golpe de medianoche</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--g:#e9c583;--edge:#dbb57159;--ink:#f7ecd5;--room:url(/miramar/golpe/ab952690719195.webp);--prop:url(/miramar/golpe/f3ce5720e85f66.webp);--end:url(/miramar/golpe/e8582de45eb865.webp)}
+body{margin:0;color:var(--ink);background:#060d10;font:15px/1.53 system-ui,sans-serif}
+body:before{content:"";position:fixed;top:-22px;right:-22px;bottom:-22px;left:-22px;background:linear-gradient(#050c0fde,#091317f0),var(--room) center/cover;filter:blur(16px);z-index:-1}
+button{color:inherit;cursor:pointer;background:#0b171bdf;border:1px solid var(--edge);font:500 14px/1.2 system-ui;border-radius:5px;min-height:44px;padding:10px 15px;touch-action:manipulation;transition:background .22s,border-color .22s;user-select:none}
+button:hover,button[aria-pressed=true]{color:#ffdc95;border-color:#e4b772;background:#372a1b}
+button:focus-visible,summary:focus-visible{outline:3px solid #fff4cc;outline-offset:3px}
+button:active{filter:brightness(1.3)}button:disabled{opacity:.55;cursor:default}
+.primary,.primary:hover{color:#241705;background:linear-gradient(112deg,#fbe2b0,#d6a559);font-weight:680;box-shadow:inset 0 0 0 2px #f6e5bb40,0 4px 18px #0005}
+nav,header,.row,.tools,.top,.group,.instruction{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px}
+header{background:#071013f7;border-bottom:1px solid var(--edge);position:sticky;top:0;z-index:6;padding:10px 3vw;justify-content:space-between}
+.brand{font:16px Georgia;letter-spacing:3px;color:var(--g);display:flex;align-items:center;gap:10px}.brand svg{width:24px}
+.group{gap:0;flex-wrap:nowrap}.group button{border-radius:0;padding:10px 16px}.group button:first-child{border-radius:5px 0 0 5px}.group button:last-child{border-radius:0 5px 5px 0}
+#hint{color:#ffdf9d;border-color:#b7965e;font-weight:600;display:flex;align-items:center;gap:8px}#hint svg{width:19px}
+main{width:min(1240px,96%);margin:16px auto;text-align:center;padding-bottom:15px}
+h1,h2,h3,p{margin:0}h1,h2,h3{font:normal clamp(27px,3vw,42px)/1.12 Georgia,serif;text-wrap:balance}h2{font-size:clamp(25px,2.4vw,36px)}h3{font-size:22px}
+p{color:#d1d1c9;text-wrap:pretty}strong{color:#f3cf90;font-weight:600}
+.tag{color:var(--g);font:650 11px/1.4 system-ui;letter-spacing:2px;text-transform:uppercase}
+.top{justify-content:space-between;text-align:left;margin:0 auto 13px}.top .tag{display:block;margin-bottom:4px}
+.lamps{display:flex;align-items:center;gap:9px;color:#cebf9e;font-size:13px}.lamps i,.led{display:inline-block;width:11px;height:11px;background:radial-gradient(circle at 30% 20%,#817160,#2c251b 60%);border:1px solid #998053;border-radius:100%}
+.lit,.lamps .lit{background:#fff7c0;box-shadow:0 0 5px #ffd674,0 0 14px #f8a52a}
+.scene{position:relative;isolation:isolate;overflow:hidden;border:1px solid #b48b51ab;border-radius:8px;box-shadow:0 15px 40px #0007;background:var(--room) center/100% 100% no-repeat;width:100%;aspect-ratio:1672/941;max-width:min(100%,125vh);margin:auto}
+.scene:before{content:"";position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;background:linear-gradient(transparent 65%,#020507bc);z-index:-1}
+.scene.done{background-image:var(--end)}.scene.done:after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;z-index:-1;background:var(--end) center/cover;animation:open 1.7s both}
+@keyframes open{0%{opacity:0}45%{opacity:.7;filter:brightness(2)}100%{opacity:1;filter:none}}
+.hot{position:absolute;transform:translate(-50%,-50%);border-radius:50%;border:0;background:transparent;padding:0;width:10%;min-width:44px;min-height:44px;aspect-ratio:1;display:grid;place-items:center}
+.hot:before{content:"+";display:grid;place-items:center;font:23px Georgia;width:32px;height:32px;border-radius:100%;color:#ffe7b0;border:1px solid #f6cd8e;background:#081113dd;box-shadow:0 2px 6px #0009}
+.hot.current:before{content:"◇";background:#ffe5a6;color:#241708;animation:pulse 2s infinite}
+.hot.checked:before{content:"✓";font-size:16px;background:#102620}
+.hot:hover,.hot:focus-visible{background:radial-gradient(#ffe69e55,transparent 70%)}
+.hot span{position:absolute;top:calc(50% + 24px);width:max-content;background:#040d10eb;padding:5px 12px;border:1px solid var(--edge);border-radius:3px;font-size:13px;pointer-events:none}
+.hot:not(.current):not(:hover):not(:focus) span{opacity:0}
+.led{position:absolute;transform:translate(-50%,-50%);width:1.55%;height:auto;aspect-ratio:1;top:14.5%}
+@keyframes pulse{0%,100%{box-shadow:0 0 14px #ffb44d,0 0 0 5px #fff3}65%{box-shadow:0 0 26px #ffbb55,0 0 0 18px #fff0}}
+.dust{position:absolute;width:3px;height:3px;border-radius:50%;background:#ffeac4;animation:float 9s infinite linear;opacity:0;pointer-events:none}
+@keyframes float{20%,70%{opacity:.55}100%{transform:translate(24px,-78px);opacity:0}}
+.instruction{justify-content:space-between;text-align:left;padding:15px 18px;background:linear-gradient(125deg,#192629,#0b1417);border:1px solid var(--edge);border-radius:6px;max-width:min(100%,125vh);margin:10px auto}
+.instruction div{flex:1;min-width:220px}.instruction p{font-size:14px;margin-top:3px}.tools{margin:12px auto}.tools button{background:transparent;color:#e3cda6;border-color:transparent}.tools button:hover{border-color:var(--edge)}
+.bench{display:grid;grid-template-columns:1.13fr 1fr;border:1px solid var(--edge);background:#0b1518;align-items:center;max-width:1050px;margin:auto;border-radius:7px;overflow:hidden;box-shadow:0 12px 28px #0006}
+.prop{position:relative;width:100%;aspect-ratio:1;background-image:var(--prop);background-size:200% 200%;isolation:isolate;overflow:hidden;align-self:center}
+.p1{background-position:100% 0}.p2{background-position:0 100%}.p3{background-position:100% 100%}
+.lesson{padding:clamp(14px,2.5vw,32px);text-align:left}.lesson h2{margin:7px 0 12px}.lesson p{margin:9px 0 12px}.lesson .row{justify-content:flex-start}.lesson .primary{margin-top:5px}
+details{margin-top:15px;font-size:14px;color:#d0c3ab;border-top:1px solid var(--edge);padding-top:12px}summary{cursor:pointer;color:var(--g)}
+.paper{color:#352514;font:18px/1.4 Georgia;padding:17px 18px;background:linear-gradient(110deg,#f4dfb1,#c8a572);box-shadow:inset 0 0 25px #824b285e,0 5px 12px #0005;outline:1px solid #63411c77;outline-offset:-7px;text-align:center;margin:14px auto;max-width:440px}
+.paper .tag{color:#673f1e;font-size:10px}.paper strong{color:#3f2a0f}.paper svg{width:30px;vertical-align:middle}.symbols{display:flex;justify-content:space-around;align-items:center;margin:7px auto;gap:5px}.symbols span{min-width:35px;font:26px Georgia}.symbols small{display:block;font:600 11px system-ui;margin-top:3px}
+.blueprint{width:100%;height:100%;position:absolute;top:0;right:0;bottom:0;left:0;color:#51351f}
+.point{position:absolute;transform:translate(-50%,-50%);width:13%;height:13%;min-height:0;padding:0;color:#482f1d;border:1px dashed #673f23a6;background:#ae784613;display:grid;place-items:center;border-radius:50%;font:24px Georgia}
+.point:hover,.point.seal{background:#562d19b8;color:#ffe8b1}.point svg{width:62%}
+.glass{pointer-events:none;position:absolute;transform:translate(-50%,-50%);width:24%;height:24%;background:radial-gradient(circle at 25% 15%,#fff8,#e3c288 55%,#a37b4c);color:#4d2915;border:6px ridge #be9454;box-shadow:0 10px 14px #140b00aa,inset 0 0 12px #4e2914aa;border-radius:50%;display:grid;place-items:center;animation:zoom .2s ease-out}
+.glass svg{width:68%}.glass:after{content:"";position:absolute;height:90%;width:13%;top:84%;left:81%;transform:rotate(-38deg);transform-origin:top;background:linear-gradient(90deg,#351608,#e4ad55,#4d210d);border-radius:8px}
+@keyframes zoom{from{opacity:0;scale:.85}}
+.dial{width:78%;position:absolute;left:11%;top:10.4%;filter:drop-shadow(0 5px 8px #0009)}
+.adjust{display:grid;grid-template-columns:46px 1fr 46px;align-items:center;gap:6px;margin:6px 0;text-align:center;background:#142125;border-radius:4px}.adjust button{padding:0;font:24px Georgia}.adjust svg{width:25px;vertical-align:middle;color:var(--g)}
+.rollers{position:absolute;top:31%;right:15%;bottom:36%;left:15%;display:flex;justify-content:space-around;align-items:center;gap:5%;padding:1%;background:#110d09}
+.roller{width:29%;height:100%;display:flex;flex-direction:column;justify-content:center;gap:2%;position:relative}
+.roller b{position:absolute;top:-23%;align-self:center;color:#261606;background:#e6c286;padding:0 10px;border:1px solid #6c411a;border-radius:3px;font:600 15px Georgia}
+.roller button{min-height:0;flex:1;padding:0;background:linear-gradient(#100e0b,#493a29);border:1px solid #886843;color:#f0ca85}
+.roller button:hover{color:white;background:#634719}
+.roller span{font:clamp(26px,4vw,50px)/1.15 Georgia;background:linear-gradient(#71522b,#f9da99 32%,#d1a459 72%,#533516);color:#250f04;text-shadow:0 1px #fff9;border-radius:3px;box-shadow:inset 0 0 8px #3e1a09}
+.circuit{position:absolute;top:19%;right:20%;bottom:22%;left:21%;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:3px;background:#070a0a}
+.circuit button{min-height:0;padding:0;background:linear-gradient(135deg,#313836,#111616);border:1px solid #655439;box-shadow:inset 0 0 9px #000a}.circuit button:hover{border-color:#ffda8b}.circuit svg{width:100%;display:block}
+.circuit .live{background:radial-gradient(#355449,#10221f);border-color:#e9bf6e}.live path{filter:drop-shadow(0 0 3px #ffd16b)}
+.socket{position:absolute;top:22%;right:22%;bottom:22%;left:22%;display:grid;align-content:center;justify-items:center;gap:13px;background:#070e11b8}.socket svg{width:75%;color:#bd9656}.socket button{padding:9px}
+.status{min-height:20px;font-size:14px;color:#ffe1a0;margin-top:6px}
+dialog{background:radial-gradient(ellipse at top,#213335,#0b1417 85%);color:var(--ink);width:min(448px,93vw);padding:24px;text-align:center;border:1px solid #cfab69;box-shadow:0 18px 56px #0009;border-radius:7px;max-height:90vh}
+dialog::backdrop{background:#010809d9;backdrop-filter:blur(5px)}dialog h2{margin:10px auto 14px}dialog p{margin:10px auto 16px}dialog .row{margin-top:14px}dialog svg.prize{width:140px;margin:8px}
+.role{padding:9px 0}.role p{font-size:13px}.ref{background:linear-gradient(#050b0a4d,#050b0a9c),var(--room) center/cover;display:grid;place-items:center;padding:8%;aspect-ratio:1}.ref .paper{width:100%;padding:30px 12px;transform:rotate(-2deg)}
+@media(max-width:820px){
+header{gap:6px;padding:8px 10px;justify-content:center}.brand{font-size:12px;width:100%;justify-content:center}.brand svg{width:17px}.group button,button{padding:8px 11px;font-size:13px}#hint{gap:4px;padding:8px}
+main{margin:10px auto;width:95%}.top{margin-bottom:9px}.top .tag{font-size:9px;letter-spacing:1px}.lamps{gap:5px;font-size:11px}.lamps i{width:8px;height:8px}
+.bench{grid-template-columns:1fr;max-width:560px}.prop,.ref{width:100%;max-width:460px;margin:auto}.ref{aspect-ratio:auto;min-height:215px}.lesson{font-size:14px;padding:15px}.lesson h2{margin:5px 0}.lesson p{margin:6px 0 10px}.lesson .primary{width:100%}.paper{margin:10px auto;font-size:16px}.tools{gap:1px}.tools button{padding:9px}
+.instruction{padding:12px}.instruction button{flex:1;white-space:nowrap}.instruction p{font-size:14px}
+.hot span{display:none}.scene{margin:0 auto}.hot:before{width:27px;height:27px;font-size:19px}.roller b{font-size:12px}
+h1{font-size:24px}.role{padding:5px 0 10px}.role p{margin-top:3px}.role button{min-height:39px}.point{min-width:37px;min-height:37px}}
+@media(max-width:365px){.brand{display:none}.group button,button,#hint{font-size:12px;padding:6px 8px}.lamps{font-size:0}.tools button{font-size:12px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.scene{max-width:min(100%,112vh)}
+.instruction{max-width:min(100%,112vh)}
+@supports not (aspect-ratio:1/1){
+.scene{height:min(54vw,63vh)}.prop:before{content:"";display:block;padding-top:100%}.led{padding-top:1.55%}
+.row>*,.tools>*,.lamps i,.brand svg,#hint svg{margin:0 4px}.hot{height:13%}.ref{min-height:320px}
+@media(max-width:820px){header>*{margin:3px}.instruction button{margin-top:8px}.lamps i{margin:0 2px}}
+}
+@media(min-width:821px){.scene,.instruction{max-width:min(100%,calc((100vh - 315px)*1.777))}.scene{min-width:600px}.instruction{min-width:600px}
+@supports not (aspect-ratio:1/1){.scene{height:max(338px,min(54vw,calc(100vh - 315px)))}}
+}
+
+.camera{position:absolute;top:0;left:0;right:0;bottom:0;background:var(--room) center/100% 100%;transform-origin:52.6% 14.5%}
+.camera.reveal{animation:approach 2.85s ease-in-out both;pointer-events:none}
+@keyframes approach{0%,100%{transform:scale(1)}28%,68%{transform:scale(2.35) translateY(9%)}}
+.led.lit{background:radial-gradient(circle,#fff 15%,#ffeca1 60%,#ffb237);box-shadow:0 0 6px 2px #ffc254,0 0 17px 4px #ff9a207d}
+.led.fresh{animation:ignite 2.7s both}
+@keyframes ignite{0%,27%{opacity:0}32%{opacity:1;filter:brightness(1.7);transform:translate(-50%,-50%) scale(1.22)}36%{opacity:.52}42%,100%{opacity:1}}
+.celebrate .hot{animation:labels 2.85s both}
+@keyframes labels{0%,74%{opacity:0}100%{opacity:1}}
+.celebrate .instruction{border-color:var(--g)}
+.roomlist{margin:12px auto 0;max-width:940px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.roomlist button{font-size:13px;padding:8px 4px}.roomlist em{color:var(--g);font:13px Georgia;margin-right:6px}.roomlist .solved{border-color:#86c0a266;color:#b1dac6}
+.instruction .reward{color:#ffe0a6}.hot span{font-size:12px}.hot[data-a=o2] span{top:auto;bottom:calc(50% + 24px)}
+@media(max-width:680px){.roomlist{grid-template-columns:1fr 1fr}.roomlist button{font-size:12px}.led{width:1.75%}}
+@media(prefers-reduced-motion:reduce){.led.fresh{outline:2px solid #fff9cb;outline-offset:3px}}
+:root{--street:url(/miramar/golpe/f6cce1ff4b9f86.webp);--jewel:url(/miramar/golpe/f951ec5d1ade5d.webp);--plan:url(/miramar/golpe/043d7ea80d63e3.webp)}
+.film{position:relative;overflow:hidden;border:1px solid var(--edge);background:#040809;min-height:min(72vh,720px);display:flex;align-items:center;text-align:left;border-radius:6px;isolation:isolate}
+.still,.film:after{position:absolute;left:0;right:0;top:0;bottom:0;z-index:-1}
+.still{background-position:70% 50%;background-size:cover;animation:cut 1.15s ease-out both}
+.street{background-image:var(--street)}.plan{background-image:var(--plan)}.room{background-image:var(--room);background-position:50% 40%}.jewel{background-image:var(--jewel)}
+.film:after{content:"";background:linear-gradient(90deg,#03090bf5,#041017c9 33%,transparent 75%),linear-gradient(0deg,#0007,transparent 35%)}
+.story{width:53%;padding:5%;animation:lines 1.1s .18s both}
+.story h1{font-size:clamp(38px,5vw,76px);margin:18px 0;letter-spacing:-.03em;line-height:1.04}
+.story p{font:clamp(18px,1.65vw,24px)/1.5 Georgia;color:#f4ebdc;text-shadow:0 1px 5px #000;margin-bottom:26px}
+.story .row{justify-content:flex-start}.tools small{color:#cabfa8}
+@keyframes cut{from{opacity:0}to{opacity:1}}@keyframes lines{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media(max-width:740px){.film{display:block;min-height:0}.story{width:100%;padding:0 6% 7%;position:relative;margin-top:-3%}.film .still{height:clamp(210px,67vw,355px);position:relative}.film:after{background:linear-gradient(transparent 62%,#040809);height:clamp(210px,67vw,355px)}.story h1{font-size:35px;margin:10px 0}.story p{font:18px/1.45 Georgia;margin-bottom:18px}}
+.holder{position:absolute;top:1.6%;height:16%;width:58%;left:21%;padding:0;border:0;background:transparent;filter:drop-shadow(0 3px 4px #000);border-radius:8px;min-height:0}.holder svg{display:block;width:100%;height:100%}.holder:hover{outline:2px solid #f4cb83;background:#311f0e66}.holder.fitted{filter:drop-shadow(0 0 5px #ffe09180)}dialog .holder{width:90%;position:relative;left:0;top:0;display:block;margin:10px auto;height:auto;opacity:1}.movie{margin:0 auto 16px;max-width:1060px;background:#000;overflow:hidden;border:1px solid var(--edge);border-radius:7px}.movie video{display:block;width:100%;max-height:73vh;aspect-ratio:16/9;object-fit:contain}.transcript{max-width:780px;padding:12px;margin:15px auto}.transcript p{margin:12px}.cinemaButtons{gap:10px}#fallback{font-size:13px;margin:10px auto}.hot:not(:hover):not(:focus) span{opacity:0}
+</style>
+<header><a class="brand" style="text-decoration:none" href="/" aria-label="Volver a la portada"><svg viewBox="0 0 32 36" stroke="currentColor" fill="none"><path d="M16 1 31 10V26L16 35 1 26V10Z M16 1V12L6 18 16 24V35 M31 10 21 16V23L11 29 M1 10 11 16V23L21 29 M16 12 26 18 16 24"/></svg>LA ÚLTIMA PIEZA</a>
+<div class="group" id="modes"></div><button data-a="hint" id="hint"><svg viewBox="0 0 20 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 17C6 13 2 13 2 8a8 8 0 0 1 16 0c0 5-4 5-4 9Z M6 20H14 M8 23H12"/></svg>Pedir pista</button></header>
+<main id="app"></main><footer style="text-align:center;padding:0 0 24px"><a style="color:var(--g)" href="/">‹ Volver a la portada</a></footer><dialog id="pop"></dialog>
+<template id="clip0">/miramar/golpe/abbb8ad7291af5.mp4</template><template id="alt0">/miramar/golpe/4e5003ad0e32b0.webm</template><template id="poster0">/miramar/golpe/aa1966df69274b.jpg</template><template id="clip1">/miramar/golpe/80c8f08dbe99e7.mp4</template><template id="alt1">/miramar/golpe/f7f2882caba1f4.webm</template><template id="poster1">/miramar/golpe/2ae603fc586723.jpg</template><script>
+
+const $=id=>document.getElementById(id),app=$('app'),pop=$('pop')
+const btn=(a,t,c='',extra='')=>`<button data-a="${a}" class="${c}" ${extra}>${t}</button>`
+const mode=(a,t,on)=>btn(a,t,'','aria-pressed="'+on+'"')
+const tag=t=>'<div class="tag">'+t+'</div>',paper=(a,b)=>'<div class="paper">'+tag(a)+b+'</div>'
+const names=['Luna','Rombo','Triángulo','Sol','Ojo','Círculo','Cuadrado','Aspa'],paths=['M26 4A17 17 0 1 0 36 28A16 16 0 0 1 26 4Z','M20 2 35 20 20 38 5 20Z M5 20H35','M20 4 37 34H3Z','M20 2V8M20 32V38M2 20H8M32 20H38M7 7 11 11M29 29 33 33M7 33 11 29M29 11 33 7M29 20a9 9 0 1 1-18 0a9 9 0 1 1 18 0','M2 20Q20 -6 38 20Q20 46 2 20ZM26 20a6 6 0 1 1-12 0a6 6 0 1 1 12 0','M36 20a16 16 0 1 1-32 0a16 16 0 1 1 32 0M22 20a2 2 0 1 1-4 0a2 2 0 1 1 4 0','M5 5H35V35H5ZM5 5 35 35','M6 6L34 34M34 6 6 34']
+const glyph=i=>`<svg role="img" aria-label="${names[i]}" viewBox="0 0 40 40"><path d="${paths[i]}" stroke="currentColor" fill="none" stroke-width="2.3" stroke-linecap="round"/></svg>`
+const fuse=`<svg class="prize" viewBox="0 0 160 60"><defs><linearGradient id="metal" x2="0" y2="1"><stop stop-color="#60401a"/><stop offset=".3" stop-color="#fff5c3"/><stop offset=".6" stop-color="#ca9145"/><stop offset="1" stop-color="#55361a"/></linearGradient></defs><rect x="25" y="12" width="110" height="36" rx="8" fill="#abcac24a" stroke="#afcab5"/><path d="M22 30H52L62 22 70 38 80 22 90 38 100 22 108 30H138" fill="none" stroke="#ffdf91" stroke-width="2.5"/><path d="M12 9H43V51H12ZM117 9H148V51H117Z" fill="url(#metal)"/><path d="M48 18H113" stroke="#fff9" stroke-width="3"/></svg>`
+const targets=[3,8,1],answer=[3,0,2],numbers=[7,4,9],code=[9,7,4],roman=['I','II','III'],coords=['A2','C3','B1'],titles=['Mesa de luz','Anillos de latón','Caja de fusibles','Panel eléctrico','Puerta de la bóveda']
+let solved,flash,levels,notice;const pending=()=>{const n=solved.indexOf(false);return n<0?4:n};const hasFuse=()=>solved[2]&&!installed;const total=()=>solved.filter(Boolean).length;let pair=false,side,stage,active,lens,found,ring,num,tiles,installed,level,escaped,feedback,prior
+function reset(){solved=[false,false,false,false];levels=[0,0,0,0,0];flash=-1;notice='';stage=0;side=0;active=false;lens=-1;found=[];ring=[5,4,7];num=[0,0,0];tiles=[1,1,3,2,1,2,1,1,1];installed=false;level=0;escaped=false;feedback=''}
+const marks=(arr,labels=roman)=>'<div class="symbols">'+arr.map((v,i)=>'<span>'+v+'<small>'+labels[i]+'</small></span>').join('')+'</div>'
+const seals=()=>marks(targets.map((v,i)=>found.includes(v)?glyph(answer[i]):'?'))
+function reference(n){
+ if(n===0)return paper('Plantilla de inspección',marks(coords)+'<div>Letra = columna · Número = fila</div>')
+ if(n===1)return paper('Registro de sellos',seals()+'I exterior · II central · III interior')
+ if(n===2&&!solved[1])return paper('Grabado pendiente',marks(['?','?','?'])+'Todavía no tienes estas cifras.')
+ if(n===2)return paper('Lectura del mecanismo',marks(numbers)+'Cada cifra conserva su número romano.')
+ return paper('Plano del circuito','<div style="font:30px monospace;line-height:1.15;letter-spacing:7px;margin:12px auto">A → ↓<br>↓ ← ←<br>→ → B</div>La salida está a la derecha de B.')
+}
+function plan(){
+ let svg='<svg class="blueprint" viewBox="0 0 400 400" stroke="currentColor" stroke-width=".8" fill="none">'
+ for(let i=0;i<4;i++){let p=84+80*i;svg+=`<path d="M${p} 84V324M84 ${p}H324"/>`}
+ for(let i=0;i<3;i++){let p=124+80*i;svg+=`<g font-size="21" font-family="Georgia" text-anchor="middle" fill="currentColor" stroke="none"><text x="${p}" y="73">${'ABC'[i]}</text><text x="66" y="${p+7}">${i+1}</text></g>`}
+ svg+='<g opacity=".6"><circle cx="204" cy="204" r="115"/><circle cx="204" cy="204" r="110" stroke-dasharray="1 5" stroke-width="4"/><circle cx="204" cy="204" r="81"/><path d="M84 84 324 324M84 324 324 84M204 84V324M84 204H324" stroke-dasharray="4 4"/><path d="M204 94 222 186 314 204 222 222 204 314 186 222 94 204 186 186Z"/></g></svg>'
+ const pos=i=>`style="left:${31+i%3*20}%;top:${31+Math.floor(i/3)*20}%"`
+ for(let i=0;i<9;i++)svg+=btn('s'+i,found.includes(i)?glyph(answer[targets.indexOf(i)]):'✧','point '+(found.includes(i)?'seal':''),pos(i)+' aria-label="Examinar '+('ABC'[i%3])+(1+Math.floor(i/3))+'"')
+ if(lens>=0)svg+=`<div class="glass" ${pos(lens)}>${targets.includes(lens)?glyph(answer[targets.indexOf(lens)]):'×'}</div>`
+ return svg
+}
+function dial(){
+ let svg='<svg class="dial" viewBox="-200 -200 400 400"><defs><linearGradient id="brass" x2=".7" y2="1"><stop stop-color="#60360f"/><stop offset=".2" stop-color="#f8dfa0"/><stop offset=".5" stop-color="#ac722b"/><stop offset=".7" stop-color="#f1ca7b"/><stop offset="1" stop-color="#694321"/></linearGradient></defs>'
+ ;[159,104,51].forEach((r,j)=>{
+ svg+=`<circle r="${r}" fill="none" stroke="url(#brass)" stroke-width="53"/><circle r="${r}" fill="none" stroke="#0d2427" stroke-width="45"/>`
+ svg+='<g class="track'+j+'" style="transform-origin:0 0">'
+ for(let i=0;i<8;i++){let s=j===2?27:34;svg+=`<g transform="rotate(${i*45})"><circle cy="-${r}" r="${s/2+2}" fill="${i?'#122325':'#ffe0a2'}" stroke="#cda96c"/><g transform="translate(0,-${r}) rotate(${-i*45}) scale(${s/40}) translate(-20,-20)"><path d="${paths[(i+ring[j])%8]}" stroke="${i?'#f0ca85':'#412c14'}" fill="none" stroke-width="2.5"/></g></g>`}
+ svg+='</g>'
+ })
+ return svg+'<path d="M-15 -199H15L0 -179Z" fill="#fff2b0"/><circle r="20" fill="url(#brass)"/><circle r="9" fill="#712b1c"/></svg>'
+}
+function rollers(){
+ return '<div class="rollers">'+num.map((v,i)=>'<div class="roller"><b>'+['III','I','II'][i]+'</b>'+btn('u'+i,'▲','','aria-label="Subir rueda '+(i+1)+'"')+'<span>'+v+'</span>'+btn('d'+i,'▼','','aria-label="Bajar rueda '+(i+1)+'"')+'</div>').join('')+'</div>'
+}
+function electricity(){
+ const masks=[2,10,12,6,10,9,3,10,10].map((v,i)=>((v<<tiles[i])|(v>>(4-tiles[i])))&15),lit=new Set([0])
+ for(let i of lit)for(let k=0;k<4;k++){
+ let j=i+[-3,1,3,-1][k];if((k===1&&i%3===2)||(k===3&&i%3===0))continue
+ if((masks[i]&(1<<k))&&(masks[j]&(1<<((k+2)%4))))lit.add(j)}
+ return {masks,lit,ok:lit.size===9&&(masks[8]&2)!==0}
+}
+function holder(){
+ const socket='<svg viewBox="0 0 300 80" aria-hidden="true"><defs><linearGradient id="clip" x2="0" y2="1"><stop stop-color="#53351d"/><stop offset=".18" stop-color="#ffe3a3"/><stop offset=".33" stop-color="#9a5d24"/><stop offset=".65" stop-color="#4f2c12"/><stop offset=".83" stop-color="#ffce72"/><stop offset="1" stop-color="#704114"/></linearGradient><linearGradient id="tube" x2="0" y2="1"><stop stop-color="#010303"/><stop offset=".48" stop-color="#172123"/><stop offset=".8" stop-color="#040808"/><stop offset="1" stop-color="#6c583e"/></linearGradient></defs><rect x="3" y="3" width="294" height="74" rx="10" fill="#121514" stroke="url(#clip)" stroke-width="5"/><rect x="35" y="14" width="230" height="52" rx="24" fill="url(#tube)" stroke="#665033" stroke-width="3"/>'+[25,275].map(x=>'<g transform="translate('+x+',40)"><circle r="9" fill="url(#clip)"/><path d="M-5 5L5 -5" stroke="#321c10" stroke-width="3"/></g>').join('')+[49,213].map(x=>'<g transform="translate('+x+',0)"><path d="M0 12H38V68H0Z" fill="url(#clip)" stroke="#a88a4a"/><path d="M2 23H36V57H2Z" fill="#1e130a"/><path d="M2 23H36M2 57H36" stroke="#ffd484" stroke-width="3"/></g>').join('')+(installed?'<g><rect x="65" y="21" width="170" height="38" rx="13" fill="#193c3f" stroke="#dcf5da" stroke-width="2"/><path d="M80 40H122L130 28 142 52 154 28 166 52 178 40H220" stroke="#ffe294" stroke-width="4" fill="none"/><path d="M90 26H213" stroke="#ecfff9" stroke-width="3" opacity=".8"/><path d="M52 18H93V62H52ZM207 18H248V62H207Z" fill="url(#clip)"/></g>':'<rect x="90" y="20" width="120" height="40" rx="8" fill="none" stroke="#d7b179" stroke-width="2" stroke-dasharray="5 6" opacity=".75"/>')+'</svg>'
+ return btn('socket',socket,'holder '+(installed?'fitted':''),'aria-label="'+(installed?'Fusible instalado':'Examinar hueco vacío')+'"')
+}
+
+function panel(){
+ 
+ const {masks,lit}=electricity();if(!installed)lit.clear()
+ return holder()+'<div class="circuit">'+masks.map((v,i)=>btn('t'+i,'<svg viewBox="0 0 100 100">'+[0,1,2,3].map(k=>v&(1<<k)?'<path d="M50 50V0" transform="rotate('+90*k+' 50 50)" stroke="'+(lit.has(i)?'#ffdd85':'#b28a5c')+'" stroke-width="10"/>':'').join('')+'<circle cx="50" cy="50" r="12" fill="'+(lit.has(i)?'#fff5b4':'#412f1c')+'" stroke="#b48548"/><text x="8" y="25" font-size="23" fill="#fff3cd">'+(i===0?'A':i===8?'B':'')+'</text></svg>',lit.has(i)?'live':'','aria-label="Girar casilla '+(i+1)+'"')).join('')+'</div>'
+}
+const steps=['Localiza los sellos','Alinea el mecanismo','Descifra el cierre','Restablece la corriente']
+const instructions=()=>[
+ 'Toca una casilla para pasar la lupa. Cruza la letra de arriba con el número del lateral. Cuando veas una figura, se guardará en el diario.',
+ 'Pulsa las flechas de cada anillo. Coloca el símbolo que le corresponde en la ventana iluminada de arriba, bajo el triángulo.',
+ 'Usa ▲ y ▼ para probar una combinación. Las placas indican el orden de las cifras. Si vuelves a la sala, las ruedas se quedarán como las dejes.',
+ installed?'Toca una pieza para girarla un cuarto de vuelta. La corriente parte de A. Ilumina las nueve piezas y conecta B con el borde derecho.':hasFuse()?'Puedes girar las piezas. Toca el hueco para comprobar si algo de tu inventario encaja.':'Puedes girar las piezas y preparar el recorrido de A a B. El panel está sin corriente.'
+][stage]
+const explain=['No necesitas memorizar los hallazgos. El diario conserva cada símbolo con su posición I, II o III, aunque los encuentres en otro orden.','Los símbolos se comparan por posición. Si un anillo encaja, déjalo quieto y ajusta los otros. Cuando los tres coincidan obtendrás una lectura nueva.','Un número romano identifica una rueda, no su valor. Si dos etiquetas cambian de sitio, también cambia el orden de sus cifras.','Las piezas solo se conectan cuando sus extremos se tocan. Sigue la luz desde A. Si se apaga una sección, vuelve al último tramo iluminado.']
+const hints=[
+ ['Busca las referencias de la plantilla. La letra se lee arriba y la cifra a la izquierda.','A2 está en la primera columna, a media altura. Busca dos coordenadas más.','Toca A2, C3 y B1. Después pulsa «Guardar sellos».'],
+ ['Consulta los sellos del diario y sigue el orden I, II, III.','El anillo más grande lleva el sol. Los otros dos se leen hacia el centro.','Coloca arriba el sol en el anillo exterior, la luna en el central y el triángulo en el interior. Pulsa «Fijar anillos».'],
+ ['Busca el grabado del mecanismo en tu diario.','La primera rueda lleva el número III. Busca esa cifra en el diario.','Ajusta las ruedas a 9, 7 y 4. Pulsa «Abrir caja».'],
+ ['La fuente de energía está en A. El primer tramo debe apuntar a la derecha.','Lleva la luz por la fila superior hasta la esquina derecha. Baja y recorre la segunda fila en sentido contrario.','Traza una serpiente. Primera fila hacia la derecha, segunda hacia la izquierda y última hacia la derecha. Deja B horizontal y pulsa «Activar panel».'],
+ ['Mira los cuatro pilotos encendidos.','El último punto está en el centro de la puerta.','Pulsa el volante central y después «Girar el volante».']
+]
+function scene(){
+ let s='<div class="scene '+(escaped?'done':flash>=0?'celebrate':'')+'">'
+ if(!escaped){
+ s+='<div class="camera '+(flash>=0?'reveal':'')+'">'
+ for(let i=0;i<4;i++)if(solved[i])s+=`<i class="led lit ${flash===i?'fresh':''}" style="left:${47.1+i*3.79}%"></i>`
+ s+='</div>'
+ ;[[15,62,0],[28.6,41,1],[85,49,2],[75,57,3],[52.6,45.8,4]].forEach(([x,y,i])=>{s+=btn('o'+i,'<span>'+titles[i]+'</span>','hot '+(solved[i]?'checked':''),`style="left:${x}%;top:${y}%" aria-label="${titles[i]}"`)})
+ }
+ for(let i=0;i<25;i++)s+=`<i class="dust" style="left:${(i*41)%98}%;top:${25+(i*19)%72}%;animation-delay:-${i*.63}s"></i>`
+ return s+'</div>'
+}
+function examine(){
+ const act=!pair||side||solved[stage]
+ const guide=pair&&!solved[stage]?'<div class="role"><div class="group">'+mode('ref','1 · Referencia',!side)+mode('act','2 · Mecanismo',side)+'</div><p>En esta práctica compartís pantalla. Alternad las vistas sin enseñaros las pistas.</p></div>':''
+ const art=act?'<div class="prop p'+stage+'">'+[plan,dial,rollers,panel][stage]()+'</div>':'<div class="ref">'+reference(stage)+'</div>'
+ const buttons=stage===1?ring.map((v,i)=>'<div class="adjust">'+btn('l'+i,'↶','','aria-label="Girar a la izquierda '+roman[i]+'"')+'<span>'+roman[i]+' · '+['Exterior','Central','Interior'][i]+' &nbsp; '+glyph(v)+'</span>'+btn('r'+i,'↷','','aria-label="Girar a la derecha '+roman[i]+'"')+'</div>').join(''):''
+ const speak=['Indica las tres coordenadas a la otra persona. Di primero la letra y después el número. Pídele que te confirme qué figura encuentra en cada una.','Describe el símbolo de cada anillo, desde el exterior hasta el centro. La otra persona tiene las flechas de ajuste.','Lee los tres pares de número romano y cifra. Pide a la otra persona que te diga en qué orden aparecen las placas.','Describe el trazado fila por fila. Pide a tu pareja que te avise cada vez que se ilumine un tramo.']
+ if(solved[stage])return '<div class="bench"><div class="prop p'+stage+'">'+[plan,dial,rollers,panel][stage]().split('<button ').join('<button disabled ')+'</div><div class="lesson">'+tag('✓ Piloto encendido')+'<h2>'+titles[stage]+'</h2><p>'+rewards[stage]+'</p>'+(stage===0?reference(1):stage===1?reference(2):stage===2?(installed?'El fusible está instalado.':fuse):'')+'<div class="row">'+btn('home','Volver a la sala','primary')+'</div></div></div>'
+ const missing=stage===1&&found.length<3?'El registro de símbolos está incompleto. Puedes dejar los anillos ajustados y regresar cuando quieras.':stage===2&&!solved[1]?'Aún no has encontrado las cifras. Puedes inspeccionar las ruedas o probar un código.':''
+ return guide+'<div class="bench">'+art+'<div class="lesson">'+tag('Inspección')+'<h2>'+steps[stage]+'</h2><p>'+(act?instructions():(missing||speak[stage]))+'</p>'+
+ (pair?(side&&missing?'<p>'+missing+'</p>':side?'<p><strong>Pregunta al jugador 1</strong> por '+['las coordenadas de la plantilla','los símbolos y sus posiciones','las cifras del grabado','el recorrido del circuito'][stage]+'.</p>':''):stage===3?'':reference(stage))+
+ (act?buttons+'<div class="status" role="status">'+(feedback||(stage===0?found.length+' de 3 sellos registrados':stage===3&&installed?electricity().lit.size+' de 9 piezas iluminadas':''))+'</div>'+((stage===3&&!installed)?btn('socket','Examinar hueco'):btn('check',['Guardar sellos','Fijar anillos','Abrir caja','Activar panel'][stage],'primary')):btn('act','Pasar al jugador 2 →','primary'))+
+ '<details><summary>¿Cómo funciona esta mecánica?</summary><p>'+explain[stage]+'</p></details></div></div>'
+}
+function draw(){
+ $('modes').innerHTML=mode('solo','En solitario',!pair)+mode('pair','En pareja',pair)
+ $('hint').style.display=escaped?'none':'flex'
+ const title=escaped?'Has abierto la bóveda':active?titles[stage]:'La cámara acorazada'
+ const top='<div class="top"><div>'+tag(active?'Sala de práctica':'El golpe de medianoche')+'<h1>'+title+'</h1></div>'+(active?btn('home','‹ Ver sala'):'<div class="lamps">'+[0,1,2,3].map(i=>'<i class="'+(solved[i]?'lit':'')+'"></i>').join('')+total()+' / 4</div>')+'</div>'
+ const foot='<div class="tools">'+btn('book','Diario · '+found.length+'/3')+btn('bag','Inventario · '+Number(hasFuse()))+(active?'':btn('intro','Ver introducción'))+btn('again','Reiniciar')+'</div>'
+ const task=escaped?'<div class="instruction">'+tag('La puerta está abierta')+btn('ending','Entrar en la bóveda','primary')+'</div>':'<div class="instruction"><div>'+tag(notice?'Piloto encendido':total()===4?'Cierre liberado':'Banco del Puerto · 1932')+'<p role="status">'+(notice|| (total()===4?'Los cuatro pilotos brillan sobre la puerta.':'El Azul de Oriente está en la bóveda. Explora la sala a tu ritmo.'))+'</p></div>'+(total()===4?btn('go','Girar el volante','primary'):'')+'</div>'
+ const list='<div class="roomlist">'+[2,0,3,1].map(i=>btn('o'+i,(solved[i]?'✓ ':'')+titles[i],solved[i]?'solved':'')).join('')+'</div>'
+ app.innerHTML=top+(active?examine():scene()+task+(escaped?'':list))+(escaped?'':foot)+(pair&&!active&&!escaped?'<p>En pareja, una persona lee las referencias y la otra manipula los objetos. Esta demo permite turnarse en una pantalla.</p>':'')
+}
+function show(title,html,actions='',label='Volver'){
+ if(!pop.open)prior=document.activeElement
+ pop.innerHTML=tag('Sala de práctica')+'<h2 id="modalTitle">'+title+'</h2>'+html+'<div class="row">'+actions+btn('close',label)+'</div>'
+ pop.setAttribute('aria-labelledby','modalTitle')
+ if(!pop.open)pop.showModal()
+ pop.scrollTop=0;pop.querySelector('button').focus()
+}
+const rewards=['Los tres sellos están en el diario.','El grabado con las tres cifras está en el diario.','Has recogido un fusible de latón.','El panel ya tiene corriente.']
+function progress(){
+ if(solved[stage])return
+ solved[stage]=true;flash=stage;notice=rewards[stage];stage=pending();active=false;side=0;lens=-1;draw()
+ flash=-1;notice=''
+}
+let shot=-1,ending
+function cinema(n){
+ clearTimeout(ending);shot=n;window.scrollTo(0,0)
+ $('hint').style.display='none'
+ $('modes').innerHTML=mode('solo','En solitario',!pair)+mode('pair','En pareja',pair)
+ if(n===5){
+ app.innerHTML='<section class="film"><div class="still street"></div><div class="story">'+tag('Banco del Puerto · 00:17')+'<h1>Un sitio en la banda</h1><p>El coche sigue esperando. Esta vez, la jefa se aparta y te deja el asiento del conductor.</p><div class="row">'+btn('reset','Repetir el golpe','primary')+btn('other',pair?'Probar en solitario':'Probar en pareja')+btn('ending','Repetir vídeo')+'</div></div></section>'
+ return
+ }
+ const finale=n===3
+ app.innerHTML='<div class="movie"><video id="screen" controls playsinline preload="auto" aria-label="'+(finale?'Desenlace':'Introducción')+' de El golpe de medianoche"></video></div><div class="row cinemaButtons">'+btn('play','▶ Reproducir con sonido','primary')+btn(finale?'finish':'enter',finale?'Saltar desenlace':'Entrar en la sala')+'</div><p id="fallback" role="status"></p><details class="transcript"><summary>Leer la escena</summary><p>'+(finale?'El Azul de Oriente es una réplica de cristal. Una nota de la jefa dice «Lo que valía una fortuna era dar contigo. El próximo golpe lo eliges tú».':'Banco del Puerto, 1932. La jefa de la banda te espera en el coche. «Roba el Azul de Oriente y tendrás un sitio en la banda». El reloj marca la medianoche.')+'</p></details>'
+ const video=$('screen')
+ video.poster=document.querySelector('#poster'+(finale?1:0)).content.textContent
+ video.onended=()=>{if(video===$('screen')){if(finale)cinema(5);else run('enter')}}
+ video.onerror=()=>{if(video===$('screen'))$('fallback').textContent='Puedes leer la escena si tu navegador no reproduce el vídeo.'}
+ video.onplaying=()=>{if(video===$('screen')){app.querySelector('[data-a="play"]').style.display='none';$('fallback').textContent=''}}
+ let triedAlt=false
+ const format=video.canPlayType('video/mp4; codecs="avc1.42E01E, mp4a.40.2"')?'clip':'alt'
+ function pick(prefix){triedAlt=prefix==='alt';video.src=document.getElementById(prefix+(finale?1:0)).content.textContent}
+ const fail=video.onerror
+ video.onerror=()=>{if(video!==$('screen'))return;if(!triedAlt){pick('alt');app.querySelector('[data-a="play"]').style.display='inline-block'}else fail()}
+ pick(format)
+ if(finale)video.play().catch(()=>{})
+}
+function playAction(a){
+ if(a==='intro'){cinema(0);return true}
+ if(a==='ending'){cinema(3);return true}
+ if(shot<0)return false
+ if(a==='play'){const v=$('screen');v.muted=false;v.play().catch(()=>{});return true}
+ if(a==='pair'||a==='solo'){pair=a==='pair';$('modes').innerHTML=mode('solo','En solitario',!pair)+mode('pair','En pareja',pair);return true}
+ if($('screen'))$('screen').pause()
+ if(a==='finish'){cinema(5);return true}
+ shot=-1
+ if(a==='enter'){draw();window.scrollTo(0,0);return true}
+ return false
+}
+function run(a){
+ if(playAction(a))return;clearTimeout(ending);
+ const k=a[0],i=Number(a.slice(1));feedback=''
+ if(a==='close'){pop.close();return}
+ if(a==='again')return show('¿Reiniciar la práctica?','<p>Se borrarán únicamente los avances de esta sesión de práctica.</p>',btn('reset','Reiniciar','primary'))
+ if(a==='hint'&&!active&&total()<4)return show('¿Sobre qué necesitas una pista?','<p>Elige el objeto que quieres investigar.</p>',[2,0,3,1].filter(j=>!solved[j]).map(j=>btn('h'+j,titles[j])).join(''))
+ if(/^h[0-3]$/.test(a)){pop.close();stage=i;active=true;side=0;draw();return run('hint')}
+ if(a==='hint'||a==='more'){
+ if(active&&solved[stage])return show('Prueba resuelta','<p>'+rewards[stage]+'</p>',btn('home','Ver sala'))
+ if(a==='more')levels[stage]=Math.min(2,levels[stage]+1)
+ level=levels[stage]
+ if(stage===2&&!solved[1])return show('El grabado oculto','<p>Fíjate en las placas sobre las ruedas. Busca las mismas marcas en los anillos de la pared. Al alinearlos aparecerán las cifras.</p>',btn('o1','Examinar anillos','primary'))
+ if(stage===1&&!solved[0])return show('Símbolos ocultos','<p>Busca las coordenadas del plano en la mesa de luz. Usa la lupa para descubrir qué figuras van en los anillos.</p>',btn('o0','Examinar mesa','primary'))
+ if(stage===3&&!solved[2])return show('Sin corriente','<p>El fusible está en la caja con tres ruedas. Puedes preparar las piezas antes de abrirla.</p>',btn('o2','Examinar caja','primary'))
+ const lead=(!active&&stage<4?'Entra en «'+titles[stage]+'». ':'')+(stage===3&&hasFuse()?'Abre el inventario y coloca el fusible. ':'')
+ return show(level===2?'Solución':'Pista '+(level+1)+' de 2','<p>'+lead+hints[stage][level]+'</p>',level<2?btn('more',level?'Ver solución':'Otra pista','primary'):'')
+ }
+ if(a==='socket'){
+ if(installed)return show('Fusible instalado','<p>Los dos contactos están unidos y el panel recibe corriente.</p>')
+ return show('Un hueco entre dos contactos',holder().replace('data-a="socket"','disabled')+'<p>Dos pinzas de latón sujetaban una pieza cilíndrica.</p>',hasFuse()?btn('use','Colocar fusible','primary'):btn('bag','Consultar inventario'))
+ }
+ if(a==='book')return show('Diario',pair&&side&&active?'<p>El jugador 1 conserva las referencias. Pregúntale qué ve en su pantalla.</p>':(active&&stage===0?reference(0):'')+paper('Sellos encontrados',seals())+(solved[1]?reference(2):'')+(solved[2]?reference(3):'')+'<p>Las anotaciones se actualizan automáticamente durante esta práctica.</p>')
+ if(a==='bag')return show('Inventario',hasFuse()?fuse+'<h3>Fusible de latón</h3><p>'+(active&&stage===3&&(!pair||side)?'Colócalo en el hueco del panel para restablecer la alimentación.':'Un cilindro de vidrio con un contacto de latón en cada extremo.')+'</p>':'<p>'+(installed?'El fusible está instalado en el panel.':'Aquí se guardan los objetos que puedes utilizar. Los indicios se anotan en el diario.')+'</p>',hasFuse()?(active&&stage===3&&(!pair||side)?btn('use','Usar fusible','primary'):''):'')
+ if(pop.open)pop.close()
+ if(a==='reset'||a==='other'){if(a==='other')pair=!pair;reset()}
+ else if(a==='solo'||a==='pair'){pair=a==='pair';side=0}
+ else if(a==='ref'||a==='act')side=Number(a==='act')
+ else if(a==='home'){active=false;side=0;stage=pending()}
+ else if(a==='go'||a==='panel'||/^o\d$/.test(a)){
+ const dest=k==='o'?i:a==='panel'?3:pending()
+ if(dest===4&&total()<4)return show('El cierre sigue bloqueado','<p>Hay '+total()+' de 4 pilotos encendidos. Puedes explorar los mecanismos en cualquier orden.</p>','')
+ if(dest===4&&a!=='go')return show('El cierre está libre','<p>Los cuatro mecanismos están conectados. Ya puedes abrir la puerta.</p>',btn('go','Girar el volante','primary'))
+ stage=dest
+ if(stage===4){escaped=true;active=false;ending=setTimeout(()=>{if(escaped&&shot<0)cinema(3)},3200)}
+ else{active=true;side=Number(a==='panel'&&pair)}
+ }
+ else if(a==='use'&&stage===3&&hasFuse()){installed=true;feedback='Fusible colocado. La corriente parte de A.'}
+ else if(/^s\d$/.test(a)){
+ lens=i;let j=targets.indexOf(i)
+ if(j>=0){if(!found.includes(i))found.push(i);feedback=roman[j]+' · '+names[answer[j]]+' · '+found.length+' de 3 sellos en el diario.'}
+ else feedback='Sin sello. Comprueba la letra y el número de la plantilla.'
+ }
+ else if(/^[lr]\d$/.test(a))ring[i]=(ring[i]+(k==='l'?7:1))%8
+ else if(/^[ud]\d$/.test(a))num[i]=(num[i]+(k==='u'?1:9))%10
+ else if(/^t\d$/.test(a))tiles[i]=(tiles[i]+1)%4
+ else if(a==='check'){
+ if([found.length===3,ring.join()===answer.join(),num.join()===code.join(),installed&&electricity().ok][stage])return progress()
+ const match=ring.filter((v,j)=>answer[j]===v).length
+ return show('Puedes seguir probando','<p>'+['Has encontrado '+found.length+' de 3 sellos. Revisa las coordenadas de la plantilla.',solved[0]?match+' de 3 anillos en posición. Compara los símbolos de arriba con tu diario.':'Los anillos aún no encajan.','La combinación no coincide. Comprueba el orden de las placas sobre las ruedas.','La corriente se interrumpe. Sigue el recorrido desde A y revisa la salida de B.'][stage]+'</p>',btn('hint','Pedir pista'))
+ }
+ draw()
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button[data-a]');if(!b)return
+ const a=b.dataset.a,detail=app.querySelector('details[open]'),oldStage=stage
+ run(a)
+ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+ const pos=Number(a.slice(1))
+ const moving=/^[lr]\d$/.test(a)?app.querySelector('.track'+pos):/^t\d$/.test(a)?app.querySelector('[data-a="'+a+'"] svg'):null
+ if(moving&&moving.animate)moving.animate([{transform:'rotate('+(a[0]==='t'?-90:a[0]==='r'?45:-45)+'deg)'},{transform:'rotate(0deg)'}],{duration:245,easing:'ease-out'})
+ if(/^[ud]\d$/.test(a)){const roller=app.querySelectorAll('.roller span')[pos];if(roller&&roller.animate)roller.animate([{transform:'translateY('+(a[0]==='u'?8:-8)+'px)',opacity:.4},{transform:'translateY(0)',opacity:1}],160)}
+ }
+ if(detail&&oldStage===stage&&app.querySelector('details'))app.querySelector('details').open=true
+ if(!pop.open){const el=app.querySelector('[data-a="'+a+'"]');if(el)el.focus({preventScroll:true})}
+ if(a==='check'&&!active||oldStage!==stage||['go','home','reset','other','act','ref','panel','use'].includes(a)||/^o\d$/.test(a))window.scrollTo(0,0)
+})
+reset();cinema(0)
+</script></html>

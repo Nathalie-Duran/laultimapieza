@@ -75,6 +75,10 @@ export function createApp({api,confirmMove,pase=api?.miramarPass,authProxy=fireb
     if(route==='/miramar/estado')return reply(available?200:503,available?'Los doce sobres · 12 sesiones listas':'Edición cerrada');
     if (route === '/health') return reply(200, 'ok');
     if (route === '/sitemap.xml')return sendDocument(sitemap,types['.xml']);
+    if(route==='/como-se-juega'||route==='/como-se-juega/'){
+      try{return sendDocument(await readFile(resolve(root,'miramar/golpe/sala.html'),'utf8'))}
+      catch{return reply(503,'No se pudo cargar la sala.')}
+    }
     if (route==='/'||services.has(route)) {
       try {
         const source=await readFile(resolve(root,route==='/'?'miramar/index.html':route.slice(1)),'utf8');
@@ -121,4 +125,3 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   reconcileOffers();
   createApp({api}).listen(Number(process.env.PORT || 3000), '0.0.0.0', () => console.log('La última pieza: servidor listo'));
 }
-
