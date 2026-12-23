@@ -1,5 +1,6 @@
 .store{background:radial-gradient(ellipse at 68% 35%,#16272b88,transparent 50%),#060e11;overflow:hidden}
-.brand img{width:1.55em;height:auto;filter:brightness(0) saturate(1) invert(.83) sepia(.32) saturate(7.21) hue-rotate(339deg) brightness(1.01)}
+.store-top .brand .lup-marca{display:block;width:clamp(160px,11.8vw,202px);height:auto;max-width:100%}
+.lup-pie img{display:block;width:88px;height:auto}
 .store-top .sign{gap:9px}
 .store-top .sign svg{width:1.22em;height:1.22em}
 .store-top,.store-top nav,.store-top a,.store-top button,.benefits,.benefits span,.worlds-link,.category,.pitch-actions,.co-op,.wall-label,.wall-label button,.soundtrack{display:flex;align-items:center}
@@ -120,7 +121,7 @@
  .benefits{justify-content:space-between;gap:7px}
  .wall-label h2{font-size:27px}.wall-label button{font-size:13px}
  .wall-label svg{width:16px}.piece-strip{display:none}.wall-label{display:grid;grid-template-columns:1fr auto;column-gap:5px}.wall-label>div{display:contents}.wall-label p{grid-row:2;grid-column:1/-1;font-size:14px;margin:0}.wall-label button{min-height:35px;font-size:12px}
- .brand img{width:1.42em}.store-top .sign{padding-left:0}.store-top nav button{min-height:40px}
+ .store-top .brand .lup-marca{width:148px}.store-top .sign{padding-left:0}.store-top nav button{min-height:40px}
  .pitch .line{font-size:19px}.pitch .plot{font-size:16px;line-height:1.44}
  .pitch-actions .bt{font-size:14px}
  .lowrisk{font-size:12px;text-align:center}

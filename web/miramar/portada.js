@@ -23,7 +23,7 @@ export function invitationPanel(){
 export function storefront(pieces,recent,wall){
  return `<div class="store">
  <header class="store-top">
-   <a class="brand" href="/"><img src="/favicon-pieza.svg" alt="" width="42" height="42"> La Última Pieza</a>
+   <a class="brand" href="/"><img class="lup-marca" src="/marca-lup-horizontal.svg" alt="La Última Pieza" width="1340" height="410"></a>
    <nav aria-label="Principal"><button data-do="scroll-worlds" aria-controls="mundos">Mundos</button><button data-do="scroll-price" aria-controls="pase">Precio</button>
 
     <a class="sign" href="/aplicacion.html#perfil" aria-label="Mi cuenta">${person}<span>Mi cuenta</span></a></nav>
