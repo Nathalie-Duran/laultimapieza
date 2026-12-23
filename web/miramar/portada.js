@@ -49,12 +49,9 @@ export function storefront(pieces,recent,wall){
    </div>
  </section>
  <section class="atlas" id="mundos" tabindex="-1" aria-labelledby="identidad">
-  <header class="wall-label">
-    <div class="ornament" aria-hidden="true">${glint}</div>
-    <h2 id="identidad">Elige tu mundo</h2>
-    <p>Explora las cinco historias en el orden que quieras. Cada mes, juega cuatro sesiones de un mismo mundo. Al renovar, puedes seguir en él o elegir otro.</p>
-  </header>
-  ${wall}
+  <h2 class="sr-mundos" id="identidad">Elige tu mundo</h2>
+  <lup-objetos>${wall}</lup-objetos>
+  <p class="reglas-mundos">Explora las cinco historias en el orden que quieras. Cada mes, juega cuatro sesiones de un mismo mundo. Al renovar, puedes seguir en él o elegir otro.</p>
  </section>
  <section class="co-op" id="pareja" aria-labelledby="duo-title">
    <div class="evidence-pair" aria-hidden="true">

@@ -45,7 +45,7 @@ body[data-view=atlas] footer a{display:inline-flex;align-items:center;min-height
 @keyframes lup-lens{0%,75%,100%{opacity:.13}26%{opacity:.56}34%{opacity:1}55%{opacity:.19}}
 @keyframes lup-breathe{from{opacity:.09}to{opacity:.64}}
 @keyframes lup-river{0%{opacity:.13;transform:translate(-53%,-52%) scale(.97)}100%{opacity:.85;transform:translate(-46%,-47%) scale(1.09)}}
-.store-top .brand::after{content:"";pointer-events:none;position:absolute;inset:0;background:linear-gradient(105deg,transparent 43%,#fff6d2c4 50%,transparent 57%) 100% 0/320% 100% no-repeat;mask:url('/marca-lup-horizontal.svg?v=oro-2') center/contain no-repeat;animation:lup-gilt 1.35s .35s ease-in-out both}
+
 @keyframes lup-gilt{0%{background-position:100% 0}100%{background-position:0 0}}
 /* Título y acciones sobre el fundido inferior. */
 .pitch{position:relative;z-index:1;text-align:center;margin:auto;width:100%}
@@ -258,3 +258,10 @@ body.still .pitch-actions .bt:hover,body.still .pitch-actions .gold:hover svg{tr
  .store *,.store *::after{animation:none!important;transition:none!important}
  .pitch-actions .bt:hover,.pitch-actions .gold:hover svg{transform:none}
 }
+
+.store #mundos{width:100%;padding:0 0 clamp(30px,5vw,86px);background:#03090e;scroll-margin-top:clamp(64px,4.55vw,78px)}
+.store #mundos:focus{outline:none}
+#mundos .sr-mundos{position:absolute;width:1px;height:1px;overflow:hidden;white-space:nowrap;clip-path:inset(50%)}
+#mundos lup-objetos{display:block;width:100%}
+#mundos .reglas-mundos{text-align:center;text-wrap:balance;color:var(--mist);font:400 clamp(14px,1.05vw,19px)/1.52 var(--sans);max-width:53em;margin:24px auto 0;padding:0 20px}
+@media(max-width:600px){.store #mundos{scroll-margin-top:93px}}
