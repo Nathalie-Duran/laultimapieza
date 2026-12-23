@@ -29,21 +29,19 @@ export function storefront(pieces,recent,wall){
     <a class="sign" href="/aplicacion.html#perfil" aria-label="Mi cuenta">${person}<span>Mi cuenta</span></a></nav>
  </header>
  <section class="headline">
-   <div class="rain-window universe-window" role="img" aria-label="Composición de cinco escenarios: un faro, un hotel, un templo egipcio, París y un bosque nocturno.">
-    <div class="world-montage" aria-hidden="true">${Array.from({length:5},(_,i)=>'<span class="montage-frame"><span class="montage-art montage-'+i+'"></span></span>').join('')}</div>
-    <i class="light-sweep" aria-hidden="true"></i>
-   </div>
-   <div class="pitch">
-    <div class="category">Aventuras narrativas interactivas</div>
+   <div class="rain-window universe-window" role="button" tabindex="0" aria-label="Ampliar panorámica"><img src="/miramar/panorama-invernadero.webp" width="1942" height="809" fetchpriority="high" alt="Clara ante el faro, el hotel 613, el Nilo, París y un investigador en el invernadero de Barcelona"></div>
+<dialog id="luz" aria-labelledby="foto-nombre"><strong id="foto-nombre"></strong><img alt=""><nav><button aria-label="Anterior">←</button><button>Cerrar</button><button aria-label="Siguiente">→</button></nav></dialog>
+
+<div class="pitch"><div class="pitch-intro"><div class="category">Aventuras narrativas interactivas</div>
     <h1>La Última Pieza</h1>
     <p class="line">Elige tu historia. Descubre sus secretos.</p>
-    <p class="plot">Cinco universos narrativos para explorar en el orden que quieras. Cada mes, elige continuar una historia o descubrir una nueva.</p>
+    </div><div class="pitch-detail"><p class="plot">Cinco universos narrativos para explorar en el orden que quieras. Cada mes, elige continuar una historia o descubrir una nueva.</p>
     <div class="benefits"><span>${players} 1 o 2 jugadores</span><span>${strip} 4 sesiones al mes</span><span>${brand} 60–90 min por sesión</span></div>
     <div class="pitch-actions">
-      <button class="bt gold" data-do="scroll-worlds">Elegir mundo</button>
+      <button class="bt gold" data-do="scroll-worlds">Ver mundos</button>
       <button class="bt peek" data-do="demo-info">${play} Cómo se juega</button>
     </div>
-    <p class="lowrisk">Primera prueba disponible gratis · Sin registro ni tarjeta</p>
+    </div>
    </div>
    <div class="film-controls">
      <button class="soundtrack" data-do="ambience" title="Sonido ambiental" aria-label="Activar sonido ambiental" aria-pressed="false">${icon('sound')}<span>Sonido</span></button>
@@ -68,5 +66,24 @@ export const demoGuide=side=>`<figure class="role-preview"><img src="/miramar/fo
 <div class="role-pair"><button class="bt option" aria-pressed="${!side}" data-do="guide-a">Clara</button><button class="bt option" aria-pressed="${!!side}" data-do="guide-b">Marcos</button></div>
 <p class="atlas-hook">${side?'Estás en el archivo de San Elías. Tienes cuatro tomas parecidas. Pregunta a Clara hacia dónde inclina la cabeza Vera.':'Tienes la postal en Barcelona. Mira el rostro de Vera con la lupa y descríbele a Marcos cómo sonríe.'}</p>
 <p class="fine">En pareja, cread una sala y compartid el código. Hablad en persona o por llamada, cada uno con su pantalla. A solas, alterna entre Clara y Marcos. El progreso se guarda en este navegador.</p>
-<button class="bt gold" data-do="direct-start">Probar la primera pista ${icon('next')}</button>`;
+<p class="fine">Próximamente</p>`;
 
+
+function ampliarPortada(e){
+ if(!e.target.closest?.('.universe-window'))return;
+ if(e.type==='keydown'&&!['Enter',' '].includes(e.key))return;
+ e.preventDefault();
+ const hero=document.querySelector('.universe-window'), viewer=document.getElementById('luz'), img=viewer.querySelector('img'), label=viewer.querySelector('strong'),[prev,close,next]=viewer.querySelectorAll('button');
+const photos=[hero.querySelector('img').src,...Array.from(document.querySelectorAll('.atlas-wall .panorama'),el=>getComputedStyle(el).backgroundImage.slice(4,-1).replace(/^["']|["']$/g,''))];
+let current=0;
+function openPhoto(i){current=(i+6)%6;img.src=photos[current];img.alt=label.textContent=current?document.querySelectorAll('.atlas-wall .world-name')[current-1].textContent:'La Última Pieza · Cinco mundos';if(!viewer.open)viewer.showModal()}
+
+prev.onclick=()=>openPhoto(current-1);next.onclick=()=>openPhoto(current+1);close.onclick=()=>viewer.close();
+viewer.onkeydown=e=>{if(e.key==='ArrowLeft')prev.click();if(e.key==='ArrowRight')next.click()};
+let x=0;viewer.ontouchstart=e=>x=e.touches[0].clientX;viewer.ontouchend=e=>{let dx=e.changedTouches[0].clientX-x;if(Math.abs(dx)>65)openPhoto(current+(dx<0?1:-1))};
+
+
+ openPhoto(0);
+}
+document.addEventListener('click',ampliarPortada);
+document.addEventListener('keydown',ampliarPortada);

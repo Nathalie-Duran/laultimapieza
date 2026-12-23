@@ -28,22 +28,11 @@ const piece=glyph('M3 5h6c-2-5 7-5 5 0h5v5c5-2 5 6 0 5v6h-5c2-6-7-6-5 0H3v-6c6 2
 const arrow=glyph('M4 12h16M14 6l6 6-6 6');
 const art=i=>'<span aria-hidden="true" class="panorama pano-'+i+'"></span>';
 export function gallery(pieces,recent,originDone){
-  const open=complete(pieces);
-  const visible=open?worlds:worlds.slice(0,5);
-  return storefront(pieces,recent,`<div class="atlas-wall${open?' has-origin':''}">${visible.map((w,i)=>{
-    const done=pieces.includes(w.id);
-    const label=i===0?(recent?'Continuar':done?'Volver a jugar':'Probar gratis'):i===5?(originDone?'Volver a jugar':'Entrar'):'Explorar';
-    const attrs=i===0?'a href="#la-otra-hija"':'button type="button" data-do="world-'+i+'" aria-haspopup="dialog"';
-    return `<${attrs} class="world w${i} available">
-      ${art(i)}
-      <span class="world-type"><span>${w.genre}</span></span>
-      <span class="world-copy">
-        ${done?'<span class="world-earned">'+piece+'Pieza obtenida</span>':''}
-        <span class="world-name">${w.title}</span>
-        <span class="world-go"><span>${label}</span>${arrow}</span>
-      </span>
-    </${i===0?'a':'button'}>`;
-  }).join('')}</div>`);
+  return storefront(pieces,recent,`<div class="atlas-wall">${worlds.slice(0,5).map((w,i)=>`<article class="world w${i}">
+    ${art(i)}
+    <span class="world-type"><span>${w.genre}</span></span>
+    <span class="world-copy"><span class="world-name">${w.title}</span><span class="world-soon">Próximamente</span></span>
+  </article>`).join('')}</div>`);
 }
 export function teaser(i){
   if(!Number.isInteger(i)||i<1||i>4)return '';

@@ -129,30 +129,57 @@
 
 @media(max-width:600px){.pitch .category{white-space:nowrap;letter-spacing:.14em;font-size:clamp(9px,2.52vw,11px);gap:8px}.pitch .category i{width:clamp(12px,4vw,25px)}}
 
-/* Cada franja encuadra un motivo de la panorámica de los cinco mundos. */
-.universe-window{background:#071418}
-.world-montage{position:absolute;inset:0 0 0 38%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;overflow:hidden;background:#1a2224}
-.montage-frame{position:relative;display:block;min-width:0;height:100%;overflow:hidden;isolation:isolate}
-.montage-art{
-  position:absolute;top:50%;left:50%;height:max(100%,30vw);aspect-ratio:1944/809;
-  transform:translate(var(--centro),-50%);
-  background:url('./cinco-mundos.webp') center / 100% 100% no-repeat;
-}
-.montage-0{--centro:-15.3%}
-.montage-1{--centro:-31.5%}
-.montage-2{--centro:-50%}
-.montage-3{--centro:-74.4%}
-.montage-4{--centro:-90%}
-.montage-frame:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#07141816,transparent 30%,transparent 66%,#06151a66);pointer-events:none}
-.universe-window:after{background:linear-gradient(90deg,#071418 0%,#071418 28%,#071418e8 36%,#07141875 43%,#07141813 52%,transparent 75%),linear-gradient(0deg,#070f12 0%,transparent 22%)}
-.universe-window .light-sweep{top:26%;left:66%;width:18%;opacity:.25}
-@media(max-width:1020px){
- .world-montage{left:34%}
- .universe-window:after{background:linear-gradient(90deg,#071418 0%,#071418 28%,#071418f2 36%,#071418b0 50%,transparent 70%),linear-gradient(0deg,#070f12 0%,transparent 22%)}
-}
+/* Nueva portada de los cinco mundos. La imagen se mantiene íntegra, también en móvil. */
+.headline{display:flex;flex-direction:column;align-items:stretch;min-height:0;background:#06151a;overflow:hidden}
+.headline .universe-window{position:relative;inset:auto;z-index:0;height:auto;width:100%;aspect-ratio:1942/809;overflow:hidden;background:#06151a}
+.headline .universe-window img{width:100%;height:auto;display:block;object-fit:contain;object-position:center;animation:hero-glow 12s ease-in-out infinite alternate}
+.headline .universe-window:after{background:linear-gradient(0deg,#06151a 0%,#06151aaa 3%,#06151a00 13%);pointer-events:none}
+@keyframes hero-glow{0%{filter:brightness(.98)}100%{filter:brightness(1.035)}}
+.still .headline .universe-window img{animation:none}
+.headline .pitch{position:relative;margin:0 auto;width:89.4%;max-width:1680px;padding:clamp(20px,2.1vw,48px) 0 clamp(26px,2.5vw,54px);display:grid;grid-template-columns:1.04fr 1fr;gap:clamp(20px,3vw,60px);align-items:center}
+.pitch-intro,.pitch-detail{min-width:0}
+.pitch-intro .category{margin:0}
+.pitch-intro h1{font-size:clamp(42px,4.55vw,104px);line-height:1.08;letter-spacing:-.05em;margin:.22em 0 .1em;text-wrap:balance}
+.pitch-intro .line{font-size:clamp(18px,1.65vw,31px);line-height:1.4;margin:0;max-width:28em;text-wrap:balance}
+.pitch-detail .plot{font-size:clamp(15px,1.1vw,21px);line-height:1.5;margin:0 0 .85em;max-width:41em;text-wrap:pretty}
+.pitch-detail .benefits{gap:clamp(9px,.8vw,18px);flex-wrap:wrap;margin:0 0 15px}
+.pitch-detail .benefits span{font-size:clamp(12px,.9vw,16px)}
+.pitch-detail .pitch-actions{gap:10px;display:flex;flex-wrap:wrap}
+.pitch-detail .pitch-actions .bt{font-size:clamp(14px,1vw,18px);min-height:44px;padding:.7em 1.15em}
+.pitch-detail .lowrisk{margin:10px 0 0;font-size:clamp(11px,.82vw,15px)}
+.headline .film-controls{position:absolute;top:14px;right:5.3%;bottom:auto;left:auto;z-index:2;align-items:center}
+.headline .film-controls .soundtrack{background:#071013b5;backdrop-filter:blur(8px)}
 @media(max-width:790px){
- .world-montage{inset:0;gap:1px}
- .montage-art{height:max(100%,48vw)}
- .universe-window:after{background:linear-gradient(0deg,#06151a 0%,#06151ae0 10%,#06151a40 31%,transparent 58%)}
+ .headline .pitch{display:flex;flex-direction:column;gap:18px;align-items:stretch;width:90%;padding:20px 0 27px}
+ .headline .pitch-intro h1{font-size:clamp(41px,10.8vw,68px);text-wrap:initial}
+ .pitch-intro .line{font-size:clamp(18px,4.7vw,23px)}
+ .pitch-detail .plot{font-size:15px;margin-bottom:12px;max-width:none}
+ .pitch-detail .benefits{gap:11px}
+ .pitch-detail .pitch-actions .bt{flex:1 1 43%;padding:10px;min-width:0}
+ .headline .film-controls{top:8px;right:3.3%;transform:scale(.85);transform-origin:top right}
+ .headline .universe-window:after{background:linear-gradient(0deg,#06151a 0%,#06151a00 13%)}
 }
-@media(prefers-reduced-motion:reduce){.universe-window .light-sweep{display:none}}
+@media(prefers-reduced-motion:reduce){.headline .universe-window img{animation:none}}
+#luz{background:#04090cf7;color:#fff4de;padding:0;border:0;width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;margin:0}
+#luz::backdrop{background:#04090c}
+#luz[open]{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:14px}
+#luz img{object-fit:contain;min-height:0;max-height:calc(100dvh - 128px);width:100%;flex:1}
+#luz button{font:16px var(--sans);color:var(--ink);border:1px solid #e9c88d77;border-radius:6px;background:#102024;padding:9px 14px;min-height:44px}
+#luz nav{display:flex;align-items:center;justify-content:center;gap:12px}
+#luz strong{text-align:center;font:normal clamp(18px,3vw,30px) var(--serif)}
+@media(max-width:600px){.headline .film-controls{top:auto;bottom:auto;inset:calc(41.66vw - 42px) 2% auto auto;transform:scale(.72);transform-origin:top right}.headline .film-controls .soundtrack span{display:none}}
+.atlas-wall article.world{cursor:default;transition:none;transform:none}
+.atlas-wall article.world:after{border-color:#e6d7b635}
+.atlas-wall article.world:hover{box-shadow:0 12px 30px #0005}
+.atlas-wall article.world:hover .panorama{transform:scale(1.015)}
+.world-soon{font:500 clamp(12px,5.6cqw,17px)/1.4 var(--sans);color:#e9c88d;letter-spacing:.045em}
+
+
+.headline .universe-window{pointer-events:auto;cursor:zoom-in}
+.store .world .panorama{height:100%;background-size:cover;background-position:center 43%}
+.store .world:before{background:linear-gradient(180deg,#02080de0,transparent 23%,transparent 49%,#040b102b 57%,#040b10c9 78%,#060d10 100%)}
+.store .world .pano-0{background-image:url('./cartel-1-estreno.webp')}
+.store .world .pano-1{background-image:url('./cartel-2-estreno.webp')}
+.store .world .pano-2{background-image:url('./cartel-3-estreno.webp')}
+.store .world .pano-3{background-image:url('./cartel-4-estreno.webp')}
+.store .world .pano-4{background-image:url('./cartel-5-estreno.webp')}
