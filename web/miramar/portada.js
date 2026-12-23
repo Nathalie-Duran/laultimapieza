@@ -19,6 +19,7 @@ export function invitationPanel(){
  return `<p class="fine">Has completado la prueba gratuita. Tu avance se guarda en este navegador. Para seguir a partir de la habitación 24, cada jugador necesita su pase.</p>
  ${tarifa}${notice}<div class="sale-end"><a class="bt" href="/aplicacion.html#perfil">Ya tengo cuenta</a><button type="button" class="bt" data-do="worlds">Volver a la portada</button></div>`;
 }
+const portal='/miramar/portal-cinco-mundos.webp';
 export function storefront(pieces,recent,wall){
  return `<div class="store">
  <header class="store-top">
@@ -28,14 +29,17 @@ export function storefront(pieces,recent,wall){
     <a class="sign" href="/aplicacion.html#perfil" aria-label="Mi cuenta">${person}<span>Mi cuenta</span></a></nav>
  </header>
  <section class="headline">
-   <div class="scene-art"><img src="/miramar/panorama-invernadero.webp" width="1942" height="809" fetchpriority="high" alt="Clara ante el faro, el hotel 613, el Nilo, París y un investigador en el invernadero de Barcelona"><span aria-hidden="true" class="illumination">
-       <i class="beam"></i><i class="lens"></i><i class="door-light"></i><i class="river-light"></i><i class="candle"></i>
-     </span>
+   <div class="scene-art">
+     <div class="portal-frame">
+       <img src="${portal}" width="1930" height="815" fetchpriority="high" alt="Una mujer de rojo lleva una llave hasta el portal en forma de puzle que une el faro, el hotel, el Nilo, París y el invernadero.">
+       <span aria-hidden="true" class="illumination">
+         <i class="beam"></i><i class="lens"></i><i class="door-light"></i><i class="river-light"></i>
+       </span>
+     </div>
    </div>
-
    <div class="pitch">
      <div class="category">Aventuras narrativas interactivas</div>
-     <h1>La Última Pieza</h1>
+     <h1><img class="portal-title" src="${portal}" width="1930" height="815" alt="La Última Pieza"></h1>
      <p class="line">Elige tu historia. Descubre sus secretos.</p>
      <div class="pitch-actions">
        <button class="bt gold" data-do="scroll-worlds" aria-controls="mundos">Ver mundos ${down}</button>

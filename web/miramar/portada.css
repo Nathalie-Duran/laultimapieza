@@ -22,35 +22,40 @@
 body[data-view=atlas] footer{background:#040a0e;gap:14px clamp(16px,2.2vw,40px);padding:26px 5%;font-size:14px}
 body[data-view=atlas] footer a{display:inline-flex;align-items:center;min-height:44px}
 
-/* La foto mantiene su proporción con los cinco escenarios completos. */
+/* El cartel se sirve una vez. La ilustración ocupa las filas 0–641 y
+   el título original, las 672–814. Menú y subtítulo son HTML adaptable. */
 .headline{position:relative;isolation:isolate}
-.scene-art{position:relative;display:block;overflow:hidden;isolation:isolate}
-.scene-art img{display:block;width:100%;height:auto;aspect-ratio:1942/809}
-.scene-art::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#02081230 0%,transparent 14%,transparent 51%,#060e1329 60%,#060e13ad 78%,var(--night) 100%),radial-gradient(ellipse 42% 31% at 50% 87%,#040b10c2,transparent)}
+.scene-art{position:relative;overflow:hidden;isolation:isolate}
+.portal-frame{position:relative;width:100%;aspect-ratio:1930/642;left:50%;transform:translateX(-50%);overflow:hidden}
+.portal-frame img{display:block;width:100%;height:auto;position:absolute;inset:0 auto auto 0}
+/* Se funden sólo las esquinas de la maqueta con la cabecera real. */
+.portal-frame::before{content:"";position:absolute;inset:0 0 auto;height:22%;pointer-events:none;z-index:1;
+ background:linear-gradient(90deg,var(--night) 14%,transparent 23% 60%,var(--night) 67%);
+ mask-image:linear-gradient(#000 53%,transparent)}
+.scene-art::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,var(--night),transparent 4%,transparent 86%,var(--night))}
 .illumination,.illumination i{position:absolute;pointer-events:none;display:block}
 .illumination{inset:0;mix-blend-mode:screen;animation:lup-intro 4.8s ease-in-out both}
-/* La linterna se encuentra en (302,121) en el original de 1942 × 809. */
-.beam{top:14.96%;right:84.45%;width:21%;height:13%;transform-origin:100% 50%;background:linear-gradient(90deg,transparent 4%,#ffe4a436 41%,#ffe4a4b0 87%,#fff5cd);clip-path:polygon(0 1%,100% 47%,100% 53%,0 99%);mask-image:linear-gradient(transparent 8%,#000 46% 54%,transparent 92%);animation:lup-beam 4.8s ease-in-out both}
-.lens,.door-light,.river-light,.candle{transform:translate(-50%,-50%);background:radial-gradient(ellipse,#fff5c3c4,#ffa44256 26%,transparent 69%)}
-.lens{left:15.55%;top:14.96%;width:9%;height:18%;animation:lup-lens 4.8s ease-in-out both}
-.door-light{left:29.75%;top:56%;width:4%;height:28%;animation:lup-breathe 3.6s .6s ease-in-out both}
-.river-light{left:53.3%;top:58%;width:8%;height:16%;background:repeating-linear-gradient(178deg,#ffe6a041 0 1px,transparent 1px 5px);mask-image:radial-gradient(ellipse,#000 5%,transparent 70%);animation:lup-river 3.6s .85s ease-in-out both}
-.candle{left:72.2%;top:65.7%;width:6.5%;height:16%;animation:lup-flame 3s 1.4s ease-in-out both}
+.beam{top:23%;left:16.7%;width:12%;height:14%;transform-origin:0 50%;background:linear-gradient(90deg,#fff5cd,#ffe4a4b0 13%,#ffe4a436 59%,transparent 96%);clip-path:polygon(0 47%,100% 1%,100% 99%,0 53%);mask-image:linear-gradient(transparent 8%,#000 46% 54%,transparent 92%);animation:lup-beam 4.8s ease-in-out both}
+.lens,.door-light,.river-light{transform:translate(-50%,-50%);background:radial-gradient(ellipse,#fff5c3c4,#ffa44256 26%,transparent 69%)}
+.lens{left:16.7%;top:23%;width:9%;height:18%;animation:lup-lens 4.8s ease-in-out both}
+.door-light{left:35.9%;top:41.5%;width:3.2%;height:12%;animation:lup-breathe 3.6s .6s ease-in-out both}
+.river-light{left:58.3%;top:77%;width:8%;height:16%;background:repeating-linear-gradient(178deg,#ffe6a041 0 1px,transparent 1px 5px);mask-image:radial-gradient(ellipse,#000 5%,transparent 70%);animation:lup-river 3.6s .85s ease-in-out both}
 @keyframes lup-intro{0%,100%{opacity:0}12%,77%{opacity:1}}
-@keyframes lup-beam{0%,100%{opacity:.04;transform:rotate(5deg) scaleX(.83)}33%{opacity:.72;transform:rotate(-5deg) scaleX(1)}53%{opacity:.28;transform:rotate(-16deg) scaleX(.97)}71%{opacity:.03;transform:rotate(-22deg) scaleX(.62)}}
+@keyframes lup-beam{0%,100%{opacity:.04;transform:rotate(24deg) scaleX(.83)}33%{opacity:.72;transform:rotate(15deg) scaleX(1)}53%{opacity:.28;transform:rotate(9deg) scaleX(.97)}71%{opacity:.03;transform:rotate(1deg) scaleX(.62)}}
 @keyframes lup-lens{0%,75%,100%{opacity:.13}26%{opacity:.56}34%{opacity:1}55%{opacity:.19}}
 @keyframes lup-breathe{from{opacity:.09}to{opacity:.64}}
-@keyframes lup-flame{0%,60%,100%{opacity:.45}27%,52%,90%{opacity:.88}44%{opacity:.58}}
 @keyframes lup-river{0%{opacity:.13;transform:translate(-53%,-52%) scale(.97)}100%{opacity:.85;transform:translate(-46%,-47%) scale(1.09)}}
 .store-top .brand::after{content:"";pointer-events:none;position:absolute;inset:0;background:linear-gradient(105deg,transparent 43%,#fff6d2c4 50%,transparent 57%) 100% 0/320% 100% no-repeat;mask:url('/marca-lup-horizontal.svg?v=oro-2') center/contain no-repeat;animation:lup-gilt 1.35s .35s ease-in-out both}
 @keyframes lup-gilt{0%{background-position:100% 0}100%{background-position:0 0}}
 /* Título y acciones sobre el fundido inferior. */
-.pitch{position:relative;z-index:1;text-align:center;margin:clamp(-288px,-11.6vw,-108px) auto 0;width:min(100%,1650px);padding-inline:4%;}
+.pitch{position:relative;z-index:1;text-align:center;margin:auto;width:100%}
 .category{gap:16px;justify-content:center;color:#f2d198;letter-spacing:.25em;text-transform:uppercase;font:600 clamp(11px,.82vw,15px)/1.45 var(--sans)}
 .category::before,.category::after{content:"";width:clamp(28px,4.8vw,110px);height:1px;background:linear-gradient(90deg,transparent,#e7c783)}
 .category::after{transform:rotate(180deg)}
-.pitch .category{text-shadow:0 1px 7px #000}
-.pitch h1{font-size:clamp(64px,6.65vw,148px);font-weight:400;line-height:1.04;letter-spacing:-.043em;color:#fff3dc;margin:.08em auto .09em;text-shadow:0 4px 26px #0009}
+.pitch .category{font-size:clamp(11px,1.08vw,24px);letter-spacing:.28em;color:#fae8c9;line-height:1.45;text-shadow:0 1px 7px #000}
+.pitch .category::before,.pitch .category::after{display:none}
+.pitch h1{width:100%;margin:0 auto;overflow:hidden;position:relative;aspect-ratio:1930/143;isolation:isolate;font-size:5vw;mask-image:linear-gradient(0deg,transparent,#000 32% 94%,transparent)}
+.portal-title{display:block;width:100%;height:auto;position:absolute;bottom:0;left:50%;transform:translateX(-50%);max-width:none;mask-image:linear-gradient(90deg,transparent 17%,#000 23% 77%,transparent 83%)}
 .pitch .line{font:italic clamp(21px,1.85vw,38px)/1.34 var(--serif);color:#eac891;letter-spacing:.006em;text-wrap:balance}
 .pitch-actions,.benefits{justify-content:center;flex-wrap:wrap}
 .pitch-actions{gap:14px;margin:clamp(19px,1.7vw,32px) auto 0}
@@ -150,8 +155,8 @@ body[data-view=atlas] footer a{display:inline-flex;align-items:center;min-height
 @media(max-width:1050px){
  .store{--edge:4%}
  .store-top nav{gap:15px}
- .pitch{margin-top:-10.3vw}
- .pitch h1{font-size:7vw}
+ .pitch h1{aspect-ratio:1500/143}
+ .portal-title{width:128.6667%}
  .store .atlas-wall{grid-template-columns:repeat(6,minmax(0,1fr));gap:18px}
  .store .atlas-wall .world{grid-column:span 2}
  .store .atlas-wall .w3{grid-column:2/span 2}
@@ -166,11 +171,13 @@ body[data-view=atlas] footer a{display:inline-flex;align-items:center;min-height
  .store-top .sign{padding-inline:11px}
  .store-top nav{gap:12px}
  .headline{padding-bottom:0}
- .scene-art::after{background:linear-gradient(180deg,transparent 77%,var(--night))}
- .scene-art{width:100%}
- .pitch{margin:0 auto;padding-top:16px;width:90%;padding-inline:0}
+ .portal-frame{width:120%}
+ .pitch{padding-top:7px}
+ .pitch :is(.line,.benefits,.pitch-actions){width:92%;margin-inline:auto}
+ .pitch .category{font-size:clamp(10px,1.75vw,13px);letter-spacing:.18em}
  .category{gap:10px;font-size:clamp(10px,1.8vw,11px);letter-spacing:.16em}
- .pitch h1{font-size:clamp(38px,10.6vw,67px);line-height:1.13;margin:.14em auto}
+ .pitch h1{aspect-ratio:1120/143;margin:3px auto 0}
+ .portal-title{width:172.32143%}
  .pitch .line{font-size:clamp(17px,4.6vw,23px)}
  .pitch-actions{gap:10px}
  .pitch-actions .bt{font-size:15px;min-width:0;min-height:48px;flex:0 1 11em;padding:11px 8px;gap:7px}
@@ -203,7 +210,9 @@ body[data-view=atlas] footer a{display:inline-flex;align-items:center;min-height
  .store-top .sign{border:0;background:none;gap:6px;white-space:nowrap}
  .store-top .sign svg{width:16px}
  .store :is(#mundos,#pase,.advance-sale){scroll-margin-top:102px}
- .pitch .category{font-size:clamp(9px,2.4vw,11px);letter-spacing:.13em;gap:8px}
+ .portal-frame{width:138%}
+ .pitch .category{font-size:clamp(10px,2.55vw,12px);letter-spacing:.14em}
+ .pitch .line{margin-top:5px}
  .category:before,.category:after{width:7vw}
  .pitch-actions .bt{flex:1 1 43%;padding:9px 5px;font-size:14px}
  .pitch-actions .bt svg{width:16px;height:16px}
