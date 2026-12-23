@@ -259,9 +259,9 @@ body.still .pitch-actions .bt:hover,body.still .pitch-actions .gold:hover svg{tr
  .pitch-actions .bt:hover,.pitch-actions .gold:hover svg{transform:none}
 }
 
-.store #mundos{width:100%;padding:0 0 clamp(30px,5vw,86px);background:#03090e;scroll-margin-top:clamp(64px,4.55vw,78px)}
+.store #mundos{width:100%;padding:0 0 clamp(30px,5vw,86px);background:#060e13;scroll-margin-top:clamp(64px,4.55vw,78px)}
 .store #mundos:focus{outline:none}
 #mundos .sr-mundos{position:absolute;width:1px;height:1px;overflow:hidden;white-space:nowrap;clip-path:inset(50%)}
 #mundos lup-objetos{display:block;width:100%}
-#mundos .reglas-mundos{text-align:center;text-wrap:balance;color:var(--mist);font:400 clamp(14px,1.05vw,19px)/1.52 var(--sans);max-width:53em;margin:24px auto 0;padding:0 20px}
+#mundos .reglas-mundos{text-align:center;text-wrap:balance;color:var(--mist);font:400 clamp(14px,1.05vw,19px)/1.52 var(--sans);max-width:53em;margin:14px auto 0;padding:0 20px}
 @media(max-width:600px){.store #mundos{scroll-margin-top:93px}}

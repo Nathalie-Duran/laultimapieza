@@ -45,51 +45,6 @@ function worldAtmosphere(canvas) {
     ctx.arc(x,y,r,0,TAU);ctx.fill();
   }
   let world=0,t=0,px=W/2,py=300,mx=px,my=py,hover=0,present=false;
-  const paths=[
-    [330,232,351,231,350,196,395,208],
-    [645,150,683,134,680,106,752,105],
-    [1141,144,1190,168,1201,144,1252,173],
-    [1426,202,1478,244,1487,199,1541,223]
-  ];
-  function ocean(){
-    ctx.globalCompositeOperation='lighter';
-    // Water vapour stays between the lettering and the near rocks.
-    for(let i=0;i<24;i++){
-      const p=particles[i], x=frac(p.a+t*(.004+.004*p.c))*(W+620)-310;
-      const y=610+p.b*25+sin(t*.43+p.phi)*6;
-      spark(steam,x,y,145+p.c*170,(.026+.025*sin(t*.4+p.phi))*ease((abs(x-913)-25)/200),21+p.d*26);
-    }
-    for(let i=0;i<80;i++){
-      const p=particles[i], k=frac(p.a+t*(.31+.3*p.c));
-      const x=(i%2===0?1:-1)*(p.b*200+k*124)+(i%2===0?0:W);
-      const y=H-24-80*p.b-4*k*(1-k)*(40+60*p.q)+18*sin(p.phi);
-      spark(frost,x,y,1.3+2*p.q,.53*sin(PI*k));
-    }
-    // A very fine spray of light along each of the four connecting arcs.
-    for(let i=0;i<124;i++){
-      const p=particles[i],path=paths[i%4],k=frac(t*(.14+.24*p.q)+p.a),l=1-k;
-      const point=j=>l*l*l*path[j]+3*l*l*k*path[2+j]+3*l*k*k*path[4+j]+k*k*k*path[6+j];
-      const x=point(0)+(p.b-.5)*18+cos(6*k+p.phi)*4;
-      const y=point(1)+(p.c-.5)*32+sin(7*k+p.phi)*8;
-      spark(gold,x,y,1.6+p.d*3,(.51+.39*sin(p.phi+t*3))*sin(PI*k));
-    }
-    // A short-lived drift toward the player's focus. No particles behind titles.
-    for(let i=124;i<310;i++){
-      const p=particles[i], k=frac(p.b+t*(.093+.07*p.j)), y0=26+321*p.d;
-      let x=p.a*W+25*sin(p.phi+t*.61),y=y0+39*(.5-k);
-      const influence=hover*clamp(1-Math.hypot(x-px,y-py)/335);
-      const d=(.54+.34*sin(t+p.phi))*influence;
-      x+=(px-x)*d; y+=(py-y)*d;
-      const intensity=sin(PI*k)*ease((353-y)/29);
-      spark(gold,x,y,1.6+2.6*p.c+influence*2,intensity*(.07+.33*p.j+.69*influence));
-    }
-    // Glints on the reflected moonlight and the warm foreground reflections.
-    for(let i=0;i<62;i++){
-      const p=particles[i],x=p.a*W,y=639+85*p.b;
-      const brightness=.22*pow(.5+.5*sin(p.phi+t*(1.9+p.d*2.7)),4)*ease((abs(x-865)-100)/190);
-      spark(i%3===0?gold:frost,x+13*cos(t+p.phi),y+3*sin(1.7*t+p.phi),5+17*p.j,brightness,1.5);
-    }
-  }
   function rain(){
     ctx.globalCompositeOperation='screen';
     for(let i=0;i<175;i++){
@@ -236,11 +191,11 @@ function worldAtmosphere(canvas) {
       circle(x-r*.31,y-r*.33,r*.29,'#e8fffe',a*.85);
     }
   }
-  const render=[ocean,rain,corridor,meridian,paris,glasshouse];
+  const render=[()=>{},rain,corridor,meridian,paris,glasshouse];
   const rm=window.matchMedia('(prefers-reduced-motion: reduce)');
   let suspended=false,seen=false,dead=false,raf=0,previous=0,ready=false;
   function wipe(){ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,canvas.width,canvas.height)}
-  function allowed(){return !dead&&!suspended&&seen&&ready&&!document.hidden}
+  function allowed(){return !dead&&!suspended&&world>0&&seen&&ready&&!document.hidden}
   function animate(now){
     raf=0;if(!allowed())return;
     if(!previous||now-previous>=30){
@@ -290,22 +245,8 @@ function worldAtmosphere(canvas) {
 
 function worldLights(canvas){
  const c=canvas.getContext('2d',{alpha:true}),W=1860,H=846,pi=Math.PI,S=Math.sin;
- let seen=false,gone=false,id=0,t=0,last=0,frozen=false,world=0,active=-1,aim=[-500,-500],x=-500,y=-500,enter=0;
- if(!c||!window.Path2D||!window.DOMMatrix){const noop=()=>{};return {destroy:noop,setWorld:noop,highlight:noop,point:noop,suspend:noop}}
- const levels=Array(5).fill(0);
- const outline=[
-  "M1 284 L14 290 24 293 40 301 52 307 57 312 80 319 85 323 98 327 100 331 112 333 120 339 144 349 157 356 165 357 173 364 187 371 193 370 207 376 213 376 233 389 253 396 261 405 276 413 301 419 311 424 328 423 339 429 352 431 365 435 380 431 Q394 446 383 471 L369 495 354 499 333 499 312 493 305 495 291 506 280 510 274 514 254 516 245 522 230 524 213 532 208 536 191 535 182 538 177 544 158 550 146 558 127 562 116 568 77 580 73 573 63 544 52 512 54 501 48 488 36 453 32 439 22 427 17 402 18 388 22 379 17 365 9 358 6 346 1 345 Z",
-  "M349 539 Q347 527 355 516 L369 507 411 441 Q413 428 428 421 L454 378 Q449 371 453 363 C442 360 445 345 457 342 C474 338 470 313 459 314 Q448 328 443 310 C368 279 375 149 456 137 Q458 114 473 128 L478 126 Q469 106 490 96 L499 96 C501 54 573 58 586 101 Q624 114 642 155 Q654 151 659 171 C695 185 709 226 699 266 Q684 267 670 272 C691 232 669 188 623 184 C617 103 501 101 495 161 C409 141 386 264 483 281 L498 330 C526 333 542 363 525 391 Q515 401 501 405 L471 450 Q472 457 465 467 L499 478 497 485 523 492 527 481 547 488 547 498 534 528 510 521 515 510 493 503 489 509 472 504 463 515 487 522 485 525 502 530 504 525 526 532 525 542 511 574 486 565 487 552 491 545 469 538 462 551 418 537 C424 568 399 586 373 578 L365 567 358 573 Q342 562 349 539 Z M490 112 L502 104 501 100 Q487 100 490 112 Z M518 98 Q547 91 571 98 C566 84 552 78 552 91 Q545 95 537 85 Q527 77 518 98 Z M528 94 L540 93 534 91 533 87 Z",
-  "M643 379 L661 347 671 364 Q675 370 689 364 Q710 347 728 352 L747 359 Q752 375 780 384 Q798 405 823 404 Q837 396 842 371 L852 379 863 377 869 395 870 421 891 422 887 396 905 410 904 382 913 354 921 296 Q970 295 1024 308 L1014 324 1007 332 1012 343 Q1044 352 1084 345 L1090 336 1078 332 1078 318 Q1128 333 1150 361 C1183 404 1170 470 1135 502 Q1117 517 1096 528 L1096 496 Q1069 462 1036 477 L1039 552 Q998 566 989 566 C1008 605 887 615 883 570 Q823 570 749 551 L753 518 Q762 476 733 475 L721 534 C655 505 615 452 643 379 Z M906 552 C882 568 917 587 949 585 C998 582 975 554 946 551 Q937 571 906 552 Z",
-  "M1152 360 L1169 282 1175 273 Q1180 241 1219 210 Q1193 230 1184 261 L1181 283 1198 306 1214 319 1219 327 1206 349 1229 338 1288 410 Q1305 403 1322 419 L1396 361 Q1422 335 1461 319 L1496 306 Q1511 297 1519 263 L1524 246 1521 270 1511 293 1505 331 1474 478 Q1443 462 1418 461 C1375 458 1346 508 1314 524 Q1250 549 1201 549 L1211 534 Q1198 526 1169 543 L1121 538 1136 503 Q1190 437 1152 360 Z M1305 555 Q1341 508 1389 505 L1467 504 1455 567 Z",
-  "M1474 562 L1472 528 Q1470 519 1489 516 L1490 486 Q1492 463 1504 459 L1510 411 1508 401 Q1503 388 1515 370 L1525 319 Q1527 292 1539 279 L1540 261 Q1541 241 1567 242 L1569 237 1575 237 1579 225 1585 224 1586 208 1592 201 1591 190 Q1567 205 1565 236 L1556 239 Q1559 193 1593 176 Q1629 165 1688 158 L1711 160 1735 166 Q1746 157 1764 171 L1775 170 1781 174 1805 172 1812 168 Q1866 159 1865 205 L1867 250 1871 386 Q1844 408 1818 446 L1803 474 1775 494 1748 514 1719 527 Q1648 546 1600 556 L1575 566 1490 566 Z M1606 196 L1633 193 Q1641 184 1657 190 L1738 180 1739 174 Q1718 175 1697 165 C1670 162 1635 172 1602 181 Z"
-];
- const paths=outline.map(d=>{
-   const traced=new Path2D();
-   traced.addPath(new Path2D(d),new DOMMatrix().scale(W/1881,H/836));
-   return traced;
- });
- const points=[[145,435],[470,369],[918,521],[1278,455],[1614,277]];
+ let seen=false,gone=false,id=0,t=0,last=0,frozen=false,world=0,aim=[-500,-500],x=-500,y=-500,enter=0;
+ if(!c){const noop=()=>{};return {destroy:noop,setWorld:noop,highlight:noop,point:noop,suspend:noop}}
  const luminous=(a,b,r,col,o,sy=1)=>{if(o<=.001)return;c.save();c.globalAlpha=Math.min(o,1);c.translate(a,b);c.scale(1,sy);const g=c.createRadialGradient(0,0,0,0,0,r);g.addColorStop(0,col);g.addColorStop(.28,col+'76');g.addColorStop(1,col+'00');c.fillStyle=g;c.fillRect(-r,-r,r*2,r*2);c.restore()};
  function shine(a,b,phase,scale){let p=Math.pow((1+S(t*1.72+phase))/2,12)*.87+.05;luminous(a,b,scale*39,'#ffb439',p);luminous(a,b,scale*85,'#fff5b3',p,.036);luminous(a,b,scale*6,'#ffffff',p,2.1)}
  function beam(a,b,len,amount,ang=.11,width=70){
@@ -315,27 +256,7 @@ function worldLights(canvas){
  c.restore();luminous(a,b,len*.11,'#ffd695',amount*1.2)}
  function paint(){
   c.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);c.clearRect(0,0,W,H);c.globalCompositeOperation='screen';
-  if(!world){
-    if(!frozen){
-      beam(279,118,219,.21+.12*S(t*1.6),.19+S(t*.85)*.18,42);
-      const pulse=.5+.5*S(t*1.75);
-      luminous(561,281,73,'#ffbf57',.1+.39*pulse,1.38);
-      luminous(846,100,121,'#ffe493',.04+.18*(1-pulse));
-      luminous(1648,350,93,'#fff5cf',.26*Math.pow(pulse,7));
-    }
-    for(let i=0;i<5;i++){
-      const lv=levels[i],a=points[i][0],b=points[i][1];
-      if(!frozen)shine(a,b,-i*1.47,.85);
-      if(lv<.012)continue;
-      c.save();c.lineJoin='round';c.lineCap='round';c.globalAlpha=lv;c.strokeStyle='#fead4230';c.shadowColor='#ffac2a';c.shadowBlur=22;c.lineWidth=7;c.stroke(paths[i]);
-      c.strokeStyle='#ffe9a795';c.lineWidth=2.2;c.shadowBlur=12;c.stroke(paths[i]);
-      if(!frozen){c.setLineDash([48,180,4,50,5,280]);c.lineDashOffset=-t*219;c.lineWidth=3;c.strokeStyle='#fffef2cb';c.stroke(paths[i])}
-      c.restore();luminous(a,b,125,'#ef9534',.51*lv,.066);luminous(a,b,29,'#ffe4a0',lv,.95);
-      c.save();if(i===0||i===4){c.beginPath();c.rect(i===0?0:1480,0,380,450);c.clip()}else c.clip(paths[i]);luminous(a,267,287,'#ffad56',.12*lv);if(!frozen)luminous(x,y,152,'#ffeac7',.23*lv);c.restore()
-    }
-    return;
-  }
-  if(frozen)return;
+  if(!world||frozen)return;
   const pulse=.5+.5*S(t*1.54);
   if(world===1){
     beam(701,73,650,.1+.26*Math.pow(pulse,2),.185+.14*S(t*.96),110);
@@ -360,31 +281,34 @@ function worldLights(canvas){
   if(x>0&&x<1120)luminous(x,y,160,'#f8cb86',.16);
   if(enter<1)luminous(640,350,770,'#ffd9a6',Math.sin(enter*pi)*.14);
  }
- function loop(now){id=0;if(gone||!seen||frozen||document.hidden)return;if(now-last<30){id=requestAnimationFrame(loop);return}let dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;enter+=dt*1.38;
- let k=1-Math.exp(-dt*9);for(let i=0;i<5;i++)levels[i]+=((i===active?1:0)-levels[i])*k;
+ function loop(now){id=0;if(gone||!seen||!world||frozen||document.hidden)return;if(now-last<30){id=requestAnimationFrame(loop);return}let dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;enter+=dt*1.38;
+ let k=1-Math.exp(-dt*9);
  x+=(aim[0]-x)*k;y+=(aim[1]-y)*k;paint();id=requestAnimationFrame(loop)}
- function sync(){if(id)cancelAnimationFrame(id);id=0;if(gone||!seen)return;if(!frozen&&!document.hidden)id=requestAnimationFrame(loop);else paint()}
+ function sync(){if(id)cancelAnimationFrame(id);id=0;if(gone||!seen||!world)return;if(!frozen&&!document.hidden)id=requestAnimationFrame(loop);else paint()}
  function size(){let factor=Math.min(devicePixelRatio||1,1.7,2400/Math.max(1,canvas.clientWidth));canvas.width=Math.round(canvas.clientWidth*factor);canvas.height=Math.round(canvas.clientHeight*factor);paint()}
  const ro=new ResizeObserver(size),io=new IntersectionObserver(entries=>{seen=entries.at(-1).isIntersecting;sync()});
  ro.observe(canvas);io.observe(canvas);size();document.addEventListener('visibilitychange',sync);sync();
- return {destroy(){gone=true;sync();ro.disconnect();io.disconnect();document.removeEventListener("visibilitychange",sync)},highlight(i){active=i;if(frozen){levels.fill(0);if(i>=0)levels[i]=1;paint()}},point(u,v){aim=[u*W,v*H];if(u<0||x<0){x=aim[0];y=aim[1]}},setWorld(i){world=i;enter=0;levels.fill(0);active=-1;x=y=-1;aim=[-1,-1];paint()},suspend(v){frozen=v;levels.fill(0);if(active>=0)levels[active]=1;sync()}};
+ return {destroy(){gone=true;sync();ro.disconnect();io.disconnect();document.removeEventListener("visibilitychange",sync)},point(u,v){aim=[u*W,v*H];if(u<0||x<0){x=aim[0];y=aim[1]}},setWorld(i){world=i;enter=0;x=y=-1;aim=[-1,-1];paint();sync()},suspend(v){frozen=v;sync()}};
 }
 
 
 
-const markup=`<link rel="stylesheet" href="/miramar/objetos.css"><main tabindex="-1" data-world="0" aria-label="La Última Pieza">
+const markup=`<link rel="stylesheet" href="/miramar/objetos.css"><main role="group" tabindex="-1" data-world="0" aria-label="La Última Pieza">
 <header>
 <span class="space" aria-hidden="true"></span>
 <div class="title">Elige tu mundo</div>
 <button class="return" hidden><svg viewBox="0 0 34 22" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M32 11H2m10-9L2 11l10 9"/></svg>Ver mundos</button>
 <button class="toggle" aria-label="Efectos gráficos" aria-pressed="true" title="Activar o desactivar los efectos gráficos"><svg viewBox="0 0 32 32" stroke="currentColor" fill="none" stroke-linejoin="round" stroke-width="1.5" aria-hidden="true"><path d="M14 4C13 13 11 15 3 16c8 1 10 3 11 12 1-9 3-11 11-12-8-1-10-3-11-12zM25 1v10m-5-5h10M25 22v8m-4-4h8"/><path class="across" d="M3 3l26 26"/></svg><span>Efectos</span></button>
 </header>
+<section class="desk" aria-label="Objetos de las cinco historias">
+ <div class="hits" role="group" aria-label="Elige tu mundo"></div>
+ <div class="availability">Próximamente</div>
+</section>
 <section class="viewport" aria-label="Escenas">
-<div class="world"><img draggable="false" alt="" class="art shown" id="art0" loading="lazy" src="/miramar/objeto-0.webp"><img draggable="false" alt="" class="art " id="art1" data-src="/miramar/objeto-1.webp"><img draggable="false" alt="" class="art " id="art2" data-src="/miramar/objeto-2.webp"><img draggable="false" alt="" class="art " id="art3" data-src="/miramar/objeto-3.webp"><img draggable="false" alt="" class="art " id="art4" data-src="/miramar/objeto-4.webp"><img draggable="false" alt="" class="art " id="art5" data-src="/miramar/objeto-5.webp"><canvas id="atmos" aria-hidden="true"></canvas><canvas id="lights" aria-hidden="true"></canvas><div class="hits" role="group" aria-label="Elige tu mundo"></div></div>
+<div class="world"><span class="art placeholder"></span><img draggable="false" alt="" class="art " id="art1" data-src="/miramar/objeto-1.webp"><img draggable="false" alt="" class="art " id="art2" data-src="/miramar/objeto-2.webp"><img draggable="false" alt="" class="art " id="art3" data-src="/miramar/objeto-3.webp"><img draggable="false" alt="" class="art " id="art4" data-src="/miramar/objeto-4.webp"><img draggable="false" alt="" class="art " id="art5" data-src="/miramar/objeto-5.webp"><canvas id="atmos" aria-hidden="true"></canvas><canvas id="lights" aria-hidden="true"></canvas></div>
 <div class="legend" hidden><div class="genre"></div><h3></h3><p class="whisper"></p><div class="status">Próximamente</div></div>
 
-<button aria-label="Objeto anterior" class="mobile prev">‹</button><button aria-label="Objeto siguiente" class="mobile next">›</button>
-<div class="mobile upcoming">Próximamente</div>
+
 </section>
 <div class="loading" role="status" hidden></div>
 <nav aria-label="Explorar las cinco historias"></nav>
@@ -409,17 +333,11 @@ let scene=0,choice=0,anim=null,focusPiece=-1,still=matchMedia('(prefers-reduced-
 const atmosphere=worldAtmosphere($('#atmos')),light=worldLights($('#lights'));
 function selectPiece(which){
  choice=(which+5)%5;
- main.style.setProperty('--focus',((.5/3.31-centers[choice])*100)+'%');
- if(mobile.matches&&!scene)mark(choice);
- for(const [j,b] of [...hits.children].entries()){
-   b.tabIndex=mobile.matches&&choice!==j?-1:0;
-   b.setAttribute('aria-hidden',String(mobile.matches&&choice!==j));
- }
- if(!scene&&mobile.matches)$('.sr').textContent=names[choice+1]+'. Próximamente';
 }
 function mark(j){
  focusPiece=j;
- light.highlight(scene?-1:j);
+ 
+ for(const [k,b] of [...hits.children].entries())b.classList.toggle('lit',j===k);
  for(const [k,b] of [...nav.children].entries())b.classList.toggle('lit',j===k);
 }
 function setStill(v){still=v;main.classList.toggle('still',v);toggle.setAttribute('aria-pressed',String(!v));atmosphere.suspend(v);light.suspend(v);if(v){anim?.finish();arts.forEach(el=>el.getAnimations?.().forEach(a=>a.finish()))}}
@@ -434,6 +352,7 @@ function changeScene(to){
  requested=to;clearTimeout(errorTimer);
  message.hidden=true;
  if(to===scene)return;
+ if(!to){displayScene(0);return}
  const image=arts[to];
  const show=()=>{
   if(signal.aborted||requested!==to)return;
@@ -460,7 +379,7 @@ function displayScene(to){
  const old=scene;scene=to;
  const prev=arts[old],next=arts[to];
  main.dataset.world=String(to);
- const wasHit=hits.contains(root.activeElement);
+ const wasHit=hits.contains(root.activeElement)||root.activeElement===null;
  const wasBack=root.activeElement===back;
  hits.hidden=!!to;back.hidden=!to;$('.title').hidden=!!to;legend.hidden=true;void legend.offsetWidth;
  if(to){choice=to-1;$('.genre').textContent=genres[to];$('h3').innerHTML=titles[to];$('.whisper').textContent=clues[to];legend.hidden=false;}
@@ -468,29 +387,35 @@ function displayScene(to){
  for(const [i,b] of [...nav.children].entries())b.setAttribute('aria-current',String(i===to-1));
  $('.sr').textContent=to?[names[to],genres[to],clues[to],'Próximamente'].join('. '):names[0];
  main.setAttribute('aria-label',names[to]);
- atmosphere.setWorld(to);light.setWorld(to);mark(mobile.matches&&!to?choice:-1);
- next.classList.add('shown');next.style.zIndex='0';prev.style.zIndex='-1';
+ atmosphere.setWorld(to);light.setWorld(to);mark(-1);
+ if(to)next.classList.add('shown');next.style.zIndex='0';prev.style.zIndex='-1';
  const finalize=()=>{prev.classList.remove('shown');prev.style.zIndex='';next.style.zIndex=''};
- if(!still&&!mobile.matches&&next.animate){
+ if(to&&!still&&!mobile.matches&&next.animate){
    const mx=old?27:centers[to-1]*100;
    const my=old?51:30;
    const circle=n=>'circle('+n+'% at '+mx+'% '+my+'%)';
    anim=next.animate([{clipPath:circle(1),opacity:.1},{clipPath:circle(42),opacity:1,offset:.46},{clipPath:circle(160),opacity:1}],{duration:760,easing:'cubic-bezier(.18,.65,.26,1)'});
    anim.onfinish=()=>{if(scene===to){finalize();anim=null}};
- }else {finalize();if(!still&&next.animate)next.animate([{opacity:.3},{opacity:1}],{duration:360})}
+ }else {finalize();if(to&&!still&&next.animate)next.animate([{opacity:.3},{opacity:1}],{duration:360})}
+ const section=host.closest('#mundos');
+ const bar=host.closest('.store').querySelector('.store-top');
+ if(Math.abs(section.getBoundingClientRect().top-bar.getBoundingClientRect().bottom)>3){
+   section.scrollIntoView({block:'start',behavior:'instant'});
+ }
  if(wasHit&&to)back.focus({preventScroll:true});else if(wasBack&&!to)hits.children[choice].focus({preventScroll:true});
 }
 for(let j=0;j<5;j++){
  const i=j+1, h=document.createElement('button'),b=document.createElement('button');
  const object=['Fotografía','Llave','Brújula','Carta','Cámara'][j];
- h.setAttribute('aria-label',object+' · '+names[i]);b.setAttribute('aria-label',names[i]+' · '+genres[i]);
+ h.setAttribute('aria-label',object+' · '+names[i]);
+ h.innerHTML='<span class="prop" aria-hidden="true"><span class="still-life"></span><span class="light"></span></span><span class="kind">'+genres[i]+'</span><span class="name">'+names[i]+'</span>';b.setAttribute('aria-label',names[i]+' · '+genres[i]);
  b.innerHTML='<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[j]+'</svg><span class="label">'+genres[i]+'</span><span class="tip">'+names[i]+'</span>';
  hits.append(h);nav.append(b);
  for(const el of [h,b]){
   el.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){mark(j);warm(i)}});
-  el.addEventListener('pointerleave',()=>mark(mobile.matches&&!scene?choice:-1));
+  el.addEventListener('pointerleave',()=>mark(-1));
   el.addEventListener('focus',()=>{mark(j);warm(i)});el.addEventListener('blur',()=>mark(-1));
-  el.addEventListener('click',()=>{if(swipeTime&&performance.now()-swipeTime<340)return;if(el===h&&mobile.matches&&j!==choice)selectPiece(j);else changeScene(i)});
+  el.addEventListener('click',()=>{if(swipeTime&&performance.now()-swipeTime<340)return;changeScene(i)});
  }
 }
 let swipeTime=0,initial=null;
@@ -498,16 +423,16 @@ world.addEventListener('pointermove',ev=>{const r=world.getBoundingClientRect();
 world.addEventListener('pointerleave',()=>{atmosphere.setPointer(null,null);light.point(-1,-1)});
 viewport.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')initial=[e.clientX,e.clientY]});
 viewport.addEventListener('pointercancel',()=>initial=null);
-function cycle(n){if(scene)changeScene(1+((scene-1+n+5)%5));else{selectPiece(choice+n);if(!mobile.matches||hits.contains(root.activeElement))hits.children[choice].focus({preventScroll:true})}}
+function cycle(n){if(scene)changeScene(1+((scene-1+n+5)%5));else{selectPiece(choice+n);hits.children[choice].focus({preventScroll:true})}}
 viewport.addEventListener('pointerup',e=>{if(!initial)return;const dx=e.clientX-initial[0],dy=e.clientY-initial[1];initial=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.3){swipeTime=performance.now();cycle(dx<0?1:-1)}});
-$('.prev').onclick=()=>cycle(-1);$('.next').onclick=()=>cycle(1);
+
 back.onclick=()=>changeScene(0);toggle.onclick=()=>setStill(!still);
 host.closest('#mundos').addEventListener('keydown',e=>{if(e.metaKey||e.altKey||e.ctrlKey)return;
 if(e.key==='Escape'){changeScene(0);return}
 if(/^[1-5]$/.test(e.key))changeScene(+e.key);
 if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();if(!scene&&focusPiece>=0)choice=focusPiece;cycle(e.key==='ArrowLeft'?-1:1)}
 },{signal});
-mobile.addEventListener('change',()=>{selectPiece(choice);if(!mobile.matches)mark(-1)},{signal});
+mobile.addEventListener('change',()=>{mark(-1)},{signal});
 selectPiece(0);setStill(still);
 matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change",e=>setStill(e.matches),{signal});
  const reset=()=>changeScene(0);
