@@ -2,19 +2,21 @@
 const protectedTest=process.env.LUP_SOBRES_1812?test:test.skip;
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {worlds,required,complete,collect,collection,gallery,migrate,vault} from '../web/miramar/mundos.js';
+import {worlds,required,complete,collect,collection,gallery,migrate,vault,teaser} from '../web/miramar/mundos.js';
 import {fotos,visibleScene} from '../web/miramar/indicios.js';
 import {journalBody} from '../web/miramar/diario.js';
 import {nights} from '../web/miramar/aventura.js';
 import {readFile} from 'node:fs/promises';
 
-test('La portada ofrece una historia, cuatro avances y un sexto mundo cerrado',async()=>{
+test('La portada ofrece cinco historias sin orden obligado ni indicio del mundo secreto',async()=>{
   assert.equal(worlds.length,6);
   assert.deepEqual(worlds.map(w=>w.title),['La otra hija','La habitación 613','El último meridiano','Todas las vidas que no vivimos','División Cero','La última pieza']);
   const html=gallery([],null,false);
-  assert.equal((html.match(/Previsto/g)||[]).length,4);
-  assert.equal((html.match(/class="world w/g)||[]).length,6);
-  assert.match(html,/Bloqueado/);
+  assert.equal((html.match(/>Explorar</g)||[]).length,4);
+  assert.equal((html.match(/class="world w/g)||[]).length,5);
+  assert.doesNotMatch(html,/Bloqueado|El origen|world-5|pano-5|sexto mundo|seis mundos|Mundo I/i);
+  for(let i=1;i<5;i++){assert.match(teaser(i),/atlas-still/);assert.doesNotMatch(teaser(i),/av-documento|av-reparto|Mundo [IVX]|world-[1-5]/);}
+  assert.equal(teaser(5),'');
   assert.match(html,/href="#la-otra-hija"/);
   assert.doesNotMatch(html,/03:17|abrigo rojo|mismo andén|desenlaces/);
   const bytes=await readFile(new URL('../web/miramar/seis.jpg',import.meta.url));
@@ -26,7 +28,8 @@ test('Solo cinco piezas distintas abren el mecanismo, en cualquier orden',()=>{
     const items=required.filter((id,i)=>mask&(1<<i)).reverse();
     assert.equal(complete(items),mask===31);
     assert.equal(vault(items).includes('data-do="unlock"'),mask===31);
-    assert.equal(gallery(items,false,false).includes('Bloqueado'),mask!==31);
+    assert.equal(gallery(items,false,false).includes('data-do="world-5"'),mask===31);
+    if(mask!==31){assert.doesNotMatch(gallery(items,false,false)+vault(items),/El origen|sexto mundo|Mundo VI/i);}
   }
   assert.equal(complete([required[0],...required.slice(0,4),'el-origen']),false);
 });

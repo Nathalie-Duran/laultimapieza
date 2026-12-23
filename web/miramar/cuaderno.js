@@ -51,13 +51,13 @@
       const has = earned.has(id);
       const label = title + (has ? ' · Pieza obtenida' : ' · Pieza pendiente');
       return '<li class="cm-slot' + (has ? ' cm-earned' : '') + '" aria-label="' + label + '" title="' + label + '">' +
-        pieza + '<span>' + n + '</span></li>';
+        pieza + '</li>';
     }).join('');
     const ready = pieces === primeros.length;
     const href = ready ? '/#el-origen' : full ? '/#mundos' : '#perfil?seccion=coleccion';
-    const label = ready ? 'Entrar en El origen' : full ? 'Explorar los mundos' : 'Ver los seis mundos';
+    const label = ready ? 'Entrar en El origen' : full ? 'Explorar los mundos' : 'Ver mis mundos';
     const copy = ready ? 'Las cinco piezas encajan. El origen ya está abierto.' :
-      'Cada historia te da una pieza. Reúne las cinco para abrir El origen.';
+      'Cada historia completada te da una pieza.';
     return '<section class="cm-collection"><div class="cm-caption"><span class="cm-kicker">Mi colección</span>' +
       '<h2>' + pieces + ' de 5 piezas</h2><p>' + copy + '</p></div>' +
       '<ol class="cm-slots" aria-label="Piezas del mecanismo">' + slots + '</ol>' +
@@ -74,11 +74,11 @@
       finished ? 'Historia completada · Pieza obtenida' : '12 sesiones · 72 pruebas';
     const title = recent ? 'Continuar partida' : finished ? 'Volver a jugar' : 'Probar gratis';
     const copy = recent ? 'Vuelve a San Elías y retoma la investigación donde la dejaste.' :
-      finished ? 'El faro de San Elías guarda la primera pieza del mecanismo.' :
+      finished ? 'El faro de San Elías guarda una pieza del misterio.' :
       'Tu hermana desapareció hace 27 años. Hoy te ha enviado una postal.';
     return '<div class="cm-dashboard"><section class="cm-hero">' +
       '<img class="cm-art" src="/miramar/umbral.jpg" alt="" fetchpriority="high">' +
-      '<div class="cm-copy"><span class="cm-kicker">Mundo I · Suspense</span><h2>La otra hija</h2>' +
+      '<div class="cm-copy"><span class="cm-kicker">Suspense</span><h2>La otra hija</h2>' +
       '<p>' + copy + '</p><div class="cm-status">' + status + '</div>' +
       '<progress class="cm-meter" aria-label="Pruebas resueltas" max="72" value="' + count + '">' + count + ' de 72</progress>' +
       '<div class="cm-actions"><a class="cm-play" href="/#'+(recent?'retomar':'la-otra-hija')+'">' + title + '</a>' +
@@ -89,21 +89,21 @@
   function coleccion() {
     const state = estado();
     const {recent, earned, pieces} = state;
-    const cards = mundos.map(([id, n, genre, title], i) => {
+    const cards = (pieces === 5 ? mundos : primeros).map(([id, n, genre, title], i) => {
       const origen = i === 5;
       const done = origen ? pieces === 5 && leer('origen-completo') === true : earned.has(id);
       let label;
       if (origen) label = done ? 'Volver a jugar' : pieces === 5 ? 'Desbloqueado' : 'Bloqueado';
       else if (done) label = 'Pieza obtenida';
       else if (i === 0) label = recent ? paso(recent.index) : 'Probar gratis';
-      else label = 'Previsto';
+      else label = 'Explorar';
       return '<a class="cm-world cm-w' + i + (done ? ' cm-earned' : '') + '" href="/#' + id + '">' +
         '<span class="cm-thumb cm-t' + i + '" aria-hidden="true"></span>' +
-        '<div class="cm-world-info"><span class="cm-kicker">' + n + ' · ' + genre + '</span>' +
+        '<div class="cm-world-info"><span class="cm-kicker">' + genre + '</span>' +
         '<h3>' + title + '</h3><span class="cm-state">' + label + '</span></div></a>';
     }).join('');
     return '<div class="cm-dashboard">' + mecanismo(state, true) +
-      '<section class="cm-worlds" aria-label="Los seis mundos">' + cards + '</section>' + nota + '</div>';
+      '<section class="cm-worlds" aria-label="Mis mundos">' + cards + '</section>' + nota + '</div>';
   }
 
   // Keep the existing avatar identifiers in storage. The new artwork is shared by

@@ -30,7 +30,8 @@ protectedTest('La otra hija · el diario, los dos puestos y las 72 pruebas corre
 
 test('El aviso y la tarifa de pareja son idénticos en la portada y tras la prueba gratuita',()=>{
   const front=storefront([],null,'');
-  assert.match(front,/Probar gratis/);
+  assert.match(front,/Elegir mundo/);
+  assert.match(front,/4 sesiones al mes/);
   assert.match(front,/Sin registro ni tarjeta/);
   for(const page of [front,invitationPanel()]){
     assert.ok(page.includes(tarifa));

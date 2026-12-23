@@ -21,11 +21,10 @@ export function invitationPanel(){
  ${tarifa}${notice}<div class="sale-end"><a class="bt" href="/aplicacion.html#perfil">Ya tengo cuenta</a><button type="button" class="bt" data-do="worlds">Volver a la portada</button></div>`;
 }
 export function storefront(pieces,recent,wall){
- const resume=!!recent;
  return `<div class="store">
  <header class="store-top">
    <a class="brand" href="/"><img src="/favicon-pieza.svg" alt="" width="42" height="42"> La Última Pieza</a>
-   <nav aria-label="Principal"><button data-do="scroll-worlds">Los seis mundos</button><button data-do="scroll-price">Precio</button>
+   <nav aria-label="Principal"><button data-do="scroll-worlds">Mundos</button><button data-do="scroll-price">Precio</button>
     <button data-do="pieces" aria-label="Mis piezas, ${pieces.length} de 5">${brand}<span>Mis piezas</span> ${pieces.length}/5</button>
     <a class="sign" href="/aplicacion.html#perfil" aria-label="Mi cuenta">${person}<span>Mi cuenta</span></a></nav>
  </header>
@@ -34,16 +33,16 @@ export function storefront(pieces,recent,wall){
     <i class="light-sweep"></i><div class="drizzle" aria-hidden="true">${Array.from({length:35},(_,i)=>'<i style="left:'+(i*47)%100+'%;animation-delay:-'+i*.23+'s;animation-duration:'+(1.6+i%9*.19)+'s"></i>').join('')}</div>
    </div>
    <div class="pitch">
-    <div class="category">Mundo I <i></i> Suspense <i></i> Los doce sobres</div>
-    <h1>La otra hija</h1>
-    <p class="line">«Papá sabe dónde estoy. Ven sola.»</p>
-    <p class="plot">Tu hermana desapareció hace 27 años. Hoy te ha enviado una postal. Sigue teniendo once años y sostiene el periódico de esta mañana.</p>
-    <div class="benefits"><span>${players} 1 o 2 jugadores</span><span>${strip} 12 sesiones</span><span>${brand} 72 pruebas</span></div>
+    <div class="category">Aventuras narrativas interactivas</div>
+    <h1>La Última Pieza</h1>
+    <p class="line">Elige tu historia. Descubre sus secretos.</p>
+    <p class="plot">Cinco universos narrativos para explorar en el orden que quieras. Cada mes, elige continuar una historia o descubrir una nueva.</p>
+    <div class="benefits"><span>${players} 1 o 2 jugadores</span><span>${strip} 4 sesiones al mes</span><span>${brand} 60–90 min por sesión</span></div>
     <div class="pitch-actions">
-      <button class="bt gold" data-do="${resume?'direct-resume':'direct-start'}">${resume?'Continuar partida':'Probar gratis'}${icon('next')}</button>
+      <button class="bt gold" data-do="scroll-worlds">Elegir mundo</button>
       <button class="bt peek" data-do="demo-info">${play} Cómo se juega</button>
     </div>
-    <p class="lowrisk">Primera prueba gratis · Sin registro ni tarjeta</p>
+    <p class="lowrisk">Primera prueba disponible gratis · Sin registro ni tarjeta</p>
    </div>
    <div class="film-controls">
      <button class="soundtrack" data-do="ambience" title="Sonido ambiental" aria-label="Activar sonido ambiental" aria-pressed="false">${icon('sound')}<span>Sonido</span></button>
@@ -51,7 +50,7 @@ export function storefront(pieces,recent,wall){
    </div>
  </section>
  <section class="atlas" id="mundos" aria-labelledby="identidad">
-  <header class="wall-label"><div><h2 id="identidad">Los seis mundos</h2><p>Cinco historias esconden las piezas que abren el sexto mundo.</p></div>
+  <header class="wall-label"><div><h2 id="identidad">Elige tu mundo</h2><p>Juega en el orden que quieras. Cada mensualidad incluye cuatro sesiones de un único mundo; podrás continuar o elegir otro en la próxima renovación.</p></div>
   <button data-do="pieces" aria-label="Ver mi colección, ${pieces.length} de 5 piezas"><span class="piece-strip" aria-hidden="true">${[0,1,2,3,4].map(i=>'<i'+(i<pieces.length?' class="found"':'')+'>'+brand+'</i>').join('')}</span>Mis piezas · ${pieces.length}/5</button></header>
   ${wall}
  </section>

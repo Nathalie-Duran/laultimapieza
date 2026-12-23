@@ -137,7 +137,7 @@ function atlas(){
   leaveStory();
   if(sound)toggleSound();
   document.body.dataset.view='atlas';
-  document.title='La Última Pieza · Seis mundos';
+  document.title='La Última Pieza · Elige tu historia';
   root.innerHTML=gallery(collection(read),recentGame(),read('origen-completo')===true);montajes();setFilmButton();
 }
 function galleryHome(){
@@ -147,11 +147,11 @@ function galleryHome(){
 }
 function showVault(prize=false){
   const items=collection(read);
-  popup(prize?'Una pieza de latón':worlds[5].title,vault(items,prize,kept),
-    prize?'La otra hija · Mundo completado':'Mundo VI · El origen','atlas-collection');
+  popup(prize?'Una pieza de latón':complete(items)?worlds[5].title:'Mis piezas',vault(items,prize,kept),
+    prize?'La otra hija · Mundo completado':complete(items)?'El origen':'Tu colección','atlas-collection');
 }
 async function openOrigin(){
-  if(!complete(collection(read)))return showVault();
+  if(!complete(collection(read)))return;
   const stamp=epoch;
   try{
     const {iniciarOrigen}=await import('./origen.js');
@@ -171,10 +171,10 @@ function home(){
   root.innerHTML=`<section class="cover">
     <div class="landscape"><img src="/miramar/foto0.jpg" width="1672" height="941" fetchpriority="high" alt="Faro de San Elías sobre el acantilado. En el alféizar, una llave, un negativo y una fotografía rota.">
     <i class="lamp"></i><div class="drizzle" aria-hidden="true">${Array.from({length:48},(_,i)=>'<i style="left:'+(2+(i*43)%96)+'%;animation-delay:-'+((i*73)%100)*.022+'s;animation-duration:'+(1.15+i%7*.19)+'s"></i>').join('')}</div>
-    <span class="edition">12 sesiones &nbsp; · &nbsp; 1 o 2 jugadores &nbsp; · &nbsp; 72 pruebas</span>
+    <span class="edition">12 sesiones &nbsp; · &nbsp; 1 o 2 jugadores</span>
     ${button('start','','cover-hit','aria-label="'+start+'"')}${extra}</div>
-    <div class="mobile-title"><span>Mundo I · Suspense</span><h1>La otra hija</h1><p>Creías conocer la historia de tu familia.</p><div class="smalltype">12 sesiones &nbsp; · &nbsp; 1 o 2 jugadores</div>${button('start',start+ic('next'),'gold')}${extra}</div>
-    <nav class="cover-actions">${btnIcon('worlds','home','Seis mundos','to-atlas')}${btnIcon('how','help','Cómo jugar')}${audioBtn()}${button('motion',mutedMotion?'Activar lluvia':'Pausar lluvia','motion')}</nav>
+    <div class="mobile-title"><span>Suspense</span><h1>La otra hija</h1><p>Creías conocer la historia de tu familia.</p><div class="smalltype">12 sesiones &nbsp; · &nbsp; 1 o 2 jugadores</div>${button('start',start+ic('next'),'gold')}${extra}</div>
+    <nav class="cover-actions">${btnIcon('worlds','home','Mundos','to-atlas')}${btnIcon('how','help','Cómo jugar')}${audioBtn()}${button('motion',mutedMotion?'Activar lluvia':'Pausar lluvia','motion')}</nav>
   </section>`;
   window.scrollTo(0,0);
 }
@@ -510,9 +510,10 @@ function dispatch(id,b){
   if(commercial(id,b))return;
   if(id.startsWith('world-')){
     const i=Number(id.slice(6));
-    if(i===5)return showVault();
+    if(i===5){if(complete(collection(read)))return showVault();return;}
+    if(!Number.isInteger(i)||i<1||i>4)return;
     const w=worlds[i];
-    return popup(w.title,teaser(i),'Mundo '+w.number+' · '+w.genre+' · Previsto','atlas-tease');
+    return popup(w.title,teaser(i),w.genre,'atlas-tease');
   }
   if(id.startsWith('mobile-')||id.startsWith('voice-')||id.startsWith('gesture-')){
    current.drafts[current.role][id.startsWith('mobile-')?'marcos':id.startsWith('voice-')?'vera':'gesto']=Number(id.slice(-1));paint(false);save();root.querySelector('[data-do="'+id+'"]')?.focus({preventScroll:true});return
@@ -595,9 +596,11 @@ function invited(){
    }
    atlas();
    const i=worlds.findIndex(w=>location.hash==='#'+w.id);
-   if(i>0||location.hash==='#mundos'){
+   const visible=i>0&&(i<5||complete(collection(read)));
+   if(visible||location.hash==='#mundos'||i===5){
      $('#mundos').scrollIntoView();
-     if(i>0){
+     if(i===5&&!visible)history.replaceState(null,'',location.pathname+location.search+'#mundos');
+     if(visible){
        history.replaceState(null,'',location.pathname+location.search+'#mundos');
        $('.w'+i)?.focus({preventScroll:true});dispatch('world-'+i);
      }

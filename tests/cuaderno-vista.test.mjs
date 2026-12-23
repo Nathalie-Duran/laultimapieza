@@ -19,7 +19,7 @@ function vista(saved = {}) {
 }
 const run = (index, stamp, phase = 'play') => ({index, stamp, phase, revision: 2, drafts: {a:{},b:{}}});
 
-test('Mi cuenta ofrece la postal y los seis mundos sin mezclar partidas retiradas', () => {
+test('Mi cuenta ofrece la postal y los cinco mundos visibles sin mezclar partidas retiradas', () => {
   const account = vista();
   assert.equal(account.resumen().pieces, 0);
   assert.equal(account.resumen().recent, null);
@@ -29,13 +29,13 @@ test('Mi cuenta ofrece la postal y los seis mundos sin mezclar partidas retirada
   assert.match(main, /href="#perfil\?seccion=coleccion"/);
   assert.equal(main.match(/class="cm-slot"/g).length, 5);
   const list = account.coleccion();
-  for (const {title,id,genre,number} of worlds) {
+  for (const {title,id,genre,number} of worlds.slice(0,5)) {
     assert.ok(list.includes('href="/#' + id + '"'));
     assert.ok(list.includes('<h3>' + title + '</h3>'));
-    assert.ok(list.includes(number + ' · ' + genre));
+    assert.ok(list.includes(genre));
   }
-  assert.equal(list.match(/>Previsto</g).length, 4);
-  assert.match(list, />Bloqueado</);
+  assert.equal(list.match(/>Explorar</g).length, 4);
+  assert.doesNotMatch(main+list,/El origen|el-origen|>Bloqueado<|seis mundos/i);
   assert.doesNotMatch(main + list, /48 piezas|cuatro mundos|coartadas|pésame/i);
 });
 
@@ -77,7 +77,7 @@ test('Solo cinco piezas abren El origen y el final anterior a la migración apor
   assert.match(account.progreso(), /Historia completada/);
   assert.match(account.progreso(), /max="72" value="72"/);
   for (const id of required) {
-    assert.match(account.coleccion(), />Bloqueado</);
+    assert.doesNotMatch(account.coleccion(), /El origen|el-origen|>Bloqueado</i);
     saved['pieza-' + id] = true;
   }
   assert.equal(account.resumen().pieces, 5);
