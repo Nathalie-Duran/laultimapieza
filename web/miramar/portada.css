@@ -183,3 +183,60 @@
 .store .world .pano-2{background-image:url('./cartel-3-estreno.webp')}
 .store .world .pano-3{background-image:url('./cartel-4-estreno.webp')}
 .store .world .pano-4{background-image:url('./cartel-5-estreno.webp')}
+/* Navegación, lectura y controles táctiles de la portada pública */
+.store{overflow:clip}
+.store-top{position:sticky;top:0;z-index:10;background:#071013f7;box-shadow:0 4px 18px #0004}
+.store #mundos,.store #pase,.store .advance-sale{scroll-margin-top:100px}
+.store-top nav button,.store-top .sign{min-height:44px}
+.store-top nav button{padding-inline:6px}
+.store .opening-link{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:8px 0;background:none;border:0;color:#ffdfaa;text-decoration:underline;text-underline-offset:4px;font-size:15px}
+.store .opening-link svg{width:16px;height:16px}
+.headline .universe-window{display:block;border:0;padding:0;text-align:left;color:#fff4de}
+.headline .universe-window:focus-visible{outline-offset:-4px;z-index:1}
+.expand-art{position:absolute;left:5.3%;bottom:14px;z-index:1;display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border:1px solid #e9c88d99;border-radius:6px;background:#071013e8;font-size:14px;font-weight:600;line-height:1.2}
+.expand-art svg{width:18px;height:18px}
+.headline .film-controls{transform:none}
+.headline .film-controls .soundtrack{min-height:44px;min-width:44px}
+.store .atlas-wall article.world:hover:after{border-color:#e6d7b635}
+.store .atlas-wall article.world:hover .panorama{transform:scale(1.015)}
+#luz[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+#luz .viewer-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;max-width:1400px;margin:auto}
+#luz .viewer-heading strong{text-align:left;font-size:clamp(17px,2.4vw,25px);overflow-wrap:anywhere}
+#luz .viewer-heading button{flex-shrink:0}
+#luz img{display:block;min-width:0;width:100%;height:100%;max-height:none;object-fit:contain;touch-action:pan-y}
+#luz nav{width:100%;gap:8px;justify-content:center}
+#luz nav button{min-width:106px;min-height:48px}
+#foto-pos{font:500 14px var(--sans);font-variant-numeric:tabular-nums;white-space:nowrap;color:#e9c88d}
+.store .advance-sale input[type=email]{font-size:16px;min-height:48px}
+.store .advance-sale .aviso-alta{min-height:48px}
+.store .advance-sale .aviso-permiso{min-height:44px;align-items:center}
+.store .advance-sale .aviso-permiso input{width:20px;height:20px;flex-shrink:0}
+@media(max-width:600px){
+ .store-top{height:auto;min-height:100px;padding:8px 5% 0;flex-direction:column;align-items:stretch}
+ .store-top .brand{font-size:17px;min-height:36px;justify-content:center}
+ .store-top nav{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:6px}
+ .store-top nav button,.store-top nav .sign{display:flex;justify-content:center;min-height:44px;height:auto;font-size:14px;padding:0 4px}
+ .store-top .sign span{display:inline}
+ .store-top .sign svg{width:17px;height:17px}
+ .store #mundos,.store #pase,.store .advance-sale{scroll-margin-top:120px}
+ .headline .film-controls{inset:8px 3% auto auto;transform:none;gap:6px}
+ .headline .film-controls .soundtrack{width:44px;height:44px;padding:10px}
+ .expand-art{left:4%;bottom:8px;font-size:12px;padding:6px 9px;background:#071013e8}
+ .pitch-detail .pitch-actions .bt{min-height:48px}
+ .pitch-detail .benefits span{font-size:13px}
+ .store .atlas-wall{gap:12px;align-items:stretch}
+ .store .atlas-wall article.world{aspect-ratio:auto;display:flex;flex-direction:column;justify-content:flex-end;min-height:0;background:#0b171b}
+ .store .world .panorama{position:relative;inset:auto;display:block;width:100%;height:auto;aspect-ratio:4/5;flex-shrink:0;transform:none;z-index:0;background-position:center 40%}
+ .store .world:hover .panorama{transform:none}
+ .store .world:before{display:none}
+ .store .world-type{position:absolute;top:0;left:0;right:0;z-index:1;min-height:46px;padding:10px;background:linear-gradient(180deg,#04090ce8,transparent)}
+ .store .world-type span{font-size:10px;line-height:1.25;letter-spacing:.045em}
+ .store .world-copy{flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:9px;padding:12px 10px}
+ .store .world-name,.store .w3 .world-name{font-size:clamp(17px,4.7vw,22px);line-height:1.18;letter-spacing:-.02em;overflow-wrap:anywhere}
+ .store .world-soon{font-size:13px;letter-spacing:0}
+ .store .advance-sale .aviso-fila{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+ .store .advance-sale .aviso-fila input{width:100%;min-width:0}
+ #modal.guide-window{padding:22px;width:calc(100vw - 24px)}
+}
+@media(max-width:340px){.store-top nav .sign,.store-top nav button{font-size:13px}#luz nav button{min-width:93px;padding-inline:8px}.store .world-copy{padding:11px 8px}}
+@media(prefers-reduced-motion:reduce){.store *,#luz *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

@@ -107,8 +107,9 @@ function commercial(id,b){
    document.body.classList.toggle('still',mutedMotion);
    setFilmButton();return true
  }
- if(id==='scroll-worlds'||id==='scroll-price'){
-   $(id==='scroll-price'?'#pase':'#mundos').scrollIntoView({behavior:mutedMotion?'instant':'smooth'});return true
+ if(['scroll-worlds','scroll-price','scroll-opening'].includes(id)){
+   const target=$(id==='scroll-opening'?'.store .advance-sale':id==='scroll-price'?'#pase':'#mundos');
+   if(target){target.focus({preventScroll:true});target.scrollIntoView({block:'start',behavior:mutedMotion?'instant':'smooth'})}return true
  }
  if(id==='ambience'){
    toggleSound();b.setAttribute('aria-pressed',String(sound));b.setAttribute('aria-label',sound?'Silenciar sonido ambiental':'Activar sonido ambiental');
