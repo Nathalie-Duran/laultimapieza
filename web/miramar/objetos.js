@@ -60,7 +60,7 @@ function worldAtmosphere(canvas) {
       spark(frost,x,y,1.9+p.d*3,sin(PI*k)*.5*fade(x));
     }
   }
-  const lamps=[[140,175],[397,150],[560,206],[903,420],[108,348],[968,326]];
+  const lamps=[[685,115],[930,209],[810,299],[514,428],[978,293],[1029,68]];
   function corridor(){
     ctx.globalCompositeOperation='lighter';
     lamps.forEach(([x,y],i)=>{
@@ -75,76 +75,28 @@ function worldAtmosphere(canvas) {
       spark(i%6===3?frost:gold,x,y,1.3+4.4*pow(p.c,3),a);
     }
   }
-  // Match the arc of the sand ribbon in the painting, from the turquoise to the sun.
-  const orbit=[
-    [381,419,393,347,474,275,601,282],
-    [601,282,776,292,795,250,739,226],
-    [739,226,673,188,548,190,545,151]
-  ];
-  function curve(q,j,s){
-    const l=1-s;
-    return l*l*l*q[j]+3*l*l*s*q[j+2]+3*l*s*s*q[j+4]+s*s*s*q[j+6];
-  }
-  const banks=[
-    [493,598,513,698,13],[565,595,585,685,11],
-    [506,711,519,789,13],[603,699,632,771,17]
-  ];
-  const flecks=[[527,280],[681,281],[403,361],[695,208],[454,600],[580,685],[523,794],[633,780],[394,429],[598,569]];
+  // Light catches the short ripples on the Nile and the dust at the temple entrance.
   function meridian(){
-    ctx.globalCompositeOperation='lighter';
-    for(let i=0;i<254;i++){
-      const p=particles[i],k=frac(t*(.14+.09*p.c)+p.a);
-      const n=k<.36?0:k<.70?1:2;
-      const s=n===0?k/.36:n===1?(k-.36)/.34:(k-.70)/.30;
-      const q=orbit[n],u=1-.72*k,wind=u*(p.q<.78?13:35);
-      const x=curve(q,0,s)+wind*(p.b-.5+.33*sin(k*13+p.phi));
-      const y=curve(q,1,s)+wind*(p.d-.5+.34*cos(k*14+p.phi));
-      const a=sin(k*PI)**.38*(.37+.51*p.j)*(.77+.23*sin(p.phi+t*5));
-      const r=(.57+1.25*p.q)*(1-.48*k);
-      if(i%3===0)spark(gold,x,y,3.8*r,a*.77);
-      circle(x,y,r*.79,p.q>.62?'#fff8c7':'#ffc04a',a);
+    ctx.globalCompositeOperation='screen';
+    for(let i=0;i<115;i++){
+      const p=particles[i],k=frac(t*(.041+.052*p.j)+p.a);
+      const x=75+p.b*940+42*k, y=458*p.d+161-64*k;
+      spark(gold,x,y,1.3+2.7*p.c,fade(x)*sin(PI*k)*(.13+.3*p.q));
     }
-    // The two small streams spill over the upper rim and fall again from the lower lip.
-    for(let i=254;i<354;i++){
-      const p=particles[i],b=banks[i%4],k=frac(p.a+t*(1.9+.5*p.j));
-      const dx=b[2]-b[0],x=b[0]+dx*(1-(1-k)**2)+b[4]*(p.b*2-1)+1.4*sin(7*k+p.phi);
-      const y=b[1]+(b[3]-b[1])*(.26*k+.74*k*k);
-      const a=sin(k*PI)*(.05+.22*p.q);
-      line(x,y,x+1.6*(1-k),y+3+k*8,'#d3efff',.55+p.d,a);
-      if(p.c>.6)spark(frost,x,y,2.1,a,3.6);
-      if(i<302){
-        const h=frac(p.d+t*(1.40+p.c));
-        spark(frost,b[2]+(p.q-.5)*(b[4]+h*61),b[3]+3-42*h*(1-h)*p.d,1.3+p.b*1.4,sin(h*PI)*.5);
-      }
+    for(let i=115;i<230;i++){
+      const p=particles[i],k=frac(t*(.35+.3*p.d)+p.a);
+      const x=408+p.b*535+9*k, y=539+p.j*62;
+      spark(i%3?gold:frost,x,y,3+p.c*12,sin(PI*k)*(.12+.42*p.q),1+p.d);
     }
-    flecks.forEach(([x,y],i)=>{
-      const a=pow(.5+.5*cos(t*(1.86+i*.13)+i*2.35),22);
-      const hue=i<4||i>7?gold:frost;
-      spark(hue,x,y,4+10*a,.7*a);spark(hue,x,y,14,.62*a,1.6);
-      spark(hue,x,y,1.5,.51*a,9);
-    });
   }
   function paris(){
-    // Snow exists only inside the winter reflection, not on the terrace.
-    ctx.save();ctx.globalCompositeOperation='screen';
-    ctx.beginPath();ctx.moveTo(768,158);ctx.lineTo(950,158);
-    ctx.bezierCurveTo(953,266,969,351,859,405);
-    ctx.bezierCurveTo(756,356,762,266,768,158);ctx.clip();
-    for(let i=26;i<67;i++){
-      const p=particles[i],k=frac(p.a+t*(.075+.13*p.j));
-      const x=775+p.b*160+sin(k*10+p.phi)*9+cos(k*3+p.phi)*11;
-      const y=157+k*222,r=.58+1.21*p.c,a=sin(k*PI)**.45*(.52+.46*p.d);
-      circle(x,y,r,'#f3fcff',a);
-      if(p.c>.63)spark(frost,x,y,3.5*r,a*.44);
-    }
-    ctx.restore();
     ctx.globalCompositeOperation='source-over';
     // Curved petals with a lit rim, a darker folded underside and individual tumbles.
-    for(let i=0;i<23;i++){
-      const p=particles[i],z=.25+.75*pow(i/22,1.7),v=.039+z*.051+p.c*.02;
+    for(let i=0;i<10;i++){
+      const p=particles[i],z=.25+.75*pow(i/9,1.7),v=.039+z*.051+p.c*.02;
       const k=frac(t*v+p.a),y=k*(H+165)-70;
-      let x=p.b*1062+224*(k-.48)+sin(9*k+p.phi)*94+30*sin(16*k+p.phi);
-      const a=fade(x+30)*(.4+.56*z);
+      let x=p.b*565+224*(k-.48)+sin(9*k+p.phi)*94+30*sin(16*k+p.phi);
+      const a=fade(x+30)*ease((610-y)/150)*(.32+.45*z);
       if(a<.015)continue;
       const ang=t*(.96+p.q*1.6)+p.phi;
       const facing=sin(ang), size=(6+21*z)*(.68+.57*p.j);
@@ -180,8 +132,8 @@ function worldAtmosphere(canvas) {
     for(let i=88;i<199;i++){
       const p=particles[i],move=i%6===0;
       const k=frac(t*(move?.046+p.c*.037:.018)+p.a);
-      const x=15+p.b*1020+(move?2.4*sin(k*18+p.phi):0);
-      const y=move?k*H:22+p.d*798+6*k;
+      const x=44+p.b*289+(move?2.4*sin(k*18+p.phi):0);
+      const y=move?k*530:22+p.d*510+6*k;
       const a=fade(x)*sin(k*PI)*(.34+p.c*.55),r=(move?2.4:1)+p.j*2.2;
       if(move){
         for(let j=1;j<=6;j++)line(x,y-8*(j-1),x,y-8*j,'#c1ebe6',r*.56,a*(7-j)*.018);
@@ -263,19 +215,19 @@ function worldLights(canvas){
     shine(1040,165,.6,.77);shine(852,395,4,.78);shine(490,426,2,.8);
     luminous(481,28,282,'#c7e6ff',.26*Math.pow(Math.max(0,S(t*.93)),56))
   }else if(world===2){
-    for(const [xx,yy] of [[315,104],[931,186],[1112,304],[796,395],[1027,395]])luminous(xx,yy,119,'#ff8b22',.18+.08*S(2*t+xx)+.067*S(t*6+yy));
-    luminous(913,447,95,'#79d4ff',.23*pulse,1.97);
-    shine(585,646,2,1.45);shine(278,237,0,.7);shine(692,269,3,.43);
+    for(const [xx,yy] of [[684,110],[930,208],[1160,280],[811,297],[1029,67]])luminous(xx,yy,99,'#ffb457',.13+.045*S(2*t+xx)+.029*S(t*6+yy));
+    luminous(515,405,34,'#79d4ff',.24*pulse,9);
+    shine(465,439,2,.48);shine(509,528,0,.4);
   }else if(world===3){
-    c.save();c.translate(547,90);c.strokeStyle='#ffae48';c.shadowColor='#ffbd56';c.shadowBlur=22;c.lineWidth=4;c.globalAlpha=.22+.47*pulse;c.beginPath();c.arc(0,0,64,0,pi*2);c.stroke();c.restore();
-    const o=t*.42;luminous(547+64*Math.cos(o),90+64*S(o),51,'#ffb441',.8);shine(388,432,1,.95);shine(148,334,-1,.67);
+    luminous(833,81,46,'#ffbf6a',.28+.32*pulse);
+    shine(833,81,1,.75);shine(209,688,-1,.48);
   }else if(world===4){
-    shine(580,144,1.7,.74);shine(799,145,-1,.76);shine(883,423,3,.55);shine(632,626,0,.7);
-    luminous(160,235,114,'#ffc386',.28*pulse);luminous(853,194,44,'#c8dcff',.35*(1-pulse));
+    shine(580,510,1.7,.32);shine(713,515,-1,.35);shine(404,140,3,.43);
+    luminous(394,568,81,'#ffc386',.17+.07*pulse+.035*S(8*t));
   }else if(world===5){
-    beam(384,99,618,.11+.13*pulse,.75+.03*S(t*.47),90);
-    luminous(429,458,136,'#abdcf4',.12*Math.pow(pulse,3));shine(436,297,0,1.12);shine(270,544,2,.62);
-    luminous(128,101,103,'#bff8fc',.17*(1-pulse));
+    beam(434,163,599,.08+.08*pulse,.67+.02*S(t*.47),85);
+    luminous(709,455,159,'#abdcf4',.1*Math.pow(pulse,3));
+    shine(248,725,0,.46);shine(343,489,2,.44);
   }
   if(x>0&&x<1120)luminous(x,y,160,'#f8cb86',.16);
   if(enter<1)luminous(640,350,770,'#ffd9a6',Math.sin(enter*pi)*.14);
@@ -418,7 +370,7 @@ main[data-world="0"]{width:min(94%,1660px);padding:clamp(20px,4.4svh,64px) 0 0}
 .availability{display:flex;align-items:center;justify-content:center;gap:21px;font:400 clamp(13px,1.07cqw,18px)/1.3 Titular,Arial,sans-serif;color:#d7bc85;text-transform:uppercase;letter-spacing:.25em;margin:clamp(18px,4svh,60px) auto 0}
 .availability:before,.availability:after{content:'';height:1px;width:min(17vw,192px);background:linear-gradient(to right,transparent,#a88d5d9c)}
 .availability:after{transform:rotate(180deg)}
-.world .art{filter:saturate(.55) brightness(.94)}
+.world #art1{filter:saturate(.55) brightness(.94)}
 .world canvas{opacity:.75}
 #lights{opacity:.68}
 .still .light,.still .light:after{display:none}
@@ -501,7 +453,7 @@ main[data-world="0"]{width:min(94%,1660px);padding:clamp(20px,4.4svh,64px) 0 0}
  <div class="availability">Próximamente</div>
 </section>
 <section class="viewport" aria-label="Escenas">
-<div class="world"><span class="art placeholder"></span><img draggable="false" alt="" class="art " id="art1" data-src="/miramar/objeto-1.webp?v=galeria3"><img draggable="false" alt="" class="art " id="art2" data-src="/miramar/objeto-2.webp?v=galeria3"><img draggable="false" alt="" class="art " id="art3" data-src="/miramar/objeto-3.webp?v=galeria3"><img draggable="false" alt="" class="art " id="art4" data-src="/miramar/objeto-4.webp?v=galeria3"><img draggable="false" alt="" class="art " id="art5" data-src="/miramar/objeto-5.webp?v=galeria3"><canvas id="atmos" aria-hidden="true"></canvas><canvas id="lights" aria-hidden="true"></canvas></div>
+<div class="world"><span class="art placeholder"></span><img draggable="false" alt="" class="art " id="art1" data-src="/miramar/objeto-1.webp?v=galeria4"><img draggable="false" alt="" class="art " id="art2" data-src="/miramar/objeto-2.webp?v=galeria4"><img draggable="false" alt="" class="art " id="art3" data-src="/miramar/objeto-3.webp?v=galeria4"><img draggable="false" alt="" class="art " id="art4" data-src="/miramar/objeto-4.webp?v=galeria4"><img draggable="false" alt="" class="art " id="art5" data-src="/miramar/objeto-5.webp?v=galeria4"><canvas id="atmos" aria-hidden="true"></canvas><canvas id="lights" aria-hidden="true"></canvas></div>
 <div class="legend" hidden><div class="genre"></div><h3></h3><p class="whisper"></p><div class="status">Próximamente</div></div>
 
 
@@ -515,7 +467,7 @@ function mount(host,root,signal){
 const names=['Elige tu mundo','La otra hija','La habitación 613','El último meridiano','Todas las vidas que no vivimos','División Cero'];
 const genres=['','Suspense','Terror psicológico','Aventuras','Romance','Policíaco paranormal'];
 const titles=['','La otra hija','La habitación<br>613','El último<br>meridiano','Todas las vidas<br>que no vivimos','División Cero'];
-const clues=["","Creías conocer la historia de tu familia.","Hay habitaciones de las que nunca se sale. Incluso después de haber abandonado el hotel.","Hay lugares que desaparecieron de los mapas. Y otros que alguien se aseguró de que jamás aparecieran.","Hay personas que conocemos una sola vez y a las que echamos de menos durante toda una vida.","Hay personas que desaparecen sin dejar rastro. Otras dejan demasiados."];
+const clues=["","Creías conocer la historia de tu familia.","Que descanses… si puedes.","Los mapas también mienten.","¿Y si aún nos queda una?","Lo imposible deja huellas."];
 const icons=[
 '<g transform="rotate(-10 16 16)"><rect x="4" y="4" width="24" height="25" rx="1"/><path d="M4 23h24M7 20l5-6 4 4 4-6 5 7"/><circle cx="11" cy="10" r="2"/></g>',
 '<path d="M19 15L6 28l-3-3 13-13M7 22l4 4m-1-7 2 2M22 4c4-3 8 1 6 5 4 4-1 9-5 7-5 4-10-2-7-6-2-4 2-8 6-6z"/><circle cx="22" cy="10" r="2"/>',
@@ -581,7 +533,7 @@ function displayScene(to){
  if(to){choice=to-1;$('.genre').textContent=genres[to];$('h3').innerHTML=titles[to];$('.whisper').textContent=clues[to];legend.hidden=false;}
  else selectPiece(choice);
  for(const [i,b] of [...nav.children].entries())b.setAttribute('aria-current',String(i===to-1));
- $('.sr').textContent=to?[names[to],genres[to],clues[to],'Próximamente'].join('. '):names[0];
+ $('.sr').textContent=to?[names[to],genres[to],clues[to]].join('. ')+' Próximamente':names[0];
  main.setAttribute('aria-label',names[to]);
  atmosphere.setWorld(to);light.setWorld(to);mark(-1);
  if(to)next.classList.add('shown');next.style.zIndex='0';prev.style.zIndex='-1';
