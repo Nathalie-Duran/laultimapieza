@@ -60,7 +60,7 @@ export function storefront(pieces,recent,wall){
    <div class="duo-copy">
      <div class="category">Juego en pareja</div>
      <h2 id="duo-title">Dos pantallas, una sola historia</h2>
-     <p>Clara tiene la postal en Barcelona. Marcos guarda los negativos en San Elías. Solo si os contáis lo que veis podréis descubrir qué falta.</p>
+     <p>Cada persona ve pistas distintas. Describid lo que tenéis delante y combinad la información para resolver cada prueba.</p>
      <div class="team-links"><button class="bt" data-do="direct-pair">Crear sala para dos ${icon('next')}</button>
       <button data-do="direct-join" class="code-link">Tengo un código de sala</button></div>
    </div>
@@ -68,8 +68,4 @@ export function storefront(pieces,recent,wall){
  <section class="offer-pair" id="pase" tabindex="-1" aria-label="Precio del pase">${tarifa}${notice}</section>
  </div>`;
 }
-export const demoGuide=side=>`<figure class="role-preview"><img src="/miramar/foto${side?3:2}.jpg" width="1672" height="941" alt="${side?'Los negativos en la mesa de luz de Marcos':'La postal de Clara bajo la lupa'}"></figure>
-<div class="role-pair"><button class="bt option" aria-pressed="${!side}" data-do="guide-a">Clara</button><button class="bt option" aria-pressed="${!!side}" data-do="guide-b">Marcos</button></div>
-<p class="atlas-hook">${side?'Estás en el archivo de San Elías. Tienes cuatro tomas parecidas. Pregunta a Clara hacia dónde inclina la cabeza Vera.':'Tienes la postal en Barcelona. Mira el rostro de Vera con la lupa y descríbele a Marcos cómo sonríe.'}</p>
-<p class="fine">En pareja, cread una sala y compartid el código. Hablad en persona o por llamada, cada uno con su pantalla. A solas, alterna entre Clara y Marcos. El progreso se guarda en este navegador.</p>
-<p class="fine">Próximamente</p>`;
+

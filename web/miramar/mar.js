@@ -1,7 +1,8 @@
 import {fotos,examinar,visibleScene} from './indicios.js';
 import {journalBody} from './diario.js';
 import {nights,saga,people,progressText,at,openFinal,montarFinal,veraDecision,ending,lastDecision,tip,pad,escape as e,icon as ic,objectIcon} from './aventura.js';
-import {invitationPanel,montajes,demoGuide} from './portada.js';
+import {practica} from './practica.js';
+import {invitationPanel,montajes} from './portada.js';
 import {sesiones,ficha,archivoDiario,inicial} from './sesiones.js';
 import {postal} from './postal.js';
 import {mountControls} from './mandos.js';
@@ -106,8 +107,9 @@ function commercial(id,b){
    const target=$(id==='scroll-opening'?'.store .advance-sale':id==='scroll-price'?'#pase':'#mundos');
    if(target){target.focus({preventScroll:true});target.scrollIntoView({block:'start',behavior:mutedMotion?'instant':'smooth'})}return true
  }
- if(['guide-a','guide-b','demo-info'].includes(id)){
-   popup('Dos versiones de la misma foto',demoGuide(id==='guide-b'),'Así se juega · La postal','guide-window');return true
+ if(id==='demo-info'){
+   popup('Cómo se juega','<style>#modal.practice{width:min(700px,96vw);padding:22px 16px;background:radial-gradient(ellipse at top,#26241e,#101312);text-align:center}#modal.practice h2{margin:0 0 15px;font:normal 32px Georgia}#modal.practice>.over{padding:0 24px}</style><div id="practica"></div>','Práctica sin spoilers','practice');
+   practica(modal);return true
  }
  if(!id.startsWith('direct-'))return false;
  history.pushState(null,'',location.pathname+location.search+'#la-otra-hija');home();
@@ -611,3 +613,4 @@ window.addEventListener('storage',ev=>{
  }
 });
 invited();
+
