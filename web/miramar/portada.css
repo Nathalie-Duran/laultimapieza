@@ -129,15 +129,25 @@
 
 @media(max-width:600px){.pitch .category{white-space:nowrap;letter-spacing:.14em;font-size:clamp(9px,2.52vw,11px);gap:8px}.pitch .category i{width:clamp(12px,4vw,25px)}}
 
-/* La portada común reúne solo los cinco carteles iniciales. Cada fragmento
-   encuadra el arte original sin mostrar el sexto sector del atlas. */
+/* Cada franja encuadra un motivo de la panorámica de los cinco mundos. */
 .universe-window{background:#071418}
-.world-montage{position:absolute;inset:0 0 0 35%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;overflow:hidden;background:#1a2224}
+.world-montage{position:absolute;inset:0 0 0 38%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;overflow:hidden;background:#1a2224}
 .montage-frame{position:relative;display:block;min-width:0;height:100%;overflow:hidden;isolation:isolate}
-.montage-art{position:absolute;top:50%;left:50%;width:auto;min-width:100%;height:100%;aspect-ratio:2/3;transform:translate(-50%,-50%);background-image:url('./carteles.jpg');background-size:300% 200%;background-repeat:no-repeat;filter:saturate(.91)}
-.montage-0{background-position:0 0}.montage-1{background-position:50% 0}.montage-2{background-position:100% 0}.montage-3{background-position:0 100%}.montage-4{background-position:50% 100%}
+.montage-art{
+  position:absolute;top:50%;left:50%;height:max(100%,30vw);aspect-ratio:1944/809;
+  transform:translate(var(--centro),-50%);
+  background:url('./cinco-mundos.webp') center / 100% 100% no-repeat;
+}
+.montage-0{--centro:-15.3%}
+.montage-1{--centro:-31.5%}
+.montage-2{--centro:-50%}
+.montage-3{--centro:-74.4%}
+.montage-4{--centro:-90%}
+.world.w0 .pano-0{
+  height:100%;background:url('./cinco-mundos.webp') left top / 461% auto no-repeat;
+}
 .montage-frame:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#07141816,transparent 30%,transparent 66%,#06151a66);pointer-events:none}
-.universe-window:after{background:linear-gradient(90deg,#071418 0%,#071418 28%,#071418f2 34%,#071418b0 43%,#07141815 57%,transparent 75%),linear-gradient(0deg,#070f12 0%,transparent 22%)}
+.universe-window:after{background:linear-gradient(90deg,#071418 0%,#071418 28%,#071418e8 36%,#07141875 43%,#07141813 52%,transparent 75%),linear-gradient(0deg,#070f12 0%,transparent 22%)}
 .universe-window .light-sweep{top:26%;left:66%;width:18%;opacity:.25}
 @media(max-width:1020px){
  .world-montage{left:34%}
@@ -145,6 +155,7 @@
 }
 @media(max-width:790px){
  .world-montage{inset:0;gap:1px}
+ .montage-art{height:max(100%,48vw)}
  .universe-window:after{background:linear-gradient(0deg,#06151a 0%,#06151ae0 10%,#06151a40 31%,transparent 58%)}
 }
 @media(prefers-reduced-motion:reduce){.universe-window .light-sweep{display:none}}
