@@ -303,9 +303,31 @@ function profile(initialSection){
     if(cloudMode&&!online){
       if(window.AccountAccess?.user)return notebookAccess();
       const together=new URLSearchParams(location.hash.split('?')[1]).get('seccion')==='pareja'||initialSection==='pareja';
-      return '<section class="cm-guest"><div><span class="cm-kicker">La Última Pieza</span><h1>'+(together?'Añadir a mi pareja':'Mi cuenta')+'</h1><p>'+
-        (together?'Inicia sesión para invitar a la otra persona con su correo y gestionar vuestra vinculación.':'Entra para ver tu aventura, consultar tus piezas y gestionar tu pareja.')+
-        '</p><div class="cm-actions">'+button('Iniciar sesión','auth-login','',true)+button('Crear cuenta gratis','auth-register')+'</div><a class="cm-link" href="/#la-otra-hija">Jugar sin registro</a></div></section>';
+      const heading=together?'Añadir a mi pareja':'Mi cuenta';
+      const intro=together?'Inicia sesión para invitar a tu pareja por correo electrónico.':
+        'Consulta tu progreso, revisa tus invitaciones y vincula tu cuenta con la de tu pareja.';
+      const demo=together?'/como-se-juega?modo=pareja':'/como-se-juega';
+      return `<section class="cm-guest" aria-labelledby="cm-guest-title">
+        <div class="cm-access">
+          <h1 id="cm-guest-title">${heading}</h1>
+          <p>${intro}</p>
+          <div class="cm-actions">
+            ${button('Iniciar sesión','auth-login','',true)}
+            ${button('Crear cuenta gratis','auth-register')}
+          </div>
+          <a class="cm-demo" href="${demo}" aria-labelledby="cm-demo-label" aria-describedby="cm-demo-detail">
+            <svg aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor">
+              <circle cx="24" cy="24" r="22"/><path d="M20 16.5 32 24l-12 7.5Z" fill="currentColor" stroke-linejoin="round"/>
+            </svg>
+            <span><strong id="cm-demo-label">Jugar sin registro</strong>
+              <span id="cm-demo-detail">Demo gratuita · El golpe de medianoche</span>
+            </span>
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12h17m-7-7 7 7-7 7"/>
+            </svg>
+          </a>
+        </div>
+      </section>`;
     }
     if(me())return miramarAccount(me(),initialSection);
   }

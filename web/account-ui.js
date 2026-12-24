@@ -3,7 +3,9 @@
   let bridge,authMode='login',sequence=0,unsubscribe,lastIdentity;
   let authStatus='loading',afterAccess='';
   const A=()=>root.AccountAccess;
-  const trial=()=>root.CuadernoMiramar?'/#la-otra-hija':'/prologos/';
+  const trial=()=>root.CuadernoMiramar?
+    (new URLSearchParams(root.location?.hash?.split('?')[1]).get('seccion')==='pareja'?'/como-se-juega?modo=pareja':'/como-se-juega'):
+    '/prologos/';
   const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const action=(label,name,primary=false)=>`<button type="button" class="button${primary?' primary':''}" data-action="${name}">${label}</button>`;
   function error(message){const box=document.querySelector('#auth-error');if(box)box.textContent=message;else bridge.toast(message);}
@@ -32,7 +34,7 @@
     }
     if(authStatus!=='ready'){
       const message=authStatus==='error'?'No se ha podido conectar con el servicio de cuentas.':'El acceso con cuenta está desactivado en este momento.';
-      showAccountDialog('Acceso a tu cuenta',message,authStatus==='error'?action('Reintentar conexión','auth-reload',true):root.CuadernoMiramar?'<a class="button" href="/#la-otra-hija">Probar La otra hija</a>':'<a class="button" href="/#casos">Explorar los juegos</a>');
+      showAccountDialog('Acceso a tu cuenta',message,authStatus==='error'?action('Reintentar conexión','auth-reload',true):root.CuadernoMiramar?'<a class="button" href="'+trial()+'">Jugar sin registro</a>':'<a class="button" href="/#casos">Explorar los juegos</a>');
       return;
     }
     if(A().user&&!A().user.emailVerified){verification();return;}
@@ -56,7 +58,7 @@
     showAccountDialog(title,intro,`${google}<form id="account-form" class="auth-form" data-mode="${mode}">
       ${nickname}<label class="auth-field" for="account-email">Correo electrónico<input id="account-email" name="email" type="email" required maxlength="254" autocomplete="email" inputmode="email" placeholder="tu@correo.com"></label>
       ${password}<div id="auth-error" class="auth-error" role="alert"></div><button class="button primary wide" type="submit">${submit}</button></form>
-      <div class="auth-switch">${alternate}</div><p class="auth-privacy"><a href="/privacidad.html#cuenta" target="_blank" rel="noopener">Privacidad de la cuenta</a>${!buying&&!reset?'<a href="'+trial()+'">Probar sin cuenta</a>':''}</p>`);
+      <div class="auth-switch">${alternate}</div><p class="auth-privacy"><a href="/privacidad.html#cuenta" target="_blank" rel="noopener">Privacidad de la cuenta</a>${!buying&&!reset?'<a href="'+trial()+'">Jugar sin registro</a>':''}</p>`);
     const form=document.querySelector('#modal #account-form');
     if(form&&email)form.elements.namedItem('email').value=email;
     const checkbox=form?.elements.namedItem('remember');

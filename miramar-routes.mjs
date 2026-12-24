@@ -19,7 +19,7 @@ export function servicePage(path,source){
   let html=source
     .replace(/<section aria-labelledby="site-faq-title"[\s\S]*?(?=<div class="site-legal">)/g,'')
     .replace(/<a\b[^>]*data-nav="(?:casos|tableros|desafios|planes|archivo|como-se-juega)"[^>]*>[\s\S]*?<\/a>/g,'')
-    .replace(/<a class="site-trial"[^>]*>[\s\S]*?<\/a>/g,'<a class="site-trial" href="/">Jugar</a>')
+    .replace(/<a class="site-trial"[^>]*>[\s\S]*?<\/a>/g,path==='/aplicacion.html'?'<a class="site-trial" href="/">Volver a la portada</a>':'<a class="site-trial" href="/">Jugar</a>')
     .replace(/<nav class="mobile-nav"[^>]*>/,'$&<a href="/">Inicio</a><a href="/ayuda.html">Ayuda</a>')
     .replace(/<a class="action" href="\/cinta-87\.html">[^<]*<\/a>/g,'')
     .replace('<a href="/cinta-87.html">La cinta 87</a>','La cinta 87');
