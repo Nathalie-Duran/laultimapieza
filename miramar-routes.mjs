@@ -19,10 +19,8 @@ export function servicePage(path,source){
   let html=source
     .replace(/<section aria-labelledby="site-faq-title"[\s\S]*?(?=<div class="site-legal">)/g,'')
     .replace(/<a\b[^>]*data-nav="(?:casos|tableros|desafios|planes|archivo|como-se-juega)"[^>]*>[\s\S]*?<\/a>/g,'')
-    .replace(/<a class="site-trial"[^>]*>[\s\S]*?<\/a>/g,path==='/aplicacion.html'?'<a class="site-trial" href="/">Volver a la portada</a>':'<a class="site-trial" href="/">Jugar</a>')
-    .replace(/<nav class="mobile-nav"[^>]*>/,'$&<a href="/">Inicio</a><a href="/ayuda.html">Ayuda</a>')
-    .replace(/<a class="action" href="\/cinta-87\.html">[^<]*<\/a>/g,'')
-    .replace('<a href="/cinta-87.html">La cinta 87</a>','La cinta 87');
+    .replace(/<a class="site-trial"[^>]*>[\s\S]*?<\/a>/g,path==='/aplicacion.html'?'<a class="site-trial" href="/">Volver a la portada</a>':'<a class="site-trial" href="/como-se-juega">Jugar</a>')
+    .replace(/<nav class="mobile-nav"[^>]*>/,'$&<a href="/">Inicio</a><a href="/ayuda.html">Ayuda</a>');
   if(path==='/aplicacion.html'){
     html=html.replace(/<script src="\/entrada\.js[^"]*" data-aplicacion><\/script>/,'<script src="/enlaces-miramar.js" data-aplicacion></script>')
       // app.js still calls this cleanup hook at startup and sign-out. It used
@@ -32,14 +30,15 @@ export function servicePage(path,source){
       .replaceAll('href="/#perfil"', 'href="#perfil"')
       .replace(/<meta name="description" content="[^"]*">/,'<meta name="description" content="Accede a tu cuenta y gestiona tus preferencias en La Última Pieza.">');
   }
-  if(path==='/condiciones.html'){
-    html=html.replace('<h1>Condiciones de contratación</h1>',
-      '<h1>Condiciones de contratación</h1><p><strong>La otra hija</strong> · La primera prueba es gratuita. La venta de pases para la nueva historia aún no está abierta.</p><h2>Condiciones del catálogo anterior</h2>');
-  }
-  if(path==='/ayuda.html'){
-    html=html.replace(/<section class="help-start"[\s\S]*?<\/section>/,
-      '<section class="help-start"><h2>Ayuda con la historia</h2><p>Si necesitas ayuda, indica qué pantalla estás viendo y qué intentabas hacer. No incluyas códigos de acceso.</p><div class="help-shortcuts"><a href="/">Volver a la historia</a></div></section>')
-      .replace(/<li><a href="\/(?:#archivo|#perfil\?seccion=pareja|cinta-87\.html|#planes\?seccion=preguntas)">.*?<\/li>/g,'');
+  else {
+    // Conservar los controles de sesión y gestión que utiliza site-frame.js.
+    html=html.replace(/<div class="public-account-actions">[\s\S]*?<\/div>/,
+      '<div class="public-account-actions"><a href="/aplicacion.html#perfil">Mi cuenta</a></div>')
+      .replaceAll('href="/#perfil','href="/aplicacion.html#perfil')
+      .replaceAll('href="/#accesibilidad','href="/aplicacion.html#accesibilidad')
+      .replaceAll('href="/#gestion','href="/aplicacion.html#gestion')
+      .replace('<nav aria-label="Ayuda e información legal">','<nav aria-label="Ayuda e información legal"><a href="/aplicacion.html#perfil">Mi cuenta</a>')
+      .replace('<a href="'+path+'">','<a aria-current="page" href="'+path+'">');
   }
   // Strip stale tags before the browser can request the retired files.
   return html.replace(/<script\b[^>]*\bsrc="([^"?]+)[^"]*"[^>]*>\s*<\/script>|<link\b[^>]*\bhref="([^"?]+)[^"]*"[^>]*>/gi,
