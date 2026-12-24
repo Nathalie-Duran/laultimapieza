@@ -415,6 +415,9 @@ function openProgressReset(){
 }
 function downloadMemory(id){const file=window.NightArchive.exportSession(archiveArgs(id));if(!file)throw new Error('Este recuerdo no está disponible para tu perfil.');const url=URL.createObjectURL(new Blob([file.html],{type:'text/html;charset=utf-8'}));const link=document.createElement('a');link.href=url;link.download=file.filename;document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),10000);toast('Recuerdo descargado. Puedes guardarlo o imprimirlo.');}
 function renderPendingAccount(route) {
+  if(route==='perfil' && window.CuadernoMiramar){
+    return '<div class="cm-guest"><div class="cm-access" role="status">Cargando tu cuenta…</div></div>';
+  }
   if(route==='como-se-juega')return window.ComoSeJuega.view();
   if(route==='accesibilidad') return displaySettings();
   if (route === 'planes') return window.ClubAccess.plans();

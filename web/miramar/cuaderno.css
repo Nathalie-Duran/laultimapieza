@@ -130,6 +130,8 @@ body:has(.cm-guest) .app-layout,body:has(.cm-guest) .page {
 }
 body:has(.cm-guest) .app-layout {min-height:100svh}
 body:has(.cm-guest) .page {flex:1}
+body:has(#main:empty) :is(.topbar,.mobile-nav),
+body:has(#main:empty) #site-menu :is(.site-menu-toggle,#site-menu-links,.brand small),
 body:has(.cm-guest) :is(.topbar,.mobile-nav),
 body:has(.cm-guest) #site-menu :is(.site-menu-toggle,nav,.public-account-actions,.brand small) {
   display:none!important;
@@ -161,6 +163,7 @@ body:has(.cm-guest) #site-menu a.site-trial {
 }
 body:has(.cm-guest) #site-menu .site-trial::before {content:"←";font-size:1.35em}
 body:has(.cm-guest) #site-menu .site-trial:hover {text-decoration:underline;text-underline-offset:5px}
+body.cuaderno-miramar #main:empty {min-height:clamp(480px,37vw,790px)}
 body.cuaderno-miramar #main:has(.cm-guest) {
   display:grid;
   flex:1;
