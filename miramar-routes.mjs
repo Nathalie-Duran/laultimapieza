@@ -14,7 +14,17 @@ export const retiredLink=path=>legacyPlayers.test(path)||/^\/(?:pareja|prologos|
 export function cover(html){
   return html.replace(/<\/head>/i,'<script src="/enlaces-miramar.js"></script></head>');
 }
-export function servicePage(path,source){
+
+// Only the legal notice uses these two hosting settings. They do not change
+// the operator configuration used by billing or activate purchases.
+function noticeFields(env) {
+  const values = [['NIF',env.LUP_AVISO_NIF?.trim().toUpperCase()],['Domicilio profesional',env.LUP_AVISO_DOMICILIO]];
+  const escape = value => value.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+  return values.filter(([,value]) => value?.trim())
+    .map(([label,value]) => '<dt>'+label+'</dt><dd>'+escape(value.trim())+'</dd>')
+    .join('\n            ');
+}
+export function servicePage(path,source,env={}){
   // Keep the account, privacy and owner controls used by site-frame.js and app.js.
   let html=source
     .replace(/<section aria-labelledby="site-faq-title"[\s\S]*?(?=<div class="site-legal">)/g,'')
@@ -39,6 +49,9 @@ export function servicePage(path,source){
       .replaceAll('href="/#gestion','href="/aplicacion.html#gestion')
       .replace('<nav aria-label="Ayuda e información legal">','<nav aria-label="Ayuda e información legal"><a href="/aplicacion.html#perfil">Mi cuenta</a>')
       .replace('<a href="'+path+'">','<a aria-current="page" href="'+path+'">');
+  }
+  if(path==='/aviso-legal.html'){
+    html=html.replace('<!-- NOTICE_FIELDS -->',()=>noticeFields(env));
   }
   // Strip stale tags before the browser can request the retired files.
   return html.replace(/<script\b[^>]*\bsrc="([^"?]+)[^"]*"[^>]*>\s*<\/script>|<link\b[^>]*\bhref="([^"?]+)[^"]*"[^>]*>/gi,

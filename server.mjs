@@ -63,7 +63,8 @@ export function createApp({api,confirmMove,pase=api?.miramarPass,authProxy=fireb
       return res.end();
     };
     const sendDocument=(html,type=types['.html'])=>{
-      res.writeHead(200,{'Content-Type':type,'Cache-Control':'no-cache','Content-Length':Buffer.byteLength(html)});
+      const cache=route==='/aviso-legal.html'?'private, no-store':'no-cache';
+      res.writeHead(200,{'Content-Type':type,'Cache-Control':cache,'Content-Length':Buffer.byteLength(html)});
       return res.end(req.method==='HEAD'?undefined:html);
     };
     if(/^\/miramar\/noches\d+\.js[. ]*$/i.test(route))return reply(410,'Edición retirada');
@@ -83,8 +84,12 @@ export function createApp({api,confirmMove,pase=api?.miramarPass,authProxy=fireb
       try {
         const source=await readFile(resolve(root,route==='/'?'miramar/index.html':route.slice(1)),'utf8');
         if(route==='/')return sendDocument(cover(source));
-        const page=servicePage(route,source);
-        return sendDocument(route==='/aviso-legal.html'?page.replace('<!-- PUBLIC_OPERATOR -->',()=>publicOperatorDetails(env)):page);
+        if(route!=='/aviso-legal.html')return sendDocument(servicePage(route,source));
+        // Preview and the live site share hosting settings. Limit the notice
+        // details to the site's own domains, even when both builds are running.
+        const live=/^(?:www\.)?laultimapieza\.es(?::\d+)?$/i.test(req.headers.host || '');
+        const page=servicePage(route,source,live?env:{});
+        return sendDocument(page.replace('<!-- PUBLIC_OPERATOR -->',()=>live?publicOperatorDetails(env):''));
       }catch{return reply(503,'No se pudo cargar la página.');}
     }
     if(/^\/caso\/[^/]+\/portada\.png$/i.test(route))return reply(410,'Portada retirada');
