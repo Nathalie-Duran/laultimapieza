@@ -316,13 +316,13 @@ function profile(initialSection){
             ${button('Crear cuenta gratis','auth-register')}
           </div>
           <a class="cm-demo" href="${demo}" aria-labelledby="cm-demo-label" aria-describedby="cm-demo-detail">
-            <svg aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor">
+            <svg aria-hidden="true" width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor">
               <circle cx="24" cy="24" r="22"/><path d="M20 16.5 32 24l-12 7.5Z" fill="currentColor" stroke-linejoin="round"/>
             </svg>
             <span><strong id="cm-demo-label">Jugar sin registro</strong>
               <span id="cm-demo-detail">Demo gratuita · El golpe de medianoche</span>
             </span>
-            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
               <path d="M3 12h17m-7-7 7 7-7 7"/>
             </svg>
           </a>

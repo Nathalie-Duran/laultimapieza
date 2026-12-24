@@ -28,7 +28,6 @@ export function servicePage(path,source){
       // app.js still calls this cleanup hook at startup and sign-out. It used
       // to be installed by series-jugador, which no longer runs on the site.
       .replace(/<script src="\/series-jugador\.js[^"]*"><\/script>/,'<script>if(window.Mundos)window.Mundos.clear??=()=>{};</script>')
-      .replace('</head>','<link rel="stylesheet" href="/miramar/cuaderno.css"><script src="/miramar/cuaderno.js"></script></head>')
       .replace('<body class="','<body class="cuaderno-miramar ')
       .replaceAll('href="/#perfil"', 'href="#perfil"')
       .replace(/<meta name="description" content="[^"]*">/,'<meta name="description" content="Accede a tu cuenta y gestiona tus preferencias en La Última Pieza.">');

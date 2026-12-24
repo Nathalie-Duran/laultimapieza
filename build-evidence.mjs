@@ -92,7 +92,8 @@ for (const item of ctx.ValdemarCatalog.items) {
   await writeFile(new URL('index.html',directory),html);
   valdemarPaths.push(path);
 }
-const appShell=publicShell.replace('</head>', '<meta name="robots" content="noindex,follow"></head>');
+// Include the account assets before versionPublicAssets computes their cache keys.
+const appShell=publicShell.replace('</head>', '<meta name="robots" content="noindex,follow"><link rel="stylesheet" href="/miramar/cuaderno.css"><script src="/miramar/cuaderno.js"></script></head>');
 await writeFile(new URL('aplicacion.html',publicDir),appShell);
 // Use the same public offer as the live app. The build has no billing session
 // or network configuration; availability is resolved when the visitor arrives.
